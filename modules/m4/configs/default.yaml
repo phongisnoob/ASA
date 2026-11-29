@@ -1,0 +1,80 @@
+# ASA M4 - default configuration.
+# IMPORTANT: no value below is a validated pronunciation threshold.  Decision
+# thresholds only exist inside a calibration artifact produced by
+# `asa-m4 calibrate` from annotated *development* data.  Without such an
+# artifact M4 runs in score-only mode ("scored_uncalibrated").
+
+inventory:
+  # Point this at the real M2 file (configs/phone_to_id.json).  With null, a
+  # bundled default whose id ORDER IS UNVERIFIED is used and flagged in the output.
+  path: null
+  expected_id: asa-arpabet-cmu39
+  expected_version: "1.0.0"
+  ctc_blank_id: 0
+  require_verified: false     # true: abort unless the FULL map was loaded from a file (path above);
+                              # partial evidence from a few observed ids is never enough
+
+schema:
+  m2_schema_versions: ["1.0"]
+  m3_schema_versions: ["1.0"]
+
+input_checks:
+  require_audio_hash_match: false   # true: abort when M2 has no comparable audio hash
+  allow_missing_speaker_id: true
+
+scores:                               # validation of the M3 score matrix
+  probability_range_tolerance: 1.0e-6
+  prob_row_sum_tolerance: 1.0e-3      # |row_sum - 1| allowed for probabilities
+  log_prob_upper_tolerance: 1.0e-6    # log-probabilities must be <= this
+  log_prob_lse_tolerance: 1.0e-3      # |logsumexp(row)| allowed for log-probabilities
+  renormalize_invalid_probabilities: false   # never silently renormalise
+  log_floor: 1.0e-12                  # floor used only for log(prob) conversion
+
+timing:
+  audio_duration_tolerance_seconds: 0.05   # engineering tolerance for end-of-audio padding
+  monotonic_tolerance_seconds: 1.0e-6
+
+alignment_qc:
+  accepted_statuses: ["success"]
+  on_unusable: mark                  # mark -> insufficient_alignment_quality | abort -> raise
+  error_severities: ["error", "fatal"]
+  # M2 flag-code vocabulary is NOT verified here.  Extend after reading M2 docs/data_contract.md.
+  error_flag_codes: []
+  info_flag_codes: ["variant_unselected"]
+  word_blocking_flag_codes: []
+  interval_tolerance_seconds: 1.0e-3
+
+frame_mapping:
+  min_usable_frames: 1               # availability rule: fewer frames -> insufficient_acoustic_evidence
+  min_overlap_seconds: 0.0
+  numeric_epsilon_seconds: 1.0e-9    # overlaps below this are floating-point noise
+  boundary_margin_seconds: 0.0       # trim both interval ends (sensitivity analysis)
+  boundary_start_offset_seconds: 0.0 # perturbation (sensitivity analysis only)
+  boundary_end_offset_seconds: 0.0
+
+scoring:
+  epsilon: 1.0e-8                    # added inside log() of the GOP-like margin
+  primary_score: mean_log_margin     # mean_log_margin | peak_log_margin
+
+sequence:                            # M2 target sequence vs independently decoded M3 sequence
+  use_m3_decoded: true
+  allow_m4_greedy_decode: true       # greedy-CTC decode of M3 posteriors when M3 sent no sequence
+  match_cost: 0.0
+  substitution_cost: 1.0
+  deletion_cost: 1.0
+  insertion_cost: 1.0
+  time_tiebreak: true                # among equal-cost alignments prefer larger temporal overlap
+  allowed_decoding_modes: ["ctc_greedy", "ctc_beam", "unconstrained_other"]
+
+calibration:
+  artifact_path: null                # null -> score-only mode (no definitive decisions)
+
+sensitivity:
+  shift_seconds: [0.01, 0.02]
+
+output:
+  include_timestamp: false           # false -> byte-reproducible outputs
+  indent: 2
+
+logging:
+  level: INFO

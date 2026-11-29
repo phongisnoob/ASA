@@ -1,0 +1,104 @@
+name: module-ci
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  m2:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: modules/m2/requirements-dev.txt
+      - run: python -m pip install -r modules/m2/requirements-dev.txt
+      - run: python -m pip install -e modules/m2 --no-deps
+      - run: python -m pytest modules/m2/tests -q
+
+  m3:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: modules/m3/requirements-ci.txt
+      - run: python -m pip install -r modules/m3/requirements-ci.txt
+      - run: python -m pip install -e modules/m3 --no-deps
+      - run: python -m pytest modules/m3/tests -q
+
+  m4:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: modules/m4/requirements-ci.txt
+      - run: python -m pip install -r modules/m4/requirements-ci.txt
+      - run: python -m pip install -e modules/m4 --no-deps
+      - run: python -m pytest modules/m4/tests -q
+
+  integration-contracts:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: modules/m2/requirements-dev.txt
+      - run: python -m pip install -r modules/m2/requirements-dev.txt
+      - run: python -m pip install -e modules/m2 --no-deps
+      - run: python -m pytest tests/integration/test_supported_interfaces.py -q
+
+  service-guards:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: apps/services/requirements-dev.txt
+      - run: python -m pip install -r apps/services/requirements-dev.txt
+      - run: python -m pytest tests/integration/test_service_guards.py -q
+
+  demo-smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: apps/demo/requirements-dev.txt
+      - run: python -m pip install -r apps/demo/requirements-dev.txt
+      - run: python -m pytest tests/integration/test_demo_validation.py -q
+      - run: python -c "import apps.demo.app as demo; assert demo.demo is not None; print('Gradio app import passed')"
+      - name: Start the demo and probe HTTP
+        shell: bash
+        run: |
+          python apps/demo/app.py > /tmp/asa-demo.log 2>&1 &
+          app_pid=$!
+          trap 'kill "$app_pid" 2>/dev/null || true' EXIT
+          for attempt in $(seq 1 45); do
+            if curl --silent --fail http://127.0.0.1:7860/ > /dev/null; then exit 0; fi
+            sleep 1
+          done
+          cat /tmp/asa-demo.log
+          exit 1
+
+  compose-config:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker compose config --quiet

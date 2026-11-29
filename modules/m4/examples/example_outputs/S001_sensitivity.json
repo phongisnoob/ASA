@@ -1,0 +1,496 @@
+{
+  "kind": "asa_m4_boundary_sensitivity",
+  "sample_id": "S001",
+  "note": "Exploration deltas are not claims about true alignment error. M4 is NOT boundary-independent.",
+  "baseline_analysis_status": "scored_uncalibrated",
+  "perturbations": {
+    "shift_earlier_0.01s": {
+      "start_offset_seconds": -0.01,
+      "end_offset_seconds": -0.01,
+      "n_phones_compared": 7,
+      "n_evaluation_status_changed": 0,
+      "n_best_competitor_changed": 6,
+      "n_decision_changed": 0,
+      "mean_abs_delta_log_margin": 5.936596899315572,
+      "max_abs_delta_log_margin": 6.908648211032178,
+      "per_phone": [
+        {
+          "phone_index": 0,
+          "delta_log_margin": 0.10428902901598924,
+          "best_competitor_changed": false,
+          "decision_changed": false,
+          "frames_used": 6
+        },
+        {
+          "phone_index": 1,
+          "delta_log_margin": -6.9086482110321645,
+          "best_competitor_changed": true,
+          "decision_changed": false,
+          "frames_used": 6
+        },
+        {
+          "phone_index": 2,
+          "delta_log_margin": -6.9086482110321725,
+          "best_competitor_changed": true,
+          "decision_changed": false,
+          "frames_used": 6
+        },
+        {
+          "phone_index": 3,
+          "delta_log_margin": -6.908648211032166,
+          "best_competitor_changed": true,
+          "decision_changed": false,
+          "frames_used": 6
+        },
+        {
+          "phone_index": 4,
+          "delta_log_margin": -6.908648211032166,
+          "best_competitor_changed": true,
+          "decision_changed": false,
+          "frames_used": 6
+        },
+        {
+          "phone_index": 5,
+          "delta_log_margin": -6.908648211032167,
+          "best_competitor_changed": true,
+          "decision_changed": false,
+          "frames_used": 6
+        },
+        {
+          "phone_index": 6,
+          "delta_log_margin": -6.908648211032178,
+          "best_competitor_changed": true,
+          "decision_changed": false,
+          "frames_used": 6
+        }
+      ]
+    },
+    "shift_later_0.01s": {
+      "start_offset_seconds": 0.01,
+      "end_offset_seconds": 0.01,
+      "n_phones_compared": 7,
+      "n_evaluation_status_changed": 0,
+      "n_best_competitor_changed": 5,
+      "n_decision_changed": 0,
+      "mean_abs_delta_log_margin": 4.964696893295342,
+      "max_abs_delta_log_margin": 6.908648211032166,
+      "per_phone": [
+        {
+          "phone_index": 0,
+          "delta_log_margin": 0.10534816889058973,
+          "best_competitor_changed": false,
+          "decision_changed": false,
+          "frames_used": 6
+        },
+        {
+          "phone_index": 1,
+          "delta_log_margin": -6.908648211032166,
+          "best_competitor_changed": true,
+          "decision_changed": false,
+          "frames_used": 6
+        },
+        {
+          "phone_index": 2,
+          "delta_log_margin": -6.908648211032165,
+          "best_competitor_changed": true,
+          "decision_changed": false,
+          "frames_used": 6
+        },
+        {
+          "phone_index": 3,
+          "delta_log_margin": -6.908648211032165,
+          "best_competitor_changed": true,
+          "decision_changed": false,
+          "frames_used": 6
+        },
+        {
+          "phone_index": 4,
+          "delta_log_margin": -6.908648211032165,
+          "best_competitor_changed": true,
+          "decision_changed": false,
+          "frames_used": 6
+        },
+        {
+          "phone_index": 5,
+          "delta_log_margin": -6.908648211032155,
+          "best_competitor_changed": true,
+          "decision_changed": false,
+          "frames_used": 6
+        },
+        {
+          "phone_index": 6,
+          "delta_log_margin": -0.10428902901598924,
+          "best_competitor_changed": false,
+          "decision_changed": false,
+          "frames_used": 6
+        }
+      ]
+    },
+    "shrink_0.01s": {
+      "start_offset_seconds": 0.01,
+      "end_offset_seconds": -0.01,
+      "n_phones_compared": 7,
+      "n_evaluation_status_changed": 0,
+      "n_best_competitor_changed": 0,
+      "n_decision_changed": 0,
+      "mean_abs_delta_log_margin": 0.0,
+      "max_abs_delta_log_margin": 0.0,
+      "per_phone": [
+        {
+          "phone_index": 0,
+          "delta_log_margin": 0.0,
+          "best_competitor_changed": false,
+          "decision_changed": false,
+          "frames_used": 5
+        },
+        {
+          "phone_index": 1,
+          "delta_log_margin": 0.0,
+          "best_competitor_changed": false,
+          "decision_changed": false,
+          "frames_used": 5
+        },
+        {
+          "phone_index": 2,
+          "delta_log_margin": 0.0,
+          "best_competitor_changed": false,
+          "decision_changed": false,
+          "frames_used": 5
+        },
+        {
+          "phone_index": 3,
+          "delta_log_margin": 0.0,
+          "best_competitor_changed": false,
+          "decision_changed": false,
+          "frames_used": 5
+        },
+        {
+          "phone_index": 4,
+          "delta_log_margin": 0.0,
+          "best_competitor_changed": false,
+          "decision_changed": false,
+          "frames_used": 5
+        },
+        {
+          "phone_index": 5,
+          "delta_log_margin": 0.0,
+          "best_competitor_changed": false,
+          "decision_changed": false,
+          "frames_used": 5
+        },
+        {
+          "phone_index": 6,
+          "delta_log_margin": 0.0,
+          "best_competitor_changed": false,
+          "decision_changed": false,
+          "frames_used": 5
+        }
+      ]
+    },
+    "expand_0.01s": {
+      "start_offset_seconds": -0.01,
+      "end_offset_seconds": 0.01,
+      "n_phones_compared": 7,
+      "n_evaluation_status_changed": 0,
+      "n_best_competitor_changed": 6,
+      "n_decision_changed": 0,
+      "mean_abs_delta_log_margin": 5.857487804691506,
+      "max_abs_delta_log_margin": 6.80349981456745,
+      "per_phone": [
+        {
+          "phone_index": 0,
+          "delta_log_margin": 0.18141680281250494,
+          "best_competitor_changed": false,
+          "decision_changed": false,
+          "frames_used": 7
+        },
+        {
+          "phone_index": 1,
+          "delta_log_margin": -6.803499814567445,
+          "best_competitor_changed": true,
+          "decision_changed": false,
+          "frames_used": 7
+        },
+        {
+          "phone_index": 2,
+          "delta_log_margin": -6.80349981456745,
+          "best_competitor_changed": true,
+          "decision_changed": false,
+          "frames_used": 7
+        },
+        {
+          "phone_index": 3,
+          "delta_log_margin": -6.803499814567445,
+          "best_competitor_changed": true,
+          "decision_changed": false,
+          "frames_used": 7
+        },
+        {
+          "phone_index": 4,
+          "delta_log_margin": -6.803499814567445,
+          "best_competitor_changed": true,
+          "decision_changed": false,
+          "frames_used": 7
+        },
+        {
+          "phone_index": 5,
+          "delta_log_margin": -6.803499814567445,
+          "best_competitor_changed": true,
+          "decision_changed": false,
+          "frames_used": 7
+        },
+        {
+          "phone_index": 6,
+          "delta_log_margin": -6.803498757190809,
+          "best_competitor_changed": true,
+          "decision_changed": false,
+          "frames_used": 7
+        }
+      ]
+    },
+    "shift_earlier_0.02s": {
+      "start_offset_seconds": -0.02,
+      "end_offset_seconds": -0.02,
+      "n_phones_compared": 7,
+      "n_evaluation_status_changed": 0,
+      "n_best_competitor_changed": 6,
+      "n_decision_changed": 0,
+      "mean_abs_delta_log_margin": 6.647863303330055,
+      "max_abs_delta_log_margin": 7.719007787054503,
+      "per_phone": [
+        {
+          "phone_index": 0,
+          "delta_log_margin": 0.22099640098338114,
+          "best_competitor_changed": false,
+          "decision_changed": false,
+          "frames_used": 5
+        },
+        {
+          "phone_index": 1,
+          "delta_log_margin": -7.7190077870545,
+          "best_competitor_changed": true,
+          "decision_changed": false,
+          "frames_used": 5
+        },
+        {
+          "phone_index": 2,
+          "delta_log_margin": -7.719007787054502,
+          "best_competitor_changed": true,
+          "decision_changed": false,
+          "frames_used": 5
+        },
+        {
+          "phone_index": 3,
+          "delta_log_margin": -7.719007787054503,
+          "best_competitor_changed": true,
+          "decision_changed": false,
+          "frames_used": 5
+        },
+        {
+          "phone_index": 4,
+          "delta_log_margin": -7.719007787054503,
+          "best_competitor_changed": true,
+          "decision_changed": false,
+          "frames_used": 5
+        },
+        {
+          "phone_index": 5,
+          "delta_log_margin": -7.719007787054503,
+          "best_competitor_changed": true,
+          "decision_changed": false,
+          "frames_used": 5
+        },
+        {
+          "phone_index": 6,
+          "delta_log_margin": -7.719007787054502,
+          "best_competitor_changed": true,
+          "decision_changed": false,
+          "frames_used": 5
+        }
+      ]
+    },
+    "shift_later_0.02s": {
+      "start_offset_seconds": 0.02,
+      "end_offset_seconds": 0.02,
+      "n_phones_compared": 7,
+      "n_evaluation_status_changed": 0,
+      "n_best_competitor_changed": 5,
+      "n_decision_changed": 0,
+      "mean_abs_delta_log_margin": 5.577021586794025,
+      "max_abs_delta_log_margin": 7.719007787054502,
+      "per_phone": [
+        {
+          "phone_index": 0,
+          "delta_log_margin": 0.22311577130229487,
+          "best_competitor_changed": false,
+          "decision_changed": false,
+          "frames_used": 5
+        },
+        {
+          "phone_index": 1,
+          "delta_log_margin": -7.719007787054502,
+          "best_competitor_changed": true,
+          "decision_changed": false,
+          "frames_used": 5
+        },
+        {
+          "phone_index": 2,
+          "delta_log_margin": -7.719007787054501,
+          "best_competitor_changed": true,
+          "decision_changed": false,
+          "frames_used": 5
+        },
+        {
+          "phone_index": 3,
+          "delta_log_margin": -7.719007787054502,
+          "best_competitor_changed": true,
+          "decision_changed": false,
+          "frames_used": 5
+        },
+        {
+          "phone_index": 4,
+          "delta_log_margin": -7.719007787054501,
+          "best_competitor_changed": true,
+          "decision_changed": false,
+          "frames_used": 5
+        },
+        {
+          "phone_index": 5,
+          "delta_log_margin": -7.719007787054496,
+          "best_competitor_changed": true,
+          "decision_changed": false,
+          "frames_used": 5
+        },
+        {
+          "phone_index": 6,
+          "delta_log_margin": -0.22099640098338114,
+          "best_competitor_changed": false,
+          "decision_changed": false,
+          "frames_used": 5
+        }
+      ]
+    },
+    "shrink_0.02s": {
+      "start_offset_seconds": 0.02,
+      "end_offset_seconds": -0.02,
+      "n_phones_compared": 7,
+      "n_evaluation_status_changed": 0,
+      "n_best_competitor_changed": 0,
+      "n_decision_changed": 0,
+      "mean_abs_delta_log_margin": 0.0,
+      "max_abs_delta_log_margin": 0.0,
+      "per_phone": [
+        {
+          "phone_index": 0,
+          "delta_log_margin": 0.0,
+          "best_competitor_changed": false,
+          "decision_changed": false,
+          "frames_used": 3
+        },
+        {
+          "phone_index": 1,
+          "delta_log_margin": 0.0,
+          "best_competitor_changed": false,
+          "decision_changed": false,
+          "frames_used": 3
+        },
+        {
+          "phone_index": 2,
+          "delta_log_margin": 0.0,
+          "best_competitor_changed": false,
+          "decision_changed": false,
+          "frames_used": 3
+        },
+        {
+          "phone_index": 3,
+          "delta_log_margin": 0.0,
+          "best_competitor_changed": false,
+          "decision_changed": false,
+          "frames_used": 3
+        },
+        {
+          "phone_index": 4,
+          "delta_log_margin": 0.0,
+          "best_competitor_changed": false,
+          "decision_changed": false,
+          "frames_used": 3
+        },
+        {
+          "phone_index": 5,
+          "delta_log_margin": 0.0,
+          "best_competitor_changed": false,
+          "decision_changed": false,
+          "frames_used": 3
+        },
+        {
+          "phone_index": 6,
+          "delta_log_margin": 0.0,
+          "best_competitor_changed": false,
+          "decision_changed": false,
+          "frames_used": 3
+        }
+      ]
+    },
+    "expand_0.02s": {
+      "start_offset_seconds": -0.02,
+      "end_offset_seconds": 0.02,
+      "n_phones_compared": 7,
+      "n_evaluation_status_changed": 0,
+      "n_best_competitor_changed": 6,
+      "n_decision_changed": 0,
+      "mean_abs_delta_log_margin": 6.473047374814499,
+      "max_abs_delta_log_margin": 7.496069687875232,
+      "per_phone": [
+        {
+          "phone_index": 0,
+          "delta_log_margin": 0.33491443684147804,
+          "best_competitor_changed": false,
+          "decision_changed": false,
+          "frames_used": 7
+        },
+        {
+          "phone_index": 1,
+          "delta_log_margin": -7.496069687875232,
+          "best_competitor_changed": true,
+          "decision_changed": false,
+          "frames_used": 7
+        },
+        {
+          "phone_index": 2,
+          "delta_log_margin": -7.496069687875231,
+          "best_competitor_changed": true,
+          "decision_changed": false,
+          "frames_used": 7
+        },
+        {
+          "phone_index": 3,
+          "delta_log_margin": -7.496069687875231,
+          "best_competitor_changed": true,
+          "decision_changed": false,
+          "frames_used": 7
+        },
+        {
+          "phone_index": 4,
+          "delta_log_margin": -7.496069687875231,
+          "best_competitor_changed": true,
+          "decision_changed": false,
+          "frames_used": 7
+        },
+        {
+          "phone_index": 5,
+          "delta_log_margin": -7.496069687875231,
+          "best_competitor_changed": true,
+          "decision_changed": false,
+          "frames_used": 7
+        },
+        {
+          "phone_index": 6,
+          "delta_log_margin": -7.496068747483859,
+          "best_competitor_changed": true,
+          "decision_changed": false,
+          "frames_used": 7
+        }
+      ]
+    }
+  }
+}

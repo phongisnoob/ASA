@@ -1,0 +1,10 @@
+models/pretrained/**
+outputs/m3_vietnamese/**
+reports/m3_vietnamese/*.npz
+reports/m3_vietnamese/*.pt
+# Large local corpus/model artifacts used by the Vietnamese experiment
+data/raw/l2_arctic/*.zip
+data/raw/l2_arctic/*.zip.part
+data/raw/l2_arctic/staging/
+data/source/l2_arctic/
+.runtime-m2/

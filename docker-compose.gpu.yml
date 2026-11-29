@@ -1,0 +1,14 @@
+services:
+  m3-api:
+    build:
+      args:
+        # Set this to a CUDA-enabled PyTorch wheel index compatible with the
+        # host NVIDIA driver and pinned Torch version before using this overlay.
+        TORCH_INDEX_URL: ${ASA_TORCH_INDEX_URL:?Set ASA_TORCH_INDEX_URL to a compatible CUDA wheel index}
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]

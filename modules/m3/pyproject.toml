@@ -1,0 +1,25 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "asa-m3"
+version = "0.1.0"
+description = "ASA M3 frozen XLS-R acoustic phoneme recognition"
+requires-python = ">=3.12"
+dependencies = ["numpy>=1.26", "scipy>=1.11", "PyYAML>=6.0", "torch>=2.2", "transformers>=4.40,<5", "soundfile>=0.12"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "ruff>=0.5"]
+
+[project.scripts]
+asa-m3 = "asa_m3.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+addopts = "-q"
+markers = ["integration: requires external module, dataset, model, or artifact inputs; skipped when those inputs are absent"]

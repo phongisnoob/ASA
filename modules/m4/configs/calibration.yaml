@@ -1,0 +1,18 @@
+# Settings for `asa-m4 calibrate` (development data ONLY).
+# All numbers are policy choices that control statistical stability; they are
+# not scientific constants.  Change and document them per experiment.
+method: auto                 # auto | global_threshold | phone_specific_threshold | platt | isotonic
+feature: log_margin          # log_margin | peak_log_margin | target_mean_log_posterior
+objective: f1                # threshold objective for the mispronunciation class: f1 | youden
+uncertain_band_width: 0.0    # 0 = no 'uncertain' band around the threshold
+min_total_instances: 100     # refuse to calibrate with fewer annotated dev phones
+min_class_instances: 20      # ... or fewer than this per class (correct / error)
+min_phone_instances: 30      # phone-specific thresholds need at least this many dev instances
+min_phone_class_instances: 5
+min_isotonic_instances: 500  # isotonic is only a candidate above this size
+cv_folds: 5                  # speaker-grouped cross-validation used by method=auto
+seed: 0
+logistic_l2: 1.0e-4
+cv_selection_tolerance: 0.01   # auto: prefer the simplest method within this CV-F1 margin of the best
+split_column: split          # if the annotation file has this column only 'dev' rows are used
+dev_split_value: dev

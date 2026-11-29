@@ -1,0 +1,36 @@
+model:
+  checkpoint: models/pretrained/xls-r-300m
+  revision: 1a640f32ac3e39899438a2931f9924c02f080a54
+  encoder_frozen: true
+  num_classes: 40
+  blank_id: 0
+audio:
+  sample_rate: 16000
+  mono: true
+  max_duration_seconds: null
+training:
+  seed: 42
+  seeds: [42, 52, 62]
+  batch_size: 1
+  gradient_accumulation_steps: 1
+  learning_rate: 0.001
+  weight_decay: 0.0001
+  max_epochs: 30
+  early_stopping_patience: 5
+  gradient_clip_norm: 1.0
+  mixed_precision: false
+  num_workers: 0
+data:
+  focus_l1: Vietnamese
+  speakers: [HQTV, PNV, THV, TLV]
+  manifest: reports/m3_vietnamese/canonical_audio_manifest.csv
+  split_manifest: data/splits/vietnamese_loso_folds.json
+  require_verified_actual_phones: true
+  reject_unknown_phones: true
+  reject_canonical_only_labels: true
+  reject_uncertain_labels: true
+paths:
+  checkpoint_dir: outputs/m3_vietnamese/checkpoints
+  cache_dir: outputs/m3_vietnamese/features
+  reports_dir: reports/m3_vietnamese
+  predictions_dir: outputs/m3_vietnamese/predictions

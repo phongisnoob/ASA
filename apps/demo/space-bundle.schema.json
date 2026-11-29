@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Permission-cleared external demo bundle",
+  "type": "object",
+  "required": ["permission_status", "permission_reference", "audio_file", "m2_json", "m3_json", "m3_scores", "m4_json"],
+  "properties": {
+    "permission_status": {"const": "cleared"},
+    "permission_reference": {"type": "string", "minLength": 1},
+    "audio_file": {"type": "string", "minLength": 1},
+    "m2_json": {"type": "string", "minLength": 1},
+    "m3_json": {"type": "string", "minLength": 1},
+    "m3_scores": {"type": "string", "minLength": 1},
+    "m4_json": {"type": "string", "minLength": 1}
+  },
+  "additionalProperties": false
+}

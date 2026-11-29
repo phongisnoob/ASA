@@ -1,0 +1,4 @@
+﻿sample_id,audio_path,reference_text,speaker_id,human_verbatim
+S001,audio/ex_001.wav,There was a change now,SPK_HQTV,
+S002,audio/ex_002.wav,I had faith in them,SPK_HQTV,
+S003,audio/ex_003.wav,She turned in at the hotel,SPK_HQTV,

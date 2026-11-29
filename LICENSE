@@ -1,0 +1,8 @@
+No license is declared for the ASA-platform monorepo.
+
+The source modules retain their original in-module license or notice files where
+present. Those notices do not establish rights to redistribute the complete
+monorepo, third-party datasets, pretrained models, trained checkpoints, or demo
+audio. Obtain and document authorization for each component before public
+redistribution. New integration code has no separate license grant until the
+maintainers select and approve one.

@@ -1,0 +1,1168 @@
+{
+  "status": "pass",
+  "root": ".",
+  "files_scanned": 288,
+  "total_bytes": 2464713,
+  "findings": [],
+  "files": [
+    {
+      "path": ".dockerignore",
+      "bytes": 270
+    },
+    {
+      "path": ".env.example",
+      "bytes": 1176
+    },
+    {
+      "path": ".github/workflows/ci.yml",
+      "bytes": 3341
+    },
+    {
+      "path": ".gitignore",
+      "bytes": 1015
+    },
+    {
+      "path": "GITHUB_PREPARE_REPORT.md",
+      "bytes": 3552
+    },
+    {
+      "path": "GITHUB_SETUP.md",
+      "bytes": 1114
+    },
+    {
+      "path": "LICENSE",
+      "bytes": 479
+    },
+    {
+      "path": "README.md",
+      "bytes": 4914
+    },
+    {
+      "path": "SOURCE_COPY_MANIFEST.json",
+      "bytes": 136881
+    },
+    {
+      "path": "SOURCE_PATCHES.md",
+      "bytes": 1972
+    },
+    {
+      "path": "apps/demo/README.md",
+      "bytes": 2205
+    },
+    {
+      "path": "apps/demo/app.py",
+      "bytes": 21938
+    },
+    {
+      "path": "apps/demo/requirements-browser.txt",
+      "bytes": 19
+    },
+    {
+      "path": "apps/demo/requirements-dev.txt",
+      "bytes": 34
+    },
+    {
+      "path": "apps/demo/requirements.txt",
+      "bytes": 59
+    },
+    {
+      "path": "apps/demo/space-bundle.schema.json",
+      "bytes": 685
+    },
+    {
+      "path": "apps/services/README.md",
+      "bytes": 864
+    },
+    {
+      "path": "apps/services/__init__.py",
+      "bytes": 75
+    },
+    {
+      "path": "apps/services/common.py",
+      "bytes": 1782
+    },
+    {
+      "path": "apps/services/m2_api.py",
+      "bytes": 6154
+    },
+    {
+      "path": "apps/services/m3_api.py",
+      "bytes": 4404
+    },
+    {
+      "path": "apps/services/m4_api.py",
+      "bytes": 1935
+    },
+    {
+      "path": "apps/services/requirements-dev.txt",
+      "bytes": 34
+    },
+    {
+      "path": "apps/services/requirements.txt",
+      "bytes": 72
+    },
+    {
+      "path": "contracts/m2/README.md",
+      "bytes": 345
+    },
+    {
+      "path": "contracts/m2/sample_record.schema.json",
+      "bytes": 21989
+    },
+    {
+      "path": "contracts/m3/README.md",
+      "bytes": 688
+    },
+    {
+      "path": "contracts/m3/m3-metadata.schema.json",
+      "bytes": 2069
+    },
+    {
+      "path": "contracts/m4/README.md",
+      "bytes": 443
+    },
+    {
+      "path": "contracts/m4/m4-output.schema.json",
+      "bytes": 964
+    },
+    {
+      "path": "docker-compose.gpu.yml",
+      "bytes": 465
+    },
+    {
+      "path": "docker-compose.yml",
+      "bytes": 3002
+    },
+    {
+      "path": "docker/demo.Dockerfile",
+      "bytes": 484
+    },
+    {
+      "path": "docker/m2.Dockerfile",
+      "bytes": 985
+    },
+    {
+      "path": "docker/m3.Dockerfile",
+      "bytes": 1175
+    },
+    {
+      "path": "docker/m4.Dockerfile",
+      "bytes": 632
+    },
+    {
+      "path": "docs/architecture/README.md",
+      "bytes": 1865
+    },
+    {
+      "path": "docs/architecture/deployment.md",
+      "bytes": 1952
+    },
+    {
+      "path": "docs/architecture/pipeline.mmd",
+      "bytes": 326
+    },
+    {
+      "path": "docs/development.md",
+      "bytes": 1891
+    },
+    {
+      "path": "docs/model.md",
+      "bytes": 1805
+    },
+    {
+      "path": "docs/reports/README.md",
+      "bytes": 142
+    },
+    {
+      "path": "docs/screenshots/README.md",
+      "bytes": 208
+    },
+    {
+      "path": "docs/screenshots/asa-demo-example-state.png",
+      "bytes": 94058
+    },
+    {
+      "path": "docs/screenshots/asa-demo-home.png",
+      "bytes": 97427
+    },
+    {
+      "path": "modules/m2/.env.example",
+      "bytes": 864
+    },
+    {
+      "path": "modules/m2/.gitignore",
+      "bytes": 673
+    },
+    {
+      "path": "modules/m2/LICENSE",
+      "bytes": 1074
+    },
+    {
+      "path": "modules/m2/README.md",
+      "bytes": 26246
+    },
+    {
+      "path": "modules/m2/configs/alignment.yaml",
+      "bytes": 1982
+    },
+    {
+      "path": "modules/m2/configs/audio.yaml",
+      "bytes": 559
+    },
+    {
+      "path": "modules/m2/configs/default.yaml",
+      "bytes": 1087
+    },
+    {
+      "path": "modules/m2/configs/g2p.yaml",
+      "bytes": 1011
+    },
+    {
+      "path": "modules/m2/configs/id_to_phone.json",
+      "bytes": 723
+    },
+    {
+      "path": "modules/m2/configs/phone_to_id.json",
+      "bytes": 645
+    },
+    {
+      "path": "modules/m2/configs/phoneme_inventory.json",
+      "bytes": 13248
+    },
+    {
+      "path": "modules/m2/configs/phoneme_mapping.json",
+      "bytes": 9728
+    },
+    {
+      "path": "modules/m2/docs/architecture.md",
+      "bytes": 7436
+    },
+    {
+      "path": "modules/m2/docs/data_contract.md",
+      "bytes": 8903
+    },
+    {
+      "path": "modules/m2/docs/research_limitations.md",
+      "bytes": 6375
+    },
+    {
+      "path": "modules/m2/docs/schema/sample_record.schema.json",
+      "bytes": 21989
+    },
+    {
+      "path": "modules/m2/docs/troubleshooting.md",
+      "bytes": 7575
+    },
+    {
+      "path": "modules/m2/examples/audio/ex_001.wav",
+      "bytes": 181736
+    },
+    {
+      "path": "modules/m2/examples/audio/ex_002.wav",
+      "bytes": 124200
+    },
+    {
+      "path": "modules/m2/examples/audio/ex_003.wav",
+      "bytes": 149068
+    },
+    {
+      "path": "modules/m2/examples/custom_lexicon.dict",
+      "bytes": 292
+    },
+    {
+      "path": "modules/m2/examples/example_g2p_output.json",
+      "bytes": 51602
+    },
+    {
+      "path": "modules/m2/examples/expected_output_schema.json",
+      "bytes": 21989
+    },
+    {
+      "path": "modules/m2/examples/input_manifest.csv",
+      "bytes": 235
+    },
+    {
+      "path": "modules/m2/examples/make_example_audio.py",
+      "bytes": 1236
+    },
+    {
+      "path": "modules/m2/examples/sample_reference.txt",
+      "bytes": 90
+    },
+    {
+      "path": "modules/m2/pyproject.toml",
+      "bytes": 1796
+    },
+    {
+      "path": "modules/m2/requirements-ci.txt",
+      "bytes": 96
+    },
+    {
+      "path": "modules/m2/requirements-dev.txt",
+      "bytes": 148
+    },
+    {
+      "path": "modules/m2/requirements.txt",
+      "bytes": 394
+    },
+    {
+      "path": "modules/m2/scripts/export_schema.py",
+      "bytes": 1473
+    },
+    {
+      "path": "modules/m2/scripts/generate_inventory.py",
+      "bytes": 13712
+    },
+    {
+      "path": "modules/m2/scripts/import_l2arctic_samples.py",
+      "bytes": 4796
+    },
+    {
+      "path": "modules/m2/scripts/inspect_textgrid.py",
+      "bytes": 444
+    },
+    {
+      "path": "modules/m2/scripts/prepare_corpus.py",
+      "bytes": 352
+    },
+    {
+      "path": "modules/m2/scripts/sync_resources.py",
+      "bytes": 746
+    },
+    {
+      "path": "modules/m2/scripts/validate_inventory.py",
+      "bytes": 2704
+    },
+    {
+      "path": "modules/m2/src/asa_m2/__init__.py",
+      "bytes": 417
+    },
+    {
+      "path": "modules/m2/src/asa_m2/alignment/__init__.py",
+      "bytes": 1043
+    },
+    {
+      "path": "modules/m2/src/asa_m2/alignment/exporter.py",
+      "bytes": 21436
+    },
+    {
+      "path": "modules/m2/src/asa_m2/alignment/mfa_adapter.py",
+      "bytes": 16386
+    },
+    {
+      "path": "modules/m2/src/asa_m2/alignment/quality.py",
+      "bytes": 8911
+    },
+    {
+      "path": "modules/m2/src/asa_m2/alignment/qwen_adapter.py",
+      "bytes": 8589
+    },
+    {
+      "path": "modules/m2/src/asa_m2/alignment/textgrid_parser.py",
+      "bytes": 16511
+    },
+    {
+      "path": "modules/m2/src/asa_m2/alignment/validator.py",
+      "bytes": 5511
+    },
+    {
+      "path": "modules/m2/src/asa_m2/audio/__init__.py",
+      "bytes": 526
+    },
+    {
+      "path": "modules/m2/src/asa_m2/audio/corpus.py",
+      "bytes": 29912
+    },
+    {
+      "path": "modules/m2/src/asa_m2/audio/loader.py",
+      "bytes": 4086
+    },
+    {
+      "path": "modules/m2/src/asa_m2/audio/resampler.py",
+      "bytes": 4310
+    },
+    {
+      "path": "modules/m2/src/asa_m2/audio/validation.py",
+      "bytes": 3709
+    },
+    {
+      "path": "modules/m2/src/asa_m2/cli.py",
+      "bytes": 32867
+    },
+    {
+      "path": "modules/m2/src/asa_m2/config.py",
+      "bytes": 13123
+    },
+    {
+      "path": "modules/m2/src/asa_m2/exceptions.py",
+      "bytes": 3515
+    },
+    {
+      "path": "modules/m2/src/asa_m2/g2p/__init__.py",
+      "bytes": 403
+    },
+    {
+      "path": "modules/m2/src/asa_m2/g2p/cmudict_backend.py",
+      "bytes": 2183
+    },
+    {
+      "path": "modules/m2/src/asa_m2/g2p/custom_lexicon.py",
+      "bytes": 4040
+    },
+    {
+      "path": "modules/m2/src/asa_m2/g2p/engine.py",
+      "bytes": 14406
+    },
+    {
+      "path": "modules/m2/src/asa_m2/g2p/espeak_backend.py",
+      "bytes": 6783
+    },
+    {
+      "path": "modules/m2/src/asa_m2/g2p/variants.py",
+      "bytes": 2258
+    },
+    {
+      "path": "modules/m2/src/asa_m2/logging_config.py",
+      "bytes": 3115
+    },
+    {
+      "path": "modules/m2/src/asa_m2/normalization/__init__.py",
+      "bytes": 444
+    },
+    {
+      "path": "modules/m2/src/asa_m2/normalization/text_normalizer.py",
+      "bytes": 15313
+    },
+    {
+      "path": "modules/m2/src/asa_m2/phonemes/__init__.py",
+      "bytes": 444
+    },
+    {
+      "path": "modules/m2/src/asa_m2/phonemes/inventory.py",
+      "bytes": 15527
+    },
+    {
+      "path": "modules/m2/src/asa_m2/phonemes/mapping.py",
+      "bytes": 7744
+    },
+    {
+      "path": "modules/m2/src/asa_m2/pipeline.py",
+      "bytes": 9128
+    },
+    {
+      "path": "modules/m2/src/asa_m2/provenance.py",
+      "bytes": 1540
+    },
+    {
+      "path": "modules/m2/src/asa_m2/resources/alignment.yaml",
+      "bytes": 1982
+    },
+    {
+      "path": "modules/m2/src/asa_m2/resources/audio.yaml",
+      "bytes": 559
+    },
+    {
+      "path": "modules/m2/src/asa_m2/resources/default.yaml",
+      "bytes": 1087
+    },
+    {
+      "path": "modules/m2/src/asa_m2/resources/g2p.yaml",
+      "bytes": 1011
+    },
+    {
+      "path": "modules/m2/src/asa_m2/resources/id_to_phone.json",
+      "bytes": 723
+    },
+    {
+      "path": "modules/m2/src/asa_m2/resources/phone_to_id.json",
+      "bytes": 645
+    },
+    {
+      "path": "modules/m2/src/asa_m2/resources/phoneme_inventory.json",
+      "bytes": 13248
+    },
+    {
+      "path": "modules/m2/src/asa_m2/resources/phoneme_mapping.json",
+      "bytes": 9728
+    },
+    {
+      "path": "modules/m2/src/asa_m2/schemas.py",
+      "bytes": 11450
+    },
+    {
+      "path": "modules/m2/src/asa_m2/utils/__init__.py",
+      "bytes": 59
+    },
+    {
+      "path": "modules/m2/src/asa_m2/utils/paths.py",
+      "bytes": 2684
+    },
+    {
+      "path": "modules/m2/src/asa_m2/utils/serialization.py",
+      "bytes": 2114
+    },
+    {
+      "path": "modules/m2/tests/__init__.py",
+      "bytes": 0
+    },
+    {
+      "path": "modules/m2/tests/conftest.py",
+      "bytes": 5182
+    },
+    {
+      "path": "modules/m2/tests/fixtures/.gitkeep",
+      "bytes": 0
+    },
+    {
+      "path": "modules/m2/tests/fixtures/fake_mfa.py",
+      "bytes": 4410
+    },
+    {
+      "path": "modules/m2/tests/integration/__init__.py",
+      "bytes": 0
+    },
+    {
+      "path": "modules/m2/tests/integration/test_espeak_live.py",
+      "bytes": 4148
+    },
+    {
+      "path": "modules/m2/tests/integration/test_mfa_live.py",
+      "bytes": 3033
+    },
+    {
+      "path": "modules/m2/tests/integration/test_qwen_live.py",
+      "bytes": 1567
+    },
+    {
+      "path": "modules/m2/tests/unit/__init__.py",
+      "bytes": 0
+    },
+    {
+      "path": "modules/m2/tests/unit/test_alignment_export.py",
+      "bytes": 21603
+    },
+    {
+      "path": "modules/m2/tests/unit/test_audio.py",
+      "bytes": 10138
+    },
+    {
+      "path": "modules/m2/tests/unit/test_cli.py",
+      "bytes": 22701
+    },
+    {
+      "path": "modules/m2/tests/unit/test_config.py",
+      "bytes": 6460
+    },
+    {
+      "path": "modules/m2/tests/unit/test_corpus.py",
+      "bytes": 23808
+    },
+    {
+      "path": "modules/m2/tests/unit/test_docs.py",
+      "bytes": 4985
+    },
+    {
+      "path": "modules/m2/tests/unit/test_g2p.py",
+      "bytes": 17007
+    },
+    {
+      "path": "modules/m2/tests/unit/test_inventory.py",
+      "bytes": 11354
+    },
+    {
+      "path": "modules/m2/tests/unit/test_mfa_adapter.py",
+      "bytes": 14109
+    },
+    {
+      "path": "modules/m2/tests/unit/test_normalizer.py",
+      "bytes": 8890
+    },
+    {
+      "path": "modules/m2/tests/unit/test_pipeline.py",
+      "bytes": 9088
+    },
+    {
+      "path": "modules/m2/tests/unit/test_qwen_adapter.py",
+      "bytes": 6660
+    },
+    {
+      "path": "modules/m2/tests/unit/test_schemas.py",
+      "bytes": 5097
+    },
+    {
+      "path": "modules/m2/tests/unit/test_textgrid.py",
+      "bytes": 16049
+    },
+    {
+      "path": "modules/m2/tests/unit/test_utils.py",
+      "bytes": 5187
+    },
+    {
+      "path": "modules/m3/.gitignore",
+      "bytes": 292
+    },
+    {
+      "path": "modules/m3/configs/m3_stage1.yaml",
+      "bytes": 804
+    },
+    {
+      "path": "modules/m3/configs/m3_vietnamese.yaml",
+      "bytes": 994
+    },
+    {
+      "path": "modules/m3/docs/m3_stage1/README.md",
+      "bytes": 4526
+    },
+    {
+      "path": "modules/m3/docs/m3_stage1/architecture.md",
+      "bytes": 1248
+    },
+    {
+      "path": "modules/m3/docs/m3_stage1/audit_report.md",
+      "bytes": 4794
+    },
+    {
+      "path": "modules/m3/docs/m3_stage1/experiment_summary_vi.md",
+      "bytes": 1720
+    },
+    {
+      "path": "modules/m3/docs/m3_stage1/training_guide.md",
+      "bytes": 1880
+    },
+    {
+      "path": "modules/m3/docs/m3_vietnamese/annotation_audit.md",
+      "bytes": 1290
+    },
+    {
+      "path": "modules/m3/docs/m3_vietnamese/pre_implementation_audit.md",
+      "bytes": 4104
+    },
+    {
+      "path": "modules/m3/docs/m3_vietnamese/reproduction_commands.md",
+      "bytes": 8775
+    },
+    {
+      "path": "modules/m3/pyproject.toml",
+      "bytes": 713
+    },
+    {
+      "path": "modules/m3/requirements-ci.txt",
+      "bytes": 172
+    },
+    {
+      "path": "modules/m3/src/asa_m3/__init__.py",
+      "bytes": 77
+    },
+    {
+      "path": "modules/m3/src/asa_m3/annotations.py",
+      "bytes": 2405
+    },
+    {
+      "path": "modules/m3/src/asa_m3/audio.py",
+      "bytes": 2861
+    },
+    {
+      "path": "modules/m3/src/asa_m3/audio_dataset.py",
+      "bytes": 7750
+    },
+    {
+      "path": "modules/m3/src/asa_m3/cached_training.py",
+      "bytes": 20311
+    },
+    {
+      "path": "modules/m3/src/asa_m3/canonical_audio.py",
+      "bytes": 5463
+    },
+    {
+      "path": "modules/m3/src/asa_m3/cli.py",
+      "bytes": 17665
+    },
+    {
+      "path": "modules/m3/src/asa_m3/ctc.py",
+      "bytes": 1333
+    },
+    {
+      "path": "modules/m3/src/asa_m3/dataset.py",
+      "bytes": 26214
+    },
+    {
+      "path": "modules/m3/src/asa_m3/evaluation.py",
+      "bytes": 19359
+    },
+    {
+      "path": "modules/m3/src/asa_m3/export.py",
+      "bytes": 4676
+    },
+    {
+      "path": "modules/m3/src/asa_m3/feature_cache.py",
+      "bytes": 10605
+    },
+    {
+      "path": "modules/m3/src/asa_m3/inference.py",
+      "bytes": 3018
+    },
+    {
+      "path": "modules/m3/src/asa_m3/inventory.py",
+      "bytes": 3281
+    },
+    {
+      "path": "modules/m3/src/asa_m3/loso.py",
+      "bytes": 13522
+    },
+    {
+      "path": "modules/m3/src/asa_m3/loso_runner.py",
+      "bytes": 12008
+    },
+    {
+      "path": "modules/m3/src/asa_m3/m2_audio.py",
+      "bytes": 1825
+    },
+    {
+      "path": "modules/m3/src/asa_m3/metrics.py",
+      "bytes": 3528
+    },
+    {
+      "path": "modules/m3/src/asa_m3/migration.py",
+      "bytes": 8306
+    },
+    {
+      "path": "modules/m3/src/asa_m3/model.py",
+      "bytes": 2081
+    },
+    {
+      "path": "modules/m3/src/asa_m3/model_download.py",
+      "bytes": 2277
+    },
+    {
+      "path": "modules/m3/src/asa_m3/model_validation.py",
+      "bytes": 4176
+    },
+    {
+      "path": "modules/m3/src/asa_m3/module_paths.py",
+      "bytes": 831
+    },
+    {
+      "path": "modules/m3/src/asa_m3/textgrid.py",
+      "bytes": 1533
+    },
+    {
+      "path": "modules/m3/src/asa_m3/timing.py",
+      "bytes": 2509
+    },
+    {
+      "path": "modules/m3/src/asa_m3/training.py",
+      "bytes": 17723
+    },
+    {
+      "path": "modules/m3/tests/test_annotation_recovery.py",
+      "bytes": 7197
+    },
+    {
+      "path": "modules/m3/tests/test_stage1.py",
+      "bytes": 18142
+    },
+    {
+      "path": "modules/m3/tests/test_vietnamese_pipeline.py",
+      "bytes": 22194
+    },
+    {
+      "path": "modules/m4/README.md",
+      "bytes": 17172
+    },
+    {
+      "path": "modules/m4/configs/calibration.yaml",
+      "bytes": 1263
+    },
+    {
+      "path": "modules/m4/configs/default.yaml",
+      "bytes": 3375
+    },
+    {
+      "path": "modules/m4/configs/evaluation.yaml",
+      "bytes": 143
+    },
+    {
+      "path": "modules/m4/configs/real_m2.yaml",
+      "bytes": 497
+    },
+    {
+      "path": "modules/m4/docs/algorithm.md",
+      "bytes": 13128
+    },
+    {
+      "path": "modules/m4/docs/architecture.md",
+      "bytes": 4898
+    },
+    {
+      "path": "modules/m4/docs/calibration.md",
+      "bytes": 6076
+    },
+    {
+      "path": "modules/m4/docs/data_contract.md",
+      "bytes": 17244
+    },
+    {
+      "path": "modules/m4/docs/evaluation.md",
+      "bytes": 5913
+    },
+    {
+      "path": "modules/m4/docs/final_report.md",
+      "bytes": 12262
+    },
+    {
+      "path": "modules/m4/docs/limitations.md",
+      "bytes": 6475
+    },
+    {
+      "path": "modules/m4/docs/references.md",
+      "bytes": 4780
+    },
+    {
+      "path": "modules/m4/examples/example_outputs/S001_mdd.synthetic_calibrated_FORMAT_DEMO.json",
+      "bytes": 22389
+    },
+    {
+      "path": "modules/m4/examples/example_outputs/S001_mdd.uncalibrated.json",
+      "bytes": 22061
+    },
+    {
+      "path": "modules/m4/examples/example_outputs/S001_sensitivity.json",
+      "bytes": 14568
+    },
+    {
+      "path": "modules/m4/examples/m3_output_contract/README.txt",
+      "bytes": 392
+    },
+    {
+      "path": "modules/m4/examples/m3_output_contract/S001.json",
+      "bytes": 6325
+    },
+    {
+      "path": "modules/m4/examples/m3_output_contract/S001.m3.json",
+      "bytes": 551
+    },
+    {
+      "path": "modules/m4/examples/m3_output_contract/S001.m3.npz",
+      "bytes": 8722
+    },
+    {
+      "path": "modules/m4/examples/make_synthetic_example.py",
+      "bytes": 3401
+    },
+    {
+      "path": "modules/m4/examples/sample_config.yaml",
+      "bytes": 747
+    },
+    {
+      "path": "modules/m4/examples/synthetic_calibration_artifact.json",
+      "bytes": 904
+    },
+    {
+      "path": "modules/m4/pyproject.toml",
+      "bytes": 1208
+    },
+    {
+      "path": "modules/m4/requirements-ci.txt",
+      "bytes": 105
+    },
+    {
+      "path": "modules/m4/requirements.txt",
+      "bytes": 159
+    },
+    {
+      "path": "modules/m4/src/asa_m4/__init__.py",
+      "bytes": 247
+    },
+    {
+      "path": "modules/m4/src/asa_m4/acoustic/__init__.py",
+      "bytes": 0
+    },
+    {
+      "path": "modules/m4/src/asa_m4/acoustic/ctc_decoder.py",
+      "bytes": 2500
+    },
+    {
+      "path": "modules/m4/src/asa_m4/acoustic/frame_mapper.py",
+      "bytes": 3508
+    },
+    {
+      "path": "modules/m4/src/asa_m4/acoustic/posterior_processor.py",
+      "bytes": 4257
+    },
+    {
+      "path": "modules/m4/src/asa_m4/acoustic/segment_scorer.py",
+      "bytes": 5374
+    },
+    {
+      "path": "modules/m4/src/asa_m4/adapters/__init__.py",
+      "bytes": 0
+    },
+    {
+      "path": "modules/m4/src/asa_m4/adapters/m2_adapter.py",
+      "bytes": 16509
+    },
+    {
+      "path": "modules/m4/src/asa_m4/adapters/m3_adapter.py",
+      "bytes": 13313
+    },
+    {
+      "path": "modules/m4/src/asa_m4/calibration/__init__.py",
+      "bytes": 0
+    },
+    {
+      "path": "modules/m4/src/asa_m4/calibration/calibrator.py",
+      "bytes": 14377
+    },
+    {
+      "path": "modules/m4/src/asa_m4/calibration/threshold_optimizer.py",
+      "bytes": 1910
+    },
+    {
+      "path": "modules/m4/src/asa_m4/cli.py",
+      "bytes": 18535
+    },
+    {
+      "path": "modules/m4/src/asa_m4/config.py",
+      "bytes": 11313
+    },
+    {
+      "path": "modules/m4/src/asa_m4/detection/__init__.py",
+      "bytes": 0
+    },
+    {
+      "path": "modules/m4/src/asa_m4/detection/deletion_detector.py",
+      "bytes": 619
+    },
+    {
+      "path": "modules/m4/src/asa_m4/detection/insertion_detector.py",
+      "bytes": 1405
+    },
+    {
+      "path": "modules/m4/src/asa_m4/detection/phone_scorer.py",
+      "bytes": 4737
+    },
+    {
+      "path": "modules/m4/src/asa_m4/detection/substitution_detector.py",
+      "bytes": 682
+    },
+    {
+      "path": "modules/m4/src/asa_m4/diagnosis/__init__.py",
+      "bytes": 0
+    },
+    {
+      "path": "modules/m4/src/asa_m4/diagnosis/error_classifier.py",
+      "bytes": 7935
+    },
+    {
+      "path": "modules/m4/src/asa_m4/diagnosis/sequence_aligner.py",
+      "bytes": 3842
+    },
+    {
+      "path": "modules/m4/src/asa_m4/diagnosis/word_aggregator.py",
+      "bytes": 2310
+    },
+    {
+      "path": "modules/m4/src/asa_m4/evaluation/__init__.py",
+      "bytes": 0
+    },
+    {
+      "path": "modules/m4/src/asa_m4/evaluation/confusion_matrix.py",
+      "bytes": 1070
+    },
+    {
+      "path": "modules/m4/src/asa_m4/evaluation/evaluator.py",
+      "bytes": 12247
+    },
+    {
+      "path": "modules/m4/src/asa_m4/evaluation/gold.py",
+      "bytes": 5919
+    },
+    {
+      "path": "modules/m4/src/asa_m4/evaluation/metrics.py",
+      "bytes": 4918
+    },
+    {
+      "path": "modules/m4/src/asa_m4/evaluation/sensitivity.py",
+      "bytes": 3832
+    },
+    {
+      "path": "modules/m4/src/asa_m4/evaluation/splits.py",
+      "bytes": 1841
+    },
+    {
+      "path": "modules/m4/src/asa_m4/exceptions.py",
+      "bytes": 1603
+    },
+    {
+      "path": "modules/m4/src/asa_m4/hashing.py",
+      "bytes": 642
+    },
+    {
+      "path": "modules/m4/src/asa_m4/inventory.py",
+      "bytes": 7254
+    },
+    {
+      "path": "modules/m4/src/asa_m4/pipeline.py",
+      "bytes": 21743
+    },
+    {
+      "path": "modules/m4/src/asa_m4/reporting/__init__.py",
+      "bytes": 0
+    },
+    {
+      "path": "modules/m4/src/asa_m4/reporting/json_exporter.py",
+      "bytes": 1098
+    },
+    {
+      "path": "modules/m4/src/asa_m4/reporting/summary.py",
+      "bytes": 2197
+    },
+    {
+      "path": "modules/m4/src/asa_m4/resources/default_phone_inventory.json",
+      "bytes": 918
+    },
+    {
+      "path": "modules/m4/src/asa_m4/schemas/__init__.py",
+      "bytes": 0
+    },
+    {
+      "path": "modules/m4/src/asa_m4/schemas/calibration.py",
+      "bytes": 6012
+    },
+    {
+      "path": "modules/m4/src/asa_m4/schemas/m2_input.py",
+      "bytes": 2668
+    },
+    {
+      "path": "modules/m4/src/asa_m4/schemas/m3_input.py",
+      "bytes": 2926
+    },
+    {
+      "path": "modules/m4/src/asa_m4/schemas/m4_output.py",
+      "bytes": 5822
+    },
+    {
+      "path": "modules/m4/src/asa_m4/validation/__init__.py",
+      "bytes": 0
+    },
+    {
+      "path": "modules/m4/src/asa_m4/validation/alignment_validator.py",
+      "bytes": 8745
+    },
+    {
+      "path": "modules/m4/src/asa_m4/validation/input_validator.py",
+      "bytes": 2077
+    },
+    {
+      "path": "modules/m4/src/asa_m4/validation/inventory_validator.py",
+      "bytes": 5966
+    },
+    {
+      "path": "modules/m4/src/asa_m4/validation/m2_audit.py",
+      "bytes": 11885
+    },
+    {
+      "path": "modules/m4/tests/conftest.py",
+      "bytes": 3040
+    },
+    {
+      "path": "modules/m4/tests/fixtures/__init__.py",
+      "bytes": 0
+    },
+    {
+      "path": "modules/m4/tests/fixtures/m2_contract.py",
+      "bytes": 6557
+    },
+    {
+      "path": "modules/m4/tests/fixtures/m2_v1_contract_style_S001.json",
+      "bytes": 13000
+    },
+    {
+      "path": "modules/m4/tests/fixtures/synthetic.py",
+      "bytes": 13419
+    },
+    {
+      "path": "modules/m4/tests/integration/test_cli_and_pipeline.py",
+      "bytes": 20760
+    },
+    {
+      "path": "modules/m4/tests/unit/test_acoustic_scoring.py",
+      "bytes": 12364
+    },
+    {
+      "path": "modules/m4/tests/unit/test_alignment_handling.py",
+      "bytes": 9246
+    },
+    {
+      "path": "modules/m4/tests/unit/test_calibration_eval.py",
+      "bytes": 18609
+    },
+    {
+      "path": "modules/m4/tests/unit/test_diagnosis.py",
+      "bytes": 11671
+    },
+    {
+      "path": "modules/m4/tests/unit/test_input_validation.py",
+      "bytes": 14020
+    },
+    {
+      "path": "modules/m4/tests/unit/test_inventory_and_ctc.py",
+      "bytes": 5373
+    },
+    {
+      "path": "modules/m4/tests/unit/test_m2_audit.py",
+      "bytes": 9372
+    },
+    {
+      "path": "modules/m4/tests/unit/test_m2_tolerant_parsing.py",
+      "bytes": 4615
+    },
+    {
+      "path": "modules/m4/tests/unit/test_output_contract_config_export.py",
+      "bytes": 6200
+    },
+    {
+      "path": "modules/m4/tests/unit/test_real_m2_contract.py",
+      "bytes": 21787
+    },
+    {
+      "path": "modules/m4/tools/final_audit.py",
+      "bytes": 8174
+    },
+    {
+      "path": "modules/m4/tools/mutation_check.py",
+      "bytes": 5011
+    },
+    {
+      "path": "requirements.txt",
+      "bytes": 162
+    },
+    {
+      "path": "scripts/audit_publication.py",
+      "bytes": 4314
+    },
+    {
+      "path": "scripts/check_demo_browser.py",
+      "bytes": 1842
+    },
+    {
+      "path": "tests/integration/test_demo_validation.py",
+      "bytes": 1360
+    },
+    {
+      "path": "tests/integration/test_service_guards.py",
+      "bytes": 770
+    },
+    {
+      "path": "tests/integration/test_supported_interfaces.py",
+      "bytes": 3289
+    }
+  ],
+  "allowed_synthetic_fixtures": [
+    "modules/m2/examples/audio/ex_001.wav",
+    "modules/m2/examples/audio/ex_002.wav",
+    "modules/m2/examples/audio/ex_003.wav",
+    "modules/m4/examples/m3_output_contract/S001.m3.npz"
+  ],
+  "note": "M2 WAVs are generated pure tones; M4 NPZ is explicitly synthetic contract data."
+}

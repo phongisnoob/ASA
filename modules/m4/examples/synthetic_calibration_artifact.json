@@ -1,0 +1,32 @@
+{
+  "schema_version": "1.0",
+  "kind": "asa_m4_calibration",
+  "calibration_version": "cal-SYNTHETIC-DEMO-ONLY",
+  "created_at": "2000-01-01T00:00:00+00:00",
+  "method": "global_threshold",
+  "feature": "log_margin",
+  "objective": "f1",
+  "uncertain_band_width": 0.0,
+  "inventory": {
+    "id": "asa-arpabet-cmu39",
+    "version": "1.0.0"
+  },
+  "development_data": {
+    "speaker_ids": [
+      "SYNTHETIC_DEV"
+    ],
+    "n_speakers": 1,
+    "annotation_sha256": null
+  },
+  "global_model": {
+    "type": "threshold",
+    "threshold": 0.0
+  },
+  "phone_models": {},
+  "metrics": {},
+  "settings": {},
+  "notes": [
+    "SYNTHETIC FIXTURE - NOT REAL M2/M3 OUTPUT - NOT EXPERIMENTAL EVIDENCE",
+    "HAND-WRITTEN threshold 0.0 (error iff a competitor is better supported). It was NOT fitted on any annotated data and has no scientific validity. Use only to see the output format of calibrated mode."
+  ]
+}

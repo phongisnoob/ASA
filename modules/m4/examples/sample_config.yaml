@@ -1,0 +1,18 @@
+# Example configuration for a REAL run.  Copy configs/default.yaml and edit; unknown keys are rejected.
+inventory:
+  # IMPORTANT: point to the real M2 file so that phone ids are guaranteed to match M2/M3.
+  path: /path/to/ASA/m2/configs/phone_to_id.json
+  expected_id: asa-arpabet-cmu39
+  expected_version: "1.0.0"
+  ctc_blank_id: 0
+  require_verified: true     # abort unless the full map is loaded from the file above
+
+alignment_qc:
+  accepted_statuses: ["success"]
+  on_unusable: mark
+  # After reading M2 docs/data_contract.md, list the REAL flag codes here, e.g.:
+  # error_flag_codes: ["..."]
+  # word_blocking_flag_codes: ["..."]
+
+calibration:
+  artifact_path: outputs/calibration.json   # produced by `asa-m4 calibrate` from DEV data only

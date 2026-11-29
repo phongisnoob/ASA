@@ -1,0 +1,16 @@
+{
+  "_comment": "BUNDLED DEFAULT - ORDER NOT VERIFIED AGAINST ASA M2. The 39 CMU/ARPABET base phones are listed alphabetically with ids 1..39 and CTC blank = 0. The real ids MUST come from M2 configs/phone_to_id.json (use --phone-to-id or inventory.path in the config). M4 cross-checks M2 'aligned_phone_id' values against this map and records whether the inventory could be verified.",
+  "inventory_id": "asa-arpabet-cmu39",
+  "version": "1.0.0",
+  "ctc_blank_id": 0,
+  "verified_against_m2": false,
+  "phone_to_id": {
+    "AA": 1, "AE": 2, "AH": 3, "AO": 4, "AW": 5, "AY": 6,
+    "B": 7, "CH": 8, "D": 9, "DH": 10, "EH": 11, "ER": 12,
+    "EY": 13, "F": 14, "G": 15, "HH": 16, "IH": 17, "IY": 18,
+    "JH": 19, "K": 20, "L": 21, "M": 22, "N": 23, "NG": 24,
+    "OW": 25, "OY": 26, "P": 27, "R": 28, "S": 29, "SH": 30,
+    "T": 31, "TH": 32, "UH": 33, "UW": 34, "V": 35, "W": 36,
+    "Y": 37, "Z": 38, "ZH": 39
+  }
+}

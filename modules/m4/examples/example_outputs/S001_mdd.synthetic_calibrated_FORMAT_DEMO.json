@@ -1,0 +1,672 @@
+{
+  "schema_version": "1.0",
+  "kind": "asa_m4_mdd_result",
+  "sample_id": "S001",
+  "speaker_id": "SYNTHETIC_SPK",
+  "reference_text": "think sing",
+  "m2_source": {
+    "schema_version": "1.0",
+    "file": "S001.json",
+    "alignment_status": "success",
+    "alignment_usable_for_diagnosis": true
+  },
+  "m3_source": {
+    "schema_version": "1.0",
+    "file": "S001.m3.json",
+    "model_name": "SYNTHETIC-NOT-A-MODEL",
+    "model_revision": "none",
+    "score_type": "probabilities",
+    "num_frames": 45
+  },
+  "phone_inventory": {
+    "id": "asa-arpabet-cmu39",
+    "version": "1.0.0",
+    "ctc_blank_id": 0,
+    "num_classes": 40,
+    "id_version_declared_in_source": true,
+    "verification": "observed_ids_match_partial_only",
+    "full_mapping_loaded_from_file": false,
+    "n_phones_in_inventory": 39,
+    "n_distinct_phones_observed": 5,
+    "n_unobserved_phones": 34,
+    "n_observations_checked": 7,
+    "observed_sources": [
+      "phone_alignments.aligned_phone_id"
+    ],
+    "inventory_source": "bundled_default_unverified",
+    "inventory_source_sha256": null,
+    "fingerprint_sha256": "3c1efe0a51380d64de70dcb078334771d3faa01955da97930a9b8edc90833b5b"
+  },
+  "analysis_status": "scored_calibrated",
+  "phone_results": [
+    {
+      "phone_index": 0,
+      "canonical_phone_index": 0,
+      "word_index": 0,
+      "word": "think",
+      "target_phone": "TH",
+      "target_phone_id": 32,
+      "target_stress": null,
+      "start_time": 0.1,
+      "end_time": 0.2,
+      "duration": 0.1,
+      "frames_used": 5,
+      "target_posterior_mean": 0.00010595464846119285,
+      "target_mean_log_posterior": -9.152499400109596,
+      "best_competing_phone": "S",
+      "best_competing_phone_id": 29,
+      "best_competing_posterior_mean": 0.9535918831825257,
+      "log_margin": -9.10488554057658,
+      "blank_posterior_mean": 0.04238186031579971,
+      "posterior_entropy": 0.21613523542827268,
+      "predicted_phone_hypothesis": "S",
+      "error_candidate": {
+        "candidate_type": "substitution",
+        "hypothesis_phone": "S",
+        "basis": "sequence_alignment",
+        "sequence_op": "substitution",
+        "acoustic_competitor_better": true,
+        "acoustic_best_competitor": "S"
+      },
+      "decision": "substitution",
+      "error_type": "substitution",
+      "calibrated_confidence": null,
+      "calibrated_error_probability": null,
+      "evidence": {
+        "interval_used": [
+          0.1,
+          0.2
+        ],
+        "margin_applied_seconds": 0.0,
+        "effective_weight": 0.09999999999999996,
+        "frame_weighting": "overlap_seconds",
+        "target_nonblank_normalized_posterior": 0.00011064394466894098,
+        "best_competitor_nonblank_normalized_posterior": 0.995795551133772,
+        "nonblank_posterior_mass": 0.9576181396842003,
+        "entropy_of_mean_posterior": 0.21613523542827257,
+        "target_posterior_peak": 0.00010595464846119285,
+        "competitor_posterior_peak": 0.9535918831825256,
+        "peak_competitor_phone": "S",
+        "peak_log_margin": -9.10488554057658,
+        "target_frame_fraction": 0.0,
+        "competitor_frame_fraction": 1.0,
+        "top_class": "S",
+        "blank_is_top_class": false,
+        "competitor_tie_count": 1,
+        "sequence_op": "substitution",
+        "hypothesis_source": "m3_decoded_sequence_alignment",
+        "diagnosis_basis": "sequence_alignment",
+        "score_feature": "log_margin",
+        "score_value": -9.10488554057658,
+        "threshold_used": 0.0,
+        "threshold_scope": "global"
+      },
+      "reason_codes": [
+        "competitor_better_supported",
+        "sequence_alignment_substitution",
+        "score_below_calibrated_threshold"
+      ]
+    },
+    {
+      "phone_index": 1,
+      "canonical_phone_index": 1,
+      "word_index": 0,
+      "word": "think",
+      "target_phone": "IH",
+      "target_phone_id": 17,
+      "target_stress": 1,
+      "start_time": 0.2,
+      "end_time": 0.3,
+      "duration": 0.09999999999999998,
+      "frames_used": 5,
+      "target_posterior_mean": 0.9535918831825257,
+      "target_mean_log_posterior": -0.04751949447056808,
+      "best_competing_phone": "AA",
+      "best_competing_phone_id": 1,
+      "best_competing_posterior_mean": 0.00010595464846119285,
+      "log_margin": 9.10488554057658,
+      "blank_posterior_mean": 0.04238186031579971,
+      "posterior_entropy": 0.21613523542827268,
+      "predicted_phone_hypothesis": "IH",
+      "error_candidate": null,
+      "decision": "correct",
+      "error_type": null,
+      "calibrated_confidence": null,
+      "calibrated_error_probability": null,
+      "evidence": {
+        "interval_used": [
+          0.2,
+          0.3
+        ],
+        "margin_applied_seconds": 0.0,
+        "effective_weight": 0.09999999999999998,
+        "frame_weighting": "overlap_seconds",
+        "target_nonblank_normalized_posterior": 0.995795551133772,
+        "best_competitor_nonblank_normalized_posterior": 0.00011064394466894098,
+        "nonblank_posterior_mass": 0.9576181396842003,
+        "entropy_of_mean_posterior": 0.21613523542827257,
+        "target_posterior_peak": 0.9535918831825256,
+        "competitor_posterior_peak": 0.00010595464846119285,
+        "peak_competitor_phone": "AA",
+        "peak_log_margin": 9.10488554057658,
+        "target_frame_fraction": 1.0,
+        "competitor_frame_fraction": 0.0,
+        "top_class": "IH",
+        "blank_is_top_class": false,
+        "competitor_tie_count": 38,
+        "sequence_op": "match",
+        "hypothesis_source": "m3_decoded_sequence_alignment",
+        "diagnosis_basis": null,
+        "score_feature": "log_margin",
+        "score_value": 9.10488554057658,
+        "threshold_used": 0.0,
+        "threshold_scope": "global"
+      },
+      "reason_codes": [
+        "target_better_supported",
+        "sequence_alignment_match",
+        "score_above_calibrated_threshold"
+      ]
+    },
+    {
+      "phone_index": 2,
+      "canonical_phone_index": 2,
+      "word_index": 0,
+      "word": "think",
+      "target_phone": "NG",
+      "target_phone_id": 24,
+      "target_stress": null,
+      "start_time": 0.3,
+      "end_time": 0.4,
+      "duration": 0.10000000000000003,
+      "frames_used": 5,
+      "target_posterior_mean": 0.9535918831825257,
+      "target_mean_log_posterior": -0.04751949447056807,
+      "best_competing_phone": "AA",
+      "best_competing_phone_id": 1,
+      "best_competing_posterior_mean": 0.00010595464846119285,
+      "log_margin": 9.10488554057658,
+      "blank_posterior_mean": 0.04238186031579972,
+      "posterior_entropy": 0.21613523542827268,
+      "predicted_phone_hypothesis": "NG",
+      "error_candidate": null,
+      "decision": "correct",
+      "error_type": null,
+      "calibrated_confidence": null,
+      "calibrated_error_probability": null,
+      "evidence": {
+        "interval_used": [
+          0.3,
+          0.4
+        ],
+        "margin_applied_seconds": 0.0,
+        "effective_weight": 0.10000000000000009,
+        "frame_weighting": "overlap_seconds",
+        "target_nonblank_normalized_posterior": 0.995795551133772,
+        "best_competitor_nonblank_normalized_posterior": 0.00011064394466894098,
+        "nonblank_posterior_mass": 0.9576181396842003,
+        "entropy_of_mean_posterior": 0.2161352354282726,
+        "target_posterior_peak": 0.9535918831825256,
+        "competitor_posterior_peak": 0.00010595464846119285,
+        "peak_competitor_phone": "AA",
+        "peak_log_margin": 9.10488554057658,
+        "target_frame_fraction": 1.0,
+        "competitor_frame_fraction": 0.0,
+        "top_class": "NG",
+        "blank_is_top_class": false,
+        "competitor_tie_count": 38,
+        "sequence_op": "match",
+        "hypothesis_source": "m3_decoded_sequence_alignment",
+        "diagnosis_basis": null,
+        "score_feature": "log_margin",
+        "score_value": 9.10488554057658,
+        "threshold_used": 0.0,
+        "threshold_scope": "global"
+      },
+      "reason_codes": [
+        "target_better_supported",
+        "sequence_alignment_match",
+        "score_above_calibrated_threshold"
+      ]
+    },
+    {
+      "phone_index": 3,
+      "canonical_phone_index": 3,
+      "word_index": 0,
+      "word": "think",
+      "target_phone": "K",
+      "target_phone_id": 20,
+      "target_stress": null,
+      "start_time": 0.4,
+      "end_time": 0.5,
+      "duration": 0.09999999999999998,
+      "frames_used": 5,
+      "target_posterior_mean": 0.9535918831825257,
+      "target_mean_log_posterior": -0.04751949447056807,
+      "best_competing_phone": "AA",
+      "best_competing_phone_id": 1,
+      "best_competing_posterior_mean": 0.00010595464846119285,
+      "log_margin": 9.10488554057658,
+      "blank_posterior_mean": 0.04238186031579972,
+      "posterior_entropy": 0.21613523542827268,
+      "predicted_phone_hypothesis": "K",
+      "error_candidate": null,
+      "decision": "correct",
+      "error_type": null,
+      "calibrated_confidence": null,
+      "calibrated_error_probability": null,
+      "evidence": {
+        "interval_used": [
+          0.4,
+          0.5
+        ],
+        "margin_applied_seconds": 0.0,
+        "effective_weight": 0.10000000000000009,
+        "frame_weighting": "overlap_seconds",
+        "target_nonblank_normalized_posterior": 0.995795551133772,
+        "best_competitor_nonblank_normalized_posterior": 0.00011064394466894098,
+        "nonblank_posterior_mass": 0.9576181396842003,
+        "entropy_of_mean_posterior": 0.2161352354282726,
+        "target_posterior_peak": 0.9535918831825256,
+        "competitor_posterior_peak": 0.00010595464846119285,
+        "peak_competitor_phone": "AA",
+        "peak_log_margin": 9.10488554057658,
+        "target_frame_fraction": 1.0,
+        "competitor_frame_fraction": 0.0,
+        "top_class": "K",
+        "blank_is_top_class": false,
+        "competitor_tie_count": 38,
+        "sequence_op": "match",
+        "hypothesis_source": "m3_decoded_sequence_alignment",
+        "diagnosis_basis": null,
+        "score_feature": "log_margin",
+        "score_value": 9.10488554057658,
+        "threshold_used": 0.0,
+        "threshold_scope": "global"
+      },
+      "reason_codes": [
+        "target_better_supported",
+        "sequence_alignment_match",
+        "score_above_calibrated_threshold"
+      ]
+    },
+    {
+      "phone_index": 4,
+      "canonical_phone_index": 4,
+      "word_index": 1,
+      "word": "sing",
+      "target_phone": "S",
+      "target_phone_id": 29,
+      "target_stress": null,
+      "start_time": 0.5,
+      "end_time": 0.6,
+      "duration": 0.09999999999999998,
+      "frames_used": 5,
+      "target_posterior_mean": 0.9535918831825257,
+      "target_mean_log_posterior": -0.04751949447056807,
+      "best_competing_phone": "AA",
+      "best_competing_phone_id": 1,
+      "best_competing_posterior_mean": 0.00010595464846119285,
+      "log_margin": 9.10488554057658,
+      "blank_posterior_mean": 0.04238186031579972,
+      "posterior_entropy": 0.21613523542827268,
+      "predicted_phone_hypothesis": "S",
+      "error_candidate": null,
+      "decision": "correct",
+      "error_type": null,
+      "calibrated_confidence": null,
+      "calibrated_error_probability": null,
+      "evidence": {
+        "interval_used": [
+          0.5,
+          0.6
+        ],
+        "margin_applied_seconds": 0.0,
+        "effective_weight": 0.10000000000000009,
+        "frame_weighting": "overlap_seconds",
+        "target_nonblank_normalized_posterior": 0.995795551133772,
+        "best_competitor_nonblank_normalized_posterior": 0.00011064394466894098,
+        "nonblank_posterior_mass": 0.9576181396842003,
+        "entropy_of_mean_posterior": 0.2161352354282726,
+        "target_posterior_peak": 0.9535918831825256,
+        "competitor_posterior_peak": 0.00010595464846119285,
+        "peak_competitor_phone": "AA",
+        "peak_log_margin": 9.10488554057658,
+        "target_frame_fraction": 1.0,
+        "competitor_frame_fraction": 0.0,
+        "top_class": "S",
+        "blank_is_top_class": false,
+        "competitor_tie_count": 38,
+        "sequence_op": "match",
+        "hypothesis_source": "m3_decoded_sequence_alignment",
+        "diagnosis_basis": null,
+        "score_feature": "log_margin",
+        "score_value": 9.10488554057658,
+        "threshold_used": 0.0,
+        "threshold_scope": "global"
+      },
+      "reason_codes": [
+        "target_better_supported",
+        "sequence_alignment_match",
+        "score_above_calibrated_threshold"
+      ]
+    },
+    {
+      "phone_index": 5,
+      "canonical_phone_index": 5,
+      "word_index": 1,
+      "word": "sing",
+      "target_phone": "IH",
+      "target_phone_id": 17,
+      "target_stress": 1,
+      "start_time": 0.6,
+      "end_time": 0.7,
+      "duration": 0.09999999999999998,
+      "frames_used": 5,
+      "target_posterior_mean": 0.9535918831825256,
+      "target_mean_log_posterior": -0.04751949447056807,
+      "best_competing_phone": "AA",
+      "best_competing_phone_id": 1,
+      "best_competing_posterior_mean": 0.00010595464846119285,
+      "log_margin": 9.10488554057658,
+      "blank_posterior_mean": 0.04238186031579971,
+      "posterior_entropy": 0.21613523542827268,
+      "predicted_phone_hypothesis": "IH",
+      "error_candidate": null,
+      "decision": "correct",
+      "error_type": null,
+      "calibrated_confidence": null,
+      "calibrated_error_probability": null,
+      "evidence": {
+        "interval_used": [
+          0.6,
+          0.7
+        ],
+        "margin_applied_seconds": 0.0,
+        "effective_weight": 0.09999999999999998,
+        "frame_weighting": "overlap_seconds",
+        "target_nonblank_normalized_posterior": 0.9957955511337719,
+        "best_competitor_nonblank_normalized_posterior": 0.00011064394466894098,
+        "nonblank_posterior_mass": 0.9576181396842003,
+        "entropy_of_mean_posterior": 0.21613523542827268,
+        "target_posterior_peak": 0.9535918831825256,
+        "competitor_posterior_peak": 0.00010595464846119285,
+        "peak_competitor_phone": "AA",
+        "peak_log_margin": 9.10488554057658,
+        "target_frame_fraction": 1.0,
+        "competitor_frame_fraction": 0.0,
+        "top_class": "IH",
+        "blank_is_top_class": false,
+        "competitor_tie_count": 38,
+        "sequence_op": "match",
+        "hypothesis_source": "m3_decoded_sequence_alignment",
+        "diagnosis_basis": null,
+        "score_feature": "log_margin",
+        "score_value": 9.10488554057658,
+        "threshold_used": 0.0,
+        "threshold_scope": "global"
+      },
+      "reason_codes": [
+        "target_better_supported",
+        "sequence_alignment_match",
+        "score_above_calibrated_threshold"
+      ]
+    },
+    {
+      "phone_index": 6,
+      "canonical_phone_index": 6,
+      "word_index": 1,
+      "word": "sing",
+      "target_phone": "NG",
+      "target_phone_id": 24,
+      "target_stress": null,
+      "start_time": 0.7,
+      "end_time": 0.8,
+      "duration": 0.10000000000000009,
+      "frames_used": 5,
+      "target_posterior_mean": 0.9535918831825257,
+      "target_mean_log_posterior": -0.04751949447056807,
+      "best_competing_phone": "AA",
+      "best_competing_phone_id": 1,
+      "best_competing_posterior_mean": 0.00010595464846119285,
+      "log_margin": 9.10488554057658,
+      "blank_posterior_mean": 0.04238186031579972,
+      "posterior_entropy": 0.21613523542827268,
+      "predicted_phone_hypothesis": "NG",
+      "error_candidate": null,
+      "decision": "correct",
+      "error_type": null,
+      "calibrated_confidence": null,
+      "calibrated_error_probability": null,
+      "evidence": {
+        "interval_used": [
+          0.7,
+          0.8
+        ],
+        "margin_applied_seconds": 0.0,
+        "effective_weight": 0.10000000000000009,
+        "frame_weighting": "overlap_seconds",
+        "target_nonblank_normalized_posterior": 0.995795551133772,
+        "best_competitor_nonblank_normalized_posterior": 0.00011064394466894098,
+        "nonblank_posterior_mass": 0.9576181396842003,
+        "entropy_of_mean_posterior": 0.2161352354282726,
+        "target_posterior_peak": 0.9535918831825256,
+        "competitor_posterior_peak": 0.00010595464846119285,
+        "peak_competitor_phone": "AA",
+        "peak_log_margin": 9.10488554057658,
+        "target_frame_fraction": 1.0,
+        "competitor_frame_fraction": 0.0,
+        "top_class": "NG",
+        "blank_is_top_class": false,
+        "competitor_tie_count": 38,
+        "sequence_op": "match",
+        "hypothesis_source": "m3_decoded_sequence_alignment",
+        "diagnosis_basis": null,
+        "score_feature": "log_margin",
+        "score_value": 9.10488554057658,
+        "threshold_used": 0.0,
+        "threshold_scope": "global"
+      },
+      "reason_codes": [
+        "target_better_supported",
+        "sequence_alignment_match",
+        "score_above_calibrated_threshold"
+      ]
+    }
+  ],
+  "insertion_candidates": [],
+  "word_results": [
+    {
+      "word_index": 0,
+      "word": "think",
+      "n_expected_phones": 4,
+      "n_analyzed_phones": 4,
+      "n_correct": 3,
+      "n_error_decisions": 1,
+      "n_error_candidates": 1,
+      "n_uncertain": 0,
+      "n_not_evaluated": 0,
+      "n_insertion_candidates": 0,
+      "status": "contains_error"
+    },
+    {
+      "word_index": 1,
+      "word": "sing",
+      "n_expected_phones": 3,
+      "n_analyzed_phones": 3,
+      "n_correct": 3,
+      "n_error_decisions": 0,
+      "n_error_candidates": 0,
+      "n_uncertain": 0,
+      "n_not_evaluated": 0,
+      "n_insertion_candidates": 0,
+      "status": "all_correct"
+    }
+  ],
+  "summary": {
+    "n_phone_intervals": 7,
+    "n_phones_evaluated": 7,
+    "n_phones_not_evaluated": 0,
+    "evaluated_fraction": 1.0,
+    "decision_counts": {
+      "correct": 6,
+      "substitution": 1,
+      "deletion": 0,
+      "insertion": 0,
+      "uncertain": 0,
+      "not_evaluated": 0
+    },
+    "n_phones_with_error_candidate": 1,
+    "n_insertion_candidates": 0,
+    "sequence_evidence_available": true,
+    "note": "No aggregate pronunciation score is reported: no validated scoring method exists.",
+    "n_words": 2
+  },
+  "calibration": {
+    "applied": true,
+    "method": "global_threshold",
+    "calibration_version": "cal-SYNTHETIC-DEMO-ONLY",
+    "feature": "log_margin",
+    "uncertain_band_width": 0.0,
+    "development_speakers": 1
+  },
+  "quality_flags": [
+    {
+      "code": "audio_hash_not_comparable",
+      "severity": "warning",
+      "message": "M2/M3 identity field not comparable",
+      "source": "m4"
+    },
+    {
+      "code": "phone_inventory_not_verified_partial_observed_only",
+      "severity": "warning",
+      "message": "Bundled default inventory (bundled_default_unverified): 5 of 39 phones were observed in M2 and match. This does NOT verify the other 34 ids; load the full map with --phone-to-id.",
+      "source": "m4"
+    },
+    {
+      "code": "decoded_sequence_from_m4_greedy_decode",
+      "severity": "info",
+      "message": "M3 supplied no decoded sequence; M4 greedy-CTC-decoded the M3 posteriors (independent of M2).",
+      "source": "m4"
+    }
+  ],
+  "provenance": {
+    "asa_m4_version": "0.1.0",
+    "python": "3.12.3",
+    "numpy": "2.5.4",
+    "config_sha256": "53755601504c8606f84aa929f1854f857e36570932797a7a9269db7d70218f66",
+    "config": {
+      "inventory": {
+        "path": null,
+        "expected_id": "asa-arpabet-cmu39",
+        "expected_version": "1.0.0",
+        "ctc_blank_id": 0,
+        "require_verified": false
+      },
+      "schema": {
+        "m2_schema_versions": [
+          "1.0"
+        ],
+        "m3_schema_versions": [
+          "1.0"
+        ]
+      },
+      "input_checks": {
+        "require_audio_hash_match": false,
+        "allow_missing_speaker_id": true
+      },
+      "scores": {
+        "probability_range_tolerance": 1e-06,
+        "prob_row_sum_tolerance": 0.001,
+        "log_prob_upper_tolerance": 1e-06,
+        "log_prob_lse_tolerance": 0.001,
+        "renormalize_invalid_probabilities": false,
+        "log_floor": 1e-12
+      },
+      "timing": {
+        "audio_duration_tolerance_seconds": 0.05,
+        "monotonic_tolerance_seconds": 1e-06
+      },
+      "alignment_qc": {
+        "accepted_statuses": [
+          "success"
+        ],
+        "on_unusable": "mark",
+        "error_severities": [
+          "error",
+          "fatal"
+        ],
+        "error_flag_codes": [],
+        "info_flag_codes": [
+          "variant_unselected"
+        ],
+        "word_blocking_flag_codes": [],
+        "interval_tolerance_seconds": 0.001
+      },
+      "frame_mapping": {
+        "min_usable_frames": 1,
+        "min_overlap_seconds": 0.0,
+        "numeric_epsilon_seconds": 1e-09,
+        "boundary_margin_seconds": 0.0,
+        "boundary_start_offset_seconds": 0.0,
+        "boundary_end_offset_seconds": 0.0
+      },
+      "scoring": {
+        "epsilon": 1e-08,
+        "primary_score": "mean_log_margin"
+      },
+      "sequence": {
+        "use_m3_decoded": true,
+        "allow_m4_greedy_decode": true,
+        "match_cost": 0.0,
+        "substitution_cost": 1.0,
+        "deletion_cost": 1.0,
+        "insertion_cost": 1.0,
+        "time_tiebreak": true,
+        "allowed_decoding_modes": [
+          "ctc_greedy",
+          "ctc_beam",
+          "unconstrained_other"
+        ]
+      },
+      "calibration": {
+        "artifact_path": null
+      },
+      "sensitivity": {
+        "shift_seconds": [
+          0.01,
+          0.02
+        ]
+      },
+      "output": {
+        "include_timestamp": false,
+        "indent": 2
+      },
+      "logging": {
+        "level": "INFO"
+      }
+    },
+    "audio": {
+      "m2_audio_sha256": null,
+      "m3_audio_sha256": null,
+      "audio_hash_check": "not_comparable"
+    },
+    "inputs": {
+      "m2_json_sha256": "6745dfce293959fb158aa253d35d7d8efa35a5fa32ce15dd550ce11937161ab7",
+      "m3_json_sha256": "521bc673676323cbef747dc827f34550c2c7881f79998ad188dbb9ff9c5bccdf",
+      "m3_scores_sha256": "3f9124d1d21ad185fedf27b9fdf0e27f7f8f1e46510c243305324dc23360c9a5"
+    },
+    "m3_processing": {
+      "scores_type_declared": "probabilities",
+      "softmax_applied": false
+    },
+    "frame_timing_type": "intervals",
+    "decoded_sequence": {
+      "source": "m4_greedy_from_m3_posteriors",
+      "decoding_mode": "ctc_greedy",
+      "n_tokens": 7,
+      "has_timing": true
+    },
+    "realized_phone_policy": "M2 realized_phone / aligned_label are never read as pronunciation evidence."
+  }
+}

@@ -1,0 +1,32 @@
+model:
+  checkpoint: facebook/wav2vec2-xls-r-300m
+  revision: null
+  encoder_frozen: true
+  num_classes: 40
+  blank_id: 0
+audio:
+  sample_rate: 16000
+  mono: true
+  max_duration_seconds: null
+training:
+  seed: 42
+  batch_size: 1
+  gradient_accumulation_steps: 1
+  learning_rate: 0.001
+  weight_decay: 0.0001
+  max_epochs: 30
+  early_stopping_patience: 5
+  gradient_clip_norm: 1.0
+  mixed_precision: false
+  num_workers: 0
+data:
+  manifest: data/actual_phone_manifest.csv
+  split_manifest: data/splits/m3_stage1_split.csv
+  require_verified_actual_phones: true
+  reject_unknown_phones: true
+  reject_canonical_only_labels: true
+paths:
+  checkpoint_dir: outputs/m3_stage1/checkpoints
+  cache_dir: outputs/m3_stage1/features
+  reports_dir: reports/m3_stage1
+  predictions_dir: outputs/m3_stage1/predictions

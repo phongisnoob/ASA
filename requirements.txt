@@ -1,0 +1,3 @@
+# Hugging Face Spaces / standalone UI dependencies only.
+# M2, M3, M4, and service dependencies remain isolated in their own files.
+-r apps/demo/requirements.txt

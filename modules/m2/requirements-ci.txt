@@ -1,0 +1,2 @@
+# Reproducible M2 test environment documented by the M2 source package.
+-r requirements-dev.txt

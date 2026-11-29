@@ -1,0 +1,4 @@
+min_group_size: 30    # per-phone / per-L1 groups smaller than this report counts only
+ece_bins: 10
+split_column: split
+eval_split_value: test

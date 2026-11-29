@@ -1,0 +1,53 @@
+# ASA Gradio demo
+
+The interface is an experimental research prototype. It displays M2's
+canonical phone timing, M3's decoded phone sequence and uncalibrated frame
+posteriors, and M4's phone-level evidence and uncertainty. It does not show an
+aggregate pronunciation score.
+
+## Local UI
+
+Install `apps/demo/requirements.txt` in its own Python 3.12 environment and run:
+
+```powershell
+python apps/demo/app.py
+```
+
+For local validation, install `apps/demo/requirements-dev.txt` and run
+`python -m pytest tests/integration/test_demo_validation.py -q`. The browser
+smoke script is `scripts/check_demo_browser.py`; it checks the rendered page and
+the unconfigured-example message after the app is actually running.
+Install `apps/demo/requirements-browser.txt` in that environment and run
+`python -m playwright install chromium` before using the browser smoke script.
+
+The page starts even when inference dependencies are missing. Live mode then
+returns the service's exact preflight blocker. The upload limit is 15 MiB and
+30 seconds by default; configure `ASA_MAX_UPLOAD_MB` and
+`ASA_MAX_AUDIO_SECONDS` to change them. Input audio is written only to a
+request workspace shared by the isolated services and that workspace is deleted
+after each request. The JSON download is temporary and contains analysis
+artifacts, not the uploaded recording.
+
+## Example bundle
+
+No permission-cleared real-speech example is currently included. To enable this
+mode, store a bundle outside Git and set `ASA_DEMO_EXAMPLE_BUNDLE` to its
+`bundle.json`. All paths are relative to the bundle directory and must remain
+inside it. The bundle must explicitly record permission provenance:
+
+```json
+{
+  "permission_status": "cleared",
+  "permission_reference": "internal consent/license record identifier",
+  "audio_file": "sample.wav",
+  "m2_json": "sample.json",
+  "m3_json": "sample.m3.json",
+  "m3_scores": "sample.m3.npz",
+  "m4_json": "sample.m4.json"
+}
+```
+
+The app checks sample identity, M3 `[T,40]` shape, and M4 contract kind. It does
+not synthesize missing values. The small fixture under
+`modules/m4/examples/m3_output_contract/` is synthetic and is for software
+tests only; it must not be configured as a spoken example.

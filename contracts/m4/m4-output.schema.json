@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ASA M4 MDD result 1.0 (top-level contract)",
+  "type": "object",
+  "required": ["schema_version", "kind", "sample_id", "m2_source", "m3_source", "phone_inventory", "analysis_status", "phone_results"],
+  "properties": {
+    "schema_version": {"const": "1.0"},
+    "kind": {"const": "asa_m4_mdd_result"},
+    "sample_id": {"type": "string", "minLength": 1},
+    "speaker_id": {"type": ["string", "null"]},
+    "reference_text": {"type": ["string", "null"]},
+    "m2_source": {"type": "object"},
+    "m3_source": {"type": "object"},
+    "phone_inventory": {"type": "object"},
+    "analysis_status": {"enum": ["scored_uncalibrated", "calibrated"]},
+    "phone_results": {"type": "array", "items": {"type": "object"}},
+    "word_results": {"type": "array", "items": {"type": "object"}},
+    "summary": {"type": "object"},
+    "warnings": {"type": "array"}
+  },
+  "additionalProperties": true
+}

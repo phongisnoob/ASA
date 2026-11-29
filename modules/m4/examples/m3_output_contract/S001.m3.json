@@ -1,0 +1,20 @@
+{
+  "schema_version": "1.0",
+  "kind": "asa_m3_phone_posteriors",
+  "sample_id": "S001",
+  "speaker_id": "SYNTHETIC_SPK",
+  "phone_inventory_id": "asa-arpabet-cmu39",
+  "phone_inventory_version": "1.0.0",
+  "ctc_blank_id": 0,
+  "num_classes": 40,
+  "num_frames": 45,
+  "scores_type": "probabilities",
+  "scores_file": "S001.m3.npz",
+  "scores_key": "scores",
+  "audio_sample_rate_hz": 16000,
+  "audio_duration_seconds": 0.9,
+  "model_name": "SYNTHETIC-NOT-A-MODEL",
+  "model_revision": "none",
+  "frame_timing_type": "intervals",
+  "synthetic": true
+}

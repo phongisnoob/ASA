@@ -1,0 +1,11 @@
+# Minimal overrides for a run against the REAL ASA M2 package.
+# Use together with:  --phone-to-id ../m2/configs/phone_to_id.json
+# Everything else keeps the defaults of configs/default.yaml.
+inventory:
+  require_verified: true      # abort unless the FULL phone map was loaded from that file
+
+# Fill these in after `asa-m4 audit-m2` has listed the real quality-flag vocabulary:
+# alignment_qc:
+#   error_flag_codes: []
+#   info_flag_codes: ["variant_unselected"]
+#   word_blocking_flag_codes: []

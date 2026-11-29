@@ -1,0 +1,128 @@
+from __future__ import annotations
+
+import csv
+import json
+import os
+import shutil
+import soundfile as sf
+from pathlib import Path
+
+from fastapi import FastAPI, File, Form, HTTPException, UploadFile
+
+from .common import WORK_ROOT, checked_run_id, run_cli
+
+app = FastAPI(title="ASA M2 service", docs_url=None, redoc_url=None)
+MFA_MODEL = os.environ.get("ASA_MFA_ACOUSTIC_MODEL", "").strip()
+MAX_SECONDS = float(os.environ.get("ASA_MAX_AUDIO_SECONDS", "30"))
+MAX_BYTES = int(float(os.environ.get("ASA_MAX_UPLOAD_MB", "15")) * 1024 * 1024)
+M2_ROOT = Path(__file__).resolve().parents[2] / "modules" / "m2"
+
+
+@app.get("/health")
+def health() -> dict:
+    return {
+        "service": "m2",
+        "process": "ok",
+        "ready": bool(shutil.which("asa-m2") and shutil.which("mfa") and MFA_MODEL),
+        "missing": [
+            name for name, present in (
+                ("asa-m2 CLI", bool(shutil.which("asa-m2"))),
+                ("MFA CLI", bool(shutil.which("mfa"))),
+                ("ASA_MFA_ACOUSTIC_MODEL", bool(MFA_MODEL)),
+            ) if not present
+        ],
+    }
+
+
+@app.post("/v1/align")
+async def align(
+    request_id: str = Form(...),
+    transcript: str = Form(...),
+    speaker_id: str = Form("DEMO_ANONYMOUS"),
+    audio: UploadFile = File(...),
+) -> dict:
+    request_id = checked_run_id(request_id)
+    if not transcript.strip() or len(transcript) > 2000:
+        raise HTTPException(status_code=422, detail="transcript must contain 1–2000 non-whitespace characters")
+    if not MFA_MODEL:
+        raise HTTPException(status_code=503, detail="M2 is not ready: set ASA_MFA_ACOUSTIC_MODEL to an installed MFA English acoustic model")
+    if Path(audio.filename or "upload.wav").suffix.lower() != ".wav":
+        raise HTTPException(status_code=415, detail="upload a WAV file")
+
+    run_dir = WORK_ROOT / request_id
+    if run_dir.exists():
+        raise HTTPException(status_code=409, detail="request workspace already exists")
+    inbox = run_dir / "input"
+    inbox.mkdir(parents=True, exist_ok=False)
+    audio_path = inbox / "upload.wav"
+    size = 0
+    with audio_path.open("wb") as stream:
+        while chunk := await audio.read(1024 * 1024):
+            size += len(chunk)
+            if size > MAX_BYTES:
+                shutil.rmtree(run_dir, ignore_errors=True)
+                raise HTTPException(status_code=413, detail=f"WAV exceeds the {MAX_BYTES // (1024 * 1024)} MiB upload limit")
+            stream.write(chunk)
+    await audio.close()
+    try:
+        info = sf.info(str(audio_path))
+    except Exception as exc:
+        shutil.rmtree(run_dir, ignore_errors=True)
+        raise HTTPException(status_code=415, detail=f"file is not a readable WAV: {exc}") from exc
+    if info.format != "WAV" or info.duration <= 0 or info.duration > MAX_SECONDS:
+        shutil.rmtree(run_dir, ignore_errors=True)
+        raise HTTPException(status_code=422, detail=f"WAV duration must be greater than 0 and at most {MAX_SECONDS:g} seconds")
+
+    sample_id = f"demo_{request_id[:12]}"
+    manifest = run_dir / "input_manifest.csv"
+    with manifest.open("w", encoding="utf-8", newline="") as stream:
+        writer = csv.DictWriter(stream, fieldnames=("sample_id", "audio_path", "reference_text", "speaker_id"))
+        writer.writeheader()
+        writer.writerow({"sample_id": sample_id, "audio_path": str(audio_path), "reference_text": transcript.strip(), "speaker_id": speaker_id})
+
+    corpus = run_dir / "m2_corpus"
+    aligned = run_dir / "m2_alignment"
+    run_cli(["asa-m2", "prepare-corpus", "--manifest", str(manifest), "--output", str(corpus), "--text-field", "reference_text", "--target-sample-rate", "16000"], cwd=M2_ROOT)
+    validation = run_cli(["asa-m2", "validate-corpus", "--corpus", str(corpus), "--json"], cwd=M2_ROOT)
+    validation_data = json.loads(validation.stdout)
+    if not validation_data.get("ok"):
+        raise HTTPException(status_code=422, detail={"stage": "M2 validate-corpus", "issues": validation_data.get("issues", [])})
+    env_model = ["--mode", "legacy", "--acoustic-model", MFA_MODEL]
+    run_cli(["asa-m2", "align-mfa", "--corpus", str(corpus), "--output", str(aligned), *env_model], timeout=3600, cwd=M2_ROOT)
+
+    corpus_manifest = corpus / "corpus_manifest.json"
+    manifest_data = json.loads(corpus_manifest.read_text(encoding="utf-8"))
+    rows = [item for item in manifest_data.get("samples", []) if item.get("sample_id") == sample_id]
+    if len(rows) != 1:
+        raise HTTPException(status_code=422, detail="M2 corpus manifest did not contain exactly one uploaded sample")
+    canonical_audio = (corpus / rows[0]["audio"]["output_wav"]).resolve()
+    m2_json = aligned / "json" / f"{sample_id}.json"
+    if not canonical_audio.is_file() or not m2_json.is_file():
+        raise HTTPException(status_code=422, detail="M2 did not produce the expected canonical WAV and alignment JSON")
+    record = json.loads(m2_json.read_text(encoding="utf-8"))
+    if record.get("sample_id") != sample_id or record.get("alignment_metadata", {}).get("status") != "success":
+        raise HTTPException(status_code=422, detail={"stage": "M2 alignment", "quality_flags": record.get("quality_flags", [])})
+    return {
+        "request_id": request_id,
+        "sample_id": sample_id,
+        "speaker_id": rows[0]["speaker_id"],
+        "canonical_audio_path": str(canonical_audio),
+        "m2_corpus_manifest_path": str(corpus_manifest),
+        "m2_json_path": str(m2_json),
+        "audio_sha256": rows[0]["audio"]["output_sha256"],
+        "audio_duration_seconds": rows[0]["audio"]["output_duration_s"],
+        "m2_record": record,
+        "note": "M2 intervals are canonical targets and approximate timing, not actual-phone evidence.",
+    }
+
+
+@app.delete("/v1/work/{request_id}")
+def cleanup(request_id: str) -> dict:
+    request_id = checked_run_id(request_id)
+    run_dir = (WORK_ROOT / request_id).resolve()
+    try:
+        run_dir.relative_to(WORK_ROOT)
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail="invalid request workspace") from exc
+    shutil.rmtree(run_dir, ignore_errors=True)
+    return {"cleaned": True, "request_id": request_id}

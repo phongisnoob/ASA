@@ -1,0 +1,78 @@
+# Hiệu chỉnh quyết định
+
+## 1. Vì sao bắt buộc phải hiệu chỉnh?
+
+Các con số như "hậu nghiệm > 0,7 là đúng" hay "< 0,5 là sai" **không có cơ sở khoa học phổ quát**: thang hậu nghiệm phụ thuộc mô hình M3, ngôn ngữ mẹ đẻ
+của người học, từng phone, độ dài đoạn, và hiện tượng "nhọn" của CTC. Vì vậy M4 **không có ngưỡng cứng trong mã**
+(có test quét mã nguồn để chắc chắn không ai thêm vào). Ngưỡng chỉ tồn tại *bên trong artifact hiệu chỉnh* được học từ dữ liệu dev có nhãn người.
+
+Bốn khái niệm luôn tách biệt:
+
+| Khái niệm | Ví dụ trường | Là xác suất phát âm đúng? |
+|---|---|---|
+| Hậu nghiệm âm học | `target_posterior_mean` | **Không** |
+| Điểm GOP-like thô | `log_margin`, `peak_log_margin` | **Không** |
+| Điểm bộ phân loại / chuỗi | `error_candidate`, `sequence_op` | **Không** |
+| Độ tin cậy quyết định đã hiệu chỉnh | `calibrated_confidence` | Chỉ khi dùng Platt/isotonic, và chỉ trong phân phối của tập dev |
+
+## 2. Hành vi mặc định (không có artifact)
+
+`analysis_status = scored_uncalibrated`; mọi phone được đánh giá có `decision = uncertain` (mã `not_calibrated`), `calibrated_confidence = null`.
+M4 vẫn xuất điểm thô, đối thủ tốt nhất và `error_candidate`. Đây là hành vi mặc định và được `validate_output()` ép buộc.
+
+## 3. Quy trình hiệu chỉnh
+
+```bash
+# 1) chia theo NGƯỜI NÓI, không chia ngẫu nhiên theo câu
+asa-m4 make-split --speakers-csv speakers.csv --output split.csv --fractions 0.6,0.2,0.2 --seed 1
+# 2) chuyển chú thích người sang CSV nhãn vàng (có cột split)  → data/annotations/all.csv
+# 3) chạy M4 ở chế độ thô cho mọi mẫu
+asa-m4 analyze-dir --m2-dir m2/json --m3-dir m3 --output-dir outputs/pred_raw --phone-to-id m2/configs/phone_to_id.json
+# 4) hiệu chỉnh CHỈ trên dev (đọc hàng split=dev)
+asa-m4 calibrate --predictions outputs/pred_raw --annotations data/annotations/all.csv \
+    --calibration-config configs/calibration.yaml --forbidden-speakers test_speakers.txt \
+    --output outputs/calibration.json
+# 5) chạy lại có hiệu chỉnh, rồi đánh giá trên test
+asa-m4 analyze-dir ... --calibration outputs/calibration.json
+asa-m4 evaluate --predictions outputs/pred_cal --gold data/annotations/all.csv --calibration outputs/calibration.json --output outputs/eval
+```
+
+Điều kiện từ chối (`CalibrationError`): ít hơn `min_total_instances` phone có nhãn; ít hơn `min_class_instances` mẫu mỗi lớp (đúng / sai);
+điểm không đổi; `method: auto` mà dev có < 2 người nói (không thể CV theo người nói); điểm không có thông tin theo đúng hướng (Platt: độ dốc không âm). Với phương pháp chọn tay, CV theo người nói vẫn được chạy khi dev có ≥ 2 người nói, nếu không thì `cross_validation` là `null`.
+
+## 4. Phương pháp
+
+Hướng điểm: **cao = ủng hộ target**. Mục tiêu tối ưu (`objective`): F1 của lớp *lỗi* hoặc chỉ số Youden.
+
+| `method` | Mô hình | Có xác suất? |
+|---|---|---|
+| `global_threshold` | lỗi nếu `score < t`; `t` đặt ở giữa hai điểm dev quan sát được, hòa chọn ngưỡng cao nhất (gắn cờ ít hơn) | không |
+| `phone_specific_threshold` | ngưỡng riêng cho phone có ≥ `min_phone_instances` mẫu và ≥ `min_phone_class_instances` mỗi lớp; **phone hiếm dùng ngưỡng toàn cục** | không |
+| `platt` | `p_lỗi = σ(a·score + b)` (hồi quy logistic Newton, chuẩn hóa điểm, phạt L2 nhẹ) + ngưỡng trên `p_lỗi` | có |
+| `isotonic` | `p_lỗi` đơn điệu không tham số (PAV) + ngưỡng; chỉ xét khi n ≥ `min_isotonic_instances` | có |
+| `auto` | cross-validation **theo người nói**; chọn phương pháp *đơn giản nhất* có F1 CV trong `cv_selection_tolerance` so với tốt nhất | tùy |
+
+`auto` tránh quá khớp: phương pháp phức tạp hơn phải *thắng rõ rệt* mới được chọn (thứ tự đơn giản → phức tạp: global → platt → isotonic → phone-specific).
+Dải không chắc `uncertain_band_width` (mặc định 0) là chính sách của người dùng chứ không phải hằng số khoa học: điểm trong `[t − w, t + w)` ⇒ `uncertain`.
+
+`feature` (đặc trưng điểm): `log_margin` (mặc định), `peak_log_margin`, hoặc `target_mean_log_posterior`.
+
+## 5. Nội dung artifact
+
+Phương pháp đã chọn, ngưỡng/tham số, **băm tệp chú thích dev**, **danh sách người nói dev**, cột/giá trị `split` đã lọc, vân tay kho phone, phiên bản hiệu chỉnh
+(`cal-<băm>`), ngày tạo, cấu hình hiệu chỉnh, số đếm lớp và theo phone, chỉ số:
+`in_sample` (**lạc quan, không được báo cáo như hiệu năng test**) và `cross_validation` (theo người nói, chỉ trên dev).
+Lưu ý: `phone_counts` cho thấy phone nào quá ít dữ liệu.
+
+## 6. Chống rò rỉ
+
+* `calibrate` chỉ đọc hàng `split = dev` (nếu CSV có cột `split`); nếu không còn hàng nào ⇒ lỗi. Hàng test không bao giờ tới được bộ hiệu chỉnh.
+* `--forbidden-speakers` (ví dụ danh sách người nói test) ⇒ `SpeakerLeakageError` nếu giao với người nói dev.
+* `evaluate --calibration` so danh sách người nói dev trong artifact với người nói trong nhãn vàng ⇒ `SpeakerLeakageError` nếu giao nhau.
+* `evaluate` **không bao giờ** khớp tham số nào.
+
+## 7. Không làm trong phiên bản này
+
+* Hiệu chỉnh quyết định *chèn* (cần nhãn chèn + gióng theo thời gian); chèn luôn là `uncertain`.
+* Hiệu chỉnh riêng theo nhóm L1 (có thể thêm khi đủ dữ liệu theo nhóm).
+* Hiệu chỉnh độ tin cậy của *kiểu lỗi* (chẩn đoán) – `calibrated_confidence` chỉ bao phủ phán quyết đúng/sai.

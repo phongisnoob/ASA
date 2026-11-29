@@ -1,0 +1,45 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ASA M3 phone posterior metadata 1.0",
+  "type": "object",
+  "required": [
+    "schema_version", "kind", "sample_id", "phone_inventory_id",
+    "phone_inventory_version", "ctc_blank_id", "num_classes", "num_frames",
+    "scores_type", "scores_file", "scores_key", "audio_duration_seconds",
+    "audio_sample_rate_hz", "audio_sha256", "model_name", "frame_timing_type",
+    "frame_timing_key", "decoding_mode", "phone_to_id", "class_order"
+  ],
+  "properties": {
+    "schema_version": {"const": "1.0"},
+    "kind": {"const": "asa_m3_phone_posteriors"},
+    "sample_id": {"type": "string", "minLength": 1},
+    "speaker_id": {"type": ["string", "null"]},
+    "phone_inventory_id": {"type": "string", "minLength": 1},
+    "phone_inventory_version": {"type": "string", "minLength": 1},
+    "ctc_blank_id": {"const": 0},
+    "num_classes": {"const": 40},
+    "num_frames": {"type": "integer", "minimum": 1},
+    "scores_type": {"const": "probabilities"},
+    "scores_file": {"type": "string", "minLength": 1},
+    "scores_key": {"const": "scores"},
+    "audio_duration_seconds": {"type": "number", "exclusiveMinimum": 0},
+    "audio_sample_rate_hz": {"const": 16000},
+    "audio_sha256": {"type": "string", "pattern": "^[0-9a-fA-F]{64}$"},
+    "audio_hash_semantics": {"type": "string"},
+    "audio_provenance": {"type": ["object", "null"]},
+    "model_name": {"type": "string", "minLength": 1},
+    "model_revision": {"type": ["string", "null"]},
+    "frame_timing_type": {"const": "centers"},
+    "frame_timing_key": {"const": "frame_centers_seconds"},
+    "decoding_mode": {"const": "ctc_greedy"},
+    "phone_class_order": {"type": "string"},
+    "phone_to_id": {"type": "object", "minProperties": 39, "maxProperties": 39},
+    "class_order": {
+      "type": "array", "minItems": 40, "maxItems": 40,
+      "prefixItems": [{"const": "<blank>"}],
+      "items": {"type": "string"}
+    },
+    "decoded_confidence_type": {"const": "uncalibrated_frame_posterior"}
+  },
+  "additionalProperties": true
+}

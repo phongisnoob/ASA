@@ -1,0 +1,503 @@
+{
+  "schema_version": "1.0",
+  "sample_id": "S001",
+  "speaker_id": "SPK_HQTV",
+  "reference_text": "There was a change now",
+  "human_verbatim": null,
+  "g2p_input_field": "reference_text",
+  "normalization": {},
+  "tokens": [
+    {
+      "index": 0,
+      "token": "there"
+    },
+    {
+      "index": 1,
+      "token": "was"
+    },
+    {
+      "index": 2,
+      "token": "a"
+    },
+    {
+      "index": 3,
+      "token": "change"
+    },
+    {
+      "index": 4,
+      "token": "now"
+    }
+  ],
+  "canonical_phones": [
+    {
+      "index": 0,
+      "word_index": 0,
+      "token": "there",
+      "variant_id": "cmudict:there:1",
+      "base_phone": "DH",
+      "phone_id": 10,
+      "stress": null,
+      "ipa_display": "ð",
+      "selection_method": "single_variant"
+    },
+    {
+      "index": 1,
+      "word_index": 0,
+      "token": "there",
+      "variant_id": "cmudict:there:1",
+      "base_phone": "EH",
+      "phone_id": 11,
+      "stress": 1,
+      "ipa_display": "ɛ",
+      "selection_method": "single_variant"
+    },
+    {
+      "index": 2,
+      "word_index": 0,
+      "token": "there",
+      "variant_id": "cmudict:there:1",
+      "base_phone": "R",
+      "phone_id": 28,
+      "stress": null,
+      "ipa_display": "ɹ",
+      "selection_method": "single_variant"
+    },
+    {
+      "index": 3,
+      "word_index": 1,
+      "token": "was",
+      "variant_id": "cmudict:was:1",
+      "base_phone": "W",
+      "phone_id": 36,
+      "stress": null,
+      "ipa_display": "w",
+      "selection_method": "single_variant"
+    },
+    {
+      "index": 4,
+      "word_index": 1,
+      "token": "was",
+      "variant_id": "cmudict:was:1",
+      "base_phone": "AA",
+      "phone_id": 1,
+      "stress": 1,
+      "ipa_display": "ɑ",
+      "selection_method": "single_variant"
+    },
+    {
+      "index": 5,
+      "word_index": 1,
+      "token": "was",
+      "variant_id": "cmudict:was:1",
+      "base_phone": "Z",
+      "phone_id": 38,
+      "stress": null,
+      "ipa_display": "z",
+      "selection_method": "single_variant"
+    },
+    {
+      "index": 6,
+      "word_index": 2,
+      "token": "a",
+      "variant_id": "cmudict:a:1",
+      "base_phone": "AH",
+      "phone_id": 3,
+      "stress": 0,
+      "ipa_display": "ə",
+      "selection_method": "single_variant"
+    },
+    {
+      "index": 7,
+      "word_index": 3,
+      "token": "change",
+      "variant_id": "cmudict:change:1",
+      "base_phone": "CH",
+      "phone_id": 8,
+      "stress": null,
+      "ipa_display": "tʃ",
+      "selection_method": "single_variant"
+    },
+    {
+      "index": 8,
+      "word_index": 3,
+      "token": "change",
+      "variant_id": "cmudict:change:1",
+      "base_phone": "EY",
+      "phone_id": 13,
+      "stress": 1,
+      "ipa_display": "eɪ",
+      "selection_method": "single_variant"
+    },
+    {
+      "index": 9,
+      "word_index": 3,
+      "token": "change",
+      "variant_id": "cmudict:change:1",
+      "base_phone": "N",
+      "phone_id": 23,
+      "stress": null,
+      "ipa_display": "n",
+      "selection_method": "single_variant"
+    },
+    {
+      "index": 10,
+      "word_index": 3,
+      "token": "change",
+      "variant_id": "cmudict:change:1",
+      "base_phone": "JH",
+      "phone_id": 19,
+      "stress": null,
+      "ipa_display": "dʒ",
+      "selection_method": "single_variant"
+    },
+    {
+      "index": 11,
+      "word_index": 4,
+      "token": "now",
+      "variant_id": "cmudict:now:1",
+      "base_phone": "N",
+      "phone_id": 23,
+      "stress": null,
+      "ipa_display": "n",
+      "selection_method": "single_variant"
+    },
+    {
+      "index": 12,
+      "word_index": 4,
+      "token": "now",
+      "variant_id": "cmudict:now:1",
+      "base_phone": "AW",
+      "phone_id": 5,
+      "stress": 1,
+      "ipa_display": "aʊ",
+      "selection_method": "single_variant"
+    }
+  ],
+  "word_alignments": [
+    {
+      "word_index": 0,
+      "label": "there",
+      "start_time": 0.1,
+      "end_time": 0.37
+    },
+    {
+      "word_index": 1,
+      "label": "was",
+      "start_time": 0.37,
+      "end_time": 0.64
+    },
+    {
+      "word_index": 2,
+      "label": "a",
+      "start_time": 0.7,
+      "end_time": 0.79
+    },
+    {
+      "word_index": 3,
+      "label": "change",
+      "start_time": 0.79,
+      "end_time": 1.15
+    },
+    {
+      "word_index": 4,
+      "label": "now",
+      "start_time": 1.15,
+      "end_time": 1.33
+    }
+  ],
+  "phone_alignments": [
+    {
+      "phone_index": null,
+      "interval_index": 0,
+      "word_index": null,
+      "aligned_label": "",
+      "label_role": "silence",
+      "aligned_base_phone": null,
+      "aligned_phone_id": null,
+      "canonical_phone_index": null,
+      "canonical_target_phone": null,
+      "canonical_target_stress": null,
+      "start_time": 0.0,
+      "end_time": 0.1,
+      "source_tier": "phones",
+      "realized_phone": null,
+      "realized_phone_status": "not_determined_by_forced_alignment"
+    },
+    {
+      "phone_index": 0,
+      "interval_index": 1,
+      "word_index": 0,
+      "aligned_label": "DH",
+      "label_role": "phone",
+      "aligned_base_phone": "DH",
+      "aligned_phone_id": 10,
+      "canonical_phone_index": 0,
+      "canonical_target_phone": "DH",
+      "canonical_target_stress": null,
+      "start_time": 0.1,
+      "end_time": 0.19,
+      "source_tier": "phones",
+      "realized_phone": null,
+      "realized_phone_status": "not_determined_by_forced_alignment"
+    },
+    {
+      "phone_index": 1,
+      "interval_index": 2,
+      "word_index": 0,
+      "aligned_label": "EH1",
+      "label_role": "phone",
+      "aligned_base_phone": "EH",
+      "aligned_phone_id": 11,
+      "canonical_phone_index": 1,
+      "canonical_target_phone": "EH",
+      "canonical_target_stress": 1,
+      "start_time": 0.19,
+      "end_time": 0.28,
+      "source_tier": "phones",
+      "realized_phone": null,
+      "realized_phone_status": "not_determined_by_forced_alignment"
+    },
+    {
+      "phone_index": 2,
+      "interval_index": 3,
+      "word_index": 0,
+      "aligned_label": "R",
+      "label_role": "phone",
+      "aligned_base_phone": "R",
+      "aligned_phone_id": 28,
+      "canonical_phone_index": 2,
+      "canonical_target_phone": "R",
+      "canonical_target_stress": null,
+      "start_time": 0.28,
+      "end_time": 0.37,
+      "source_tier": "phones",
+      "realized_phone": null,
+      "realized_phone_status": "not_determined_by_forced_alignment"
+    },
+    {
+      "phone_index": 3,
+      "interval_index": 4,
+      "word_index": 1,
+      "aligned_label": "W",
+      "label_role": "phone",
+      "aligned_base_phone": "W",
+      "aligned_phone_id": 36,
+      "canonical_phone_index": 3,
+      "canonical_target_phone": "W",
+      "canonical_target_stress": null,
+      "start_time": 0.37,
+      "end_time": 0.46,
+      "source_tier": "phones",
+      "realized_phone": null,
+      "realized_phone_status": "not_determined_by_forced_alignment"
+    },
+    {
+      "phone_index": 4,
+      "interval_index": 5,
+      "word_index": 1,
+      "aligned_label": "AA1",
+      "label_role": "phone",
+      "aligned_base_phone": "AA",
+      "aligned_phone_id": 1,
+      "canonical_phone_index": 4,
+      "canonical_target_phone": "AA",
+      "canonical_target_stress": 1,
+      "start_time": 0.46,
+      "end_time": 0.55,
+      "source_tier": "phones",
+      "realized_phone": null,
+      "realized_phone_status": "not_determined_by_forced_alignment"
+    },
+    {
+      "phone_index": 5,
+      "interval_index": 6,
+      "word_index": 1,
+      "aligned_label": "Z",
+      "label_role": "phone",
+      "aligned_base_phone": "Z",
+      "aligned_phone_id": 38,
+      "canonical_phone_index": 5,
+      "canonical_target_phone": "Z",
+      "canonical_target_stress": null,
+      "start_time": 0.55,
+      "end_time": 0.64,
+      "source_tier": "phones",
+      "realized_phone": null,
+      "realized_phone_status": "not_determined_by_forced_alignment"
+    },
+    {
+      "phone_index": null,
+      "interval_index": 7,
+      "word_index": null,
+      "aligned_label": "sp",
+      "label_role": "silence",
+      "aligned_base_phone": null,
+      "aligned_phone_id": null,
+      "canonical_phone_index": null,
+      "canonical_target_phone": null,
+      "canonical_target_stress": null,
+      "start_time": 0.64,
+      "end_time": 0.7,
+      "source_tier": "phones",
+      "realized_phone": null,
+      "realized_phone_status": "not_determined_by_forced_alignment"
+    },
+    {
+      "phone_index": 6,
+      "interval_index": 8,
+      "word_index": 2,
+      "aligned_label": "AH0",
+      "label_role": "phone",
+      "aligned_base_phone": "AH",
+      "aligned_phone_id": 3,
+      "canonical_phone_index": 6,
+      "canonical_target_phone": "AH",
+      "canonical_target_stress": 0,
+      "start_time": 0.7,
+      "end_time": 0.79,
+      "source_tier": "phones",
+      "realized_phone": null,
+      "realized_phone_status": "not_determined_by_forced_alignment"
+    },
+    {
+      "phone_index": 7,
+      "interval_index": 9,
+      "word_index": 3,
+      "aligned_label": "CH",
+      "label_role": "phone",
+      "aligned_base_phone": "CH",
+      "aligned_phone_id": 8,
+      "canonical_phone_index": 7,
+      "canonical_target_phone": "CH",
+      "canonical_target_stress": null,
+      "start_time": 0.79,
+      "end_time": 0.88,
+      "source_tier": "phones",
+      "realized_phone": null,
+      "realized_phone_status": "not_determined_by_forced_alignment"
+    },
+    {
+      "phone_index": 8,
+      "interval_index": 10,
+      "word_index": 3,
+      "aligned_label": "EY1",
+      "label_role": "phone",
+      "aligned_base_phone": "EY",
+      "aligned_phone_id": 13,
+      "canonical_phone_index": 8,
+      "canonical_target_phone": "EY",
+      "canonical_target_stress": 1,
+      "start_time": 0.88,
+      "end_time": 0.97,
+      "source_tier": "phones",
+      "realized_phone": null,
+      "realized_phone_status": "not_determined_by_forced_alignment"
+    },
+    {
+      "phone_index": 9,
+      "interval_index": 11,
+      "word_index": 3,
+      "aligned_label": "N",
+      "label_role": "phone",
+      "aligned_base_phone": "N",
+      "aligned_phone_id": 23,
+      "canonical_phone_index": 9,
+      "canonical_target_phone": "N",
+      "canonical_target_stress": null,
+      "start_time": 0.97,
+      "end_time": 1.06,
+      "source_tier": "phones",
+      "realized_phone": null,
+      "realized_phone_status": "not_determined_by_forced_alignment"
+    },
+    {
+      "phone_index": 10,
+      "interval_index": 12,
+      "word_index": 3,
+      "aligned_label": "JH",
+      "label_role": "phone",
+      "aligned_base_phone": "JH",
+      "aligned_phone_id": 19,
+      "canonical_phone_index": 10,
+      "canonical_target_phone": "JH",
+      "canonical_target_stress": null,
+      "start_time": 1.06,
+      "end_time": 1.15,
+      "source_tier": "phones",
+      "realized_phone": null,
+      "realized_phone_status": "not_determined_by_forced_alignment"
+    },
+    {
+      "phone_index": 11,
+      "interval_index": 13,
+      "word_index": 4,
+      "aligned_label": "N",
+      "label_role": "phone",
+      "aligned_base_phone": "N",
+      "aligned_phone_id": 23,
+      "canonical_phone_index": 11,
+      "canonical_target_phone": "N",
+      "canonical_target_stress": null,
+      "start_time": 1.15,
+      "end_time": 1.24,
+      "source_tier": "phones",
+      "realized_phone": null,
+      "realized_phone_status": "not_determined_by_forced_alignment"
+    },
+    {
+      "phone_index": 12,
+      "interval_index": 14,
+      "word_index": 4,
+      "aligned_label": "AW1",
+      "label_role": "phone",
+      "aligned_base_phone": "AW",
+      "aligned_phone_id": 5,
+      "canonical_phone_index": 12,
+      "canonical_target_phone": "AW",
+      "canonical_target_stress": 1,
+      "start_time": 1.24,
+      "end_time": 1.33,
+      "source_tier": "phones",
+      "realized_phone": null,
+      "realized_phone_status": "not_determined_by_forced_alignment"
+    },
+    {
+      "phone_index": null,
+      "interval_index": 15,
+      "word_index": null,
+      "aligned_label": "",
+      "label_role": "silence",
+      "aligned_base_phone": null,
+      "aligned_phone_id": null,
+      "canonical_phone_index": null,
+      "canonical_target_phone": null,
+      "canonical_target_stress": null,
+      "start_time": 1.33,
+      "end_time": 1.43,
+      "source_tier": "phones",
+      "realized_phone": null,
+      "realized_phone_status": "not_determined_by_forced_alignment"
+    }
+  ],
+  "alignment_metadata": {
+    "status": "success",
+    "qc_summary": {
+      "n_words": 5
+    }
+  },
+  "quality_flags": [
+    {
+      "code": "variant_unselected",
+      "severity": "info",
+      "message": "informational: more than one pronunciation variant existed"
+    }
+  ],
+  "provenance": {
+    "inputs": {
+      "audio": {
+        "sha256": "27f277325e91a5e86933ea96f174b87c8755e99240eebe7e75cc7a82540accb3"
+      }
+    },
+    "fixture_note": "M2 v1.0 CONTRACT-STYLE FIXTURE built from the task description; not a real M2 output, not an M3 prediction, not an MDD evaluation."
+  }
+}

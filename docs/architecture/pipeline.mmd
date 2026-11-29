@@ -1,0 +1,7 @@
+flowchart LR
+    A[WAV + transcript] --> B[M2 normalization and G2P]
+    B --> C[M2 canonical corpus and MFA alignment]
+    A --> D[M3 frozen XLS-R plus CTC head]
+    C -->|canonical target and time intervals| E[M4 validation and diagnosis]
+    D -->|independent acoustic phone evidence| E
+    E --> F[uncertainty-aware JSON]
