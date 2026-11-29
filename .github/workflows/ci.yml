@@ -45,7 +45,8 @@ jobs:
           cache-dependency-path: modules/m4/requirements-ci.txt
       - run: python -m pip install -r modules/m4/requirements-ci.txt
       - run: python -m pip install -e modules/m4 --no-deps
-      - run: python -m pytest modules/m4/tests -q
+      - run: python -m pytest tests -q
+        working-directory: modules/m4
 
   integration-contracts:
     runs-on: ubuntu-latest

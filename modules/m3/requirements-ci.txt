@@ -5,4 +5,6 @@ PyYAML==6.0.4
 torch==2.11.0
 transformers==4.57.6
 soundfile==0.14.0
+# The M3 cross-module audio test imports M2, whose config module uses Pydantic.
+pydantic==2.14.3
 pytest==9.2.0
