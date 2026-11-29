@@ -3,8 +3,10 @@
 ## Prepared
 
 - Created a source-only M2/M3/M4 monorepo with separate module dependency files.
-- Initialized a local `main` Git repository after the publication audit passed;
-  no files are staged or committed, and no remote is configured.
+- Initialized local Git after the publication audit passed, committed the
+  reviewed snapshot as `7a388e8`, and pushed it to the user-approved
+  `phongisnoob/ASA` branch `asa-platform-monorepo`. The existing `main` branch
+  was left unchanged.
 - The final source-copy manifest contains 237 module records: 233 files copied
   from the original projects and four monorepo packaging/integration additions.
   Of the copied files, 211 still match their original SHA-256 and 22 have
@@ -42,11 +44,10 @@
 
 - The original M2/M3/M4 directories have no Git metadata; no commit histories
   existed to retain.
-- No remote URL or publication approval is present; no remote was configured
-  and no push was made.
 - M2 carries a placeholder module license; M3 and M4 have no license files.
-  The top-level license therefore makes no grant. Resolve authorship and
-  redistribution terms before public release.
+  The top-level license makes no grant. The user-approved branch is public;
+  resolve authorship and redistribution terms before merging or broader
+  redistribution.
 - The M3 XLS-R encoder identity is documented, but the required fine-tuned
   40-class CTC checkpoint is not selected or included.
 - There is no permission-cleared real speech example bundle. The included M2

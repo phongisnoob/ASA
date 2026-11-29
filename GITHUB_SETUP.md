@@ -4,18 +4,19 @@
 
 - This is a new monorepo directory. None of the three original module roots had
   Git metadata, so there were no histories or remotes to retain.
-- The local repository is prepared only after the file audit; no remote is
-  configured and nothing has been pushed.
+- The local branch `asa-platform-monorepo` tracks the user-approved remote
+  branch in `phongisnoob/ASA`. Its initial monorepo commit is pushed; the
+  existing `main` branch was left unchanged.
 - No repository-wide license is granted yet. See `LICENSE` and
   `GITHUB_PREPARE_REPORT.md`.
 - Confirm repository ownership, component licensing, dataset/model terms, and
   demo consent before public publication.
 
-## After approval and remote confirmation
+## Before merging or making a release
 
-After the maintainers confirm ownership, licensing, consent, and publication
-approval, review `git status`, the source-copy manifest, and the passing audit
-report. Stage and inspect the exact snapshot before committing and publishing:
+Resolve authorship, component licensing, dataset/model terms, and demo consent
+before merging this branch or making a release. For later branch updates, review
+the source-copy manifest and audit report, then stage and inspect the snapshot:
 
 ```powershell
 git status --short
@@ -23,10 +24,10 @@ git diff --check
 git add -A
 git diff --cached --check
 git status --short
-git commit -m "Prepare ASA M2 M3 M4 monorepo"
-git remote add origin <CONFIRMED_REMOTE_URL>
-git push -u origin main
+git commit -m "Describe the reviewed update"
+git push
 ```
 
-The remote URL and publication approval have not been provided, so no remote
-command has been run.
+The current destination is the public repository `phongisnoob/ASA`, branch
+`asa-platform-monorepo`. The project has no repository-wide license grant; a
+public branch does not grant redistribution rights.
