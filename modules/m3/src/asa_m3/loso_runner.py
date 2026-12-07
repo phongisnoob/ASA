@@ -17,7 +17,7 @@ from .audio import AUDIO_PREPROCESSING_FINGERPRINT
 
 
 def _prepare_verified_folds(config: dict,manifest: Path,folds_json: Path,fold_root: Path,feature_cache_dir: Path,inventory) -> tuple[dict,list[Path],Path]:
-    ready=training_readiness(manifest,Path(config["model"]["checkpoint"]),feature_cache_dir,inventory,str(config["model"].get("revision") or ""))
+    ready=training_readiness(manifest,Path(config["model"]["checkpoint"]),feature_cache_dir,inventory,str(config["model"].get("revision") or ""),config["model"].get("hidden_state_layer"))
     fold_root.mkdir(parents=True,exist_ok=True)
     (fold_root/"training_readiness.json").write_text(json.dumps(ready,indent=2),encoding="utf-8")
     if not ready["ready"]:raise RuntimeError("Vietnamese LOSO training gate blocked: "+ready["reason"])
@@ -28,7 +28,7 @@ def _prepare_verified_folds(config: dict,manifest: Path,folds_json: Path,fold_ro
     return ready,fold_csvs,receipt_path
 
 
-def training_readiness(manifest: Path, checkpoint: Path, cache_dir: Path, inventory, expected_revision: str = "1a640f32ac3e39899438a2931f9924c02f080a54") -> dict:
+def training_readiness(manifest: Path, checkpoint: Path, cache_dir: Path, inventory, expected_revision: str = "1a640f32ac3e39899438a2931f9924c02f080a54", hidden_state_layer: int | None = None) -> dict:
     if not manifest.is_file():
         return {"ready": False, "reason": f"Canonical manifest is missing: {manifest}"}
     with manifest.open(encoding="utf-8-sig", newline="") as stream:
@@ -63,14 +63,16 @@ def training_readiness(manifest: Path, checkpoint: Path, cache_dir: Path, invent
     if cache.get("canonical_manifest_sha256") != hashlib.sha256(manifest.read_bytes()).hexdigest():
         return {"ready": False, "reason": "Feature cache was extracted from a different canonical manifest"}
     ids = {r["sample_id"] for r in rows}
-    if cache.get("status") != "complete" or cache.get("model_revision") != expected_revision or not cache.get("checkpoint_fingerprint") or cache.get("audio_preprocessing_fingerprint") != AUDIO_PREPROCESSING_FINGERPRINT:
+    if cache.get("status") != "complete" or cache.get("model_revision") != expected_revision or not cache.get("checkpoint_fingerprint") or cache.get("audio_preprocessing_fingerprint") != AUDIO_PREPROCESSING_FINGERPRINT or cache.get("selected_hidden_state_layer") != hidden_state_layer:
         return {"ready": False, "reason": "Feature cache is incomplete or has a different encoder revision/fingerprint"}
+    if hidden_state_layer is not None and cache.get("experiment_label") != "experimental":
+        return {"ready": False, "reason": "Intermediate-layer feature cache is not labeled experimental"}
     try:
         if encoder_checkpoint_fingerprint(checkpoint) != cache["checkpoint_fingerprint"]:
             return {"ready": False, "reason": "Feature cache encoder fingerprint differs from current local checkpoint weights"}
         model_config=AutoConfig.from_pretrained(checkpoint,local_files_only=True)
         for row in rows:
-            _load_cached(row,cache_dir,revision=cache["model_revision"],checkpoint_fingerprint=cache["checkpoint_fingerprint"],hidden_size=int(model_config.hidden_size),model_config=model_config)
+            _load_cached(row,cache_dir,revision=cache["model_revision"],checkpoint_fingerprint=cache["checkpoint_fingerprint"],hidden_size=int(model_config.hidden_size),model_config=model_config,hidden_state_layer=hidden_state_layer)
     except Exception as exc:
         return {"ready": False, "reason": f"Feature cache validation failed: {type(exc).__name__}: {exc}"}
     missing_cache = sorted(s for s in ids if not (cache_dir / f"{s}.npz").is_file() or not (cache_dir / f"{s}.json").is_file())

@@ -42,7 +42,7 @@ def main(argv: list[str] | None = None) -> int:
     p = sub.add_parser("make-loso-splits", help="Build four verified Vietnamese leave-one-speaker-out folds")
     p.add_argument("--manifest", type=Path, default=ROOT/"reports/m3_vietnamese/canonical_audio_manifest.csv"); p.add_argument("--output", type=Path, default=ROOT/"data/splits/vietnamese_loso_folds.json"); p.add_argument("--summary", type=Path, default=ROOT/"data/splits/vietnamese_loso_summary.md"); p.add_argument("--seed", type=int, default=42); p.add_argument("--validation-fraction", type=float, default=0.12)
     p = sub.add_parser("extract-features", help="Extract hash-verified frozen XLS-R representations to disk")
-    p.add_argument("--manifest", type=Path, default=ROOT/"reports/m3_vietnamese/canonical_audio_manifest.csv"); p.add_argument("--checkpoint", type=Path, default=ROOT/"models/pretrained/xls-r-300m"); p.add_argument("--revision", default="1a640f32ac3e39899438a2931f9924c02f080a54"); p.add_argument("--cache", type=Path, default=ROOT/"outputs/m3_vietnamese/features"); p.add_argument("--device", choices=("cuda", "cpu"))
+    p.add_argument("--manifest", type=Path, default=ROOT/"reports/m3_vietnamese/canonical_audio_manifest.csv"); p.add_argument("--checkpoint", type=Path, default=ROOT/"models/pretrained/xls-r-300m"); p.add_argument("--revision", default="1a640f32ac3e39899438a2931f9924c02f080a54"); p.add_argument("--cache", type=Path, default=ROOT/"outputs/m3_vietnamese/features"); p.add_argument("--device", choices=("cuda", "cpu")); p.add_argument("--hidden-state-layer",type=int,help="Optional 1-based XLS-R transformer layer; use a separate --cache directory (experimental)")
     p = sub.add_parser("train-all-folds", help="Run the guarded four-speaker by three-seed Vietnamese LOSO experiment from frozen cached features")
     p.add_argument("--config", type=Path, default=ROOT/"configs/m3_vietnamese.yaml"); p.add_argument("--manifest", type=Path); p.add_argument("--folds", type=Path); p.add_argument("--cache",type=Path);p.add_argument("--output", type=Path, default=ROOT/"outputs/m3_vietnamese"); p.add_argument("--resume",action="store_true",help="Resume incomplete fold/seed runs from last.pt")
     p = sub.add_parser("train-fold",help="Run one explicitly selected fold/seed after the full Vietnamese readiness gate")
@@ -129,7 +129,7 @@ def main(argv: list[str] | None = None) -> int:
         if args.command == "extract-features":
             from .feature_cache import extract_frozen_features
             from .audio import AUDIO_PREPROCESSING_FINGERPRINT
-            result=extract_frozen_features(args.manifest,args.checkpoint,args.revision,args.cache,AUDIO_PREPROCESSING_FINGERPRINT,args.device); print(json.dumps(result,indent=2)); return 0
+            result=extract_frozen_features(args.manifest,args.checkpoint,args.revision,args.cache,AUDIO_PREPROCESSING_FINGERPRINT,args.device,hidden_state_layer=args.hidden_state_layer); print(json.dumps(result,indent=2)); return 0
         if args.command == "train-all-folds":
             import yaml
             config=yaml.safe_load(args.config.read_text(encoding="utf-8"))

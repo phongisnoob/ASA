@@ -106,7 +106,13 @@ def checkpoint_provenance(model: FrozenXLSRCTC, inventory, config: dict) -> dict
         resolved=json.loads((checkpoint_path/"model_manifest.json").read_text(encoding="utf-8")).get("resolved_revision")
     class_order=["<blank>"]+[inventory.id_to_phone[i] for i in range(1,inventory.num_classes)]
     if model.head.out_features!=inventory.num_classes or len(class_order)!=40:raise ValueError("Model output classes do not match the verified 40-class inventory")
-    return {"inventory_id":inventory.inventory_id,"inventory_version":inventory.version,"phone_to_id":dict(inventory.phone_to_id),"ctc_blank_id":inventory.blank_id,"num_classes":inventory.num_classes,"class_order":class_order,"inventory_fingerprint":inventory.fingerprint(),"model_id":config["model"].get("model_id",config["model"]["checkpoint"]),"requested_model_revision":config["model"].get("revision"),"resolved_model_revision":resolved,"hidden_size":int(model.encoder.config.hidden_size),"audio_preprocessing":AUDIO_PREPROCESSING_SPEC,"audio_preprocessing_fingerprint":AUDIO_PREPROCESSING_FINGERPRINT,"training_config_fingerprint":_sha256_json(config)}
+    provenance={"inventory_id":inventory.inventory_id,"inventory_version":inventory.version,"phone_to_id":dict(inventory.phone_to_id),"ctc_blank_id":inventory.blank_id,"num_classes":inventory.num_classes,"class_order":class_order,"inventory_fingerprint":inventory.fingerprint(),"model_id":config["model"].get("model_id",config["model"]["checkpoint"]),"requested_model_revision":config["model"].get("revision"),"resolved_model_revision":resolved,"hidden_size":int(model.encoder.config.hidden_size),"audio_preprocessing":AUDIO_PREPROCESSING_SPEC,"audio_preprocessing_fingerprint":AUDIO_PREPROCESSING_FINGERPRINT,"training_config_fingerprint":_sha256_json(config)}
+    hidden_state_layer=config["model"].get("hidden_state_layer")
+    if hidden_state_layer is not None:
+        if getattr(model,"hidden_state_layer",None)!=hidden_state_layer:
+            raise ValueError("Configured intermediate layer differs from the model representation")
+        provenance.update({"experiment_label":"experimental","hidden_state_layer":hidden_state_layer,"experiment_fingerprint":_sha256_json({"experiment_label":"experimental","hidden_state_layer":hidden_state_layer,"training_config_fingerprint":provenance["training_config_fingerprint"]})})
+    return provenance
 
 
 def validate_checkpoint_provenance(state: dict, inventory, config: dict, model: FrozenXLSRCTC | None=None) -> None:
@@ -115,7 +121,15 @@ def validate_checkpoint_provenance(state: dict, inventory, config: dict, model: 
     for key,value in checks.items():
         if state.get(key)!=value:raise ValueError(f"Checkpoint provenance mismatch for {key}; refusing to reinterpret model outputs")
     if state.get("training_config_fingerprint")!=_sha256_json(config):raise ValueError("Training configuration fingerprint differs from checkpoint")
+    hidden_state_layer=config["model"].get("hidden_state_layer")
+    if hidden_state_layer is None:
+        if state.get("hidden_state_layer") is not None:raise ValueError("Checkpoint uses an intermediate hidden layer but config requests the default representation")
+    else:
+        expected_fingerprint=_sha256_json({"experiment_label":"experimental","hidden_state_layer":hidden_state_layer,"training_config_fingerprint":_sha256_json(config)})
+        if state.get("experiment_label")!="experimental" or state.get("hidden_state_layer")!=hidden_state_layer or state.get("experiment_fingerprint")!=expected_fingerprint:
+            raise ValueError("Experimental hidden-layer checkpoint provenance mismatch")
     if model is not None:
+        if getattr(model,"hidden_state_layer",None)!=hidden_state_layer:raise ValueError("Loaded model hidden layer differs from checkpoint config")
         if int(model.encoder.config.hidden_size)!=state.get("hidden_size"):raise ValueError("Checkpoint hidden size differs from loaded XLS-R encoder")
         resolved=getattr(model.encoder.config,"_commit_hash",None)
         checkpoint_path=Path(config["model"]["checkpoint"])
@@ -158,7 +172,8 @@ def train(config: dict, split_manifest: Path, run_dir: Path, inventory, resume: 
     random.seed(tcfg["seed"]);np.random.seed(tcfg["seed"]);torch.manual_seed(tcfg["seed"])
     if torch.cuda.is_available():torch.cuda.manual_seed_all(tcfg["seed"])
     device=torch.device("cuda" if torch.cuda.is_available() else "cpu")
-    model=FrozenXLSRCTC(config["model"]["checkpoint"],config["model"].get("revision"),inventory.num_classes).to(device)
+    layer=config["model"].get("hidden_state_layer")
+    model=(FrozenXLSRCTC(config["model"]["checkpoint"],config["model"].get("revision"),inventory.num_classes,hidden_state_layer=layer) if layer is not None else FrozenXLSRCTC(config["model"]["checkpoint"],config["model"].get("revision"),inventory.num_classes)).to(device)
     if any(p.requires_grad for p in model.encoder.parameters()):raise RuntimeError("XLS-R encoder is not frozen")
     if any(not p.requires_grad for p in model.head.parameters()):raise RuntimeError("CTC head contains frozen parameters")
     optimizer=torch.optim.AdamW(model.head.parameters(),lr=tcfg["learning_rate"],weight_decay=tcfg["weight_decay"])

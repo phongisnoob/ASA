@@ -55,10 +55,27 @@ class ConvEncoder(nn.Module):
         return type("Output", (), {"last_hidden_state": self.proj(values)})()
 
 
+class LayerConvEncoder(ConvEncoder):
+    def __init__(self):
+        super().__init__()
+        self.config.num_hidden_layers = 3
+
+    def forward(self, input_values, attention_mask=None, output_hidden_states=False):
+        frames = input_values.unfold(1, 4, 2).mean(-1).unsqueeze(-1)
+        values = torch.cat([frames, frames.square(), torch.sin(frames), torch.cos(frames)], dim=-1)
+        last = self.proj(values)
+        hidden_states = (values, last + 1, last + 2, last)
+        output = {"last_hidden_state": last}
+        if output_hidden_states:
+            output["hidden_states"] = hidden_states
+        return type("Output", (), output)()
+
+
 class TinyCTC(nn.Module):
-    def __init__(self, checkpoint, revision, num_classes):
+    def __init__(self, checkpoint, revision, num_classes, hidden_state_layer=None):
         super().__init__()
         self.encoder = ConvEncoder()
+        self.hidden_state_layer = hidden_state_layer
         self.head = nn.Linear(4, num_classes)
         for param in self.encoder.parameters():
             param.requires_grad_(False)
@@ -119,14 +136,17 @@ def create_verified_fixture(tmp_path: Path, inventory: PhoneInventory):
     return manifest, rows
 
 
-def write_feature_cache(manifest: Path, rows: list[dict], cache_dir: Path):
+def write_feature_cache(manifest: Path, rows: list[dict], cache_dir: Path, hidden_state_layer: int | None = None):
     cache_dir.mkdir()
-    encoder = ConvEncoder().eval()
+    encoder = (LayerConvEncoder() if hidden_state_layer is not None else ConvEncoder()).eval()
     checkpoint_fingerprint = "a" * 64
     for row in rows:
         audio, rate = load_audio(Path(row["audio_path"]), 16000)
         with torch.inference_mode():
-            features = encoder(torch.from_numpy(audio).unsqueeze(0)).last_hidden_state[0].numpy().astype(np.float32)
+            if hidden_state_layer is None:
+                features = encoder(torch.from_numpy(audio).unsqueeze(0)).last_hidden_state[0].numpy().astype(np.float32)
+            else:
+                features = encoder(torch.from_numpy(audio).unsqueeze(0), output_hidden_states=True).hidden_states[hidden_state_layer][0].numpy().astype(np.float32)
         starts, ends, centers = frame_intervals(len(features), len(audio), rate, encoder.config)
         cache_path = cache_dir / f"{row['sample_id']}.npz"
         np.savez_compressed(cache_path, features=features, frame_start_seconds=starts, frame_end_seconds=ends)
@@ -135,6 +155,7 @@ def write_feature_cache(manifest: Path, rows: list[dict], cache_dir: Path):
             "audio_sha256": row["audio_sha256"], "model_revision": "tiny-revision",
             "checkpoint_fingerprint": checkpoint_fingerprint,
             "audio_preprocessing_fingerprint": AUDIO_PREPROCESSING_FINGERPRINT,
+            "selected_hidden_state_layer": hidden_state_layer,
             "hidden_dimension": 4, "feature_shape_convention": "[frames, hidden_size]",
             "frame_timing_type": "receptive_field_intervals_with_center", "feature_shape": list(features.shape),
             "output_frame_count": len(features), "frame_centers_seconds": centers.tolist(),
@@ -144,6 +165,9 @@ def write_feature_cache(manifest: Path, rows: list[dict], cache_dir: Path):
     report = {
         "status": "complete", "checkpoint_fingerprint": checkpoint_fingerprint,
         "model_revision": "tiny-revision", "audio_preprocessing_fingerprint": AUDIO_PREPROCESSING_FINGERPRINT,
+        "selected_hidden_state_layer": hidden_state_layer,
+        "experiment_label": "experimental" if hidden_state_layer is not None else "baseline",
+        "feature_representation_fingerprint": hashlib.sha256((f"synthetic-layer-{hidden_state_layer}" if hidden_state_layer is not None else "synthetic-last-hidden-state").encode()).hexdigest(),
         "canonical_manifest_sha256": digest(manifest),
     }
     (cache_dir / "extraction_report.json").write_text(json.dumps(report), encoding="utf-8")
@@ -198,6 +222,34 @@ def test_loso_manifest_join_and_valid_fold_training_dry_run(tmp_path, inventory)
         writer.writeheader(); writer.writerows(invalid_rows)
     with pytest.raises(ValueError, match="Held-out test speaker"):
         train_cached(config, invalid_split, tmp_path / "rejected", inventory, tmp_path / "features", split_policy="loso_with_utterance_level_validation", held_out_speaker="HQTV", model_factory=TinyCTC)
+
+
+def test_intermediate_layer_training_persists_experimental_checkpoint_metadata(tmp_path, inventory):
+    """All audio, annotations, and encoder features in this test are synthetic."""
+    manifest, rows = create_verified_fixture(tmp_path, inventory)
+    assignments = tmp_path / "folds.json"
+    make_vietnamese_loso(manifest, assignments, tmp_path / "summary.md", seed=4)
+    fold_csvs = materialize_loso_folds(manifest, assignments, tmp_path / "folds", inventory.fingerprint())
+    cache = tmp_path / "synthetic_layer_2_features"
+    write_feature_cache(manifest, rows, cache, hidden_state_layer=2)
+    config = {
+        "model": {"checkpoint": "tiny-local", "revision": "tiny-revision", "encoder_frozen": True,
+                  "num_classes": inventory.num_classes, "blank_id": inventory.blank_id, "hidden_state_layer": 2},
+        "audio": {"sample_rate": 16000},
+        "training": {"seed": 11, "learning_rate": 0.001, "weight_decay": 0.0, "max_epochs": 1,
+                     "early_stopping_patience": 5, "gradient_clip_norm": 1.0},
+    }
+    run_dir = tmp_path / "experimental_layer_2_run"
+    checkpoint = train_cached(config, fold_csvs[0], run_dir, inventory, cache,
+                              split_policy="loso_with_utterance_level_validation", held_out_speaker="HQTV",
+                              model_factory=TinyCTC, fold_id=1)
+    state = torch.load(checkpoint, map_location="cpu", weights_only=False)
+    metadata = json.loads((run_dir / "checkpoint_metadata.json").read_text(encoding="utf-8"))
+    assert state["hidden_state_layer"] == metadata["hidden_state_layer"] == 2
+    assert state["experiment_label"] == metadata["experiment_label"] == "experimental"
+    assert len(state["experiment_fingerprint"]) == 64
+    assert state["experiment_fingerprint"] == metadata["experiment_fingerprint"]
+    assert state["effective_config"]["hidden_state_layer"] == 2
 
 
 def test_loso_replaces_only_blocked_placeholders_after_valid_manifest(tmp_path, inventory):
@@ -302,6 +354,36 @@ def test_feature_cache_uses_shared_normalization_and_reuses_identical_timing(tmp
     assert np.array_equal(starts, expected[0]) and np.array_equal(ends, expected[1])
     second = extract_frozen_features(manifest, checkpoint, "tiny-revision", cache_dir, AUDIO_PREPROCESSING_FINGERPRINT, "cpu", encoder_model=encoder)
     assert first["extracted"] == 1 and second["reused"] == 1
+
+
+def test_intermediate_layer_feature_cache_is_distinct_and_needs_no_real_model(tmp_path):
+    """The generated tone, cache values, and fake checkpoint are synthetic fixtures."""
+    audio_path = tmp_path / "layered.wav"
+    signal = (0.25 + 0.1 * np.sin(2 * np.pi * 250 * np.arange(1600) / 16000)).astype(np.float32)
+    sf.write(audio_path, signal, 16000, subtype="PCM_16")
+    manifest = tmp_path / "layered_manifest.csv"
+    row = {"sample_id": "layered", "speaker_id": "HQTV", "audio_path": str(audio_path), "audio_sha256": digest(audio_path)}
+    with manifest.open("w", encoding="utf-8", newline="") as stream:
+        writer = csv.DictWriter(stream, fieldnames=list(row)); writer.writeheader(); writer.writerow(row)
+    checkpoint = tmp_path / "checkpoint"; checkpoint.mkdir(); (checkpoint / "fake.bin").write_bytes(b"synthetic frozen weights")
+    encoder = LayerConvEncoder().eval()
+    base_cache, layer_cache = tmp_path / "base-cache", tmp_path / "layer-2-cache"
+    base_report = extract_frozen_features(manifest, checkpoint, "tiny-revision", base_cache, AUDIO_PREPROCESSING_FINGERPRINT, "cpu", encoder_model=encoder)
+    layer_report = extract_frozen_features(manifest, checkpoint, "tiny-revision", layer_cache, AUDIO_PREPROCESSING_FINGERPRINT, "cpu", hidden_state_layer=2, encoder_model=encoder)
+    audio, _ = load_audio(audio_path, 16000)
+    with torch.inference_mode():
+        expected = encoder(input_values=torch.from_numpy(audio).unsqueeze(0), output_hidden_states=True).hidden_states[2][0].numpy()
+    with np.load(layer_cache / "layered.npz", allow_pickle=False) as stored:
+        cached = stored["features"]
+    metadata = json.loads((layer_cache / "layered.json").read_text(encoding="utf-8"))
+    assert np.allclose(cached, expected, rtol=0, atol=1e-7)
+    assert base_report["selected_hidden_state_layer"] is None
+    assert layer_report["selected_hidden_state_layer"] == 2
+    assert layer_report["experiment_label"] == "experimental"
+    assert base_report["feature_representation_fingerprint"] != layer_report["feature_representation_fingerprint"]
+    assert metadata["selected_hidden_state_layer"] == 2
+    with pytest.raises(ValueError, match="between 1 and 3"):
+        extract_frozen_features(manifest, checkpoint, "tiny-revision", tmp_path / "bad-layer", AUDIO_PREPROCESSING_FINGERPRINT, "cpu", hidden_state_layer=4, encoder_model=encoder)
 
 
 def test_shared_waveform_preprocessing_preserves_m2_canonical_bytes(tmp_path):

@@ -24,7 +24,8 @@ def predict(audio_path: Path, sample_id: str, speaker_id: str | None, checkpoint
     canonical_audio,canonical_hash,manifest_hash=verify_m2_audio(m2_corpus_manifest,sample_id,audio_path)
     config = state["config"]; model_cfg = config["model"]
     resolved_revision=state.get("resolved_model_revision") or revision or model_cfg.get("revision")
-    model = FrozenXLSRCTC(model_cfg["checkpoint"], resolved_revision, inventory.num_classes)
+    layer=model_cfg.get("hidden_state_layer")
+    model=(FrozenXLSRCTC(model_cfg["checkpoint"],resolved_revision,inventory.num_classes,hidden_state_layer=layer) if layer is not None else FrozenXLSRCTC(model_cfg["checkpoint"],resolved_revision,inventory.num_classes))
     validate_checkpoint_provenance(state,inventory,config,model)
     if model.head.out_features!=40 or state.get("class_order")!=inventory.class_order:raise ValueError("Checkpoint class order/output dimension differs from active M2 inventory")
     model.head.load_state_dict(state["head"])

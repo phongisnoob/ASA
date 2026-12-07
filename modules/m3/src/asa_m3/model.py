@@ -7,7 +7,7 @@ from torch import nn
 
 
 class FrozenXLSRCTC(nn.Module):
-    def __init__(self, checkpoint: str = "facebook/wav2vec2-xls-r-300m", revision: str | None = None, num_classes: int = 40, encoder: nn.Module | None = None):
+    def __init__(self, checkpoint: str = "facebook/wav2vec2-xls-r-300m", revision: str | None = None, num_classes: int = 40, encoder: nn.Module | None = None, hidden_state_layer: int | None = None):
         super().__init__()
         if encoder is None:
             try:
@@ -17,6 +17,13 @@ class FrozenXLSRCTC(nn.Module):
             encoder = AutoModel.from_pretrained(checkpoint, revision=revision)
         self.encoder = encoder
         hidden = int(self.encoder.config.hidden_size)
+        if hidden_state_layer is not None:
+            if isinstance(hidden_state_layer, bool) or not isinstance(hidden_state_layer, int) or hidden_state_layer < 1:
+                raise ValueError("hidden_state_layer must be a 1-based transformer layer index")
+            layer_count = getattr(self.encoder.config, "num_hidden_layers", None)
+            if layer_count is not None and hidden_state_layer > int(layer_count):
+                raise ValueError(f"hidden_state_layer must be between 1 and {int(layer_count)}")
+        self.hidden_state_layer = hidden_state_layer
         self.head = nn.Linear(hidden, num_classes)
         for param in self.encoder.parameters():
             param.requires_grad_(False)
@@ -29,7 +36,15 @@ class FrozenXLSRCTC(nn.Module):
 
     def forward(self, input_values: torch.Tensor, attention_mask: torch.Tensor | None = None) -> torch.Tensor:
         with torch.no_grad():
-            encoded = self.encoder(input_values=input_values, attention_mask=attention_mask).last_hidden_state
+            if self.hidden_state_layer is None:
+                # Preserve the historical default path and its output exactly.
+                encoded = self.encoder(input_values=input_values, attention_mask=attention_mask).last_hidden_state
+            else:
+                output = self.encoder(input_values=input_values, attention_mask=attention_mask, output_hidden_states=True)
+                hidden_states = getattr(output, "hidden_states", None)
+                if hidden_states is None or self.hidden_state_layer >= len(hidden_states):
+                    raise ValueError("Encoder did not return the requested transformer hidden state")
+                encoded = hidden_states[self.hidden_state_layer]
         return self.classify_hidden_states(encoded)
 
     def classify_hidden_states(self, hidden_states: torch.Tensor) -> torch.Tensor:

@@ -41,7 +41,7 @@ def _atomic_torch_save(value, destination: Path) -> None:
         if temp_path.exists():temp_path.unlink()
 
 
-def _load_cached(row: dict[str, str], cache_dir: Path, *, revision: str, checkpoint_fingerprint: str, hidden_size: int, model_config) -> tuple[torch.Tensor, list[int]]:
+def _load_cached(row: dict[str, str], cache_dir: Path, *, revision: str, checkpoint_fingerprint: str, hidden_size: int, model_config, hidden_state_layer: int | None = None) -> tuple[torch.Tensor, list[int]]:
     sample_id = row["sample_id"]
     audio_path = Path(row["audio_path"])
     if not audio_path.is_file() or sha256_file(audio_path) != row.get("audio_sha256"):
@@ -49,10 +49,10 @@ def _load_cached(row: dict[str, str], cache_dir: Path, *, revision: str, checkpo
     cache = cache_dir / f"{sample_id}.npz"
     meta_path = cache_dir / f"{sample_id}.json"
     report = json.loads((cache_dir / "extraction_report.json").read_text(encoding="utf-8"))
-    if report.get("status") != "complete" or report.get("checkpoint_fingerprint") != checkpoint_fingerprint or report.get("model_revision") != revision or report.get("audio_preprocessing_fingerprint") != AUDIO_PREPROCESSING_FINGERPRINT:
+    if report.get("status") != "complete" or report.get("checkpoint_fingerprint") != checkpoint_fingerprint or report.get("model_revision") != revision or report.get("audio_preprocessing_fingerprint") != AUDIO_PREPROCESSING_FINGERPRINT or report.get("selected_hidden_state_layer") != hidden_state_layer:
         raise ValueError("Feature extraction report fingerprint/model/preprocessing mismatch")
     metadata = json.loads(meta_path.read_text(encoding="utf-8"))
-    expected = {"cache_version": 2, "sample_id": sample_id, "speaker_id": row["speaker_id"], "audio_sha256": row["audio_sha256"], "model_revision": revision, "checkpoint_fingerprint": checkpoint_fingerprint, "audio_preprocessing_fingerprint": AUDIO_PREPROCESSING_FINGERPRINT, "hidden_dimension": hidden_size, "feature_shape_convention": "[frames, hidden_size]", "frame_timing_type": "receptive_field_intervals_with_center"}
+    expected = {"cache_version": 2, "sample_id": sample_id, "speaker_id": row["speaker_id"], "audio_sha256": row["audio_sha256"], "model_revision": revision, "checkpoint_fingerprint": checkpoint_fingerprint, "audio_preprocessing_fingerprint": AUDIO_PREPROCESSING_FINGERPRINT, "selected_hidden_state_layer": hidden_state_layer, "hidden_dimension": hidden_size, "feature_shape_convention": "[frames, hidden_size]", "frame_timing_type": "receptive_field_intervals_with_center"}
     if any(metadata.get(key) != value for key, value in expected.items()):
         raise ValueError(f"Feature metadata fingerprint mismatch for {sample_id}")
     if metadata.get("cache_file_sha256") != sha256_file(cache):
@@ -130,7 +130,9 @@ def train_cached(config: dict, split_manifest: Path, run_dir: Path, inventory, f
     seed = int(training_config.get("seed", 42))
     random.seed(seed); np.random.seed(seed); torch.manual_seed(seed)
     if torch.cuda.is_available(): torch.cuda.manual_seed_all(seed)
-    model = (model_factory or FrozenXLSRCTC)(config["model"]["checkpoint"], config["model"].get("revision"), inventory.num_classes)
+    hidden_state_layer=config["model"].get("hidden_state_layer")
+    model_class=model_factory or FrozenXLSRCTC
+    model=(model_class(config["model"]["checkpoint"],config["model"].get("revision"),inventory.num_classes,hidden_state_layer=hidden_state_layer) if hidden_state_layer is not None else model_class(config["model"]["checkpoint"],config["model"].get("revision"),inventory.num_classes))
     if any(p.requires_grad for p in model.encoder.parameters()):
         raise RuntimeError("XLS-R encoder parameters must remain frozen")
     if any(not p.requires_grad for p in model.head.parameters()):
@@ -139,6 +141,10 @@ def train_cached(config: dict, split_manifest: Path, run_dir: Path, inventory, f
     if model.head.out_features != inventory.num_classes:
         raise RuntimeError("CTC head output dimension differs from inventory")
     report = json.loads((feature_cache_dir / "extraction_report.json").read_text(encoding="utf-8"))
+    if report.get("selected_hidden_state_layer") != hidden_state_layer:
+        raise ValueError("Feature cache hidden layer differs from model config")
+    if hidden_state_layer is not None and report.get("experiment_label") != "experimental":
+        raise ValueError("Intermediate-layer feature cache must be labeled experimental")
     checkpoint_fingerprint = report.get("checkpoint_fingerprint", "")
     revision = str(config["model"].get("revision") or "")
     checkpoint_path = Path(config["model"]["checkpoint"])
@@ -151,7 +157,7 @@ def train_cached(config: dict, split_manifest: Path, run_dir: Path, inventory, f
             raise ValueError("Fold, cache and inventory fingerprints do not identify the same experiment")
     cached = {}
     for row in rows:
-        features, target = _load_cached(row, feature_cache_dir, revision=revision, checkpoint_fingerprint=checkpoint_fingerprint, hidden_size=int(model.encoder.config.hidden_size),model_config=model.encoder.config)
+        features, target = _load_cached(row, feature_cache_dir, revision=revision, checkpoint_fingerprint=checkpoint_fingerprint, hidden_size=int(model.encoder.config.hidden_size),model_config=model.encoder.config,hidden_state_layer=hidden_state_layer)
         validate_target(target,blank_id=inventory.blank_id,num_classes=inventory.num_classes,input_frames=len(features))
         cached[row["sample_id"]] = (features,target)
 
@@ -163,6 +169,8 @@ def train_cached(config: dict, split_manifest: Path, run_dir: Path, inventory, f
     loss_fn = torch.nn.CTCLoss(blank=inventory.blank_id, zero_infinity=False)
     by_split = {name: [r for r in rows if r.get("split") == name] for name in ("train", "validation", "test")}
     effective = {"config": config, "split_policy": split_policy, "held_out_speaker": held_out_speaker, "split_sha256": split_sha, "feature_cache_fingerprint": cache_fingerprint, "encoder_fingerprint": checkpoint_fingerprint, "inventory_fingerprint": inventory.fingerprint(), "resolved_model_revision": revision, "seed": seed, "device": str(device), "torch_version": torch.__version__, "feature_cached": True, "encoder_executions_during_epochs": 0, "trainable_parameter_names": ["head.weight", "head.bias"], "trainable_parameter_count": head_params}
+    if hidden_state_layer is not None:
+        effective.update({"experiment_label":"experimental","hidden_state_layer":hidden_state_layer,"feature_representation_fingerprint":report.get("feature_representation_fingerprint")})
     effective["fold_id"]=fold_id
     history_path = run_dir / "history.jsonl"
     effective_path=run_dir/"effective_config.json"
@@ -240,6 +248,9 @@ def train_cached(config: dict, split_manifest: Path, run_dir: Path, inventory, f
     completed_epochs= start_epoch+completed_this_call
     complete=(completed_epochs>=int(training_config["max_epochs"])) or stopped_early
     metadata={"fold_id":fold_id,"held_out_speaker":held_out_speaker,"best_epoch":best_epoch,"best_validation_per":best_per,"best_validation_ctc_loss":best_val_loss,"duration_seconds":time.perf_counter()-start,"seed":seed,"split_policy":split_policy,"split_manifest_sha256":split_sha,"feature_cache_fingerprint":cache_fingerprint,"encoder_checkpoint_fingerprint":checkpoint_fingerprint,"inventory_fingerprint":inventory.fingerprint(),"resolved_model_revision":revision,"ctc_head_sha256":sha256_file(run_dir/"best.pt"),"encoder_frozen":True,"trainable_parameter_count":head_params,"global_step":global_step,"completed_epochs":completed_epochs,"max_epochs":int(training_config["max_epochs"]),"complete":complete,"status":"complete" if complete else "paused"}
+    if hidden_state_layer is not None:
+        experiment_state=checkpoint_provenance(model,inventory,config)
+        metadata.update({key:experiment_state[key] for key in ("experiment_label","hidden_state_layer","experiment_fingerprint")})
     if sha256_file(verified_path)!=split_sha or hashlib.sha256(split_manifest.read_bytes()).hexdigest()!=hashlib.sha256(verified_path.read_bytes()).hexdigest():
         raise ValueError("Verified split manifest changed during training; refusing to accept checkpoint")
     (run_dir/"checkpoint_metadata.json").write_text(json.dumps(metadata,indent=2),encoding="utf-8")

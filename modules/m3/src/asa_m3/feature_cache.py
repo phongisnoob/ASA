@@ -33,7 +33,7 @@ def encoder_checkpoint_fingerprint(checkpoint: Path) -> str:
     return hashlib.sha256(json.dumps(weight_hashes, sort_keys=True).encode()).hexdigest()
 
 
-def extract_frozen_features(canonical_manifest: Path, checkpoint: Path, revision: str, cache_dir: Path, preprocessing_fingerprint: str, device: str | None = None, *, encoder_model: torch.nn.Module | None = None) -> dict:
+def extract_frozen_features(canonical_manifest: Path, checkpoint: Path, revision: str, cache_dir: Path, preprocessing_fingerprint: str, device: str | None = None, *, hidden_state_layer: int | None = None, encoder_model: torch.nn.Module | None = None) -> dict:
     """Extract each canonical WAV once using the same normalization as train/inference."""
     if preprocessing_fingerprint != AUDIO_PREPROCESSING_FINGERPRINT:
         raise ValueError("Feature cache preprocessing fingerprint must match shared load_audio() normalization")
@@ -53,6 +53,12 @@ def extract_frozen_features(canonical_manifest: Path, checkpoint: Path, revision
             raise ValueError("Local XLS-R weight hash differs from the model manifest")
     model = (encoder_model or AutoModel.from_pretrained(checkpoint, local_files_only=True)).eval()
     model.requires_grad_(False)
+    if hidden_state_layer is not None:
+        if isinstance(hidden_state_layer, bool) or not isinstance(hidden_state_layer, int) or hidden_state_layer < 1:
+            raise ValueError("hidden_state_layer must be a 1-based transformer layer index")
+        layer_count = getattr(model.config, "num_hidden_layers", None)
+        if layer_count is not None and hidden_state_layer > int(layer_count):
+            raise ValueError(f"hidden_state_layer must be between 1 and {int(layer_count)}")
     selected_device = torch.device(device or ("cuda" if torch.cuda.is_available() else "cpu"))
     model.to(selected_device)
     checkpoint_fingerprint = encoder_checkpoint_fingerprint(checkpoint)
@@ -86,7 +92,7 @@ def extract_frozen_features(canonical_manifest: Path, checkpoint: Path, revision
                 raise ValueError(f"expected 16 kHz audio; found {sample_rate} Hz")
             cache = cache_dir / f"{sample_id}.npz"
             meta_path = cache_dir / f"{sample_id}.json"
-            expected_meta = {"cache_version": 2, "sample_id": sample_id, "speaker_id": row["speaker_id"], "audio_sha256": actual_hash, "model_revision": revision, "checkpoint_fingerprint": checkpoint_fingerprint, "audio_preprocessing_fingerprint": preprocessing_fingerprint, "sample_rate": sample_rate, "hidden_dimension": int(model.config.hidden_size), "frame_stride_samples": geometry.stride_samples, "receptive_field_samples": geometry.receptive_field_samples, "feature_shape_convention": "[frames, hidden_size]", "frame_timing_type": "receptive_field_intervals_with_center"}
+            expected_meta = {"cache_version": 2, "sample_id": sample_id, "speaker_id": row["speaker_id"], "audio_sha256": actual_hash, "model_revision": revision, "checkpoint_fingerprint": checkpoint_fingerprint, "audio_preprocessing_fingerprint": preprocessing_fingerprint, "selected_hidden_state_layer": hidden_state_layer, "sample_rate": sample_rate, "hidden_dimension": int(model.config.hidden_size), "frame_stride_samples": geometry.stride_samples, "receptive_field_samples": geometry.receptive_field_samples, "feature_shape_convention": "[frames, hidden_size]", "frame_timing_type": "receptive_field_intervals_with_center"}
             if cache.is_file() and meta_path.is_file():
                 old = json.loads(meta_path.read_text(encoding="utf-8"))
                 if all(old.get(key) == value for key, value in expected_meta.items()):
@@ -107,7 +113,14 @@ def extract_frozen_features(canonical_manifest: Path, checkpoint: Path, revision
             values = torch.from_numpy(np.ascontiguousarray(audio)).unsqueeze(0).to(selected_device)
             try:
                 with torch.inference_mode():
-                    features = model(input_values=values).last_hidden_state[0].float().cpu().numpy()
+                    if hidden_state_layer is None:
+                        features = model(input_values=values).last_hidden_state[0].float().cpu().numpy()
+                    else:
+                        output = model(input_values=values, output_hidden_states=True)
+                        hidden_states = getattr(output, "hidden_states", None)
+                        if hidden_states is None or hidden_state_layer >= len(hidden_states):
+                            raise ValueError("Encoder did not return the requested transformer hidden state")
+                        features = hidden_states[hidden_state_layer][0].float().cpu().numpy()
             except (torch.cuda.OutOfMemoryError, RuntimeError) as exc:
                 if selected_device.type != "cuda" or "out of memory" not in str(exc).lower():
                     raise
@@ -117,7 +130,14 @@ def extract_frozen_features(canonical_manifest: Path, checkpoint: Path, revision
                 selected_device = torch.device("cpu")
                 values = values.cpu()
                 with torch.inference_mode():
-                    features = model(input_values=values).last_hidden_state[0].float().numpy()
+                    if hidden_state_layer is None:
+                        features = model(input_values=values).last_hidden_state[0].float().numpy()
+                    else:
+                        output = model(input_values=values, output_hidden_states=True)
+                        hidden_states = getattr(output, "hidden_states", None)
+                        if hidden_states is None or hidden_state_layer >= len(hidden_states):
+                            raise ValueError("Encoder did not return the requested transformer hidden state")
+                        features = hidden_states[hidden_state_layer][0].float().numpy()
             expected_frames = int(model._get_feat_extract_output_lengths(torch.tensor([len(audio)])).item())
             if features.shape[0] != expected_frames:
                 raise ValueError(f"model emitted {features.shape[0]} frames but convolution config predicts {expected_frames}")
@@ -138,7 +158,9 @@ def extract_frozen_features(canonical_manifest: Path, checkpoint: Path, revision
             speaker_report["elapsed_seconds"]+=time.perf_counter()-item_start
     for summary in per_speaker.values():
         summary["average_seconds_per_utterance"]=summary["elapsed_seconds"]/max(1,summary["eligible_utterances"])
-    report = {"cache_version": 2, "canonical_manifest": str(canonical_manifest.resolve()), "canonical_manifest_sha256": _sha256(canonical_manifest), "model_repo_id":"facebook/wav2vec2-xls-r-300m", "model_revision": revision, "checkpoint_fingerprint": checkpoint_fingerprint, "audio_preprocessing_fingerprint": preprocessing_fingerprint, "device": str(selected_device), "fallback_attempts": fallback_attempts, "gpu_peak_memory_bytes":torch.cuda.max_memory_allocated(gpu_tracking_device) if gpu_tracking_device is not None else None, "elapsed_seconds": time.perf_counter() - start, "total_feature_frames":sum(s["total_feature_frames"] for s in per_speaker.values()), "total_cache_bytes":sum(s["cache_bytes"] for s in per_speaker.values()), "per_speaker":per_speaker, "extracted": extracted, "reused": reused, "failed": failed, "status": "complete" if not failed else "partial_with_failures"}
+    representation = {"model_revision": revision, "checkpoint_fingerprint": checkpoint_fingerprint, "audio_preprocessing_fingerprint": preprocessing_fingerprint, "selected_hidden_state_layer": hidden_state_layer}
+    representation_fingerprint = hashlib.sha256(json.dumps(representation, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+    report = {"cache_version": 2, "canonical_manifest": str(canonical_manifest.resolve()), "canonical_manifest_sha256": _sha256(canonical_manifest), "model_repo_id":"facebook/wav2vec2-xls-r-300m", "model_revision": revision, "checkpoint_fingerprint": checkpoint_fingerprint, "audio_preprocessing_fingerprint": preprocessing_fingerprint, "selected_hidden_state_layer": hidden_state_layer, "experiment_label": "experimental" if hidden_state_layer is not None else "baseline", "feature_representation_fingerprint": representation_fingerprint, "device": str(selected_device), "fallback_attempts": fallback_attempts, "gpu_peak_memory_bytes":torch.cuda.max_memory_allocated(gpu_tracking_device) if gpu_tracking_device is not None else None, "elapsed_seconds": time.perf_counter() - start, "total_feature_frames":sum(s["total_feature_frames"] for s in per_speaker.values()), "total_cache_bytes":sum(s["cache_bytes"] for s in per_speaker.values()), "per_speaker":per_speaker, "extracted": extracted, "reused": reused, "failed": failed, "status": "complete" if not failed else "partial_with_failures"}
     (cache_dir / "extraction_report.json").write_text(json.dumps(report, indent=2), encoding="utf-8")
     if failed:
         raise RuntimeError(f"Feature extraction failed for {len(failed)} sample(s); see {cache_dir / 'extraction_report.json'}")

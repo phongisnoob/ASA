@@ -98,6 +98,19 @@ class TinyEncoder(nn.Module):
     def _get_feat_extract_output_lengths(self, lengths): return lengths
 
 
+class LayeredEncoder(TinyEncoder):
+    def __init__(self):
+        super().__init__()
+        self.config.num_hidden_layers = 3
+
+    def forward(self, input_values, attention_mask=None, output_hidden_states=False):
+        x = self.proj(input_values.unsqueeze(-1))
+        hidden_states = (x, x + 1, x + 2, x + 3)
+        if output_hidden_states:
+            return type("Output", (), {"last_hidden_state": hidden_states[-1], "hidden_states": hidden_states})()
+        return type("Output", (), {"last_hidden_state": hidden_states[-1]})()
+
+
 def test_encoder_is_frozen_and_head_updates():
     torch.manual_seed(9); model = FrozenXLSRCTC(num_classes=40, encoder=TinyEncoder()); model.train()
     before = [p.detach().clone() for p in model.encoder.parameters()]
@@ -108,6 +121,33 @@ def test_encoder_is_frozen_and_head_updates():
     assert not torch.equal(head_before, model.head.weight)
     assert model(torch.randn(1, 5)).shape == (1,5,40)
     assert not model.encoder.training
+
+
+def test_intermediate_layer_is_optional_and_experimental_provenance_is_bound(inventory):
+    """All inputs and encoder outputs are synthetic fixtures; no model weights are loaded."""
+    encoder = LayeredEncoder()
+    model = FrozenXLSRCTC(num_classes=40, encoder=encoder, hidden_state_layer=2)
+    values = torch.randn(1, 5)
+    expected = model.head(encoder(values, output_hidden_states=True).hidden_states[2])
+    assert torch.allclose(model(values), expected)
+    assert model.hidden_state_layer == 2
+
+    config = {"model": {"checkpoint": "tiny-local", "revision": "tiny", "hidden_state_layer": 2}, "training": {"seed": 42}}
+    provenance = checkpoint_provenance(model, inventory, config)
+    assert provenance["experiment_label"] == "experimental"
+    assert provenance["hidden_state_layer"] == 2
+    assert len(provenance["experiment_fingerprint"]) == 64
+    validate_checkpoint_provenance(provenance, inventory, config, model)
+    seed_config = {"model": dict(config["model"]), "training": {"seed": 52}}
+    layer_config = {"model": {**config["model"], "hidden_state_layer": 3}, "training": dict(config["training"])}
+    layer_model = FrozenXLSRCTC(num_classes=40, encoder=LayeredEncoder(), hidden_state_layer=3)
+    assert checkpoint_provenance(model, inventory, seed_config)["experiment_fingerprint"] != provenance["experiment_fingerprint"]
+    assert checkpoint_provenance(layer_model, inventory, layer_config)["experiment_fingerprint"] != provenance["experiment_fingerprint"]
+    corrupted = {**provenance, "hidden_state_layer": 3}
+    with pytest.raises(ValueError, match="Experimental hidden-layer checkpoint provenance"):
+        validate_checkpoint_provenance(corrupted, inventory, config, model)
+    with pytest.raises(ValueError, match="between 1 and 3"):
+        FrozenXLSRCTC(num_classes=40, encoder=LayeredEncoder(), hidden_state_layer=4)
 
 
 def test_checkpoint_mapping_fingerprint_and_training_state_restore(inventory):
