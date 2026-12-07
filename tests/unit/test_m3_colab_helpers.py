@@ -1,13 +1,16 @@
 from __future__ import annotations
 
+import ast
 import csv
 import hashlib
 import io
 import json
 import re
 import sys
+import time
 import wave
 import zipfile
+from datetime import datetime, timezone
 from pathlib import Path
 
 import numpy as np
@@ -258,22 +261,85 @@ def test_smoke_test_two_speakers_end_to_end_synthetic(tmp_path, monkeypatch):
     assert report["utterance_count"] == 20
     assert report["speakers"] == ["HQTV", "PNV"]
     assert report["evaluation"]["mode"] == "two_speaker_smoke_loso"
-    assert "full_run_extrapolation" in report
+    assert "step_timings_seconds" in report
+    assert "full_run_extrapolation" not in report
     assert (tmp_path / "smoke_work/reports/smoke_test_report.json").is_file()
 
 
-def test_colab_notebook_structure_and_cells_valid():
+def _notebook_cells():
     nb_path = ROOT / "notebooks/m3_finetune_colab.ipynb"
     nb = json.loads(nb_path.read_text(encoding="utf-8"))
+    return nb, [c for c in nb["cells"] if c["cell_type"] == "code"]
+
+
+def test_colab_notebook_structure_and_cells_valid():
+    nb, code_cells = _notebook_cells()
     assert nb["nbformat"] == 4
-    code_cells = [c for c in nb["cells"] if c["cell_type"] == "code"]
     md_cells = [c for c in nb["cells"] if c["cell_type"] == "markdown"]
     assert len(code_cells) == 10  # Cells 0 through 9
     assert len(md_cells) >= 11    # Intro + 10 per-cell Vietnamese descriptions
+    for idx, cell in enumerate(code_cells):
+        compile("".join(cell["source"]), f"<notebook-code-cell-{idx}>", "exec")
+    markdown = "\n".join("".join(c["source"]) for c in md_cells)
     joined = json.dumps(nb, ensure_ascii=False)
     assert "Ô làm gì:" in joined
-    assert "Mất khoảng bao lâu:" in joined
+    assert "Mất khoảng bao lâu:" not in markdown
+    assert re.search(r"(?:~\s*)?\d+\s*(?:[-–]\s*\d+\s*)?(?:giây|phút|giờ|seconds?|minutes?|hours?)\b", markdown, re.IGNORECASE) is None
     assert "Ghi gì lên Drive:" in joined
+    assert "Thời lượng" in markdown and "session_log.jsonl" in markdown
+    assert ("m3_finetune_colab_" + "cuda_fixed.ipynb") not in joined
+    assert "MODE = \"smoke\"" in "".join(code_cells[3]["source"])
+    assert "PINNED_COMMIT = \"\"" in "".join(code_cells[3]["source"])
+    assert "session_log.jsonl" in joined
     assert "1a640f32ac3e39899438a2931f9924c02f080a54" in joined
     assert re.search(r"\bhf_[A-Za-z0-9]{25,}\b", joined) is None
 
+
+def test_colab_checkout_ref_rejects_unpinned_full_mode():
+    _, code_cells = _notebook_cells()
+    tree = ast.parse("".join(code_cells[1]["source"]))
+    function = next(
+        node for node in tree.body
+        if isinstance(node, ast.FunctionDef) and node.name == "_resolve_colab_checkout_ref"
+    )
+    namespace = {"re": re}
+    exec(compile(ast.Module(body=[function], type_ignores=[]), "<checkout-cell>", "exec"), namespace)
+    resolve = namespace["_resolve_colab_checkout_ref"]
+
+    with pytest.raises(RuntimeError, match="PINNED_COMMIT"):
+        resolve("full", "")
+    assert resolve("smoke", "", "a" * 40) == "a" * 40
+    assert resolve("full", "b" * 40) == "b" * 40
+    with pytest.raises(ValueError, match="40 ky tu"):
+        resolve("smoke", "bad-pin")
+
+
+def test_colab_session_logger_records_measured_duration_to_drive(tmp_path):
+    _, code_cells = _notebook_cells()
+    tree = ast.parse("".join(code_cells[0]["source"]))
+    names = {"append_session_log", "start_step_timer", "finish_step_timer"}
+    functions = [
+        node for node in tree.body
+        if isinstance(node, ast.FunctionDef) and node.name in names
+    ]
+    assert {node.name for node in functions} == names
+    log_dir = tmp_path / "logs"
+    namespace = {
+        "Path": Path,
+        "json": json,
+        "time": time,
+        "datetime": datetime,
+        "timezone": timezone,
+        "DRIVE_ROOT": tmp_path,
+        "LOGS_DIR": log_dir,
+    }
+    exec(compile(ast.Module(body=functions, type_ignores=[]), "<timing-cell>", "exec"), namespace)
+    started = namespace["start_step_timer"]()
+    elapsed = namespace["finish_step_timer"]("synthetic_test_step", started, status="completed")
+
+    assert elapsed >= 0
+    records = [json.loads(line) for line in (log_dir / "session_log.jsonl").read_text(encoding="utf-8").splitlines()]
+    assert records[0]["event"] == "step_timing"
+    assert records[0]["step"] == "synthetic_test_step"
+    assert records[0]["duration_seconds"] >= 0
+    assert records[0]["status"] == "completed"

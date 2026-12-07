@@ -562,45 +562,6 @@ def _select_smoke_subset(
     }
 
 
-def extrapolate_full_training_budget(
-    smoke_report: dict[str, Any],
-    *,
-    full_utterance_count: int = 466,
-    full_folds: int = 4,
-    full_seeds: int = 3,
-    full_max_epochs: int = 30,
-) -> dict[str, Any]:
-    """Extrapolate full LOSO runtime from measured smoke-test timings (no fabricated values)."""
-    timings = smoke_report["step_timings_seconds"]
-    smoke_utts = max(1, int(smoke_report["utterance_count"]))
-    smoke_epochs = max(1, int(smoke_report["epochs_completed"]))
-
-    sec_per_utt_prep = (timings.get("prepare_data", 0.0) + timings.get("canonical_audio", 0.0)) / smoke_utts
-    sec_per_utt_feat = timings.get("extract_features", 0.0) / smoke_utts
-    sec_per_epoch_per_utt_train = timings.get("train", 0.0) / (smoke_epochs * smoke_utts)
-
-    est_prep_s = sec_per_utt_prep * full_utterance_count
-    est_feat_s = sec_per_utt_feat * full_utterance_count
-    total_runs = full_folds * full_seeds
-    # Worst-case upper bound assumes full_max_epochs without early stopping.
-    est_train_upper_s = sec_per_epoch_per_utt_train * full_utterance_count * full_max_epochs * total_runs
-    est_total_upper_s = est_prep_s + est_feat_s + est_train_upper_s
-
-    return {
-        "estimate_basis": "measured_smoke_test_linear_extrapolation",
-        "assumptions": {
-            "full_utterance_count": full_utterance_count,
-            "full_folds": full_folds,
-            "full_seeds": full_seeds,
-            "full_max_epochs_worst_case": full_max_epochs,
-        },
-        "estimated_prepare_and_canonical_seconds": round(est_prep_s, 1),
-        "estimated_extract_features_seconds": round(est_feat_s, 1),
-        "estimated_training_upper_bound_seconds": round(est_train_upper_s, 1),
-        "estimated_total_upper_bound_minutes": round(est_total_upper_s / 60.0, 2),
-    }
-
-
 def run_colab_smoke_test(
     *,
     archives: list[Path],
@@ -813,7 +774,6 @@ def run_colab_smoke_test(
         "step_timings_seconds": timings,
         "evaluation": eval_result,
     }
-    report["full_run_extrapolation"] = extrapolate_full_training_budget(report)
     (smoke_reports / "smoke_test_report.json").write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
     return report
 

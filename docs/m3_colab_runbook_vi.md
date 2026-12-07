@@ -11,6 +11,8 @@ Tài liệu hướng dẫn chạy notebook [`notebooks/m3_finetune_colab.ipynb`]
 
 ## 1. Mở notebook trên Google Colab
 
+Khi `MODE = "smoke"` và `PINNED_COMMIT` để trống, notebook lấy commit HEAD hiện tại của nhánh, in hash và ghi vào `logs/session_log.jsonl`. Hãy dán hash đó vào `PINNED_COMMIT` nếu muốn dùng lại đúng commit trong phiên sau. `MODE = "full"` bắt buộc có commit hash tường minh; notebook dừng trước khi clone/fetch nếu thiếu. Khi chạy full, hãy cấu hình và chạy Ô 3 trước Ô 1 để Ô 1 kiểm tra đúng mode.
+
 Có 2 cách:
 1. **Mở trực tiếp từ GitHub:** Truy cập <https://colab.research.google.com/> → chọn tab **GitHub** → nhập `https://github.com/phongisnoob/ASA`, chọn nhánh chứa notebook → mở `notebooks/m3_finetune_colab.ipynb`.
 2. **Tải lên Google Drive:** Tải file `notebooks/m3_finetune_colab.ipynb` từ máy lên Drive rồi nhấp đúp để mở bằng **Google Colaboratory**.
@@ -19,9 +21,9 @@ Có 2 cách:
 
 Trong Colab: **Runtime → Change runtime type**:
 - **Hardware accelerator:** chọn **GPU**.
-  - **Gói Colab Free:** thường được cấp **T4 (15–16 GB VRAM)**; thời gian phiên ngắn (~ vài giờ) và dễ ngắt khi rảnh. Nên chia nhỏ `FOLDS_TO_RUN` / `SEEDS_TO_RUN` (xem Mục 7).
-  - **Gói Colab Pro / Pro+ / Pay-as-you-go:** có thể chọn **T4**, **L4 (24 GB VRAM)** hoặc **A100 (40/80 GB VRAM)** và hỗ trợ phiên dài / chạy nền tốt hơn.
-- Lưu ý: M3 giữ bộ mã hóa XLS-R 300M đóng băng ở chế độ đánh giá và trích đặc trưng trước (`feature_cache`), sau đó chỉ huấn luyện lớp tuyến tính 40 lớp (`1024 × 40`), nên **T4 16 GB** là đủ.
+  - **Gói Colab Free:** phiên có thể bị ngắt. Chia nhỏ `FOLDS_TO_RUN` / `SEEDS_TO_RUN` và dùng các thời lượng đã đo trong `logs/session_log.jsonl` để lập kế hoạch cho các phiên tiếp theo.
+  - Loại GPU và giới hạn phiên phụ thuộc runtime/tài khoản; khả năng xử lý trên từng loại GPU trong dự án này: **chưa đo**.
+- Tốc độ và khả năng xử lý trên từng loại GPU: **chưa đo**. Dựa kế hoạch chia phiên trên thời lượng thực tế ghi trong `session_log.jsonl`.
 
 ## 3. Đặt Colab Secrets (nếu dùng token Hugging Face)
 
@@ -74,24 +76,24 @@ Trước khi chạy, bạn tự tải bộ **L2-ARCTIC** từ kênh chính thứ
 2. Chạy tuần tự Ô 0 → Ô 9:
    - Ô 5 tải và kiểm tra SHA-256 của XLS-R 300M.
    - Ô 6 kiểm tra công thức ước lượng dung lượng cache (`số giờ × 3600 × 50 × 1024 × 4` byte + biên an toàn 1.2×) so với dung lượng trống trên Drive.
-   - Ô 7 chạy preset `modules/m3/configs/m3_vietnamese_smoke_colab.yaml` (tối đa 2 người nói, 20 câu, 2 epochs), xuất `smoke_test/reports/smoke_test_report.json` gồm thời gian thực tế từng bước và ngoại suy cho bản đầy đủ.
-3. Gửi lại log thời gian thực tế của smoke test (và gói Colab bạn dùng) để chốt kế hoạch chia phiên trước khi đổi `MODE = "full"`.
+   - Ô 7 chạy preset `modules/m3/configs/m3_vietnamese_smoke_colab.yaml` (tối đa 2 người nói, 20 câu, 2 epochs), xuất `smoke_test/reports/smoke_test_report.json` với thời lượng đo thực tế; không ngoại suy cho các lượt chưa chạy.
+3. Dùng thời lượng thực đo trong `logs/session_log.jsonl` để lập kế hoạch chia phiên. Các bước chưa chạy được ghi là `chưa đo`; không dùng thời gian dự kiến để chọn số lượt cho mỗi phiên.
 
 ## 7. Tiếp tục sau khi phiên Colab bị ngắt (`--resume`)
 
 Mọi dữ liệu chuẩn hóa, cache đặc trưng, checkpoint `last.pt` (gồm trọng số head, trạng thái AdamW, scheduler, RNG), `best.pt`, `history.jsonl`, và `fold_result.json` đều lưu **ngay trên Drive** sau mỗi epoch/fold.
 
 Khi phiên Colab bị ngắt hoặc hết giờ:
-1. Mở lại notebook, chạy **Ô 0** (mount lại Drive), **Ô 1** (clone lại `/content/ASA` tại đúng `PINNED_COMMIT`), **Ô 2** (cài phụ thuộc trong runtime mới), và **Ô 3** (đảm bảo `MODE = "full"` và cùng `DRIVE_WORK_DIR`).
+1. Mở lại notebook, chạy **Ô 0** để mount Drive; cấu hình và chạy **Ô 3** với `MODE = "full"`, đúng `PINNED_COMMIT` và cùng `DRIVE_WORK_DIR`; sau đó chạy **Ô 1** để checkout commit đã ghim và **Ô 2** để cài phụ thuộc trong runtime mới.
 2. Nếu bị ngắt giữa bước `prepare-data` / `prepare-canonical-audio` (Ô 4) hoặc `extract-features` (Ô 6), chạy lại ô tương ứng — cả hai đều tự bỏ qua các file/speaker đã xong và khớp SHA-256.
 3. Chạy lại **Ô 7**:
    - Các cặp `(fold, seed)` đã có `checkpoint_metadata.json` (`complete: true`) và khớp `ctc_head_sha256` sẽ được **tự động bỏ qua**.
    - Các cặp đang chạy dở sẽ được gọi lại với `asa-m3 train-fold ... --resume` để tiếp tục từ `last.pt`.
-4. **Chia phiên cho gói Colab Free:** Thay vì chạy cả 12 lượt một lúc, sửa ở Ô 3, ví dụ:
+4. **Chia phiên:** Có thể chạy theo nhóm fold/seed, ví dụ:
    - Phiên 1: `SEEDS_TO_RUN = [42]`, `FOLDS_TO_RUN = [1, 2, 3, 4]`
    - Phiên 2: `SEEDS_TO_RUN = [52]`, `FOLDS_TO_RUN = [1, 2, 3, 4]`
    - Phiên 3: `SEEDS_TO_RUN = [62]`, `FOLDS_TO_RUN = [1, 2, 3, 4]`
-   - Sau khi đủ 12 lượt, chạy **Ô 8** (`evaluate-loso`) và **Ô 9** (đóng gói).
+   - Sau mỗi phiên, đọc thời lượng fold/seed đã ghi trong `session_log.jsonl` rồi mới quyết định nhóm tiếp theo. Sau khi đủ 12 lượt, chạy **Ô 8** (`evaluate-loso`) và **Ô 9** (đóng gói).
 
 ## 8. Tải checkpoint về máy & kiểm tra checksum
 
