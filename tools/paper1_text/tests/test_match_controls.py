@@ -17,7 +17,7 @@ from tools.paper1_text.match_controls import (
     build_candidate_index,
     find_control_candidates,
 )
-from tools.paper1_text.phonology import group_codes, labels_for_word
+from tools.paper1_text.phonology import group_codes, group_evidence_for_word, labels_for_word
 
 ROOT = Path(__file__).resolve().parents[3]
 TOOL_DIR = ROOT / "tools" / "paper1_text"
@@ -33,7 +33,7 @@ def context():
 
 def groups(word, lookup, spelling_lists):
     pronunciations = lookup.lookup(word)
-    return set(labels_for_word(word, pronunciations, spelling_lists))
+    return set(labels_for_word(word, pronunciations, spelling_lists, lookup))
 
 
 def test_match_controls_tags_every_requested_group_using_cmudict_and_spelling_lists():
@@ -41,20 +41,48 @@ def test_match_controls_tags_every_requested_group_using_cmudict_and_spelling_li
     assert "C1" in groups("buzz", lookup, spelling_lists)
     assert "C2_final_stop" in groups("wanted", lookup, spelling_lists)
     assert "C2_ed" in groups("wanted", lookup, spelling_lists)
+    for word in ("walked", "played", "lived", "tied", "tried", "stopped"):
+        assert "C2_ed" in groups(word, lookup, spelling_lists)
+    for word in ("need", "bed", "red", "hundred", "speed"):
+        assert "C2_ed" not in groups(word, lookup, spelling_lists)
     assert "C3_final_cluster" in groups("friend", lookup, spelling_lists)
     assert "K1_p_b" in groups("bus", lookup, spelling_lists)
     assert "K1_onset_cluster" in groups("stop", lookup, spelling_lists)
+    assert "K1_onset_cluster" in groups("pray", lookup, spelling_lists)
+    assert "K1_onset_cluster" in groups("street", lookup, spelling_lists)
+    assert "K1_p_b" not in groups("about", lookup, spelling_lists)
+    assert "K1_p_b" not in groups("apple", lookup, spelling_lists)
     assert "K2_l_n_lr_r_z" in groups("train", lookup, spelling_lists)
     assert "K3_v_w_s_sh_z_zh" in groups("shine", lookup, spelling_lists)
     assert "K4_th_dh" in groups("thin", lookup, spelling_lists)
     assert "V1_i_ih_u_uh" in groups("sit", lookup, spelling_lists)
     assert "V2_ae_eh_ey_ah_aa" in groups("cat", lookup, spelling_lists)
+    assert "V2_ae_eh_ey_ah_aa" in labels_for_word("sample", [["AH1"]], spelling_lists, lookup)
+    assert "V2_ae_eh_ey_ah_aa" in labels_for_word("sample", [["AH2"]], spelling_lists, lookup)
+    assert "V2_ae_eh_ey_ah_aa" not in labels_for_word("sample", [["AH0"]], spelling_lists, lookup)
+    assert "V2_ae_eh_ey_ah_aa" not in groups("the", lookup, spelling_lists)
+    assert "V2_ae_eh_ey_ah_aa" not in groups("a", lookup, spelling_lists)
     assert "C4_schwa" in groups("bag", lookup, spelling_lists)
     assert "C4_s" in groups("my", lookup, spelling_lists)
     assert "O1" in groups("knife", lookup, spelling_lists)
     assert "P1_stress" in groups("teacher", lookup, spelling_lists)
     assert "P1_schwa" in groups("about", lookup, spelling_lists)
+    assert group_codes(["C4_s"]) == []
+    assert group_codes(["C4_schwa"]) == ["C4"]
     assert group_codes(groups("friend", lookup, spelling_lists)) == ["C2", "C3", "C4", "K1", "K2", "O1", "V2"]
+
+
+def test_group_evidence_reports_positions_and_occurrence_counts_for_target_words():
+    lookup, spelling_lists, _, _ = context()
+    pray = group_evidence_for_word("pray", lookup.lookup("pray"), spelling_lists, lookup)
+    k1 = next(item for item in pray if item["group"] == "K1")
+    assert k1["positions"] == {"initial": 1}
+    assert k1["occurrence_count"] == 1
+
+    train = group_evidence_for_word("train", lookup.lookup("train"), spelling_lists, lookup)
+    k2 = next(item for item in train if item["group"] == "K2")
+    assert k2["positions"] == {"medial": 1, "final": 1}
+    assert k2["occurrence_count"] == 2
 
 
 def test_researcher_spelling_lists_and_pending_additions_are_loaded_as_provided():
@@ -98,6 +126,8 @@ def test_match_controls_summarizes_d1_budget_and_does_not_select_a_control():
     assert "await instructor confirmation" in report["provisional_group_definition_note"]
     sign_row = next(item for item in report["candidate_table"] if item["d1_word"] == "sign")
     assert {"d1_word", "candidate_word", "reviewer_decision"} <= set(sign_row)
+    assert sign_row["group_evidence"]
+    assert all("positions" in item and "occurrence_count" in item for item in sign_row["group_evidence"])
     assert all("selected" not in candidate and "approved" not in candidate for candidate in report["candidate_table"])
 
 

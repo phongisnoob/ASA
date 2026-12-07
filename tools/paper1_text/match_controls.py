@@ -34,6 +34,7 @@ from tools.paper1_text.common import (  # noqa: E402
 from tools.paper1_text.phonology import (  # noqa: E402
     PROVISIONAL_DEFINITION_NOTE,
     VOWEL_PHONES,
+    group_evidence_for_word,
     group_codes,
     labels_for_word,
 )
@@ -195,7 +196,7 @@ def analyze_controls(
             normalized = normalize_word(word)
             unique_words.add(normalized)
             pronunciations = lookup_pronunciations(normalized, lookup)
-            broad_groups = group_codes(labels_for_word(normalized, pronunciations, spelling_lists))
+            broad_groups = group_codes(labels_for_word(normalized, pronunciations, spelling_lists, lookup))
             for context in _context_for_following(row["text"], spans, index, lookup):
                 for group in broad_groups:
                     target_context_counts[(group, context)].add(normalized)
@@ -203,7 +204,8 @@ def analyze_controls(
     words_report: list[dict[str, Any]] = []
     for word in sorted(unique_words):
         pronunciations = lookup_pronunciations(word, lookup)
-        labels = labels_for_word(word, pronunciations, spelling_lists)
+        labels = labels_for_word(word, pronunciations, spelling_lists, lookup)
+        group_evidence = group_evidence_for_word(word, pronunciations, spelling_lists, lookup)
         review_reasons = []
         if word in SPECIFIC_REVIEW_REASONS:
             review_reasons.append(SPECIFIC_REVIEW_REASONS[word])
@@ -222,6 +224,7 @@ def analyze_controls(
             "frequency_zipf": round(zipf, 3) if zipf is not None else None,
             "error_labels": labels,
             "error_groups": group_codes(labels),
+            "group_evidence": group_evidence,
             "review_reasons": review_reasons,
             "candidate_count": len(candidates),
             "candidates": candidates,
@@ -264,7 +267,12 @@ def analyze_controls(
         },
         "d1_words": words_report,
         "candidate_table": [
-            {"d1_word": item["d1_word"], "error_groups": item["error_groups"], **candidate}
+            {
+                "d1_word": item["d1_word"],
+                "error_groups": item["error_groups"],
+                "group_evidence": item["group_evidence"],
+                **candidate,
+            }
             for item in words_report for candidate in (item["candidates"] or [{
                 "candidate_word": None,
                 "match_type": "none_found",
@@ -293,19 +301,26 @@ def render_markdown(report: dict[str, Any]) -> str:
         "",
         "## Candidate table",
         "",
-        "| D1 word | Group labels | Candidate | Match | Zipf | Spelling ease | Reviewer decision | Review note |",
-        "|---|---|---|---|---:|---|---|---|",
+        "| D1 word | Group labels | Group positions / counts | Candidate | Match | Zipf | Spelling ease | Reviewer decision | Review note |",
+        "|---|---|---|---|---|---:|---|---|---|",
     ]
     for item in report["d1_words"]:
+        evidence = "; ".join(
+            f"{group['group']} " + ", ".join(
+                f"{position}:{count}" for position, count in group["positions"].items()
+            ) + f" (n={group['occurrence_count']})"
+            for group in item["group_evidence"]
+        )
         if not item["candidates"]:
             lines.append("| " + " | ".join([
-                markdown_escape(item["d1_word"]), ", ".join(item["error_groups"]), "—", "none found", "—",
-                "not assessed", "", markdown_escape("; ".join(item["review_reasons"])),
+                markdown_escape(item["d1_word"]), ", ".join(item["error_groups"]),
+                markdown_escape(evidence), "—", "none found", "—", "not assessed", "",
+                markdown_escape("; ".join(item["review_reasons"])),
             ]) + " |")
         else:
             for candidate in item["candidates"]:
                 lines.append("| " + " | ".join([
-                    markdown_escape(item["d1_word"]), ", ".join(item["error_groups"]),
+                    markdown_escape(item["d1_word"]), ", ".join(item["error_groups"]), markdown_escape(evidence),
                     markdown_escape(candidate["candidate_word"]), candidate["match_type"],
                     str(candidate["zipf"]), candidate["spelling_ease"], "",
                     markdown_escape("; ".join(item["review_reasons"])),

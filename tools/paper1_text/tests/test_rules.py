@@ -26,18 +26,28 @@ def context():
     return rules, spelling_lists, frequencies, source, load_cmudict_backend()
 
 
-def row(text: str, *, passage_id: str = "A1", sentence_id: str = "test", block: str = "A"):
-    return {"passage_id": passage_id, "sentence_id": sentence_id, "text": text, "block": block}
+def row(
+    text: str,
+    *,
+    passage_id: str = "A1",
+    sentence_id: str = "test",
+    block: str = "A",
+    target_word: str | None = None,
+):
+    result = {"passage_id": passage_id, "sentence_id": sentence_id, "text": text, "block": block}
+    if target_word is not None:
+        result["target_word"] = target_word
+    return result
 
 
 def codes(report):
     return {issue["rule_id"] for issue in report["issues"]}
 
 
-def check(text: str, *, passage_id="A1", block="A", frequencies=None):
+def check(text: str, *, passage_id="A1", block="A", frequencies=None, target_word=None):
     rules, spelling_lists, default_frequencies, source, lookup = context()
     report = evaluate_passages(
-        [row(text, passage_id=passage_id, block=block)], frequencies or default_frequencies,
+        [row(text, passage_id=passage_id, block=block, target_word=target_word)], frequencies or default_frequencies,
         frequency_source=source, rules=rules, spelling_lists=spelling_lists, lookup=lookup,
         data_label="synthetic",
     )
@@ -49,6 +59,9 @@ def test_rules_file_declares_all_nine_rules_and_severities():
     assert set(rules) == {f"R{i}" for i in range(1, 10)}
     assert all(rule["severity"] in {"error", "warning"} for rule in rules.values())
     assert rules["R9"]["severity"] == "warning"
+    assert rules["R5"]["target_pair_severity"] == "error"
+    assert rules["R5"]["non_target_pair_severity"] == "warning"
+    assert rules["R5"]["missing_target_column_severity"] == "warning"
 
 
 def test_r1_cmudict_pass_and_oov_violation():
@@ -77,9 +90,28 @@ def test_r4_sentence_length_7_to_14_pass_and_fail():
 
 def test_r5_same_place_boundary_pair_pass_and_fail():
     assert "R5" not in codes(check("The teacher reads the tiny book inside a quiet place."))
-    report = check("The children take the bus stop every day after school.", passage_id="C2", block="C")
-    issue = next(issue for issue in report["issues"] if issue["rule_id"] == "R5" and issue["word"] == "bus stop")
+    text = "The children take the bus stop every day after school."
+    no_target_column = check(text, passage_id="C2", block="C")
+    warning = next(
+        issue for issue in no_target_column["issues"]
+        if issue["rule_id"] == "R5" and issue["word"] == "bus stop"
+    )
+    assert warning["severity"] == "warning"
+    assert not any(issue["rule_id"] == "R5" and issue["severity"] == "error" for issue in no_target_column["issues"])
+    assert "every R5 finding is a warning" in no_target_column["r5_policy"]["note"]
+
+    targeted = check(text, passage_id="C2", block="C", target_word="bus")
+    issue = next(
+        issue for issue in targeted["issues"]
+        if issue["rule_id"] == "R5" and issue["word"] == "bus stop"
+    )
+    assert issue["severity"] == "error"
+    assert issue["details"]["pair_has_target_word"] is True
     assert {pair["place"] for pair in issue["details"]["boundary_phones"]} == {"alveolar"}
+    assert any(
+        item["rule_id"] == "R5" and item["severity"] == "warning" and not item["details"]["pair_has_target_word"]
+        for item in targeted["issues"]
+    )
 
 
 def test_r6_zipf_threshold_and_subtlwf_formula():

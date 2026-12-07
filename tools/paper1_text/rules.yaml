@@ -16,9 +16,12 @@ rules:
     threshold: {min_words: 7, max_words: 14}
     severity: error
   - id: R5
-    description: Adjacent word-boundary consonants must not share place of articulation.
+    description: Adjacent word-boundary consonants must not share place of articulation when either word is a target_word; other matching pairs are warnings.
     threshold: {same_place_boundary_pairs: 0}
     severity: error
+    target_pair_severity: error
+    non_target_pair_severity: warning
+    missing_target_column_severity: warning
   - id: R6
     description: Every word has a frequency Zipf value of at least 4.0.
     threshold: {minimum_zipf: 4.0}

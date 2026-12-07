@@ -103,3 +103,20 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: docker compose config --quiet
+
+  paper1-text:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: |
+            tools/paper1_text/requirements.txt
+            modules/m2/requirements.txt
+      - run: python -m pip install -r tools/paper1_text/requirements.txt
+      - run: python -m pip install -r modules/m2/requirements.txt
+      - run: python -m pip install -e modules/m2 --no-deps
+      - run: python -m pip install pytest
+      - run: python -m pytest tools/paper1_text/tests -q

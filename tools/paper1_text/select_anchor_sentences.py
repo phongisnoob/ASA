@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import sys
+from collections import Counter, defaultdict
 from pathlib import Path
 from typing import Any
 
@@ -31,17 +32,17 @@ from tools.paper1_text.common import (  # noqa: E402
     write_json,
     write_markdown,
 )
-from tools.paper1_text.phonology import group_codes, labels_for_word
+from tools.paper1_text.phonology import group_evidence_for_word
 from tools.paper1_text.phonology import PROVISIONAL_DEFINITION_NOTE
 
 TARGET_GROUP_CODES = ["C1", "C2", "C3", "C4", "K1", "K2", "K3", "K4", "V1", "V2", "O1", "P1"]
 
 
 ANCHOR_ALGORITHM = (
-    "Greedy maximum-marginal-coverage selection over R1-R5-eligible sentences. "
-    "For each of 20 slots, maximize lexicographically: (1) newly covered broad target groups, "
-    "(2) newly covered ARPAbet phones, (3) total groups in sentence, (4) total phones in sentence. "
-    "Ties go to the earliest original line. CMUdict variants are unioned for coverage."
+    "Greedy opportunity-balanced selection over R1-R5-eligible sentences. For each slot, "
+    "maximize additional target-group occurrences toward the configured per-group minimum, "
+    "then newly covered ARPAbet phones. Ties go to the earliest original line. "
+    "CMUdict pronunciation variants are unioned without counting the same word twice."
 )
 
 
@@ -50,6 +51,7 @@ def validate_anchor_sentence(
     *,
     lookup: Any,
     rules: dict[str, dict[str, Any]],
+    target_words: set[str] | None = None,
 ) -> list[dict[str, Any]]:
     tokens = tokenize(sentence)
     failures: list[dict[str, Any]] = []
@@ -86,22 +88,45 @@ def validate_anchor_sentence(
             continue
         matches = _boundary_matches(left, right, inventory)
         if matches:
+            pair_has_target = target_words is not None and bool(
+                {word.casefold() for word in tokens[index : index + 2]} & target_words
+            )
+            r5_rule = rules.get("R5", {})
+            if pair_has_target:
+                severity = str(r5_rule.get("target_pair_severity", r5_rule.get("severity", "error")))
+            else:
+                severity = str(
+                    r5_rule.get(
+                        "non_target_pair_severity" if target_words is not None else "missing_target_column_severity",
+                        "warning",
+                    )
+                )
             failures.append({
-                "rule_id": "R5", "word": f"{tokens[index]} {tokens[index + 1]}", "word_index": index + 2,
-                "reason": "same place of articulation at adjacent word boundary", "details": matches,
+                "rule_id": "R5", "severity": severity,
+                "word": f"{tokens[index]} {tokens[index + 1]}", "word_index": index + 2,
+                "reason": "same place of articulation at adjacent word boundary",
+                "details": {"boundary_phones": matches, "pair_has_target_word": pair_has_target},
             })
     return failures
 
 
-def _candidate_coverage(sentence: str, lookup: Any, spelling_lists: dict[str, Any]) -> tuple[set[str], set[str]]:
-    groups: set[str] = set()
+def _candidate_coverage(
+    sentence: str,
+    lookup: Any,
+    spelling_lists: dict[str, Any],
+) -> tuple[dict[str, int], list[dict[str, Any]], set[str]]:
+    group_counts: Counter[str] = Counter()
+    target_word_evidence: list[dict[str, Any]] = []
     phones: set[str] = set()
-    for word in tokenize(sentence):
+    for word_index, word in enumerate(tokenize(sentence), 1):
         pronunciations = lookup_pronunciations(word, lookup)
-        groups.update(group_codes(labels_for_word(word, pronunciations, spelling_lists)))
+        groups = group_evidence_for_word(word, pronunciations, spelling_lists, lookup)
+        if groups:
+            target_word_evidence.append({"word": word, "word_index": word_index, "groups": groups})
+            group_counts.update({item["group"]: item["occurrence_count"] for item in groups})
         for pronunciation in pronunciations:
             phones.update(phone_base(phone) for phone in pronunciation)
-    return groups, phones
+    return dict(group_counts), target_word_evidence, phones
 
 
 def select_anchors(
@@ -111,47 +136,62 @@ def select_anchors(
     spelling_lists: dict[str, Any],
     rules: dict[str, dict[str, Any]],
     requested_count: int = 20,
+    minimum_group_occurrences: int = 3,
     input_path: str = "",
     data_label: str = "user-provided",
 ) -> dict[str, Any]:
+    if minimum_group_occurrences < 1:
+        raise ValueError("minimum_group_occurrences must be at least 1")
     entries: list[dict[str, Any]] = []
     for line_number, sentence in enumerate(sentences, 1):
-        failures = validate_anchor_sentence(sentence, lookup=lookup, rules=rules)
-        groups, phones = _candidate_coverage(sentence, lookup, spelling_lists) if not failures else (set(), set())
+        findings = validate_anchor_sentence(sentence, lookup=lookup, rules=rules)
+        failures = [item for item in findings if item.get("severity", "error") == "error"]
+        warnings = [item for item in findings if item.get("severity") == "warning"]
+        group_counts, target_word_evidence, phones = _candidate_coverage(sentence, lookup, spelling_lists)
         entries.append({
             "line_number": line_number,
             "sentence": sentence,
             "eligible": not failures,
             "failures": failures,
-            "groups": sorted(groups),
+            "warnings": warnings,
+            "groups": sorted(group for group, count in group_counts.items() if count > 0),
+            "group_occurrence_counts": group_counts,
+            "target_word_evidence": target_word_evidence,
             "phones": sorted(phones),
         })
 
     remaining = [entry for entry in entries if entry["eligible"]]
     selected: list[dict[str, Any]] = []
-    covered_groups: set[str] = set()
+    selected_group_counts: Counter[str] = Counter()
+    selected_group_positions: dict[str, Counter[str]] = defaultdict(Counter)
     covered_phones: set[str] = set()
     while remaining and len(selected) < requested_count:
         ranked = []
         for entry in remaining:
-            groups = set(entry["groups"])
             phones = set(entry["phones"])
+            group_counts = entry["group_occurrence_counts"]
+            toward_minimum = sum(
+                min(group_counts.get(group, 0), max(minimum_group_occurrences - selected_group_counts[group], 0))
+                for group in TARGET_GROUP_CODES
+            )
             score = (
-                len(groups - covered_groups),
+                toward_minimum,
                 len(phones - covered_phones),
-                len(groups),
-                len(phones),
                 -entry["line_number"],
             )
             ranked.append((score, entry))
         score, choice = max(ranked, key=lambda pair: pair[0])
         choice = dict(choice)
         choice["selection_reason"] = (
-            f"Greedy marginal gain: {score[0]} new groups and {score[1]} new phones; "
+            f"Adds {score[0]} target-group occurrences toward minimum {minimum_group_occurrences}; "
+            f"covers {score[1]} new phones; "
             "stable original-line tie break."
         )
         selected.append(choice)
-        covered_groups.update(choice["groups"])
+        selected_group_counts.update(choice["group_occurrence_counts"])
+        for word_entry in choice["target_word_evidence"]:
+            for group_entry in word_entry["groups"]:
+                selected_group_positions[group_entry["group"]].update(group_entry["positions"])
         covered_phones.update(choice["phones"])
         remaining = [entry for entry in remaining if entry["line_number"] != choice["line_number"]]
 
@@ -172,7 +212,24 @@ def select_anchors(
         })
 
     phone_inventory = sorted(load_phone_inventory())
-    all_eligible_groups = {group for entry in entries if entry["eligible"] for group in entry["groups"]}
+    eligible_pool_counts: Counter[str] = Counter()
+    for entry in entries:
+        if entry["eligible"]:
+            eligible_pool_counts.update(entry["group_occurrence_counts"])
+    group_occurrence_table = [
+        {
+            "group": group,
+            "occurrences": selected_group_counts[group],
+            "initial": selected_group_positions[group]["initial"],
+            "medial": selected_group_positions[group]["medial"],
+            "final": selected_group_positions[group]["final"],
+            "whole_word": selected_group_positions[group]["whole_word"],
+            "minimum": minimum_group_occurrences,
+            "status": "met" if selected_group_counts[group] >= minimum_group_occurrences else "below_minimum",
+        }
+        for group in TARGET_GROUP_CODES
+    ]
+    covered_groups = [item["group"] for item in group_occurrence_table if item["occurrences"] > 0]
     return {
         "report_version": "1.0",
         "data_label": data_label,
@@ -181,10 +238,20 @@ def select_anchors(
         "requested_count": requested_count,
         "selected_count": len(selected),
         "algorithm": ANCHOR_ALGORITHM,
+        "minimum_group_occurrences": minimum_group_occurrences,
+        "r5_policy_note": (
+            "The shared-100 text has no target_word column, so all R5 findings are warnings and do not exclude sentences."
+        ),
         "provisional_group_definition_note": PROVISIONAL_DEFINITION_NOTE,
         "covered_target_groups": sorted(covered_groups),
-        "uncovered_target_groups": sorted(set(TARGET_GROUP_CODES) - covered_groups),
-        "target_groups_unavailable_in_eligible_pool": sorted(set(TARGET_GROUP_CODES) - all_eligible_groups),
+        "uncovered_target_groups": sorted(set(TARGET_GROUP_CODES) - set(covered_groups)),
+        "groups_below_minimum_occurrences": [
+            item["group"] for item in group_occurrence_table if item["status"] == "below_minimum"
+        ],
+        "target_groups_unavailable_in_eligible_pool": sorted(
+            group for group in TARGET_GROUP_CODES if eligible_pool_counts[group] == 0
+        ),
+        "group_occurrence_counts": group_occurrence_table,
         "covered_arpabet_phones": sorted(covered_phones),
         "arpabet_inventory_39": phone_inventory,
         "missing_arpabet_phones": sorted(set(phone_inventory) - covered_phones),
@@ -201,7 +268,10 @@ def render_markdown(report: dict[str, Any]) -> str:
         f"- Status: **{report['status']}** · selected {report['selected_count']} / {report['requested_count']}",
         f"- Input: `{markdown_escape(report['input'])}`",
         f"- Covered groups: {', '.join(report['covered_target_groups']) or 'none'}",
+        f"- Minimum occurrences per group: {report['minimum_group_occurrences']}",
+        f"- Groups below minimum: {', '.join(report['groups_below_minimum_occurrences']) or 'none'}",
         f"- Covered phones: {len(report['covered_arpabet_phones'])} / 39",
+        f"- R5 policy: {markdown_escape(report['r5_policy_note'])}",
         "- Spelling consistency metric: not supplied; no spelling-ease score was fabricated.",
         f"- {report['provisional_group_definition_note']}",
         "",
@@ -209,15 +279,38 @@ def render_markdown(report: dict[str, Any]) -> str:
         "",
         report["algorithm"],
         "",
+        "## Selected group opportunities",
+        "",
+        "| Group | Occurrences | Initial | Medial | Final | Whole word | Minimum | Status |",
+        "|---|---:|---:|---:|---:|---:|---:|---|",
+    ]
+    for item in report["group_occurrence_counts"]:
+        lines.append(
+            f"| {item['group']} | {item['occurrences']} | {item['initial']} | {item['medial']} | "
+            f"{item['final']} | {item['whole_word']} | {item['minimum']} | {item['status']} |"
+        )
+    lines.extend([
+        "",
         "## Selected sentences",
         "",
-        "| Original line | Sentence | Error groups | ARPAbet phones | Reason |",
-        "|---:|---|---|---|---|",
-    ]
+        "| Original line | Sentence | Error groups | Target word: group, position, count | ARPAbet phones | Reason |",
+        "|---:|---|---|---|---|---|",
+    ])
     for item in report["selected"]:
+        evidence = []
+        for word_item in item["target_word_evidence"]:
+            for group_item in word_item["groups"]:
+                positions = ", ".join(
+                    f"{position}:{count}" for position, count in group_item["positions"].items()
+                )
+                evidence.append(
+                    f"{word_item['word']}[{word_item['word_index']}] {group_item['group']} "
+                    f"({positions}; n={group_item['occurrence_count']})"
+                )
         lines.append("| " + " | ".join([
             str(item["line_number"]), markdown_escape(item["sentence"]),
-            ", ".join(item["groups"]), ", ".join(item["phones"]), markdown_escape(item["selection_reason"]),
+            ", ".join(item["groups"]), markdown_escape("; ".join(evidence)),
+            ", ".join(item["phones"]), markdown_escape(item["selection_reason"]),
         ]) + " |")
     lines.extend([
         "",
@@ -236,6 +329,7 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--config", type=Path, default=default_config_path())
     parser.add_argument("--sentences", type=Path, help="One sentence per line; overrides configured arctic_shared_100")
     parser.add_argument("--count", type=int, default=20)
+    parser.add_argument("--minimum-group-occurrences", type=int, default=3)
     parser.add_argument("--json-out", type=Path, default=Path("paper1_anchor_selection.json"))
     parser.add_argument("--markdown-out", type=Path, default=Path("paper1_anchor_selection.md"))
     parser.add_argument("--data-label", help="For example: synthetic")
@@ -256,6 +350,7 @@ def main(argv: list[str] | None = None) -> int:
         report = select_anchors(
             lines, lookup=load_cmudict_backend(), spelling_lists=load_spelling_lists(config, config_dir),
             rules=load_rules(config, config_dir), requested_count=args.count,
+            minimum_group_occurrences=args.minimum_group_occurrences,
             input_path=str(input_path), data_label=args.data_label or config.get("data_label", "user-provided"),
         )
         write_json(args.json_out, report)

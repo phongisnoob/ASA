@@ -167,6 +167,15 @@ def normalize_word(word: str) -> str:
     return word.casefold().replace("’", "'")
 
 
+def target_words_for_row(row: dict[str, str]) -> set[str]:
+    """Parse the optional comma-separated target_word field without changing case semantics."""
+    return {
+        normalize_word(word)
+        for word in row.get("target_word", "").split(",")
+        if word.strip()
+    }
+
+
 def is_contraction(word: str) -> bool:
     normalized = normalize_word(word)
     return bool(CONTRACTION_RE.search(normalized)) or normalized in S_CONTRACTIONS

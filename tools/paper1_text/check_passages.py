@@ -32,6 +32,7 @@ from tools.paper1_text.common import (  # noqa: E402
     normalize_word,
     phone_base,
     spelling_word_sets,
+    target_words_for_row,
     tokenize,
     token_spans,
     write_json,
@@ -117,8 +118,7 @@ def post_target_balance(
     for row in rows:
         spans = token_spans(row["text"])
         words = [span[0] for span in spans]
-        target_field = row.get("target_word", "").strip()
-        selected = {normalize_word(item) for item in target_field.split(",") if item.strip()} if target_field else None
+        selected = target_words_for_row(row) or None
         block = row.get("block", "").strip() or row["passage_id"]
         for index, word in enumerate(words):
             normalized = normalize_word(word)
@@ -197,6 +197,10 @@ def evaluate_passages(
     r6_minimum = float(_threshold(rules, "R6", "minimum_zipf", 4.0))
     r7_min = int(_threshold(rules, "R7", "min_words", 9))
     r7_max = int(_threshold(rules, "R7", "max_words", 12))
+    r5_rule = rules.get("R5", {})
+    r5_target_severity = str(r5_rule.get("target_pair_severity", _severity(rules, "R5")))
+    r5_non_target_severity = str(r5_rule.get("non_target_pair_severity", "warning"))
+    r5_no_target_column_severity = str(r5_rule.get("missing_target_column_severity", "warning"))
 
     for row in rows:
         text = row["text"]
@@ -278,6 +282,8 @@ def evaluate_passages(
             ))
 
         spans = token_spans(text)
+        target_words = target_words_for_row(row)
+        target_column_present = "target_word" in row
         for index in range(len(tokens) - 1):
             if has_boundary_pause(text, spans[index][2], spans[index + 1][1]):
                 continue
@@ -286,10 +292,24 @@ def evaluate_passages(
                 continue
             matches = _boundary_matches(left_prons, right_prons, phone_inventory)
             if matches:
+                pair_has_target = target_column_present and bool(
+                    {normalize_word(tokens[index]), normalize_word(tokens[index + 1])} & target_words
+                )
+                if pair_has_target:
+                    r5_severity = r5_target_severity
+                elif target_column_present:
+                    r5_severity = r5_non_target_severity
+                else:
+                    r5_severity = r5_no_target_column_severity
                 issues.append(_make_issue(
-                    row, "R5", _severity(rules, "R5"), "Adjacent word-boundary consonants share place of articulation.",
+                    row, "R5", r5_severity, "Adjacent word-boundary consonants share place of articulation.",
                     word=f"{tokens[index]} {tokens[index + 1]}", word_index=index + 2,
-                    details={"boundary_phones": matches},
+                    details={
+                        "boundary_phones": matches,
+                        "pair_has_target_word": pair_has_target,
+                        "target_word_column_present": target_column_present,
+                        "target_words": sorted(target_words),
+                    },
                 ))
 
     r9_minimum = int(_threshold(rules, "R9", "minimum_distinct_words", 8))
@@ -317,6 +337,16 @@ def evaluate_passages(
         "status": "pass" if errors == 0 else "violations_found",
         "inputs": input_paths or {},
         "frequency_source": frequency_source,
+        "r5_policy": {
+            "target_word_column_present": bool(rows) and all("target_word" in row for row in rows),
+            "target_pair_severity": r5_target_severity,
+            "non_target_pair_severity": r5_non_target_severity,
+            "missing_target_column_severity": r5_no_target_column_severity,
+            "note": (
+                "R5 pairs involving a target_word are errors; other matching pairs are warnings. "
+                "Without a target_word column, every R5 finding is a warning."
+            ),
+        },
         "spelling_consistency_metric": None,
         "spelling_consistency_note": "No researcher-supplied metric; spelling ease is not scored or inferred.",
         "summary": {
@@ -344,6 +374,7 @@ def render_markdown(report: dict[str, Any]) -> str:
         f"- CMUdict OOV rate: {report['summary']['oov_rate_percent']:.3f}% ({report['summary']['oov_word_count']} / {report['summary']['lexical_word_count']})",
         f"- Errors: {report['summary']['error_count']} · warnings: {report['summary']['warning_count']}",
         f"- Frequency source: `{markdown_escape(report['frequency_source'])}`",
+        f"- R5 policy: {markdown_escape(report['r5_policy']['note'])}",
         "- Spelling consistency metric: not supplied; no score was fabricated.",
         "",
         "## Violations",
