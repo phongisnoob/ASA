@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -31,12 +32,16 @@ def main(argv: list[str] | None = None) -> int:
     p = sub.add_parser("train"); p.add_argument("--config", type=Path, default=ROOT/"configs/m3_stage1.yaml"); p.add_argument("--split", type=Path, default=ROOT/"data/splits/m3_stage1_split.csv"); p.add_argument("--output", type=Path, default=ROOT/"outputs/m3_stage1/checkpoints"); p.add_argument("--resume", type=Path)
     p = sub.add_parser("migrate-sample-ids"); p.add_argument("--archive",type=Path,default=M2/"downloads/l2arctic/HQTV.zip"); p.add_argument("--manifest",type=Path,default=ROOT/"data/actual_phone_manifest.csv"); p.add_argument("--report",type=Path,default=ROOT/"reports/m3_stage1/sample_id_migration.csv")
     p = sub.add_parser("migrate-annotation-provenance"); p.add_argument("--archive",type=Path,default=M2/"downloads/l2arctic/HQTV.zip"); p.add_argument("--manifest",type=Path,default=ROOT/"data/actual_phone_manifest.csv"); p.add_argument("--report",type=Path,default=ROOT/"reports/m3_stage1/manifest_provenance_migration.json")
-    p = sub.add_parser("predict"); p.add_argument("--audio", type=Path, required=True); p.add_argument("--m2-corpus-manifest",type=Path,required=True); p.add_argument("--sample-id", required=True); p.add_argument("--speaker-id"); p.add_argument("--checkpoint", type=Path, required=True); p.add_argument("--output", type=Path, default=ROOT/"outputs/m3_stage1/predictions")
+    p = sub.add_parser("predict"); p.add_argument("--audio", type=Path, required=True); p.add_argument("--m2-corpus-manifest",type=Path,required=True); p.add_argument("--sample-id", required=True); p.add_argument("--speaker-id"); p.add_argument("--checkpoint", type=Path, default=Path(os.environ["ASA_M3_CTC_CHECKPOINT"]) if os.environ.get("ASA_M3_CTC_CHECKPOINT") else None); p.add_argument("--xlsr-dir", type=Path); p.add_argument("--device", choices=("auto", "cpu", "cuda"), default="auto"); p.add_argument("--output", type=Path, default=ROOT/"outputs/m3_stage1/predictions")
     p = sub.add_parser("evaluate"); p.add_argument("--predictions", type=Path, default=ROOT/"outputs/m3_stage1/predictions"); p.add_argument("--split", type=Path, default=ROOT/"data/splits/m3_stage1_split.csv"); p.add_argument("--output", type=Path, default=ROOT/"reports/m3_stage1/evaluation_report.json")
     p = sub.add_parser("download-model", help="Resolve, download, and checksum-pin XLS-R 300M")
     p.add_argument("--output", type=Path, default=ROOT/"models/pretrained/xls-r-300m"); p.add_argument("--revision", default="main")
     p = sub.add_parser("validate-model",help="Verify the locally pinned XLS-R checkpoint and run a no-download forward smoke test")
     p.add_argument("--checkpoint",type=Path,default=ROOT/"models/pretrained/xls-r-300m");p.add_argument("--revision",default="1a640f32ac3e39899438a2931f9924c02f080a54");p.add_argument("--audio",type=Path);p.add_argument("--report",type=Path,default=ROOT/"reports/m3_vietnamese/model_validation_report.json")
+    p = sub.add_parser("inspect-package", help="List and validate paths in a packaged M3 checkpoint ZIP")
+    p.add_argument("--archive", type=Path, required=True); p.add_argument("--verify-crc", action="store_true"); p.add_argument("--inventory-output", type=Path, help="write every archive member name and size to JSON")
+    p = sub.add_parser("extract-package", help="Safely extract only M3 inference artifacts into a new staging directory")
+    p.add_argument("--archive", type=Path, required=True); p.add_argument("--destination", type=Path, required=True)
     p = sub.add_parser("prepare-canonical-audio", help="Create M2-equivalent canonical WAVs without overwriting source audio")
     p.add_argument("--manifest", type=Path, default=ROOT/"data/actual_phone_manifest.csv"); p.add_argument("--output-dir", type=Path, default=ROOT/"outputs/m3_vietnamese/canonical_audio"); p.add_argument("--output-manifest", type=Path, default=ROOT/"reports/m3_vietnamese/canonical_audio_manifest.csv")
     p = sub.add_parser("make-loso-splits", help="Build four verified Vietnamese leave-one-speaker-out folds")
@@ -64,7 +69,6 @@ def main(argv: list[str] | None = None) -> int:
             if args.command == "audit-data" and report["verified_training_samples"] == 0: return 1
             return 0
         if args.command == "generate-annotation-audit":
-            import os
             required={"HQTV","PNV","THV","TLV"}
             reports=[audit_archive(path,inv) for path in args.archive]
             report=build_annotation_audit_summary(reports,required, args.manifest)
@@ -109,7 +113,9 @@ def main(argv: list[str] | None = None) -> int:
             cfg=yaml.safe_load(args.config.read_text(encoding="utf-8")); best=train(cfg,args.split,args.output,inv,args.resume); print(f"Training completed; best checkpoint: {best}"); return 0
         if args.command == "predict":
             from .inference import predict
-            paths=predict(args.audio,args.sample_id,args.speaker_id,args.checkpoint,inv,args.output,"facebook/wav2vec2-xls-r-300m",args.m2_corpus_manifest)
+            if args.checkpoint is None:
+                raise ValueError("Select an LOSO best.pt with --checkpoint or set ASA_M3_CTC_CHECKPOINT")
+            paths=predict(args.audio,args.sample_id,args.speaker_id,args.checkpoint,inv,args.output,"facebook/wav2vec2-xls-r-300m",args.m2_corpus_manifest,revision=os.environ.get("ASA_M3_MODEL_REVISION"),xlsr_dir=args.xlsr_dir,device=None if args.device=="auto" else args.device)
             print(f"M4 contract exported: {paths[0]} and {paths[1]}"); return 0
         if args.command == "evaluate":
             from .evaluation import evaluate
@@ -120,6 +126,18 @@ def main(argv: list[str] | None = None) -> int:
         if args.command=="validate-model":
             from .model_validation import validate_local_xlsr
             result=validate_local_xlsr(args.checkpoint,args.revision,inv,audio_path=args.audio,report_path=args.report);print(json.dumps(result,indent=2));return 0
+        if args.command == "inspect-package":
+            from .artifacts import inspect_checkpoint_zip, list_zip_members
+            result=inspect_checkpoint_zip(args.archive,verify_crc=args.verify_crc)
+            if args.inventory_output:
+                args.inventory_output.parent.mkdir(parents=True,exist_ok=True)
+                inventory_data={"archive":args.archive.name,"member_count":result["member_count"],"expanded_size_bytes":result["expanded_size_bytes"],"crc_check":result["crc_check"],"members":list_zip_members(args.archive)}
+                args.inventory_output.write_text(json.dumps(inventory_data,indent=2)+"\n",encoding="utf-8")
+                result["inventory_output"]=str(args.inventory_output)
+            print(json.dumps(result,indent=2));return 0
+        if args.command == "extract-package":
+            from .artifacts import extract_m3_deployment_bundle
+            result=extract_m3_deployment_bundle(args.archive,args.destination);print(json.dumps({"status":"verified","destination":str(args.destination.resolve()),"imported_file_count":result["imported_file_count"],"source_archive_sha256":result["source_archive_sha256"],"checkpoint_count":len(result["checkpoints"]),"xlsr_revision":result["xlsr"]["revision"],"xlsr_weight_sha256":result["xlsr"]["weight_sha256"]},indent=2));return 0
         if args.command == "prepare-canonical-audio":
             from .canonical_audio import prepare_canonical_manifest
             count=prepare_canonical_manifest(args.manifest,args.output_dir,args.output_manifest); print(f"Prepared {count} M2-equivalent canonical audio files; manifest: {args.output_manifest}"); return 0

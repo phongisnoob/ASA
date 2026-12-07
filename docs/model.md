@@ -25,6 +25,12 @@ URL, or release checkpoint is supplied by this repository. Set
 training configuration and provenance match the M3 inventory and pinned
 encoder.
 
+For local checkpoint packages, use the staging and verification workflow in
+[`m3_local_deployment.md`](m3_local_deployment.md). The runtime reads the
+original training configuration from the checkpoint, then loads XLS-R from
+`ASA_M3_XLSR_DIR` (or the existing `ASA_XLSR_MODEL_DIR`) without rewriting the
+checkpoint config. A fold and seed must be selected explicitly.
+
 ## Montreal Forced Aligner
 
 M2 uses Montreal Forced Aligner as an external Conda package. Its checked-in
@@ -35,6 +41,7 @@ path. The demo does not download an acoustic model automatically.
 
 ## Storage
 
-Keep encoder snapshots, MFA models, CTC checkpoints, and caches outside Git.
-Compose mounts models from paths configured in `.env`; no credentials or model
-weights belong in the repository.
+Keep encoder snapshots, MFA models, CTC checkpoints, and caches under ignored
+`local-models/` directories. Compose mounts the selected XLS-R snapshot and all
+LOSO checkpoints from paths configured in `.env`; no credentials or model
+weights belong in Git.
