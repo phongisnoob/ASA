@@ -35,6 +35,22 @@ PINNED_XLSR_WEIGHT_SHA256 = "d5e490574712ad0a6736923b9ed11d4cd51c78609c36205f704
 VIETNAMESE_SPEAKERS = ("HQTV", "PNV", "THV", "TLV")
 
 
+def assert_active_commit_matches_pin(mode: str, active_commit: str, pinned_commit: str) -> None:
+    """Reject full runs unless the checked-out commit is exactly the requested pin."""
+    if str(mode).strip().lower() != "full":
+        return
+
+    active = str(active_commit or "").strip().lower()
+    pinned = str(pinned_commit or "").strip().lower()
+    if not pinned:
+        raise RuntimeError("MODE='full' yeu cau PINNED_COMMIT khong rong.")
+    if active != pinned:
+        raise RuntimeError(
+            "MODE='full' chi duoc tiep tuc khi ACTIVE_COMMIT khop PINNED_COMMIT; "
+            f"ACTIVE_COMMIT={active!r}, PINNED_COMMIT={pinned!r}."
+        )
+
+
 def sha256_file(path: Path) -> str:
     """Compute SHA-256 hex digest of a file in 1 MiB chunks."""
     digest = hashlib.sha256()

@@ -10,6 +10,7 @@ from tools.paper1_text.common import (
     load_cmudict_backend,
     lookup_pronunciations,
     phone_base,
+    regular_past_exceptions,
     spelling_word_sets,
 )
 
@@ -73,6 +74,8 @@ def _is_regular_past_or_participle(
     pronunciations: list[list[str]],
     lookup: Any,
 ) -> bool:
+    if word.casefold() in regular_past_exceptions():
+        return False
     if not any(_has_regular_past_ending(variant) for variant in pronunciations):
         return False
     return any(lookup_pronunciations(stem, lookup) for stem in _regular_past_stems(word))

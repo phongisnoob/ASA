@@ -1,20 +1,20 @@
-passage_id,sentence_id,text,block
-A1,A1-01,The teacher reads the tiny book inside a quiet place.,A
-A2,A2-01,The teacher reads the blorf inside a quiet place.,A
-B1,B1-01,The teacher reads 5 small knife books in a bright room.,B
-B2,B2-01,The teacher don't read the tiny book in a quiet place.,B
-B3,B3-01,The singer has a red hat.,B
-C1,C1-01,The teacher reads the tiny book inside a quiet place while the kind singer waits by the door.,C
-C2,C2-01,The children take the bus stop every day after school.,C
-E1,E1-01,The xylophone made a bright sound in the room.,E
-E2,E2-01,The NASA team read a short note in the room.,E
-F1,F1-01,The night came after a long day in spring.,F
-F2,F2-01,The woman could hear a song at home.,F
-D1,D1-01,I know the knight came with a bird.,D1
-D1,D1-02,The knife is beside the receipt on Monday.,D1
-D1,D1-03,The honest teacher knows the answer to a question.,D1
-D1,D1-04,The sword was on the island at home.,D1
-D1,D1-05,The choir sang a song at home today.,D1
-D1,D1-06,The aunt could hear a thought in a room.,D1
-D1,D1-07,The friend had enough time to write today.,D1
-D1,D1-08,The sign hung by the door at home.,D1
+passage_id,sentence_id,text,block,target_word,data_label
+A1,A1-01,The teacher reads the tiny book inside a quiet place.,A,,synthetic
+A2,A2-01,The teacher reads the blorf inside a quiet place.,A,,synthetic
+B1,B1-01,The teacher reads 5 small knife books in a bright room.,B,,synthetic
+B2,B2-01,The teacher don't read the tiny book in a quiet place.,B,,synthetic
+B3,B3-01,The singer has a red hat.,B,,synthetic
+C1,C1-01,The teacher reads the tiny book inside a quiet place while the kind singer waits by the door.,C,,synthetic
+C2,C2-01,The children take the bus stop every day after school.,C,bus,synthetic
+E1,E1-01,The xylophone made a bright sound in the room.,E,,synthetic
+E2,E2-01,The NASA team read a short note in the room.,E,,synthetic
+F1,F1-01,The night came after a long day in spring.,F,,synthetic
+F2,F2-01,The woman could hear a song at home.,F,,synthetic
+D1,D1-01,I know the knight came with a bird.,D1,,synthetic
+D1,D1-02,The knife is beside the receipt on Monday.,D1,,synthetic
+D1,D1-03,The honest teacher knows the answer to a question.,D1,,synthetic
+D1,D1-04,The sword was on the island at home.,D1,,synthetic
+D1,D1-05,The choir sang a song at home today.,D1,,synthetic
+D1,D1-06,The aunt could hear a thought in a room.,D1,,synthetic
+D1,D1-07,The friend had enough time to write today.,D1,,synthetic
+D1,D1-08,The sign hung by the door at home.,D1,,synthetic

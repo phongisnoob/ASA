@@ -1,9 +1,116 @@
 {
-  "status": "pass",
+  "status": "fail",
   "root": ".",
-  "files_scanned": 288,
-  "total_bytes": 2464713,
-  "findings": [],
+  "files_scanned": 397,
+  "total_bytes": 1287430597,
+  "findings": [
+    {
+      "kind": "large_file",
+      "path": "local-models/m3/models/xls-r-300m/pytorch_model.bin",
+      "bytes": 1269737156
+    },
+    {
+      "kind": "forbidden_asset",
+      "path": "local-models/m3/checkpoints/fold_4/seed_42/best.pt"
+    },
+    {
+      "kind": "forbidden_asset",
+      "path": "local-models/m3/checkpoints/fold_4/seed_42/last.pt"
+    },
+    {
+      "kind": "forbidden_asset",
+      "path": "local-models/m3/checkpoints/fold_4/seed_52/best.pt"
+    },
+    {
+      "kind": "forbidden_asset",
+      "path": "local-models/m3/checkpoints/fold_4/seed_52/last.pt"
+    },
+    {
+      "kind": "forbidden_asset",
+      "path": "local-models/m3/checkpoints/fold_4/seed_62/best.pt"
+    },
+    {
+      "kind": "forbidden_asset",
+      "path": "local-models/m3/checkpoints/fold_4/seed_62/last.pt"
+    },
+    {
+      "kind": "forbidden_asset",
+      "path": "local-models/m3/checkpoints/fold_3/seed_42/best.pt"
+    },
+    {
+      "kind": "forbidden_asset",
+      "path": "local-models/m3/checkpoints/fold_3/seed_42/last.pt"
+    },
+    {
+      "kind": "forbidden_asset",
+      "path": "local-models/m3/checkpoints/fold_3/seed_52/best.pt"
+    },
+    {
+      "kind": "forbidden_asset",
+      "path": "local-models/m3/checkpoints/fold_3/seed_52/last.pt"
+    },
+    {
+      "kind": "forbidden_asset",
+      "path": "local-models/m3/checkpoints/fold_3/seed_62/best.pt"
+    },
+    {
+      "kind": "forbidden_asset",
+      "path": "local-models/m3/checkpoints/fold_3/seed_62/last.pt"
+    },
+    {
+      "kind": "forbidden_asset",
+      "path": "local-models/m3/checkpoints/fold_2/seed_42/best.pt"
+    },
+    {
+      "kind": "forbidden_asset",
+      "path": "local-models/m3/checkpoints/fold_2/seed_42/last.pt"
+    },
+    {
+      "kind": "forbidden_asset",
+      "path": "local-models/m3/checkpoints/fold_2/seed_52/best.pt"
+    },
+    {
+      "kind": "forbidden_asset",
+      "path": "local-models/m3/checkpoints/fold_2/seed_52/last.pt"
+    },
+    {
+      "kind": "forbidden_asset",
+      "path": "local-models/m3/checkpoints/fold_2/seed_62/best.pt"
+    },
+    {
+      "kind": "forbidden_asset",
+      "path": "local-models/m3/checkpoints/fold_2/seed_62/last.pt"
+    },
+    {
+      "kind": "forbidden_asset",
+      "path": "local-models/m3/checkpoints/fold_1/seed_42/best.pt"
+    },
+    {
+      "kind": "forbidden_asset",
+      "path": "local-models/m3/checkpoints/fold_1/seed_42/last.pt"
+    },
+    {
+      "kind": "forbidden_asset",
+      "path": "local-models/m3/checkpoints/fold_1/seed_52/best.pt"
+    },
+    {
+      "kind": "forbidden_asset",
+      "path": "local-models/m3/checkpoints/fold_1/seed_52/last.pt"
+    },
+    {
+      "kind": "forbidden_asset",
+      "path": "local-models/m3/checkpoints/fold_1/seed_62/best.pt"
+    },
+    {
+      "kind": "forbidden_asset",
+      "path": "local-models/m3/checkpoints/fold_1/seed_62/last.pt"
+    },
+    {
+      "kind": "absolute_personal_path",
+      "path": "docs/reports/paper1_m3_per_diagnosis_vi.md",
+      "pattern": "(?i)[A-Z]:\\\\Project(?:\\\\|\\b)"
+    }
+  ],
   "files": [
     {
       "path": ".dockerignore",
@@ -11,11 +118,11 @@
     },
     {
       "path": ".env.example",
-      "bytes": 1176
+      "bytes": 1205
     },
     {
       "path": ".github/workflows/ci.yml",
-      "bytes": 3341
+      "bytes": 4818
     },
     {
       "path": ".gitignore",
@@ -23,11 +130,11 @@
     },
     {
       "path": "GITHUB_PREPARE_REPORT.md",
-      "bytes": 3552
+      "bytes": 3788
     },
     {
       "path": "GITHUB_SETUP.md",
-      "bytes": 1114
+      "bytes": 1236
     },
     {
       "path": "LICENSE",
@@ -39,11 +146,11 @@
     },
     {
       "path": "SOURCE_COPY_MANIFEST.json",
-      "bytes": 136881
+      "bytes": 136878
     },
     {
       "path": "SOURCE_PATCHES.md",
-      "bytes": 1972
+      "bytes": 2242
     },
     {
       "path": "apps/demo/README.md",
@@ -87,7 +194,7 @@
     },
     {
       "path": "apps/services/m3_api.py",
-      "bytes": 4404
+      "bytes": 4505
     },
     {
       "path": "apps/services/m4_api.py",
@@ -131,7 +238,7 @@
     },
     {
       "path": "docker-compose.yml",
-      "bytes": 3002
+      "bytes": 3094
     },
     {
       "path": "docker/demo.Dockerfile",
@@ -167,11 +274,23 @@
     },
     {
       "path": "docs/model.md",
-      "bytes": 1805
+      "bytes": 1845
     },
     {
       "path": "docs/reports/README.md",
       "bytes": 142
+    },
+    {
+      "path": "docs/reports/paper1_m3_baseline_validation_curves.csv",
+      "bytes": 28964
+    },
+    {
+      "path": "docs/reports/paper1_m3_baseline_validation_curves.png",
+      "bytes": 148760
+    },
+    {
+      "path": "docs/reports/paper1_m3_per_diagnosis_vi.md",
+      "bytes": 12332
     },
     {
       "path": "docs/screenshots/README.md",
@@ -184,6 +303,314 @@
     {
       "path": "docs/screenshots/asa-demo-home.png",
       "bytes": 97427
+    },
+    {
+      "path": "local-models/m3/archive_inventory.json",
+      "bytes": 1248636
+    },
+    {
+      "path": "local-models/m3/checkpoints/fold_1/seed_42/best.pt",
+      "bytes": 526501
+    },
+    {
+      "path": "local-models/m3/checkpoints/fold_1/seed_42/checkpoint_metadata.json",
+      "bytes": 1009
+    },
+    {
+      "path": "local-models/m3/checkpoints/fold_1/seed_42/effective_config.json",
+      "bytes": 2301
+    },
+    {
+      "path": "local-models/m3/checkpoints/fold_1/seed_42/last.pt",
+      "bytes": 526501
+    },
+    {
+      "path": "local-models/m3/checkpoints/fold_1/seed_52/best.pt",
+      "bytes": 526565
+    },
+    {
+      "path": "local-models/m3/checkpoints/fold_1/seed_52/checkpoint_metadata.json",
+      "bytes": 1007
+    },
+    {
+      "path": "local-models/m3/checkpoints/fold_1/seed_52/effective_config.json",
+      "bytes": 2301
+    },
+    {
+      "path": "local-models/m3/checkpoints/fold_1/seed_52/last.pt",
+      "bytes": 526565
+    },
+    {
+      "path": "local-models/m3/checkpoints/fold_1/seed_62/best.pt",
+      "bytes": 526629
+    },
+    {
+      "path": "local-models/m3/checkpoints/fold_1/seed_62/checkpoint_metadata.json",
+      "bytes": 1007
+    },
+    {
+      "path": "local-models/m3/checkpoints/fold_1/seed_62/effective_config.json",
+      "bytes": 2301
+    },
+    {
+      "path": "local-models/m3/checkpoints/fold_1/seed_62/last.pt",
+      "bytes": 526629
+    },
+    {
+      "path": "local-models/m3/checkpoints/fold_2/seed_42/best.pt",
+      "bytes": 526565
+    },
+    {
+      "path": "local-models/m3/checkpoints/fold_2/seed_42/checkpoint_metadata.json",
+      "bytes": 1007
+    },
+    {
+      "path": "local-models/m3/checkpoints/fold_2/seed_42/effective_config.json",
+      "bytes": 2300
+    },
+    {
+      "path": "local-models/m3/checkpoints/fold_2/seed_42/last.pt",
+      "bytes": 526565
+    },
+    {
+      "path": "local-models/m3/checkpoints/fold_2/seed_52/best.pt",
+      "bytes": 526565
+    },
+    {
+      "path": "local-models/m3/checkpoints/fold_2/seed_52/checkpoint_metadata.json",
+      "bytes": 1006
+    },
+    {
+      "path": "local-models/m3/checkpoints/fold_2/seed_52/effective_config.json",
+      "bytes": 2300
+    },
+    {
+      "path": "local-models/m3/checkpoints/fold_2/seed_52/last.pt",
+      "bytes": 526565
+    },
+    {
+      "path": "local-models/m3/checkpoints/fold_2/seed_62/best.pt",
+      "bytes": 526629
+    },
+    {
+      "path": "local-models/m3/checkpoints/fold_2/seed_62/checkpoint_metadata.json",
+      "bytes": 1006
+    },
+    {
+      "path": "local-models/m3/checkpoints/fold_2/seed_62/effective_config.json",
+      "bytes": 2300
+    },
+    {
+      "path": "local-models/m3/checkpoints/fold_2/seed_62/last.pt",
+      "bytes": 526565
+    },
+    {
+      "path": "local-models/m3/checkpoints/fold_3/seed_42/best.pt",
+      "bytes": 526565
+    },
+    {
+      "path": "local-models/m3/checkpoints/fold_3/seed_42/checkpoint_metadata.json",
+      "bytes": 1008
+    },
+    {
+      "path": "local-models/m3/checkpoints/fold_3/seed_42/effective_config.json",
+      "bytes": 2300
+    },
+    {
+      "path": "local-models/m3/checkpoints/fold_3/seed_42/last.pt",
+      "bytes": 526565
+    },
+    {
+      "path": "local-models/m3/checkpoints/fold_3/seed_52/best.pt",
+      "bytes": 526565
+    },
+    {
+      "path": "local-models/m3/checkpoints/fold_3/seed_52/checkpoint_metadata.json",
+      "bytes": 1006
+    },
+    {
+      "path": "local-models/m3/checkpoints/fold_3/seed_52/effective_config.json",
+      "bytes": 2300
+    },
+    {
+      "path": "local-models/m3/checkpoints/fold_3/seed_52/last.pt",
+      "bytes": 526565
+    },
+    {
+      "path": "local-models/m3/checkpoints/fold_3/seed_62/best.pt",
+      "bytes": 526565
+    },
+    {
+      "path": "local-models/m3/checkpoints/fold_3/seed_62/checkpoint_metadata.json",
+      "bytes": 1006
+    },
+    {
+      "path": "local-models/m3/checkpoints/fold_3/seed_62/effective_config.json",
+      "bytes": 2300
+    },
+    {
+      "path": "local-models/m3/checkpoints/fold_3/seed_62/last.pt",
+      "bytes": 526629
+    },
+    {
+      "path": "local-models/m3/checkpoints/fold_4/seed_42/best.pt",
+      "bytes": 526501
+    },
+    {
+      "path": "local-models/m3/checkpoints/fold_4/seed_42/checkpoint_metadata.json",
+      "bytes": 1007
+    },
+    {
+      "path": "local-models/m3/checkpoints/fold_4/seed_42/effective_config.json",
+      "bytes": 2300
+    },
+    {
+      "path": "local-models/m3/checkpoints/fold_4/seed_42/last.pt",
+      "bytes": 526501
+    },
+    {
+      "path": "local-models/m3/checkpoints/fold_4/seed_52/best.pt",
+      "bytes": 526501
+    },
+    {
+      "path": "local-models/m3/checkpoints/fold_4/seed_52/checkpoint_metadata.json",
+      "bytes": 1007
+    },
+    {
+      "path": "local-models/m3/checkpoints/fold_4/seed_52/effective_config.json",
+      "bytes": 2300
+    },
+    {
+      "path": "local-models/m3/checkpoints/fold_4/seed_52/last.pt",
+      "bytes": 526565
+    },
+    {
+      "path": "local-models/m3/checkpoints/fold_4/seed_62/best.pt",
+      "bytes": 526629
+    },
+    {
+      "path": "local-models/m3/checkpoints/fold_4/seed_62/checkpoint_metadata.json",
+      "bytes": 1007
+    },
+    {
+      "path": "local-models/m3/checkpoints/fold_4/seed_62/effective_config.json",
+      "bytes": 2300
+    },
+    {
+      "path": "local-models/m3/checkpoints/fold_4/seed_62/last.pt",
+      "bytes": 526565
+    },
+    {
+      "path": "local-models/m3/checkpoints/folds/fold_1/fold_manifest.json",
+      "bytes": 4349
+    },
+    {
+      "path": "local-models/m3/checkpoints/folds/fold_2/fold_manifest.json",
+      "bytes": 4514
+    },
+    {
+      "path": "local-models/m3/checkpoints/folds/fold_3/fold_manifest.json",
+      "bytes": 4202
+    },
+    {
+      "path": "local-models/m3/checkpoints/folds/fold_4/fold_manifest.json",
+      "bytes": 4370
+    },
+    {
+      "path": "local-models/m3/configs/effective_m3_vietnamese.yaml",
+      "bytes": 1118
+    },
+    {
+      "path": "local-models/m3/import_manifest.json",
+      "bytes": 17304
+    },
+    {
+      "path": "local-models/m3/models/xls-r-300m/.gitattributes",
+      "bytes": 1175
+    },
+    {
+      "path": "local-models/m3/models/xls-r-300m/README.md",
+      "bytes": 3735
+    },
+    {
+      "path": "local-models/m3/models/xls-r-300m/config.json",
+      "bytes": 1568
+    },
+    {
+      "path": "local-models/m3/models/xls-r-300m/model_manifest.json",
+      "bytes": 1561
+    },
+    {
+      "path": "local-models/m3/models/xls-r-300m/preprocessor_config.json",
+      "bytes": 212
+    },
+    {
+      "path": "local-models/m3/models/xls-r-300m/pytorch_model.bin",
+      "bytes": 1269737156
+    },
+    {
+      "path": "local-models/m3/packaged_checkpoint/MODEL_CARD_DRAFT.md",
+      "bytes": 917
+    },
+    {
+      "path": "local-models/m3/packaged_checkpoint/checkpoint_package_metadata.json",
+      "bytes": 2150
+    },
+    {
+      "path": "local-models/m3/reports/confusion_matrix.csv",
+      "bytes": 4360
+    },
+    {
+      "path": "local-models/m3/reports/dataset_audit.md",
+      "bytes": 898
+    },
+    {
+      "path": "local-models/m3/reports/evaluation_metrics.json",
+      "bytes": 264132
+    },
+    {
+      "path": "local-models/m3/reports/evaluation_provenance.json",
+      "bytes": 4027
+    },
+    {
+      "path": "local-models/m3/reports/evaluation_report.json",
+      "bytes": 264132
+    },
+    {
+      "path": "local-models/m3/reports/evaluation_report.md",
+      "bytes": 1389
+    },
+    {
+      "path": "local-models/m3/reports/inventory_mapping.md",
+      "bytes": 247
+    },
+    {
+      "path": "local-models/m3/reports/label_validation.md",
+      "bytes": 413
+    },
+    {
+      "path": "local-models/m3/reports/model_validation_report.json",
+      "bytes": 964
+    },
+    {
+      "path": "local-models/m3/reports/per_fold_seed_results.csv",
+      "bytes": 1206
+    },
+    {
+      "path": "local-models/m3/reports/per_phone_results.csv",
+      "bytes": 2454
+    },
+    {
+      "path": "local-models/m3/reports/per_speaker_results.csv",
+      "bytes": 744
+    },
+    {
+      "path": "local-models/m3/splits/vietnamese_loso_folds.json",
+      "bytes": 233392
+    },
+    {
+      "path": "local-models/m3/splits/vietnamese_loso_summary.md",
+      "bytes": 664
     },
     {
       "path": "modules/m2/.env.example",
@@ -199,7 +626,7 @@
     },
     {
       "path": "modules/m2/README.md",
-      "bytes": 26246
+      "bytes": 26585
     },
     {
       "path": "modules/m2/configs/alignment.yaml",
@@ -207,7 +634,7 @@
     },
     {
       "path": "modules/m2/configs/audio.yaml",
-      "bytes": 559
+      "bytes": 572
     },
     {
       "path": "modules/m2/configs/default.yaml",
@@ -334,6 +761,30 @@
       "bytes": 2704
     },
     {
+      "path": "modules/m2/src/asa_m2.egg-info/PKG-INFO",
+      "bytes": 27785
+    },
+    {
+      "path": "modules/m2/src/asa_m2.egg-info/SOURCES.txt",
+      "bytes": 1552
+    },
+    {
+      "path": "modules/m2/src/asa_m2.egg-info/dependency_links.txt",
+      "bytes": 1
+    },
+    {
+      "path": "modules/m2/src/asa_m2.egg-info/entry_points.txt",
+      "bytes": 43
+    },
+    {
+      "path": "modules/m2/src/asa_m2.egg-info/requires.txt",
+      "bytes": 163
+    },
+    {
+      "path": "modules/m2/src/asa_m2.egg-info/top_level.txt",
+      "bytes": 7
+    },
+    {
       "path": "modules/m2/src/asa_m2/__init__.py",
       "bytes": 417
     },
@@ -367,7 +818,7 @@
     },
     {
       "path": "modules/m2/src/asa_m2/audio/__init__.py",
-      "bytes": 526
+      "bytes": 537
     },
     {
       "path": "modules/m2/src/asa_m2/audio/corpus.py",
@@ -383,15 +834,15 @@
     },
     {
       "path": "modules/m2/src/asa_m2/audio/validation.py",
-      "bytes": 3709
+      "bytes": 3808
     },
     {
       "path": "modules/m2/src/asa_m2/cli.py",
-      "bytes": 32867
+      "bytes": 33483
     },
     {
       "path": "modules/m2/src/asa_m2/config.py",
-      "bytes": 13123
+      "bytes": 13466
     },
     {
       "path": "modules/m2/src/asa_m2/exceptions.py",
@@ -459,7 +910,7 @@
     },
     {
       "path": "modules/m2/src/asa_m2/resources/audio.yaml",
-      "bytes": 559
+      "bytes": 572
     },
     {
       "path": "modules/m2/src/asa_m2/resources/default.yaml",
@@ -543,11 +994,11 @@
     },
     {
       "path": "modules/m2/tests/unit/test_audio.py",
-      "bytes": 10138
+      "bytes": 10388
     },
     {
       "path": "modules/m2/tests/unit/test_cli.py",
-      "bytes": 22701
+      "bytes": 23131
     },
     {
       "path": "modules/m2/tests/unit/test_config.py",
@@ -611,35 +1062,35 @@
     },
     {
       "path": "modules/m3/docs/m3_stage1/README.md",
-      "bytes": 4526
+      "bytes": 4524
     },
     {
       "path": "modules/m3/docs/m3_stage1/architecture.md",
-      "bytes": 1248
+      "bytes": 1246
     },
     {
       "path": "modules/m3/docs/m3_stage1/audit_report.md",
-      "bytes": 4794
+      "bytes": 4791
     },
     {
       "path": "modules/m3/docs/m3_stage1/experiment_summary_vi.md",
-      "bytes": 1720
+      "bytes": 1718
     },
     {
       "path": "modules/m3/docs/m3_stage1/training_guide.md",
-      "bytes": 1880
+      "bytes": 1878
     },
     {
       "path": "modules/m3/docs/m3_vietnamese/annotation_audit.md",
-      "bytes": 1290
+      "bytes": 1288
     },
     {
       "path": "modules/m3/docs/m3_vietnamese/pre_implementation_audit.md",
-      "bytes": 4104
+      "bytes": 4102
     },
     {
       "path": "modules/m3/docs/m3_vietnamese/reproduction_commands.md",
-      "bytes": 8775
+      "bytes": 8773
     },
     {
       "path": "modules/m3/pyproject.toml",
@@ -647,7 +1098,7 @@
     },
     {
       "path": "modules/m3/requirements-ci.txt",
-      "bytes": 172
+      "bytes": 269
     },
     {
       "path": "modules/m3/src/asa_m3/__init__.py",
@@ -667,7 +1118,7 @@
     },
     {
       "path": "modules/m3/src/asa_m3/cached_training.py",
-      "bytes": 20311
+      "bytes": 21572
     },
     {
       "path": "modules/m3/src/asa_m3/canonical_audio.py",
@@ -675,7 +1126,7 @@
     },
     {
       "path": "modules/m3/src/asa_m3/cli.py",
-      "bytes": 17665
+      "bytes": 18019
     },
     {
       "path": "modules/m3/src/asa_m3/ctc.py",
@@ -687,7 +1138,7 @@
     },
     {
       "path": "modules/m3/src/asa_m3/evaluation.py",
-      "bytes": 19359
+      "bytes": 19576
     },
     {
       "path": "modules/m3/src/asa_m3/export.py",
@@ -695,11 +1146,11 @@
     },
     {
       "path": "modules/m3/src/asa_m3/feature_cache.py",
-      "bytes": 10605
+      "bytes": 12823
     },
     {
       "path": "modules/m3/src/asa_m3/inference.py",
-      "bytes": 3018
+      "bytes": 3237
     },
     {
       "path": "modules/m3/src/asa_m3/inventory.py",
@@ -711,11 +1162,11 @@
     },
     {
       "path": "modules/m3/src/asa_m3/loso_runner.py",
-      "bytes": 12008
+      "bytes": 12390
     },
     {
       "path": "modules/m3/src/asa_m3/m2_audio.py",
-      "bytes": 1825
+      "bytes": 1858
     },
     {
       "path": "modules/m3/src/asa_m3/metrics.py",
@@ -727,19 +1178,19 @@
     },
     {
       "path": "modules/m3/src/asa_m3/model.py",
-      "bytes": 2081
+      "bytes": 3357
     },
     {
       "path": "modules/m3/src/asa_m3/model_download.py",
-      "bytes": 2277
+      "bytes": 2321
     },
     {
       "path": "modules/m3/src/asa_m3/model_validation.py",
-      "bytes": 4176
+      "bytes": 4231
     },
     {
       "path": "modules/m3/src/asa_m3/module_paths.py",
-      "bytes": 831
+      "bytes": 857
     },
     {
       "path": "modules/m3/src/asa_m3/textgrid.py",
@@ -751,7 +1202,7 @@
     },
     {
       "path": "modules/m3/src/asa_m3/training.py",
-      "bytes": 17723
+      "bytes": 19608
     },
     {
       "path": "modules/m3/tests/test_annotation_recovery.py",
@@ -759,11 +1210,11 @@
     },
     {
       "path": "modules/m3/tests/test_stage1.py",
-      "bytes": 18142
+      "bytes": 20883
     },
     {
       "path": "modules/m3/tests/test_vietnamese_pipeline.py",
-      "bytes": 22194
+      "bytes": 27930
     },
     {
       "path": "modules/m4/README.md",
@@ -799,7 +1250,7 @@
     },
     {
       "path": "modules/m4/docs/data_contract.md",
-      "bytes": 17244
+      "bytes": 17242
     },
     {
       "path": "modules/m4/docs/evaluation.md",
@@ -807,7 +1258,7 @@
     },
     {
       "path": "modules/m4/docs/final_report.md",
-      "bytes": 12262
+      "bytes": 12260
     },
     {
       "path": "modules/m4/docs/limitations.md",
@@ -919,7 +1370,7 @@
     },
     {
       "path": "modules/m4/src/asa_m4/cli.py",
-      "bytes": 18535
+      "bytes": 18533
     },
     {
       "path": "modules/m4/src/asa_m4/config.py",
@@ -1134,6 +1585,10 @@
       "bytes": 5011
     },
     {
+      "path": "notebooks/m3_finetune_colab.ipynb",
+      "bytes": 58744
+    },
+    {
       "path": "requirements.txt",
       "bytes": 162
     },
@@ -1146,6 +1601,10 @@
       "bytes": 1842
     },
     {
+      "path": "scripts/colab/m3_colab_helpers.py",
+      "bytes": 35195
+    },
+    {
       "path": "tests/integration/test_demo_validation.py",
       "bytes": 1360
     },
@@ -1156,6 +1615,90 @@
     {
       "path": "tests/integration/test_supported_interfaces.py",
       "bytes": 3289
+    },
+    {
+      "path": "tests/unit/test_m3_colab_helpers.py",
+      "bytes": 16530
+    },
+    {
+      "path": "tools/paper1_text/README.md",
+      "bytes": 7093
+    },
+    {
+      "path": "tools/paper1_text/__init__.py",
+      "bytes": 64
+    },
+    {
+      "path": "tools/paper1_text/check_passages.py",
+      "bytes": 20430
+    },
+    {
+      "path": "tools/paper1_text/common.py",
+      "bytes": 12212
+    },
+    {
+      "path": "tools/paper1_text/config.yaml",
+      "bytes": 300
+    },
+    {
+      "path": "tools/paper1_text/match_controls.py",
+      "bytes": 17080
+    },
+    {
+      "path": "tools/paper1_text/phonology.py",
+      "bytes": 10407
+    },
+    {
+      "path": "tools/paper1_text/requirements.txt",
+      "bytes": 30
+    },
+    {
+      "path": "tools/paper1_text/rules.yaml",
+      "bytes": 1832
+    },
+    {
+      "path": "tools/paper1_text/select_anchor_sentences.py",
+      "bytes": 17083
+    },
+    {
+      "path": "tools/paper1_text/spelling_lists.yaml",
+      "bytes": 1164
+    },
+    {
+      "path": "tools/paper1_text/tests/conftest.py",
+      "bytes": 203
+    },
+    {
+      "path": "tools/paper1_text/tests/fixtures/arctic_shared_100.synthetic.txt",
+      "bytes": 4040
+    },
+    {
+      "path": "tools/paper1_text/tests/fixtures/generate_synthetic_fixtures.py",
+      "bytes": 3765
+    },
+    {
+      "path": "tools/paper1_text/tests/fixtures/passages.synthetic.csv",
+      "bytes": 1391
+    },
+    {
+      "path": "tools/paper1_text/tests/fixtures/subtlex.synthetic.csv",
+      "bytes": 2636
+    },
+    {
+      "path": "tools/paper1_text/tests/test_cli.py",
+      "bytes": 3401
+    },
+    {
+      "path": "tools/paper1_text/tests/test_match_controls.py",
+      "bytes": 8107
+    },
+    {
+      "path": "tools/paper1_text/tests/test_rules.py",
+      "bytes": 9151
+    },
+    {
+      "path": "tools/paper1_text/tests/test_select_anchor_sentences.py",
+      "bytes": 5185
     }
   ],
   "allowed_synthetic_fixtures": [

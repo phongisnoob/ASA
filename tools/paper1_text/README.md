@@ -26,7 +26,7 @@ inputs:
   subtlex: "C:/private/reference/SUBTLEX-US.csv"
 ```
 
-Paths in `config.yaml` are resolved relative to that file. The supported passage fields are `passage_id`, `sentence_id`, `text`, and `block`; an optional `target_word` column scopes R5 target pairs and R9 target counts. It may contain comma-separated target words. R5 pairs involving a target word are errors; matching non-target pairs are warnings. Without a `target_word` column, all R5 findings are warnings. For R9, an absent or empty field means every word is counted as a possible target. Frequency tables require a `Word` column and either `Zipf` or `SUBTLWF`. When Zipf is absent, the reported conversion is `Zipf = log10(SUBTLWF) + 3`.
+Paths in `config.yaml` are resolved relative to that file. Passage inputs require `passage_id`, `sentence_id`, `text`, and `block`. The optional `target_word` column is a string containing a list of target words separated by `|` (for example, `bus|stop`). It identifies target words for R5 and R9: an R5 boundary pair involving one of these words is an error, while matching non-target pairs are warnings. If the column is present but empty, no words are marked as targets. If the column is absent, the existing warning behavior is retained and every R5 finding is a warning. For R9, an absent or empty field means every word is counted as a possible target. Frequency tables require a `Word` column and either `Zipf` or `SUBTLWF`. When Zipf is absent, the reported conversion is `Zipf = log10(SUBTLWF) + 3`.
 
 ## Run
 

@@ -9,8 +9,10 @@ from tools.paper1_text.common import (
     is_contraction,
     load_cmudict_backend,
     load_config,
+    load_passages,
     load_rules,
     load_spelling_lists,
+    target_words_for_row,
 )
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -112,6 +114,37 @@ def test_r5_same_place_boundary_pair_pass_and_fail():
         item["rule_id"] == "R5" and item["severity"] == "warning" and not item["details"]["pair_has_target_word"]
         for item in targeted["issues"]
     )
+
+
+def test_r5_target_word_column_controls_severity_in_synthetic_passages():
+    rules, spelling_lists, frequencies, source, lookup = context()
+    rows = load_passages(FIXTURES / "passages.synthetic.csv")
+    target_row = next(item for item in rows if item["sentence_id"] == "C2-01")
+    assert target_row["data_label"] == "synthetic"
+    assert target_row["target_word"] == "bus"
+    assert target_words_for_row({"target_word": "BUS | stop"}) == {"bus", "stop"}
+
+    targeted = evaluate_passages(
+        [target_row], frequencies, frequency_source=source, rules=rules,
+        spelling_lists=spelling_lists, lookup=lookup, data_label="synthetic",
+    )
+    target_issue = next(
+        issue for issue in targeted["issues"]
+        if issue["rule_id"] == "R5" and issue["word"] == "bus stop"
+    )
+    assert target_issue["severity"] == "error"
+
+    row_without_column = dict(target_row)
+    row_without_column.pop("target_word")
+    missing = evaluate_passages(
+        [row_without_column], frequencies, frequency_source=source, rules=rules,
+        spelling_lists=spelling_lists, lookup=lookup, data_label="synthetic",
+    )
+    missing_issue = next(
+        issue for issue in missing["issues"]
+        if issue["rule_id"] == "R5" and issue["word"] == "bus stop"
+    )
+    assert missing_issue["severity"] == "warning"
 
 
 def test_r6_zipf_threshold_and_subtlwf_formula():

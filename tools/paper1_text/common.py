@@ -167,11 +167,21 @@ def normalize_word(word: str) -> str:
     return word.casefold().replace("’", "'")
 
 
+@lru_cache(maxsize=1)
+def regular_past_exceptions() -> frozenset[str]:
+    """Read explicit lexical exceptions for the C2_ed spelling rule."""
+    config = load_yaml(TOOL_DIR / "rules.yaml") or {}
+    exceptions = config.get("lexical_exceptions", {}).get("C2_ed", [])
+    if not isinstance(exceptions, list):
+        raise InputConfigurationError("rules.yaml lexical_exceptions.C2_ed must be a list")
+    return frozenset(normalize_word(str(word)) for word in exceptions)
+
+
 def target_words_for_row(row: dict[str, str]) -> set[str]:
-    """Parse the optional comma-separated target_word field without changing case semantics."""
+    """Parse the optional pipe-separated target_word list without changing case semantics."""
     return {
-        normalize_word(word)
-        for word in row.get("target_word", "").split(",")
+        normalize_word(word.strip())
+        for word in row.get("target_word", "").split("|")
         if word.strip()
     }
 

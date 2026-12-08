@@ -7,6 +7,7 @@ from tools.paper1_text.common import (
     load_cmudict_backend,
     load_config,
     load_passages,
+    load_yaml,
     load_spelling_lists,
     phone_base,
     spelling_word_sets,
@@ -68,6 +69,26 @@ def test_match_controls_tags_every_requested_group_using_cmudict_and_spelling_li
     assert "P1_stress" in groups("teacher", lookup, spelling_lists)
     assert "P1_schwa" in groups("about", lookup, spelling_lists)
     assert group_codes(["C4_s"]) == []
+
+
+def test_c2_ed_excludes_lexical_ed_words_and_keeps_regular_endings():
+    lookup, spelling_lists, _, _ = context()
+    exceptions = set(load_yaml(TOOL_DIR / "rules.yaml")["lexical_exceptions"]["C2_ed"])
+    assert {"shed", "wicked", "ragged", "crooked"} <= exceptions
+    for word in exceptions:
+        assert "C2_ed" not in groups(word, lookup, spelling_lists)
+
+    expected_endings = {
+        "walked": ("T",),
+        "stopped": ("T",),
+        "tried": ("D",),
+        "hoped": ("T",),
+        "wanted": ("IH0", "D"),
+    }
+    for word, ending in expected_endings.items():
+        pronunciations = lookup.lookup(word)
+        assert "C2_ed" in groups(word, lookup, spelling_lists)
+        assert any(tuple(phone.upper() for phone in variant[-len(ending):]) == ending for variant in pronunciations)
     assert group_codes(["C4_schwa"]) == ["C4"]
     assert group_codes(groups("friend", lookup, spelling_lists)) == ["C2", "C3", "C4", "K1", "K2", "O1", "V2"]
 

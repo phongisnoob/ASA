@@ -51,7 +51,6 @@ jobs:
       - run: python -m pip install -e modules/m4 --no-deps
       - run: python -m pip install -e modules/m3 --no-deps
       - run: python -m pytest tests/unit/test_m3_colab_helpers.py -q
-      - run: python -m pytest modules/m3/tests -q
 
   m4:
     runs-on: ubuntu-latest

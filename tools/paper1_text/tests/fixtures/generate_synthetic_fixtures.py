@@ -36,6 +36,7 @@ D1_ROWS = [
 SUBJECTS = ["teacher", "singer", "father", "mother", "doctor", "player", "baby", "cow", "boy", "dog"]
 OBJECTS = ["cat", "book", "game", "picture", "music", "letter", "flower", "rabbit", "cookie", "story"]
 PLACES = ["garden", "kitchen", "room", "school", "park", "home", "yard", "farm", "beach", "mountain"]
+TARGET_WORDS = {"C2-01": "bus"}
 
 
 def make_anchor_sentences() -> list[str]:
@@ -57,14 +58,14 @@ def main() -> None:
     rows = PASSAGES + [("D1", f"D1-{index:02d}", "D1", text) for index, text in enumerate(D1_ROWS, 1)]
     with (HERE / "passages.synthetic.csv").open("w", encoding="utf-8", newline="") as handle:
         writer = csv.writer(handle)
-        writer.writerow(["passage_id", "sentence_id", "text", "block"])
+        writer.writerow(["passage_id", "sentence_id", "text", "block", "target_word", "data_label"])
         for passage_id, sentence_id, block, text in rows:
-            writer.writerow([passage_id, sentence_id, text, block])
+            writer.writerow([passage_id, sentence_id, text, block, TARGET_WORDS.get(sentence_id, ""), "synthetic"])
     with (HERE / "subtlex.synthetic.csv").open("w", encoding="utf-8", newline="") as handle:
         writer = csv.writer(handle)
-        writer.writerow(["Word", "SUBTLWF"])
+        writer.writerow(["Word", "SUBTLWF", "data_label"])
         for word, frequency in make_frequency_rows(PASSAGES, D1_ROWS, anchors).items():
-            writer.writerow([word, frequency])
+            writer.writerow([word, frequency, "synthetic"])
     (HERE / "arctic_shared_100.synthetic.txt").write_text("\n".join(anchors) + "\n", encoding="utf-8")
     print(f"Wrote synthetic fixtures to {HERE}")
 

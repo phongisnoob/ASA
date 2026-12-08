@@ -25,6 +25,7 @@ if str(ROOT / "modules/m3/src") not in sys.path:
     sys.path.insert(0, str(ROOT / "modules/m3/src"))
 
 from scripts.colab.m3_colab_helpers import (  # noqa: E402
+    assert_active_commit_matches_pin,
     assert_sufficient_cache_space,
     estimate_feature_cache_bytes,
     evaluate_torch_compatibility,
@@ -288,8 +289,8 @@ def test_colab_notebook_structure_and_cells_valid():
     assert "Ghi gì lên Drive:" in joined
     assert "Thời lượng" in markdown and "session_log.jsonl" in markdown
     assert ("m3_finetune_colab_" + "cuda_fixed.ipynb") not in joined
-    assert "MODE = \"smoke\"" in "".join(code_cells[3]["source"])
-    assert "PINNED_COMMIT = \"\"" in "".join(code_cells[3]["source"])
+    assert 'MODE = str(globals().get("MODE", "smoke"))' in "".join(code_cells[3]["source"])
+    assert 'PINNED_COMMIT = str(globals().get("PINNED_COMMIT", ""))' in "".join(code_cells[3]["source"])
     assert "session_log.jsonl" in joined
     assert "1a640f32ac3e39899438a2931f9924c02f080a54" in joined
     assert re.search(r"\bhf_[A-Za-z0-9]{25,}\b", joined) is None
@@ -312,6 +313,34 @@ def test_colab_checkout_ref_rejects_unpinned_full_mode():
     assert resolve("full", "b" * 40) == "b" * 40
     with pytest.raises(ValueError, match="40 ky tu"):
         resolve("smoke", "bad-pin")
+
+
+def test_active_commit_guard_requires_full_mode_to_match_pin():
+    with pytest.raises(RuntimeError, match="PINNED_COMMIT"):
+        assert_active_commit_matches_pin("full", "a" * 40, "")
+    with pytest.raises(RuntimeError, match="ACTIVE_COMMIT"):
+        assert_active_commit_matches_pin("full", "a" * 40, "b" * 40)
+    assert assert_active_commit_matches_pin("full", "a" * 40, "a" * 40) is None
+    assert assert_active_commit_matches_pin("smoke", "a" * 40, "bad-pin") is None
+
+
+def test_colab_config_cell_checks_active_commit_before_data_work():
+    nb, code_cells = _notebook_cells()
+    checkout_cell = "".join(code_cells[1]["source"])
+    config_cell = "".join(code_cells[3]["source"])
+    guard = "assert_active_commit_matches_pin(MODE, ACTIVE_COMMIT, PINNED_COMMIT)"
+    assert 'globals().get("MODE", "smoke")' in checkout_cell
+    assert 'globals().get("PINNED_COMMIT", "")' in checkout_cell
+    assert 'globals().get("MODE", "smoke")' in config_cell
+    assert 'globals().get("PINNED_COMMIT", "")' in config_cell
+    assert config_cell.index("MODE = ") < config_cell.index(guard)
+    assert config_cell.index("PINNED_COMMIT = ") < config_cell.index(guard)
+    assert config_cell.index(guard) < config_cell.index("FOLDS_TO_RUN =")
+    markdown = "\n".join(
+        "".join(cell["source"]) for cell in nb["cells"] if cell["cell_type"] == "markdown"
+    )
+    assert "Chạy các ô theo thứ tự trong notebook" in markdown
+    assert "Ô 3 trước Ô 1" not in markdown
 
 
 def test_colab_session_logger_records_measured_duration_to_drive(tmp_path):

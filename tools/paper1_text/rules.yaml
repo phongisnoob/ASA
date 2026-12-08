@@ -38,3 +38,11 @@ rules:
     description: Balance post-target contexts across vowel, consonant, and pause conditions.
     threshold: {conditions: [vowel, consonant, pause], minimum_distinct_words: 8}
     severity: warning
+
+lexical_exceptions:
+  C2_ed:
+    # Adjectives or nouns ending in the letters -ed; do not tag as regular inflections.
+    - shed
+    - wicked
+    - ragged
+    - crooked

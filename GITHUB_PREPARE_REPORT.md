@@ -24,8 +24,10 @@
 
 ## Verification
 
-- Publication audit: passed, 288 files scanned, no findings. The only WAV/NPZ
-  assets are the four explicitly allowlisted synthetic software fixtures.
+- Publication audit: failed, 397 files scanned, 26 findings: 24 checkpoint
+  files, one large model weight, and one absolute-path match in
+  `docs/reports/paper1_m3_per_diagnosis_vi.md`. The four WAV/NPZ software
+  fixtures remain the explicitly allowlisted synthetic assets.
 - M2 full suite on Windows: 487 passed, 56 failed, 3 skipped. The failures are
   concentrated in POSIX executable, symlink permission, path serialization,
   and newline assumptions; the configured Ubuntu CI job has not run here. The
