@@ -1,0 +1,40 @@
+rules:
+  - id: R1
+    description: Every lexical token has at least one CMUdict pronunciation.
+    threshold: {oov_rate_percent: 0}
+    severity: error
+  - id: R2
+    description: No digits or abbreviations.
+    threshold: {digits: 0, abbreviations: 0}
+    severity: error
+  - id: R3
+    description: No contracted forms.
+    threshold: {contractions: 0}
+    severity: error
+  - id: R4
+    description: Each sentence contains 7 to 14 lexical tokens; hyphenated compounds split at the hyphen.
+    threshold: {min_words: 7, max_words: 14}
+    severity: error
+  - id: R5
+    description: Adjacent word-boundary consonants must not share place of articulation when either word is a target_word; other matching pairs are warnings.
+    threshold: {same_place_boundary_pairs: 0}
+    severity: error
+    target_pair_severity: error
+    non_target_pair_severity: warning
+    missing_target_column_severity: warning
+  - id: R6
+    description: Every word has a frequency Zipf value of at least 4.0.
+    threshold: {minimum_zipf: 4.0}
+    severity: error
+  - id: R7
+    description: Everyday-reading sentences in block B contain 9 to 12 words.
+    threshold: {blocks: [B], min_words: 9, max_words: 12}
+    severity: error
+  - id: R8
+    description: Listed spelling-challenge words are restricted to D1; pending additions warn only.
+    threshold: {allowed_block: D1, restricted_blocks: [B, C, F]}
+    severity: error
+  - id: R9
+    description: Balance post-target contexts across vowel, consonant, and pause conditions.
+    threshold: {conditions: [vowel, consonant, pause], minimum_distinct_words: 8}
+    severity: warning

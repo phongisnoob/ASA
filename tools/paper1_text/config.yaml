@@ -1,0 +1,9 @@
+# Real research input paths are intentionally blank until the researcher supplies them.
+# Relative paths are resolved from this file's directory.
+data_label: user-provided
+inputs:
+  passages: ""
+  arctic_shared_100: ""
+  subtlex: ""
+  spelling_lists: spelling_lists.yaml
+  rules: rules.yaml

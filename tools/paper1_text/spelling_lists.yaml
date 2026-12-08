@@ -1,0 +1,72 @@
+# SILENT_LETTER and HARD_SPELLING reproduce the researcher-provided lists.
+# Review status is explicit; the checker does not claim these are final.
+SILENT_LETTER:
+  status: provided_for_researcher_review
+  words:
+    - know
+    - knife
+    - write
+    - wrong
+    - honest
+    - hour
+    - island
+    - doubt
+    - debt
+    - thumb
+    - lamb
+    - climb
+    - comb
+    - talk
+    - walk
+    - listen
+    - whistle
+    - castle
+    - answer
+    - sign
+    - design
+    - muscle
+    - receipt
+    - sword
+    - aisle
+    - yacht
+HARD_SPELLING:
+  status: provided_for_researcher_review
+  words:
+    - one
+    - said
+    - does
+    - enough
+    - through
+    - though
+    - thought
+    - friend
+    - busy
+    - women
+    - colonel
+    - queue
+    - choir
+    - could
+PROPOSED_EXPANSIONS:
+  status: đề xuất, chờ duyệt
+  words:
+    - night
+    - light
+    - right
+    - high
+    - bought
+    - taught
+    - daughter
+    - would
+    - should
+    - knee
+    - knock
+    - wrist
+    - half
+    - calm
+    - palm
+    - autumn
+    - column
+    - Wednesday
+    - often
+    - laugh
+    - cough
