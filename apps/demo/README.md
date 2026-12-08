@@ -5,6 +5,13 @@ canonical phone timing, M3's decoded phone sequence and uncalibrated frame
 posteriors, and M4's phone-level evidence and uncertainty. It does not show an
 aggregate pronunciation score.
 
+The live and configured-example views share the same deterministic result
+presentation: calibration status and decision counts, color-coded word/phone
+cards, and a filterable phone detail table. Alignment, insertion candidates,
+model sequence, M4 JSON, and the downloadable M2/M3/M4 bundle are in the
+collapsed technical section. Display labels map directly from M4 fields and
+reason codes; transcript and result text is escaped before rendering HTML.
+
 ## Local UI
 
 Install `apps/demo/requirements.txt` in its own Python 3.12 environment and run:
@@ -15,8 +22,10 @@ python apps/demo/app.py
 
 For local validation, install `apps/demo/requirements-dev.txt` and run
 `python -m pytest tests/integration/test_demo_validation.py -q`. The browser
-smoke script is `scripts/check_demo_browser.py`; it checks the rendered page and
-the unconfigured-example message after the app is actually running.
+smoke script is `scripts/check_demo_browser.py`; it checks the rendered page,
+quick transcript examples, Clear, the mobile viewport, and the unconfigured-
+example message after the app is actually running. Set
+`ASA_DEMO_BROWSER_URL` when testing a non-default local port.
 Install `apps/demo/requirements-browser.txt` in that environment and run
 `python -m playwright install chromium` before using the browser smoke script.
 

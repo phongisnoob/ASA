@@ -15,6 +15,14 @@ import httpx
 import numpy as np
 import soundfile as sf
 
+if __package__:
+    from .ui_formatters import render_analysis
+else:  # Running apps/demo/app.py directly in the local Compose demo.
+    import sys
+
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    from ui_formatters import render_analysis
+
 MAX_UPLOAD_MB = int(os.environ.get("ASA_MAX_UPLOAD_MB", "15"))
 MAX_AUDIO_SECONDS = float(os.environ.get("ASA_MAX_AUDIO_SECONDS", "30"))
 MAX_UPLOAD_BYTES = MAX_UPLOAD_MB * 1024 * 1024
@@ -170,10 +178,22 @@ def _phone_rows(result: dict[str, Any]) -> list[list[Any]]:
     return rows
 
 
+def _insertion_rows(result: dict[str, Any]) -> list[list[Any]]:
+    rows = []
+    for candidate in result.get("insertion_candidates", []):
+        rows.append([
+            candidate.get("word") or "—", candidate.get("decoded_phone") or "—",
+            round(float(candidate["start_time"]), 3) if candidate.get("start_time") is not None else None,
+            round(float(candidate["end_time"]), 3) if candidate.get("end_time") is not None else None,
+            ", ".join(candidate.get("reason_codes", [])) or "insertion_not_calibrated",
+        ])
+    return rows
+
+
 def _view_payload(
     *, audio_path: str | None, m2_record: dict[str, Any], m3_data: dict[str, Any],
     m4_result: dict[str, Any], provenance: dict[str, Any],
-) -> tuple[str, str, list[list[Any]], str, dict[str, Any], str]:
+) -> tuple[str, str, list[list[Any]], str, dict[str, Any], str, list[list[Any]], dict[str, Any]]:
     decoded = m3_data.get("decoded_phones", [])
     decoded_text = " · ".join(str(phone) for phone in decoded) if decoded else "No decoded sequence available."
     package = {
@@ -190,13 +210,19 @@ def _view_payload(
     }
     return (
         _render_alignment(m2_record), _render_confidence(_frame_points(m3_data)),
-        _phone_rows(m4_result), decoded_text, m4_result, _export(package),
+        _phone_rows(m4_result), decoded_text, m4_result, _export(package), _insertion_rows(m4_result),
+        {
+            "provenance": provenance,
+            "m3_metadata": m3_data.get("metadata", {}),
+            "m4_calibration": m4_result.get("calibration", {}),
+            "m4_provenance": m4_result.get("provenance", {}),
+        },
     )
 
 
-def _error_outputs(message: str) -> tuple[str, str, list[list[Any]], str, dict[str, str], None]:
+def _error_outputs(message: str) -> tuple[str, str, list[list[Any]], str, dict[str, str], None, list[list[Any]], dict[str, Any]]:
     details = {"status": "unavailable", "message": message}
-    return '<p class="empty-note">Run not completed.</p>', '<p class="empty-note">No M3 output.</p>', [], "", details, None
+    return '<p class="empty-note">Run not completed.</p>', '<p class="empty-note">No M3 output.</p>', [], "", details, None, [], details
 
 
 def validate_live_inputs(audio: str | None, transcript: str | None) -> list[Any]:
@@ -318,70 +344,148 @@ def load_configured_example() -> tuple[Any, ...]:
 
 
 CSS = """
-:root { --ink:#0f172a; --navy:#1e3a5f; --blue:#2563eb; --gold:#a16207; --paper:#f8fafc; }
-.gradio-container { max-width: 1220px !important; margin: auto !important; background: var(--paper); color: var(--ink); }
-body { background: var(--paper); }
-h1,h2,h3 { color:var(--navy) !important; letter-spacing:-.025em; }
-.hero { padding:26px 30px; border-left:4px solid var(--gold); background:#fff; border-radius:8px; }
-.hero h1 { font-family: Georgia,serif; font-size:2.25rem; margin:0 0 8px; }
-.hero p { max-width:72ch; line-height:1.6; color:#334155; }
-.eyebrow { color:var(--gold); font-size:.78rem; text-transform:uppercase; letter-spacing:.12em; font-weight:700; }
-.notice { border:1px solid #dbe4ee; border-radius:8px; padding:12px 16px; background:#fff; color:#334155; }
-.chart-wrap { border:1px solid #dbe4ee; background:#fff; padding:12px; border-radius:8px; overflow-x:auto; }
+:root { --ink:#1e293b; --muted:#475569; --blue:#1d4ed8; --paper:#f4f7fb; --line:#dbe3ed; }
+.gradio-container { max-width:1320px !important; margin:auto !important; background:var(--paper); color:var(--ink); }
+body { background:var(--paper); color:var(--ink); font-size:16px; }
+h1,h2,h3 { color:#172b4d !important; letter-spacing:-.025em; }
+.hero { padding:28px 32px; border:1px solid var(--line); border-radius:18px; background:#fff; box-shadow:0 8px 28px #2538580d; }
+.hero-top { display:flex; align-items:center; justify-content:space-between; gap:18px; flex-wrap:wrap; }
+.hero h1 { font-size:clamp(1.8rem,4vw,2.5rem); line-height:1.15; margin:8px 0; }
+.hero p { max-width:72ch; line-height:1.6; color:#334155; margin-bottom:0; }
+.eyebrow { color:#1e40af; font-size:.8rem; font-weight:750; text-transform:uppercase; letter-spacing:.1em; }
+.badge-row { display:flex; gap:8px; flex-wrap:wrap; }
+.system-badge,.legend { display:inline-flex; align-items:center; gap:8px; padding:8px 11px; border:1px solid var(--line); border-radius:999px; background:#fff; color:#334155; font-size:.9rem; }
+.notice { border:1px solid #cbd9eb; border-left:4px solid #2563eb; border-radius:12px; padding:14px 18px; background:#eff6ff; color:#243b5a; line-height:1.55; }
+.input-card { border:1px solid var(--line); border-radius:16px; padding:18px; background:#fff; }
+.helper { color:var(--muted); font-size:.92rem; }
+.quick-examples { display:flex; gap:8px; flex-wrap:wrap; }
+.quick-examples button { min-height:44px; }
+.status-banner { display:flex; justify-content:space-between; align-items:flex-start; gap:16px; padding:17px 20px; border:1px solid #dbe3ed; border-left:5px solid #64748b; border-radius:14px; background:#fff; color:#1e293b; }
+.status-banner p { margin:5px 0 0; line-height:1.5; color:#334155; }
+.status-banner code { color:#334155; background:#f1f5f9; border-radius:6px; padding:5px 8px; overflow-wrap:anywhere; }
+.status-banner.scored_calibrated { border-left-color:#15803d; background:#f0fdf4; }
+.status-banner.scored_uncalibrated { border-left-color:#b45309; background:#fffbeb; }
+.status-banner.insufficient_alignment_quality,.status-banner.unavailable { border-left-color:#b91c1c; background:#fef2f2; }
+.kpi-grid { display:grid; grid-template-columns:repeat(5,minmax(120px,1fr)); gap:12px; margin:14px 0 24px; }
+.kpi { padding:15px 16px; background:#fff; border:1px solid var(--line); border-radius:13px; }
+.kpi span { display:block; color:#475569; font-size:.9rem; }
+.kpi strong { display:block; font-size:1.65rem; color:#172b4d; margin-top:4px; }
+.section-heading { margin:22px 0 10px; }
+.section-heading h3 { margin-bottom:3px; }
+.section-heading p { margin:0; color:var(--muted); }
+.legend { border-radius:10px; margin:4px 0 14px; flex-wrap:wrap; }
+.legend-dot { width:11px; height:11px; border-radius:50%; display:inline-block; margin-left:5px; }
+.legend-dot.correct { background:#15803d; }.legend-dot.substitution { background:#b42318; }.legend-dot.deletion { background:#b45309; }.legend-dot.uncertain { background:#64748b; }
+.word-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:10px; }
+.word-card { border:1px solid var(--line); border-top:4px solid #64748b; border-radius:12px; background:#fff; padding:13px; min-width:0; }
+.word-card.correct { border-top-color:#15803d; }.word-card.substitution { border-top-color:#b42318; }.word-card.deletion { border-top-color:#b45309; }.word-card.uncertain { border-top-color:#64748b; }
+.word-heading { display:flex; justify-content:space-between; gap:8px; align-items:center; }
+.word-heading strong { font-size:1.1rem; overflow-wrap:anywhere; }
+.decision-label { color:#475569; font-size:.82rem; }
+.phone-pills { display:flex; flex-wrap:wrap; gap:6px; margin-top:12px; }
+.phone-pill { display:inline-flex; padding:5px 8px; border-radius:8px; font:600 .84rem ui-monospace,monospace; background:#f1f5f9; color:#334155; }
+.phone-pill.correct,.decision-tag.correct { background:#dcfce7; color:#14532d; }.phone-pill.substitution,.decision-tag.substitution { background:#fee2e2; color:#7f1d1d; }.phone-pill.deletion,.decision-tag.deletion { background:#ffedd5; color:#7c2d12; }.phone-pill.uncertain,.decision-tag.uncertain,.decision-tag.not_evaluated { background:#f1f5f9; color:#334155; }
+.word-insertion { display:block; margin-top:9px; color:#7c2d12; font-size:.86rem; }
+.detail-heading { margin-top:26px; }
+.table-scroll { overflow:auto; border:1px solid var(--line); border-radius:12px; background:#fff; }
+.phone-table { width:100%; border-collapse:collapse; min-width:900px; }
+.phone-table th,.phone-table td { text-align:left; vertical-align:top; padding:11px 12px; border-bottom:1px solid #e8edf3; }
+.phone-table th { color:#334155; background:#f8fafc; font-size:.87rem; }
+.decision-tag { display:inline-block; padding:4px 7px; border-radius:7px; background:#f1f5f9; white-space:nowrap; }
+.reason-list { min-width:170px; display:grid; gap:5px; }.reason-item { color:#334155; font-size:.88rem; }
+.reason-item code { display:block; color:#64748b; font-size:.75rem; overflow-wrap:anywhere; }
+.chart-wrap { border:1px solid var(--line); background:#fff; padding:12px; border-radius:10px; overflow-x:auto; }
 .chart-wrap svg { width:100%; height:auto; min-width:360px; }
 .axis-label,.chart-caption,.empty-note { fill:#475569; color:#475569; font:14px system-ui,sans-serif; }
-.chart-caption { margin:8px 4px 0; font-size:.86rem; }
-.phone-label { fill:#0f172a; font:12px system-ui,sans-serif; }
-button:focus-visible,input:focus-visible,textarea:focus-visible,[tabindex]:focus-visible { outline:3px solid #2563eb !important; outline-offset:2px !important; }
-@media (max-width:700px) { .hero { padding:18px; } .hero h1 { font-size:1.7rem; } }
+.chart-caption { margin:8px 4px 0; font-size:.9rem; }.phone-label { fill:#172b4d; font:12px system-ui,sans-serif; }
+button:focus-visible,input:focus-visible,textarea:focus-visible,[tabindex]:focus-visible { outline:3px solid #1d4ed8 !important; outline-offset:2px !important; }
+button { min-height:44px; }
+@media (max-width:850px) { .kpi-grid { grid-template-columns:repeat(2,minmax(120px,1fr)); } .hero { padding:22px; } }
+@media (max-width:520px) { .gradio-container { padding:8px !important; } .hero { padding:18px; } .status-banner { flex-direction:column; } .kpi-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; } .kpi { padding:12px; } }
 @media (prefers-reduced-motion:reduce) { *,*::before,*::after { scroll-behavior:auto !important; animation-duration:.01ms !important; transition-duration:.01ms !important; } }
 """
 
 
 with gr.Blocks(title="ASA Pronunciation Research Demo", delete_cache=(300, 300)) as demo:
     gr.HTML(
-        '<header class="hero"><div class="eyebrow">ASA · Research prototype</div>'
-        '<h1>Pronunciation evidence, made inspectable.</h1>'
-        '<p>Compare expected phone timing with independent acoustic evidence. The system is experimental; '
-        'it does not provide a validated overall pronunciation score.</p></header>'
+        '<header class="hero"><div class="hero-top"><div><div class="eyebrow">ASA · Research prototype</div>'
+        '<h1>ASA — Pronunciation Analysis Demo</h1></div><div class="badge-row">'
+        '<span class="system-badge">Pipeline · M2 → M3 → M4</span>'
+        '<span class="system-badge">Sequential service calls</span></div></div>'
+        '<p>Explore expected phone timing alongside acoustic evidence. This prototype does not provide a validated overall pronunciation score.</p></header>'
     )
     gr.Markdown(
-        '<div class="notice"><strong>Evidence boundary.</strong> M2 timing marks canonical targets, '
-        'not what the speaker actually produced. M3 posteriors are uncalibrated. M4 can return uncertain '
-        'when evidence is insufficient. Uploaded audio is processed in temporary workspaces and removed '
-        'after a request completes.</div>'
+        '<div class="notice"><strong>Research scope.</strong> M2 timing marks canonical targets, not what the speaker actually produced. '
+        'M3 posteriors are experimental and uncalibrated. M4 decisions are uncertain unless an applicable calibration artifact is used. '
+        'Uploaded audio is processed in a temporary workspace and removed after each request.</div>'
     )
 
     with gr.Tabs():
         with gr.Tab("Live inference", id="live"):
-            with gr.Row():
-                with gr.Column(scale=1):
-                    audio_input = gr.Audio(label="Upload a WAV recording", type="filepath", sources=["upload"], format="wav")
-                    transcript_input = gr.Textbox(label="Transcript", placeholder="Enter the words spoken in this recording", lines=3, max_lines=5)
-                    run_button = gr.Button("Analyze recording", variant="primary")
-                    live_status = gr.Markdown("MFA model, selected M3 CTC checkpoint, and pinned XLS-R weights are checked when you run.")
-                with gr.Column(scale=1):
-                    gr.Markdown("### M3 decoded phone sequence")
-                    sequence_output = gr.Textbox(label="CTC greedy sequence · uncalibrated", interactive=False, lines=3)
-            alignment_output = gr.HTML(label="M2 alignment timeline")
-            confidence_output = gr.HTML(label="M3 frame confidence")
-            gr.Markdown("### M4 phone-level analysis")
-            phone_table = gr.Dataframe(
-                headers=["Word", "Expected phone", "Acoustic hypothesis", "Decision", "Start (s)", "End (s)", "Reason codes"],
-                label="No aggregate pronunciation score is shown",
-                interactive=False,
-                wrap=True,
+            with gr.Column(elem_classes=["input-card"]):
+                audio_input = gr.Audio(label="Recording · WAV upload or microphone", type="filepath", sources=["upload", "microphone"], format="wav")
+                gr.Markdown(f'<p class="helper">WAV only · up to {MAX_UPLOAD_MB} MiB · up to {MAX_AUDIO_SECONDS:g} seconds</p>')
+                transcript_input = gr.Textbox(label="Transcript", placeholder="Enter the words spoken in this recording", lines=3, max_lines=5)
+                gr.Markdown("**Try a sample sentence**")
+                with gr.Row(elem_classes=["quick-examples"]):
+                    example_one = gr.Button("I think this is a good idea.", size="sm")
+                    example_two = gr.Button("The weather is nice today.", size="sm")
+                    example_three = gr.Button("She sells fresh red roses.", size="sm")
+                with gr.Row():
+                    run_button = gr.Button("Analyze pronunciation", variant="primary")
+                    clear_button = gr.Button("Clear", variant="secondary")
+                live_status = gr.Markdown("Services are contacted sequentially; any unavailable service is shown in the result.")
+            phone_filter = gr.Radio(
+                choices=["All phones", "Errors only", "Uncertain & candidates"],
+                value="All phones", label="Phone detail filter", interactive=True,
             )
-            with gr.Row():
-                m4_json = gr.JSON(label="M4 analysis JSON")
-                json_export = gr.File(label="Download JSON bundle", interactive=False)
-            run_button.click(
+            analysis_output = gr.HTML(label="Pronunciation analysis", value=render_analysis(None))
+            with gr.Accordion("Technical details & raw JSON", open=False):
+                insertion_table = gr.Dataframe(
+                    headers=["Word", "Candidate phone", "Start (s)", "End (s)", "Reason"],
+                    label="Insertion candidates · not calibrated", interactive=False, wrap=True,
+                )
+                alignment_output = gr.HTML(label="M2 canonical alignment timeline")
+                confidence_output = gr.HTML(label="M3 frame posterior")
+                sequence_output = gr.Textbox(label="M3 decoded sequence · uncalibrated", interactive=False, lines=2)
+                phone_table = gr.Dataframe(
+                    headers=["Word", "Expected phone", "Acoustic hypothesis", "Decision", "Start (s)", "End (s)", "Reason codes"],
+                    label="Raw M4 phone rows",
+                    interactive=False,
+                    wrap=True,
+                )
+                with gr.Row():
+                    m4_json = gr.JSON(label="M4 analysis JSON")
+                    json_export = gr.File(label="Download M2 + M3 + M4 JSON bundle", interactive=False)
+                run_metadata = gr.JSON(label="Run provenance, M3 model metadata, and calibration status")
+            run_event = run_button.click(
                 fn=run_live,
                 inputs=[audio_input, transcript_input],
-                outputs=[alignment_output, confidence_output, phone_table, sequence_output, m4_json, json_export],
+                outputs=[alignment_output, confidence_output, phone_table, sequence_output, m4_json, json_export,
+                         insertion_table, run_metadata],
                 validator=validate_live_inputs,
                 concurrency_limit=1,
                 show_progress="full",
+            )
+            run_event.then(
+                fn=lambda result, view: render_analysis(result, view),
+                inputs=[m4_json, phone_filter], outputs=[analysis_output],
+            )
+            phone_filter.change(
+                fn=lambda result, view: render_analysis(result, view),
+                inputs=[m4_json, phone_filter], outputs=[analysis_output],
+            )
+            example_one.click(lambda: "I think this is a good idea.", outputs=[transcript_input])
+            example_two.click(lambda: "The weather is nice today.", outputs=[transcript_input])
+            example_three.click(lambda: "She sells fresh red roses.", outputs=[transcript_input])
+            clear_button.click(
+                fn=lambda: (None, "", "All phones", [], "", None, None, [], None,
+                            '<p class="empty-note">No M2 output.</p>',
+                            '<p class="empty-note">No M3 output.</p>',
+                            '<p class="empty-note">Add a WAV recording and transcript, then analyze to see results.</p>'),
+                outputs=[audio_input, transcript_input, phone_filter, phone_table, sequence_output,
+                         m4_json, json_export, insertion_table, run_metadata, alignment_output, confidence_output,
+                         analysis_output],
             )
 
         with gr.Tab("Configured example", id="example"):
@@ -391,24 +495,41 @@ with gr.Blocks(title="ASA Pronunciation Research Demo", delete_cache=(300, 300))
             )
             example_button = gr.Button("Load configured example", variant="secondary")
             example_audio = gr.Audio(label="Permission-cleared example audio", interactive=False, type="filepath")
-            example_sequence = gr.Textbox(label="Precomputed M3 sequence", interactive=False, lines=2)
-            example_alignment = gr.HTML(label="M2 canonical alignment")
-            example_confidence = gr.HTML(label="M3 uncalibrated frame posterior")
-            example_table = gr.Dataframe(
-                headers=["Word", "Expected phone", "Acoustic hypothesis", "Decision", "Start (s)", "End (s)", "Reason codes"],
-                label="Precomputed M4 phone-level analysis",
-                interactive=False,
-                wrap=True,
+            example_filter = gr.Radio(
+                choices=["All phones", "Errors only", "Uncertain & candidates"],
+                value="All phones", label="Phone detail filter", interactive=True,
             )
-            with gr.Row():
-                example_json = gr.JSON(label="Precomputed M4 JSON")
-                example_export = gr.File(label="Download JSON bundle", interactive=False)
-            example_button.click(
+            example_analysis = gr.HTML(label="Pronunciation analysis", value=render_analysis(None))
+            with gr.Accordion("Technical details & raw JSON", open=False):
+                example_insertion_table = gr.Dataframe(
+                    headers=["Word", "Candidate phone", "Start (s)", "End (s)", "Reason"],
+                    label="Insertion candidates · not calibrated", interactive=False, wrap=True,
+                )
+                example_sequence = gr.Textbox(label="Precomputed M3 sequence", interactive=False, lines=2)
+                example_alignment = gr.HTML(label="M2 canonical alignment")
+                example_confidence = gr.HTML(label="M3 uncalibrated frame posterior")
+                example_table = gr.Dataframe(
+                    headers=["Word", "Expected phone", "Acoustic hypothesis", "Decision", "Start (s)", "End (s)", "Reason codes"],
+                    label="Precomputed M4 phone-level analysis", interactive=False, wrap=True,
+                )
+                with gr.Row():
+                    example_json = gr.JSON(label="Precomputed M4 JSON")
+                    example_export = gr.File(label="Download JSON bundle", interactive=False)
+                example_metadata = gr.JSON(label="Run provenance, M3 model metadata, and calibration status")
+            example_event = example_button.click(
                 fn=load_configured_example,
                 inputs=[],
                 outputs=[example_audio, example_alignment, example_confidence, example_table,
-                         example_sequence, example_json, example_export],
+                         example_sequence, example_json, example_export, example_insertion_table, example_metadata],
                 concurrency_limit=1,
+            )
+            example_event.then(
+                fn=lambda result, view: render_analysis(result, view),
+                inputs=[example_json, example_filter], outputs=[example_analysis],
+            )
+            example_filter.change(
+                fn=lambda result, view: render_analysis(result, view),
+                inputs=[example_json, example_filter], outputs=[example_analysis],
             )
 
 
