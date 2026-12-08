@@ -7,9 +7,10 @@ Nothing is ever dropped or remapped silently: an unknown source unit raises
 from __future__ import annotations
 
 import json
-from collections.abc import Iterable, Mapping, Sequence
+from collections.abc import Iterable, Mapping, MutableMapping, Sequence
 from dataclasses import dataclass
 from enum import Enum
+from functools import lru_cache
 from pathlib import Path
 from typing import Any
 
@@ -112,6 +113,64 @@ class PhoneMapping:
                 details={"units": missing, "reasons": reasons},
             )
         return mapped
+
+
+@lru_cache(maxsize=1)
+def _load_espeak_ipa_to_arpabet() -> tuple[dict[str, dict[str, Any]], dict[str, str]]:
+    """Load the XLSR-53 eSpeak-vocabulary mapping and deliberate omissions."""
+    path = Path(__file__).resolve().parents[1] / "resources" / "espeak_ipa_to_arpabet.json"
+    try:
+        with path.open(encoding="utf-8") as handle:
+            data = json.load(handle)
+    except FileNotFoundError:
+        raise MappingError(f"eSpeak XLSR mapping file not found: {path}") from None
+    except json.JSONDecodeError as exc:
+        raise MappingError(f"invalid eSpeak XLSR mapping JSON in {path}: {exc}") from exc
+
+    entries = data.get("entries")
+    omitted = data.get("omit_by_design")
+    if not isinstance(entries, list) or not isinstance(omitted, list):
+        raise MappingError(f"invalid eSpeak XLSR mapping structure in {path}")
+    table = {entry["source_token"]: entry for entry in entries}
+    omitted_table = {entry["source_token"]: entry["note"] for entry in omitted}
+    if len(table) != len(entries) or len(omitted_table) != len(omitted):
+        raise MappingError(f"duplicate source token in eSpeak XLSR mapping file: {path}")
+    return table, omitted_table
+
+
+def map_espeak_sequence(
+    tokens: Sequence[str], *, stats: MutableMapping[str, int] | None = None
+) -> list[str]:
+    """Map XLSR-53 eSpeak IPA tokens to ARPAbet.
+
+    Ambiguous entries are proposals awaiting review and produce ``<UNK>`` until
+    approved. Unknown or unresolved tokens also produce ``<UNK>``. Tokens in
+    ``omit_by_design`` are deliberately skipped. When supplied, ``stats`` is
+    incremented by token occurrence under ``mapped``, ``ambiguous``, ``unknown``,
+    and ``omitted``.
+    """
+    table, omitted = _load_espeak_ipa_to_arpabet()
+    output: list[str] = []
+    for token in tokens:
+        if token in omitted:
+            if stats is not None:
+                stats["omitted"] = stats.get("omitted", 0) + 1
+            continue
+        entry = table.get(token)
+        if entry is None:
+            output.append("<UNK>")
+            if stats is not None:
+                stats["unknown"] = stats.get("unknown", 0) + 1
+            continue
+        if entry["confidence"] != "standard":
+            output.append("<UNK>")
+            if stats is not None:
+                stats["ambiguous"] = stats.get("ambiguous", 0) + 1
+            continue
+        output.extend(entry["arpabet"])
+        if stats is not None:
+            stats["mapped"] = stats.get("mapped", 0) + 1
+    return output
 
 
 def _load_mapping_file(path: Path, inventory: PhoneInventory) -> dict[str, Any]:
