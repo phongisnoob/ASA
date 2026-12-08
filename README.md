@@ -92,6 +92,10 @@ The top-level `LICENSE` intentionally states that the monorepo has no
 repo-wide license declaration. Resolve component and redistribution rights
 before public release.
 
+## Current M3 training status
+
+Twelve LOSO training runs have been completed across four Vietnamese speakers. No checkpoint has been selected. PER remains high, and these results have not been validated for student assessment.
+
 ## Research limitations
 
 - M2 alignment indicates the canonical target and approximate time interval; it

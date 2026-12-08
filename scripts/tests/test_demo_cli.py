@@ -4,7 +4,7 @@ import json
 import subprocess
 import sys
 from pathlib import Path
-from types import ModuleType, SimpleNamespace
+from types import SimpleNamespace
 
 import numpy as np
 import pytest
@@ -471,19 +471,19 @@ def test_insertion_candidate_and_missing_canonical_phone_are_visible():
 def test_asa_m3_predict_uses_saved_layer_18_with_fake_encoder(monkeypatch, tmp_path):
     import torch
 
-    monkeypatch.setitem(sys.modules, "soundfile", ModuleType("soundfile"))
     from asa_m3 import inference
     from asa_m3.model import FrozenXLSRCTC
 
     class FakeInventory:
         num_classes = 40
+        blank_id = 0
         class_order = ["<blank>"] + [f"PHONE{i}" for i in range(1, 40)]
 
     class LayerEncoder(torch.nn.Module):
         def __init__(self):
             super().__init__()
             self.config = SimpleNamespace(
-                hidden_size=1,
+                hidden_size=1024,
                 num_hidden_layers=18,
                 _commit_hash=demo_cli.PINNED_REVISION,
             )
@@ -491,7 +491,7 @@ def test_asa_m3_predict_uses_saved_layer_18_with_fake_encoder(monkeypatch, tmp_p
         def forward(
             self, input_values, attention_mask=None, output_hidden_states=False
         ):
-            shape = (1, 2, 1)
+            shape = (1, 2, 1024)
             embedded = torch.zeros(shape)
             hidden_layers = [-torch.ones(shape) for _ in range(18)]
             hidden_layers[17] = torch.ones(shape)
@@ -507,7 +507,7 @@ def test_asa_m3_predict_uses_saved_layer_18_with_fake_encoder(monkeypatch, tmp_p
 
     states = {}
     for layer in (18, 17):
-        weights = torch.zeros((40, 1))
+        weights = torch.zeros((40, 1024))
         weights[1, 0] = 1.0
         weights[2, 0] = -1.0
         states[layer] = {
@@ -515,14 +515,24 @@ def test_asa_m3_predict_uses_saved_layer_18_with_fake_encoder(monkeypatch, tmp_p
                 "model": {
                     "checkpoint": "synthetic-encoder",
                     "revision": demo_cli.PINNED_REVISION,
+                    "encoder_frozen": True,
+                    "num_classes": 40,
+                    "blank_id": 0,
                     "hidden_state_layer": layer,
                 },
-                "audio": {"sample_rate": 16000},
+                "audio": {
+                    "sample_rate": 16000,
+                    "mono": True,
+                    "max_duration_seconds": None,
+                },
             },
             "hidden_state_layer": layer,
             "experiment_label": "experimental",
             "num_classes": 40,
+            "ctc_blank_id": 0,
+            "hidden_size": 1024,
             "class_order": FakeInventory.class_order,
+            "requested_model_revision": demo_cli.PINNED_REVISION,
             "resolved_model_revision": demo_cli.PINNED_REVISION,
             "model_id": "SYNTHETIC-ENCODER",
             "head": {"weight": weights, "bias": torch.zeros(40)},
@@ -531,9 +541,26 @@ def test_asa_m3_predict_uses_saved_layer_18_with_fake_encoder(monkeypatch, tmp_p
     active_state = {"value": states[18]}
     captured = []
     constructed_layers = []
+    xlsr_dir = tmp_path / "synthetic-xlsr"
 
     monkeypatch.setattr(
-        inference.torch, "load", lambda *args, **kwargs: active_state["value"]
+        inference,
+        "verify_checkpoint_metadata",
+        lambda *args, **kwargs: {
+            "fold": 1,
+            "seed": 42,
+            "metadata": {"fold_id": 1, "seed": 42},
+        },
+    )
+    monkeypatch.setattr(
+        inference,
+        "load_checkpoint_safely",
+        lambda *args, **kwargs: active_state["value"],
+    )
+    monkeypatch.setattr(
+        inference,
+        "verify_local_xlsr_snapshot",
+        lambda *args, **kwargs: {"resolved_revision": demo_cli.PINNED_REVISION},
     )
     monkeypatch.setattr(
         inference, "validate_checkpoint_provenance", lambda *args, **kwargs: None
@@ -545,6 +572,7 @@ def test_asa_m3_predict_uses_saved_layer_18_with_fake_encoder(monkeypatch, tmp_p
             tmp_path / "synthetic_canonical.wav",
             "synthetic-audio-hash",
             "synthetic-manifest-hash",
+            "SYNTHETIC_SPK",
         ),
     )
     monkeypatch.setattr(
@@ -617,6 +645,7 @@ def test_asa_m3_predict_uses_saved_layer_18_with_fake_encoder(monkeypatch, tmp_p
             tmp_path / f"synthetic_predictions_{layer}",
             "SYNTHETIC-ENCODER",
             tmp_path / "synthetic_manifest.csv",
+            xlsr_dir=xlsr_dir,
         )
 
     assert constructed_layers == [18, 17]

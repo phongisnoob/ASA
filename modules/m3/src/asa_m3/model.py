@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from pathlib import Path
+
 import torch
 from torch import nn
 
@@ -14,7 +16,13 @@ class FrozenXLSRCTC(nn.Module):
                 from transformers import AutoModel
             except ImportError as exc:
                 raise RuntimeError("Install asa-m3 dependencies including transformers to load XLS-R") from exc
-            encoder = AutoModel.from_pretrained(checkpoint, revision=revision)
+            local_checkpoint = Path(checkpoint).expanduser()
+            local_only = local_checkpoint.is_dir()
+            encoder = AutoModel.from_pretrained(
+                str(local_checkpoint) if local_only else checkpoint,
+                revision=revision,
+                local_files_only=local_only,
+            )
         self.encoder = encoder
         hidden = int(self.encoder.config.hidden_size)
         if hidden_state_layer is not None:

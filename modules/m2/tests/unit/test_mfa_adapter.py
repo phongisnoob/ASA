@@ -90,7 +90,7 @@ def test_legacy_align_command(fake_mfa, tmp_path):
     a = MFAAdapter(cfg(num_jobs=4, beam=100, retry_beam=400, single_speaker=True, textgrid_cleanup=False,
                        temporary_directory="/tmp/mfa_tmp", ignore_oovs=True, fine_tune=True, extra_args=["--quiet"]))
     cmd = a.build_align_command(Path("/c"), Path("/o"), dictionary="/d.dict")
-    assert cmd[1:6] == ["align", "/c", "/d.dict", "english_us_arpa", "/o"]  # positional order verified in 3.4.3 source
+    assert cmd[1:6] == ["align", str(Path("/c")), "/d.dict", "english_us_arpa", str(Path("/o"))]
     for flag, value in (("--output_format", "long_textgrid"), ("--num_jobs", "4"), ("--beam", "100"),
                         ("--retry_beam", "400"), ("--temporary_directory", "/tmp/mfa_tmp")):
         assert cmd[cmd.index(flag) + 1] == value
@@ -118,7 +118,8 @@ def test_explicit_dictionary_name_overrides_generated(fake_mfa):
 def test_hf_mode_uses_align_hf_and_its_own_options(fake_mfa):
     cmd = MFAAdapter(cfg(mode="hf", hf_model_id="org/model", hf_dialect="us", hf_use_g2p=True, acoustic_model=None)
                      ).build_align_command(Path("/c"), Path("/o"))
-    assert cmd[1:5] == ["align_hf", "/c", "org/model", "/o"] and "--dialect" in cmd and "--use_g2p" in cmd
+    assert cmd[1:5] == ["align_hf", str(Path("/c")), "org/model", str(Path("/o"))]
+    assert "--dialect" in cmd and "--use_g2p" in cmd
     assert "english_us_arpa" not in cmd
 
 
@@ -143,7 +144,8 @@ def test_generated_dictionary_without_path_is_an_error(fake_mfa):
 
 def test_validate_command(fake_mfa):
     cmd = MFAAdapter(cfg(num_jobs=2)).build_validate_command(Path("/c"), "/d.dict")
-    assert cmd[1:5] == ["validate", "/c", "/d.dict", "--clean"] and cmd[cmd.index("--acoustic_model_path") + 1] == "english_us_arpa"
+    assert cmd[1:5] == ["validate", str(Path("/c")), "/d.dict", "--clean"]
+    assert cmd[cmd.index("--acoustic_model_path") + 1] == "english_us_arpa"
     with pytest.raises(ConfigError):
         MFAAdapter(cfg(mode="hf", hf_model_id="x")).build_validate_command(Path("/c"), "d")
 

@@ -15,7 +15,7 @@ def sha256_file(path: Path) -> str:
     return digest.hexdigest()
 
 
-def verify_m2_audio(corpus_manifest: Path, sample_id: str, supplied_audio: Path) -> tuple[Path,str,str]:
+def verify_m2_audio(corpus_manifest: Path, sample_id: str, supplied_audio: Path, speaker_id: str | None = None) -> tuple[Path,str,str,str | None]:
     if not corpus_manifest.is_file():raise FileNotFoundError(f"M2 corpus manifest not found: {corpus_manifest}")
     raw=corpus_manifest.read_bytes();data=json.loads(raw.decode("utf-8"))
     if data.get("kind")!="asa_m2_corpus_manifest" or data.get("target_sample_rate")!=16000:
@@ -30,4 +30,7 @@ def verify_m2_audio(corpus_manifest: Path, sample_id: str, supplied_audio: Path)
     digest=sha256_file(canonical)
     if digest!=audio.get("output_sha256"):raise ValueError(f"Canonical M2 WAV checksum mismatch for {sample_id}")
     if audio.get("output_sample_rate")!=16000:raise ValueError("M2 canonical WAV is not 16 kHz")
-    return canonical,digest,hashlib.sha256(raw).hexdigest()
+    manifest_speaker = item.get("speaker_id")
+    if speaker_id is not None and manifest_speaker is not None and speaker_id != manifest_speaker:
+        raise ValueError(f"M3 speaker_id {speaker_id!r} differs from M2 manifest speaker_id {manifest_speaker!r}")
+    return canonical,digest,hashlib.sha256(raw).hexdigest(),manifest_speaker or speaker_id

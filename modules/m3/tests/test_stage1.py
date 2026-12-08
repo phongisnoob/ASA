@@ -257,7 +257,11 @@ def test_m2_canonical_hash_accepts_exact_wav_and_rejects_another():
     data=json.loads(corpus.read_text(encoding="utf-8"));root=corpus.parent
     first=next(s for s in data["samples"] if s["sample_id"]=="S001");second=next(s for s in data["samples"] if s["sample_id"]=="S002")
     canonical=root/first["audio"]["output_wav"]
-    assert verify_m2_audio(corpus,"S001",canonical)[1]==first["audio"]["output_sha256"]
+    verified=verify_m2_audio(corpus,"S001",canonical)
+    assert verified[1]==first["audio"]["output_sha256"]
+    assert verified[3]==first["speaker_id"]
+    with pytest.raises(ValueError,match="differs from M2 manifest speaker_id"):
+        verify_m2_audio(corpus,"S001",canonical,"incorrect-speaker")
     with pytest.raises(ValueError,match="exact canonical M2 WAV"):
         verify_m2_audio(corpus,"S001",root/second["audio"]["output_wav"])
 

@@ -4,19 +4,42 @@ import json
 import math
 import os
 import shutil
+from functools import lru_cache
 from pathlib import Path
 
 import numpy as np
 from fastapi import FastAPI, HTTPException
-from pydantic import BaseModel, Field
+from pydantic import BaseModel
 
 from .common import WORK_ROOT, checked_run_id, run_cli, work_path
 
 app = FastAPI(title="ASA M3 service", docs_url=None, redoc_url=None)
 M3_ROOT = Path(__file__).resolve().parents[2] / "modules" / "m3"
-CHECKPOINT = Path(os.environ.get("ASA_M3_CTC_CHECKPOINT", "/models/ctc/best.pt"))
-XLSR_DIR = Path(os.environ.get("ASA_XLSR_MODEL_DIR", str(M3_ROOT / "models/pretrained/xls-r-300m")))
+ASA_ROOT = M3_ROOT.parent.parent
+
+
+def _repo_path(value: str) -> Path:
+    path = Path(value).expanduser()
+    if not path.is_absolute():
+        path = ASA_ROOT / path
+    return path.resolve()
+
+
+checkpoint_value = os.environ.get("ASA_M3_CTC_CHECKPOINT", "").strip()
+CHECKPOINT = _repo_path(checkpoint_value) if checkpoint_value else None
+XLSR_DIR = _repo_path(
+    os.environ.get("ASA_M3_XLSR_DIR")
+    or os.environ.get("ASA_XLSR_MODEL_DIR")
+    or str(ASA_ROOT / "local-models/m3/models/xls-r-300m")
+)
 PINNED_REVISION = "1a640f32ac3e39899438a2931f9924c02f080a54"
+
+
+@lru_cache(maxsize=4)
+def _cached_xlsr_validation(path: str, size: int, mtime_ns: int, revision: str) -> dict:
+    from asa_m3.model_validation import verify_local_xlsr_snapshot
+
+    return verify_local_xlsr_snapshot(Path(path), revision)
 
 
 class PredictRequest(BaseModel):
@@ -31,20 +54,25 @@ def readiness() -> list[str]:
     missing: list[str] = []
     if not shutil.which("asa-m3"):
         missing.append("asa-m3 CLI")
-    if not CHECKPOINT.is_file():
-        missing.append("selected fine-tuned 40-class CTC checkpoint (ASA_M3_CTC_CHECKPOINT)")
-    manifest_path = XLSR_DIR / "model_manifest.json"
-    if not manifest_path.is_file():
-        missing.append("pinned XLS-R encoder snapshot (model_manifest.json)")
+    if CHECKPOINT is None:
+        missing.append("select one LOSO best.pt using ASA_M3_CTC_CHECKPOINT")
+    elif not CHECKPOINT.is_file():
+        missing.append(f"selected CTC checkpoint is missing: {CHECKPOINT}")
     else:
         try:
-            model = json.loads(manifest_path.read_text(encoding="utf-8"))
-            if model.get("repo_id") != "facebook/wav2vec2-xls-r-300m" or model.get("resolved_revision") != PINNED_REVISION:
-                missing.append("XLS-R manifest does not match the pinned model revision")
-            if not (XLSR_DIR / model.get("checkpoint_file", "pytorch_model.bin")).is_file():
-                missing.append("XLS-R encoder weight file")
-        except (OSError, ValueError, TypeError):
-            missing.append("readable XLS-R model manifest")
+            from asa_m3.artifacts import verify_checkpoint_metadata
+
+            verify_checkpoint_metadata(CHECKPOINT)
+        except (OSError, ValueError, TypeError, json.JSONDecodeError) as exc:
+            missing.append(f"selected checkpoint metadata/hash is invalid: {exc}")
+    if not XLSR_DIR.is_dir():
+        missing.append(f"local XLS-R snapshot directory is missing: {XLSR_DIR}")
+    else:
+        try:
+            weight_path = XLSR_DIR / "pytorch_model.bin"
+            _cached_xlsr_validation(str(XLSR_DIR.resolve()), weight_path.stat().st_size, weight_path.stat().st_mtime_ns, PINNED_REVISION)
+        except (OSError, ValueError, TypeError, json.JSONDecodeError) as exc:
+            missing.append(f"local XLS-R manifest/revision/weight hash is invalid: {exc}")
     return missing
 
 
@@ -64,10 +92,15 @@ def predict(request: PredictRequest) -> dict:
     corpus_manifest = work_path(request.m2_corpus_manifest_path)
     output_dir = WORK_ROOT / request_id / "m3"
     output_dir.mkdir(parents=True, exist_ok=True)
+    command = [
+        "asa-m3", "predict", "--audio", str(audio), "--m2-corpus-manifest", str(corpus_manifest),
+        "--sample-id", request.sample_id,
+    ]
+    if request.speaker_id:
+        command.extend(["--speaker-id", request.speaker_id])
+    command.extend(["--checkpoint", str(CHECKPOINT), "--xlsr-dir", str(XLSR_DIR), "--output", str(output_dir)])
     run_cli(
-        ["asa-m3", "predict", "--audio", str(audio), "--m2-corpus-manifest", str(corpus_manifest),
-         "--sample-id", request.sample_id, "--speaker-id", request.speaker_id or "DEMO_ANONYMOUS",
-         "--checkpoint", str(CHECKPOINT), "--output", str(output_dir)],
+        command,
         timeout=1800,
         cwd=M3_ROOT,
     )

@@ -14,7 +14,7 @@ The encoder may be downloaded into an external model directory using the
 existing M3 CLI, which resolves the public model repository by ID and revision:
 
 ```powershell
-asa-m3 download-xlsr --revision 1a640f32ac3e39899438a2931f9924c02f080a54 --output <external-model-directory>
+asa-m3 download-model --revision 1a640f32ac3e39899438a2931f9924c02f080a54 --output <external-model-directory>
 asa-m3 validate-model --checkpoint <external-model-directory> --revision 1a640f32ac3e39899438a2931f9924c02f080a54
 ```
 
@@ -24,6 +24,12 @@ URL, or release checkpoint is supplied by this repository. Set
 `ASA_M3_CTC_CHECKPOINT` only to a separately validated artifact whose
 training configuration and provenance match the M3 inventory and pinned
 encoder.
+
+For local checkpoint packages, use the staging and verification workflow in
+[`m3_local_deployment.md`](m3_local_deployment.md). The runtime reads the
+original training configuration from the checkpoint, then loads XLS-R from
+`ASA_M3_XLSR_DIR` (or the existing `ASA_XLSR_MODEL_DIR`) without rewriting the
+checkpoint config. A fold and seed must be selected explicitly.
 
 ## Montreal Forced Aligner
 
@@ -35,6 +41,7 @@ path. The demo does not download an acoustic model automatically.
 
 ## Storage
 
-Keep encoder snapshots, MFA models, CTC checkpoints, and caches outside Git.
-Compose mounts models from paths configured in `.env`; no credentials or model
-weights belong in the repository.
+Keep encoder snapshots, MFA models, CTC checkpoints, and caches under ignored
+`local-models/` directories. Compose mounts the selected XLS-R snapshot and all
+LOSO checkpoints from paths configured in `.env`; no credentials or model
+weights belong in Git.

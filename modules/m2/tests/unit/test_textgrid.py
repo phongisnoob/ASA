@@ -57,10 +57,10 @@ def test_labels_preserved_exactly_including_quotes_unicode_and_whitespace(write_
 
 def test_multiline_label_in_long_format(tmp_path):
     p = tmp_path / "m.TextGrid"
-    p.write_text('File type = "ooTextFile"\nObject class = "TextGrid"\n\nxmin = 0\nxmax = 1\ntiers? <exists>\nsize = 1\nitem []:\n'
-                 '    item [1]:\n        class = "IntervalTier"\n        name = "t"\n        xmin = 0\n        xmax = 1\n'
-                 '        intervals: size = 1\n        intervals [1]:\n            xmin = 0\n            xmax = 1\n'
-                 '            text = "line one\nline two"\n', encoding="utf-8")
+    p.write_bytes(('File type = "ooTextFile"\nObject class = "TextGrid"\n\nxmin = 0\nxmax = 1\ntiers? <exists>\nsize = 1\nitem []:\n'
+                   '    item [1]:\n        class = "IntervalTier"\n        name = "t"\n        xmin = 0\n        xmax = 1\n'
+                   '        intervals: size = 1\n        intervals [1]:\n            xmin = 0\n            xmax = 1\n'
+                   '            text = "line one\nline two"\n').encode("utf-8"))
     assert parse_textgrid(p).get_tier("t").intervals[0].label == "line one\nline two"
 
 

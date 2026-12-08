@@ -1,6 +1,7 @@
 """End-to-end orchestration with the FAKE mfa: corpus -> alignment -> canonical JSON records."""
 
 import json
+from pathlib import Path
 
 import pytest
 
@@ -166,7 +167,8 @@ def test_shared_outputs_contain_no_absolute_paths_but_the_local_audit_log_keeps_
         assert str(tmp) not in f.read_text(encoding="utf-8"), f"absolute path leaked into {f.name}"
     rec = load(tmp, "S1")
     cmd = rec.alignment_metadata.command
-    assert cmd[0] == "mfa" and cmd[1:3] == ["align", "<corpus>"] and cmd[3] == "<dictionary>" and cmd[5] == "<output>"
+    assert Path(cmd[0]).stem.lower() == "mfa"
+    assert cmd[1:3] == ["align", "<corpus>"] and cmd[3] == "<dictionary>" and cmd[5] == "<output>"
     assert cmd[cmd.index("--temporary_directory") + 1] == "<abs>/mfa_tmp"
     audit = json.loads(next((tmp / "align/logs").glob("mfa_align*.command.json")).read_text(encoding="utf-8"))
     assert str(tmp) in " ".join(audit["command"])  # the exact command is preserved where it belongs

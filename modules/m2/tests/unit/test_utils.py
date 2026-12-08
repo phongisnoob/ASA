@@ -2,6 +2,8 @@
 
 import json
 import logging
+import os
+import subprocess
 from pathlib import Path
 
 import pytest
@@ -55,8 +57,23 @@ def test_within_and_traversal(tmp_path):
 def test_symlink_escape_is_detected(tmp_path):
     base, outside = tmp_path / "out", tmp_path / "outside"
     base.mkdir(), outside.mkdir()
-    (base / "link").symlink_to(outside, target_is_directory=True)
-    assert not is_within(base, base / "link" / "file.wav")
+    link = base / "link"
+    try:
+        link.symlink_to(outside, target_is_directory=True)
+    except OSError as exc:
+        if os.name != "nt" or getattr(exc, "winerror", None) != 1314:
+            raise
+        # Directory junctions exercise the same resolve-through-link escape on Windows
+        # accounts that lack the privilege required to create symbolic links.
+        result = subprocess.run(
+            ["cmd.exe", "/d", "/c", "mklink", "/J", str(link), str(outside)],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        assert result.returncode == 0, result.stdout + result.stderr
+        assert link.is_junction()
+    assert not is_within(base, link / "file.wav")
 
 
 def test_ensure_not_source(tmp_path):

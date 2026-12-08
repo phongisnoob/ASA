@@ -22,6 +22,10 @@
   synthetic contract fixture; it produced a validated M4 JSON file. This is a
   software-contract check only, not real speech inference.
 
+## M3 research status
+
+- Twelve LOSO training runs have been completed across four Vietnamese speakers. No checkpoint has been selected; PER remains high, and these results have not been validated for student assessment. The research limitations below still apply.
+
 ## Verification
 
 - Publication audit: failed, 397 files scanned, 26 findings: 24 checkpoint

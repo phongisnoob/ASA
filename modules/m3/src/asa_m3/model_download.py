@@ -39,6 +39,22 @@ def download_xlsr(destination: Path, requested_revision: str = "main") -> dict:
         if expected[name] and checksum != expected[name]:
             raise RuntimeError(f"SHA-256 mismatch for {name}: expected {expected[name]}, got {checksum}")
         files.append({"path": name, "size_bytes": path.stat().st_size, "sha256": checksum, "expected_lfs_sha256": expected[name]})
-    manifest = {"repo_id": repo_id, "requested_revision": requested_revision, "resolved_revision": revision, "snapshot_path": str(destination.resolve()), "files": files, "status": "downloaded_and_integrity_verified"}
+    weight_entry = next(
+        (entry for name in ("pytorch_model.bin", "model.safetensors") for entry in files if entry["path"] == name),
+        None,
+    )
+    if weight_entry is None:
+        raise RuntimeError("The resolved XLS-R snapshot is missing encoder weights")
+    manifest = {
+        "repo_id": repo_id,
+        "requested_revision": requested_revision,
+        "resolved_revision": revision,
+        "snapshot_path": str(destination.resolve()),
+        "checkpoint_file": weight_entry["path"],
+        "checkpoint_sha256": weight_entry["sha256"],
+        "expected_lfs_sha256": weight_entry["expected_lfs_sha256"],
+        "files": files,
+        "status": "downloaded_and_integrity_verified",
+    }
     (destination / "model_manifest.json").write_text(json.dumps(manifest, indent=2), encoding="utf-8")
     return manifest

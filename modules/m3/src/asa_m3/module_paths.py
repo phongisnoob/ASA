@@ -6,6 +6,25 @@ import os
 from pathlib import Path
 
 M3_ROOT = Path(__file__).resolve().parents[2]
+ASA_ROOT = M3_ROOT.parent.parent
+
+
+def resolve_m3_local_path(value: str | Path) -> Path:
+    """Resolve relative local-model paths from the ASA repository root."""
+    path = Path(value).expanduser()
+    if not path.is_absolute():
+        path = ASA_ROOT / path
+    return path.resolve()
+
+
+def configured_xlsr_dir(explicit: str | Path | None = None) -> Path:
+    """Resolve the inference-only local encoder path without changing checkpoint config."""
+    if explicit is not None:
+        return resolve_m3_local_path(explicit)
+    configured = os.environ.get("ASA_M3_XLSR_DIR") or os.environ.get("ASA_XLSR_MODEL_DIR")
+    if configured:
+        return resolve_m3_local_path(configured)
+    return resolve_m3_local_path("local-models/m3/models/xls-r-300m")
 
 
 def _module_root(env_name: str, module_name: str, legacy: Path) -> Path:

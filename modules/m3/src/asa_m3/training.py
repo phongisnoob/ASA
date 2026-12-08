@@ -5,9 +5,9 @@ from __future__ import annotations
 import csv
 import hashlib
 import json
+import os
 import platform
 import random
-import os
 import tempfile
 from collections import defaultdict
 from pathlib import Path
@@ -21,7 +21,6 @@ from .audio import AUDIO_PREPROCESSING_FINGERPRINT, AUDIO_PREPROCESSING_SPEC
 from .ctc import greedy_decode, validate_target
 from .metrics import align_counts
 from .model import FrozenXLSRCTC
-
 
 SPLIT_REQUIRED_FIELDS = (
     "sample_id", "speaker_id", "l1", "audio_path", "source_audio_path",
@@ -115,7 +114,7 @@ def checkpoint_provenance(model: FrozenXLSRCTC, inventory, config: dict) -> dict
     return provenance
 
 
-def validate_checkpoint_provenance(state: dict, inventory, config: dict, model: FrozenXLSRCTC | None=None) -> None:
+def validate_checkpoint_provenance(state: dict, inventory, config: dict, model: FrozenXLSRCTC | None=None, encoder_path: Path | None=None) -> None:
     expected=["<blank>"]+[inventory.id_to_phone[i] for i in range(1,inventory.num_classes)]
     checks={"inventory_id":inventory.inventory_id,"inventory_version":inventory.version,"phone_to_id":inventory.phone_to_id,"ctc_blank_id":inventory.blank_id,"num_classes":inventory.num_classes,"class_order":expected,"inventory_fingerprint":inventory.fingerprint(),"model_id":config["model"].get("model_id",config["model"]["checkpoint"]),"audio_preprocessing_fingerprint":AUDIO_PREPROCESSING_FINGERPRINT}
     for key,value in checks.items():
@@ -132,9 +131,12 @@ def validate_checkpoint_provenance(state: dict, inventory, config: dict, model: 
         if getattr(model,"hidden_state_layer",None)!=hidden_state_layer:raise ValueError("Loaded model hidden layer differs from checkpoint config")
         if int(model.encoder.config.hidden_size)!=state.get("hidden_size"):raise ValueError("Checkpoint hidden size differs from loaded XLS-R encoder")
         resolved=getattr(model.encoder.config,"_commit_hash",None)
-        checkpoint_path=Path(config["model"]["checkpoint"])
-        if not resolved and checkpoint_path.is_dir() and (checkpoint_path/"model_manifest.json").is_file():
-            resolved=json.loads((checkpoint_path/"model_manifest.json").read_text(encoding="utf-8")).get("resolved_revision")
+        checkpoint_path=Path(encoder_path or config["model"]["checkpoint"])
+        manifest_path=checkpoint_path/"model_manifest.json"
+        if manifest_path.is_file():
+            manifest_revision=json.loads(manifest_path.read_text(encoding="utf-8")).get("resolved_revision")
+            if resolved and resolved!=manifest_revision:raise ValueError("Loaded XLS-R config revision differs from its local model manifest")
+            resolved=manifest_revision
         if state.get("resolved_model_revision") and resolved!=state["resolved_model_revision"]:raise ValueError("Loaded XLS-R commit differs from checkpoint revision")
         if model.head.out_features!=state.get("num_classes"):raise ValueError("Checkpoint class dimension differs from model head")
 

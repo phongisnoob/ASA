@@ -389,7 +389,7 @@ def prepare_corpus(
         g2p_path = out / "g2p" / f"{row.sample_id}.g2p.json"
         write_text_atomic(g2p_path, dumps_json(res.model_dump(mode="json"), indent=config.output.json_indent), overwrite=False)
         try:
-            relpath = str(row.audio_path.resolve().relative_to(manifest_path.parent.resolve()))
+            relpath = row.audio_path.resolve().relative_to(manifest_path.parent.resolve()).as_posix()
         except ValueError:
             relpath = None
         samples.append(CorpusSample(

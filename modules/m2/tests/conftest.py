@@ -110,10 +110,19 @@ def fake_mfa(tmp_path: Path, monkeypatch):
     """Put a FAKE `mfa` on PATH (see tests/fixtures/fake_mfa.py). Returns the argv-log path."""
     bin_dir = tmp_path / "fake_bin"
     bin_dir.mkdir()
-    exe = bin_dir / "mfa"
-    exe.write_text(f"#!{sys.executable}\n" + (FIXTURES / "fake_mfa.py").read_text(encoding="utf-8").split("\n", 1)[1],
-                   encoding="utf-8")
-    exe.chmod(exe.stat().st_mode | stat.S_IXUSR | stat.S_IXGRP | stat.S_IXOTH)
+    fixture = FIXTURES / "fake_mfa.py"
+    if os.name == "nt":
+        script = bin_dir / "fake_mfa.py"
+        script.write_text(fixture.read_text(encoding="utf-8"), encoding="utf-8")
+        exe = bin_dir / "mfa.cmd"
+        exe.write_text(f'@"{sys.executable}" "{script}" %*\r\n', encoding="utf-8")
+    else:
+        exe = bin_dir / "mfa"
+        exe.write_text(
+            f"#!{sys.executable}\n" + fixture.read_text(encoding="utf-8").split("\n", 1)[1],
+            encoding="utf-8",
+        )
+        exe.chmod(exe.stat().st_mode | stat.S_IXUSR | stat.S_IXGRP | stat.S_IXOTH)
     log = tmp_path / "fake_mfa_argv.jsonl"
     monkeypatch.setenv("PATH", f"{bin_dir}{os.pathsep}{os.environ['PATH']}")
     monkeypatch.setenv("FAKE_MFA_ARGV_LOG", str(log))

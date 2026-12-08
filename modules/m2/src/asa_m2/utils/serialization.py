@@ -20,7 +20,7 @@ def _default(value: object) -> object:
     if hasattr(value, "model_dump"):
         return value.model_dump(mode="json")
     if isinstance(value, Path):
-        return str(value)
+        return value.as_posix()
     if isinstance(value, set):
         return sorted(value)
     raise TypeError(f"object of type {type(value).__name__} is not JSON serializable")

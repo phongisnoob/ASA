@@ -27,7 +27,7 @@ services:
         TORCH_INDEX_URL: ${ASA_TORCH_INDEX_URL:-https://download.pytorch.org/whl/cpu}
     environment:
       ASA_WORK_ROOT: /work
-      ASA_M3_CTC_CHECKPOINT: /models/ctc/best.pt
+      ASA_M3_CTC_CHECKPOINT: ${ASA_M3_CTC_CHECKPOINT:-}
       ASA_XLSR_MODEL_DIR: /app/modules/m3/models/pretrained/xls-r-300m
       ASA_M3_MODEL_REVISION: ${ASA_M3_MODEL_REVISION:-1a640f32ac3e39899438a2931f9924c02f080a54}
       ASA_M2_ROOT: /app/modules/m2
@@ -36,8 +36,8 @@ services:
       TRANSFORMERS_OFFLINE: "1"
     volumes:
       - pipeline-work:/work
-      - ${ASA_XLSR_HOST_DIR:-./local-models/xls-r-300m}:/app/modules/m3/models/pretrained/xls-r-300m:ro
-      - ${ASA_CTC_HOST_DIR:-./local-models/ctc}:/models/ctc:ro
+      - ${ASA_XLSR_HOST_DIR:-./local-models/m3/models/xls-r-300m}:/app/modules/m3/models/pretrained/xls-r-300m:ro
+      - ${ASA_CTC_HOST_DIR:-./local-models/m3/checkpoints}:/models/ctc:ro
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=3).read()"]
       interval: 15s

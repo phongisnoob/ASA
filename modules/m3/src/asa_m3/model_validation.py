@@ -9,6 +9,7 @@ import numpy as np
 import torch
 from transformers import AutoConfig
 
+from .artifacts import XLSR_MODEL_ID, XLSR_REVISION, XLSR_WEIGHT_SHA256
 from .audio import load_canonical_audio
 from .audio_dataset import sha256_file
 from .feature_cache import encoder_checkpoint_fingerprint
@@ -16,17 +17,68 @@ from .model import FrozenXLSRCTC
 from .timing import convolution_geometry
 
 
+def verify_local_xlsr_snapshot(checkpoint: Path, revision: str = XLSR_REVISION) -> dict:
+    """Verify a local XLS-R snapshot and every file recorded in its manifest."""
+    checkpoint = Path(checkpoint).expanduser().resolve()
+    if revision != XLSR_REVISION:
+        raise ValueError(f"M3 only supports the pinned XLS-R revision {XLSR_REVISION}")
+    manifest_path = checkpoint / "model_manifest.json"
+    if not manifest_path.is_file():
+        raise FileNotFoundError(f"Pinned model manifest is missing: {manifest_path}")
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    if manifest.get("repo_id") != XLSR_MODEL_ID or manifest.get("resolved_revision") != XLSR_REVISION:
+        raise ValueError("Local XLS-R repository/revision does not match the pinned model")
+    if manifest.get("checkpoint_sha256") != XLSR_WEIGHT_SHA256 or manifest.get("expected_lfs_sha256") != XLSR_WEIGHT_SHA256:
+        raise ValueError("XLS-R model manifest does not contain the pinned pretrained weight SHA-256")
+    checkpoint_name = manifest.get("checkpoint_file")
+    if not isinstance(checkpoint_name, str) or Path(checkpoint_name).name != checkpoint_name:
+        raise ValueError("XLS-R model manifest checkpoint_file must be a plain local filename")
+    weight_path = checkpoint / checkpoint_name
+    if not weight_path.is_file():
+        raise FileNotFoundError(f"Local XLS-R checkpoint weight is missing: {weight_path}")
+    actual_weight_sha = sha256_file(weight_path)
+    if actual_weight_sha != XLSR_WEIGHT_SHA256:
+        raise ValueError("Local XLS-R checkpoint SHA-256 differs from the pinned pretrained weight")
+    files = manifest.get("files")
+    if not isinstance(files, list) or not files:
+        raise ValueError("XLS-R model manifest is missing its file inventory")
+    for entry in files:
+        relative = Path(str(entry.get("path", "")))
+        if relative.is_absolute() or ".." in relative.parts or "\\" in str(entry.get("path", "")):
+            raise ValueError(f"Unsafe path in XLS-R model manifest: {entry.get('path')!r}")
+        path = (checkpoint / relative).resolve()
+        if checkpoint not in path.parents or not path.is_file():
+            raise FileNotFoundError(f"XLS-R manifest file is missing or outside the snapshot: {relative}")
+        actual_sha = actual_weight_sha if relative.as_posix() == checkpoint_name else sha256_file(path)
+        if path.stat().st_size != entry.get("size_bytes") or actual_sha != entry.get("sha256"):
+            raise ValueError(f"XLS-R file differs from model manifest: {relative}")
+    config_path = checkpoint / "config.json"
+    if not config_path.is_file():
+        raise FileNotFoundError(f"XLS-R config.json is missing: {config_path}")
+    config_data = json.loads(config_path.read_text(encoding="utf-8"))
+    if config_data.get("model_type") != "wav2vec2" or int(config_data.get("hidden_size", 0)) != 1024:
+        raise ValueError("Pinned XLS-R model must be wav2vec2 with hidden size 1024")
+    preprocessor_path = checkpoint / "preprocessor_config.json"
+    if not preprocessor_path.is_file():
+        raise FileNotFoundError(f"XLS-R preprocessor_config.json is missing: {preprocessor_path}")
+    preprocessor = json.loads(preprocessor_path.read_text(encoding="utf-8"))
+    if preprocessor.get("sampling_rate") != 16000:
+        raise ValueError("Pinned XLS-R preprocessing configuration must declare 16 kHz audio")
+    return {
+        "model_id": XLSR_MODEL_ID,
+        "resolved_revision": XLSR_REVISION,
+        "checkpoint_path": str(checkpoint),
+        "checkpoint_sha256": XLSR_WEIGHT_SHA256,
+        "hidden_size": 1024,
+        "sample_rate": 16000,
+        "manifest_path": str(manifest_path),
+    }
+
+
 def validate_local_xlsr(checkpoint: Path, revision: str, inventory, *, audio_path: Path | None = None, report_path: Path | None = None) -> dict:
-    checkpoint=checkpoint.resolve()
-    manifest_path=checkpoint/"model_manifest.json"
-    if not manifest_path.is_file():raise FileNotFoundError(f"Pinned model manifest is missing: {manifest_path}")
-    manifest=json.loads(manifest_path.read_text(encoding="utf-8"))
-    if manifest.get("repo_id")!="facebook/wav2vec2-xls-r-300m" or manifest.get("resolved_revision")!=revision:
-        raise ValueError("Local XLS-R repository/revision does not match the requested pinned model")
-    weight_path=checkpoint/manifest["checkpoint_file"]
-    actual_sha=sha256_file(weight_path)
-    if actual_sha!=manifest.get("checkpoint_sha256") or actual_sha!=manifest.get("expected_lfs_sha256"):
-        raise ValueError("Local XLS-R checkpoint SHA-256 differs from its pinned model manifest")
+    checkpoint=Path(checkpoint).resolve()
+    snapshot=verify_local_xlsr_snapshot(checkpoint, revision)
+    actual_sha=snapshot["checkpoint_sha256"]
     config=AutoConfig.from_pretrained(checkpoint,local_files_only=True)
     if int(config.hidden_size)!=1024:
         raise ValueError(f"Pinned XLS-R hidden size should be 1024; found {config.hidden_size}")
