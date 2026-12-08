@@ -12,7 +12,7 @@ ASA is a research software monorepo for exploring English pronunciation
 assessment with three separate modules. It is an experimental research
 prototype; it has not been validated as a calibrated language assessment tool.
 
-**Demo URL:** not deployed.
+**Local demo URL:** [http://localhost:7860](http://localhost:7860) while the Docker Compose stack is running. There is no hosted public deployment.
 
 ## Pipeline
 
@@ -35,10 +35,10 @@ uncalibrated unless a separately validated calibration artifact is provided.
 
 | Module | Responsibility | Runtime |
 | --- | --- | --- |
-| [M2](modules/m2/README.md) | Text normalization, G2P, audio preparation, MFA alignment, TextGrid QC, and schema 1.0 export | Python 3.10+; MFA is a separate Conda dependency |
+| [M2](modules/m2/README.md) | Text normalization, G2P, audio preparation, MFA alignment, TextGrid QC, and schema 1.0 export | Docker Compose includes MFA 3.4.3; local Python setup is also supported |
 | [M3](modules/m3/docs/m3_vietnamese/README.md) | Frozen XLS-R encoder with a 40-class CTC head and M4 contract export | Python 3.12+; PyTorch and Transformers |
 | [M4](modules/m4/README.md) | Validate M2/M3 inputs, compare evidence, classify, and export analysis | Python 3.12+; CPU-only |
-| [Demo](apps/demo/README.md) | Gradio UI and internal service orchestration | Python 3.12+; live mode requires external models and services |
+| [Demo](apps/demo/README.md) | Gradio UI and internal service orchestration | Docker Compose CPU profile or Python 3.12+ with separately configured services |
 
 The modules have separate environments and containers. See
 [architecture and contracts](docs/architecture/README.md),
@@ -62,21 +62,66 @@ skip when MFA or its acoustic model is unavailable.
 
 ## Demo and Docker
 
-The demo has **Live inference** and **Configured example** modes. Live mode
-checks M2/M3/M4 services and reports missing models. Example mode reads an
-external, permission-cleared bundle. No permission-cleared speech bundle or
-selected M3 CTC checkpoint is currently included, so neither mode can produce a
-real end-to-end result until maintainers configure those inputs.
+The CPU Docker Compose stack runs Gradio and the M2, M3, and M4 APIs. Live
+inference accepts a WAV and transcript, then routes them through M2 → M3 → M4.
+The services have been built and their health checks pass on the current
+workstation. A real audio-to-analysis smoke run is still pending a user-supplied
+WAV and transcript, so service health should not be read as validation of an
+audio result.
 
-```powershell
-Copy-Item .env.example .env
-# Edit .env with an installed MFA acoustic model and external model paths.
-docker compose up --build
+Model and MFA files live outside Git. For the current local demo, provision:
+
+```text
+local-models/
+├── mfa/                                  # MFA acoustic model directory
+├── m3/models/xls-r-300m/                 # pinned XLS-R snapshot
+└── m3-layer18/fold_1/seed_42/
+    ├── best.pt
+    └── checkpoint_metadata.json
 ```
 
-Dockerfiles and Compose configuration are prepared but could not be built in
-the current desktop session because the Docker engine is not running. The
-Compose file can still be syntax-checked with `docker compose config`.
+This workstation's technical demo uses the completed fold 1 / seed 42 CTC
+checkpoint with hidden layer 18. That explicit demo choice is not a selection
+of a production model. The XLS-R snapshot uses revision
+`1a640f32ac3e39899438a2931f9924c02f080a54`.
+
+Create `.env` from the template if needed, then set these values (the `.env`
+file is local and must not be committed):
+
+```dotenv
+ASA_MFA_ACOUSTIC_MODEL=english_us_arpa
+ASA_MFA_HOST_DIR=./local-models/mfa
+ASA_XLSR_HOST_DIR=./local-models/m3/models/xls-r-300m
+ASA_CTC_HOST_DIR=./local-models/m3-layer18
+ASA_M3_CTC_CHECKPOINT=/models/ctc/fold_1/seed_42/best.pt
+ASA_M3_MODEL_REVISION=1a640f32ac3e39899438a2931f9924c02f080a54
+```
+
+On Windows PowerShell:
+
+```powershell
+if (-not (Test-Path .env)) { Copy-Item .env.example .env }
+# Edit .env and set the values above.
+docker compose config --quiet
+docker compose build
+docker compose run --rm --no-deps m2-api mfa version
+docker compose run --rm --no-deps m2-api mfa model download acoustic english_us_arpa
+docker compose run --rm --no-deps m2-api mfa model inspect acoustic english_us_arpa
+docker compose up -d
+docker compose ps
+```
+
+The MFA version check should report `3.4.3`. Wait for all four services to
+report healthy, then open [http://localhost:7860](http://localhost:7860) and
+choose **Live inference**. The default upload limit is 15 MiB and 30 seconds.
+M2 generates its dictionary as part of the request; no separate MFA dictionary
+download is needed. To stop the stack while preserving its named work volume,
+run `docker compose down` (do not add `--volumes` if the work volume is needed).
+
+The separate **Configured example** mode requires a permission-cleared bundle
+outside Git, configured with `ASA_DEMO_EXAMPLE_BUNDLE`. No speech bundle is
+included. The synthetic M4 contract fixture is for software tests only and is
+not a spoken example.
 
 ## Data, models, and licensing
 
@@ -94,7 +139,10 @@ before public release.
 
 ## Current M3 training status
 
-Twelve LOSO training runs have been completed across four Vietnamese speakers. No checkpoint has been selected. PER remains high, and these results have not been validated for student assessment.
+Twelve LOSO training runs have been completed across four Vietnamese speakers.
+No checkpoint has been selected for production. The local technical demo uses
+fold 1 / seed 42 / hidden layer 18 to exercise the pipeline. PER remains high,
+and these results have not been validated for student assessment.
 
 ## Research limitations
 
