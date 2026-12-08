@@ -1,6 +1,7 @@
 FROM condaforge/miniforge3:24.11.3-0
 
-RUN conda create -y -n asa-mfa -c conda-forge python=3.12 montreal-forced-aligner=3.4.3 \
+COPY environment-mfa.yml /tmp/environment-mfa.yml
+RUN conda env create -f /tmp/environment-mfa.yml -y \
     && conda create -y -n asa-m2 python=3.12 pip \
     && conda clean -afy
 # The M2 Python dependencies and MFA/Kaldi runtime stay in separate Conda envs.
