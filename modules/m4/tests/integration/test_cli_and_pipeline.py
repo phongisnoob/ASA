@@ -7,6 +7,9 @@ calibration application) is wired correctly.
 
 import csv
 import json
+import os
+import subprocess
+import sys
 from pathlib import Path
 
 import numpy as np
@@ -19,6 +22,16 @@ from conftest import subdir
 from fixtures.synthetic import INV, build_sample
 
 pytestmark = pytest.mark.synthetic
+
+M4 = Path(__file__).resolve().parents[2]
+ROOT = M4
+
+
+def _env(module: Path) -> dict[str, str]:
+    env = os.environ.copy()
+    source = str(module / "src")
+    env["PYTHONPATH"] = source + os.pathsep + env.get("PYTHONPATH", "")
+    return env
 
 CORPUS_WORDS = [
     ("think", ["TH", "IH1", "NG", "K"]),
@@ -623,3 +636,34 @@ def test_readme_real_m2_command_requires_the_full_map(tmp_path, capsys):
         and block["id_version_declared_in_source"] is False
     )
     assert block["n_phones_in_inventory"] == 39 and block["inventory_source_sha256"]
+
+
+def test_m4_loso_cli_smoke_writes_full_reports(tmp_path: Path) -> None:
+    output = tmp_path / "loso-smoke"
+    result = subprocess.run(
+        [sys.executable, "-m", "asa_m4.cli", "evaluate-loso", "--smoke-test",
+         "--output-dir", str(output)],
+        cwd=ROOT, env=_env(M4), text=True, capture_output=True, check=False,
+    )
+    assert result.returncode == 0, result.stderr
+    report = json.loads((output / "evaluation.json").read_text(encoding="utf-8"))
+    assert report["synthetic_only"] is True
+    assert len(report["runs"]) == 12
+    assert len(report["per_run_metrics"]) == 12 * 5 * 2
+    assert all(row["aurc"] is not None for row in report["per_run_metrics"])
+    assert all("acoustic_only_diagnosis_rate" in row for row in report["per_run_metrics"])
+    assert all("insertion_timestamp_rate" in row for row in report["per_run_metrics"])
+    assert len(report["diagnosis_confusion_matrix"]) == 5 * 2 * 5 * 3
+    all_rows = [
+        row for row in report["diagnosis_confusion_matrix"]
+        if row["held_out_speaker"] == "ALL" and row["requested_method"] == "auto"
+    ]
+    assert len(all_rows) == 2 * 3
+    assert (output / "per_run_metrics.csv").is_file()
+    assert (output / "per_speaker_summary.csv").is_file()
+    assert (output / "diagnosis_confusion_matrix.csv").is_file()
+    assert (output / "top_false_report_groups.csv").is_file()
+    assert (output / "reliability_diagram.csv").is_file()
+    markdown = (output / "report.md").read_text(encoding="utf-8")
+    assert "Ma trận nhầm lẫn chẩn đoán" in markdown
+    assert "AURC" in markdown

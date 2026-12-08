@@ -1,20 +1,19 @@
 # Giới hạn và những điều chưa được kiểm chứng
 
-Tài liệu này nói thẳng những gì **chưa** đúng/chưa biết. Đọc cùng `data_contract.md` §1.0 và §1.5.
+M4 đã được chạy trên 466 câu L2-ARCTIC tiếng Anh giọng Việt qua 4-fold LOSO và 12 checkpoint M3 Layer 18. Kết quả, giao thức và provenance nằm trong [báo cáo LOSO M4 ngày 2026-12-08](../../../docs/reports/m4_loso_protocol_2026-12-08.md). Thí nghiệm này chưa phải kiểm định trên người học ASA và không chứng minh khả năng khái quát hóa sang học viên mới.
 
 ## 1. Về mức độ kiểm chứng
 
-| Hạng mục | Trạng thái |
+| Hạng mục | Trạng thái hiện tại |
 |---|---|
-| Logic phần mềm (đọc/xác thực, ánh xạ khung, điểm GOP-like, căn chỉnh chuỗi, luật quyết định, hiệu chỉnh, đánh giá, CLI) | Đã cài đặt; **kiểm thử với dữ liệu tổng hợp** (xem báo cáo cuối) |
-| Cấu trúc M2 v1.0 (`canonical_phones` với `base_phone`/`phone_id`, hash audio lồng nhau, kho phone 39+blank) | Đã cài đặt theo **mô tả của chủ sở hữu M2** và kiểm thử bằng **fixture theo hợp đồng** (không phải file M2 thật). **Chưa được tác giả M4 đối chiếu trực tiếp với file M2 thật** (thư mục M2 không truy cập được). Kiểm chứng: `asa-m4 audit-m2` |
-| Các phần M2 vẫn chưa xác minh | `tokens[]` (tên khóa bên trong), `qc_summary`, từ vựng cờ ngoài `variant_unselected`, hình dạng `id_to_phone.json` / `phoneme_inventory.json` – xem `data_contract.md` §1.5 |
-| Hợp đồng M3 | **Đề xuất**; chưa có M3 thật. Suy luận đầu-cuối thật **chưa kiểm chứng được** |
-| Kho phone (ánh xạ ID) | Bản kèm theo (theo bảng chữ cái) **chưa được xác nhận đủ 39 ID** với M2 thật: chỉ biết `DH = 10` từ mô tả. Nạp đủ bằng `--phone-to-id`; mọi trạng thái `observed_ids_match_partial_only` **không** phải xác minh đầy đủ |
-| Nhãn MDD của người | **Chưa có**; chưa kiểm toán chú thích |
-| Hiệu năng MDD | **Chưa đánh giá thực nghiệm. Không có số liệu hiệu năng.** |
-| Windows | Mã dùng `pathlib`/UTF-8 nhưng **chưa chạy thử trên Windows** |
-| Gói M2 hiện có | Không có trong môi trường phát triển nên **không thể xác nhận** M2 không bị ảnh hưởng (M4 không import hay sửa M2) |
+| M2/M3 thật | Đã nạp 466 cặp M2/M3; xác minh provenance 12 checkpoint đúng fold/seed, Layer 18, revision XLS-R đã ghim. Manifest annotation được kiểm tra lại với audio, archive và TextGrid thủ công. |
+| Nhãn và chuẩn hóa | 15.484 M2 target phones được căn chuỗi với perceived phones thủ công; 11.793 correct, 2.488 substitution, 1.203 deletion. 123 insertion operations không có nhãn adjudicated để chấm precision/recall. Quy tắc và hạn chế ở báo cáo LOSO. |
+| Đánh giá | Có kết quả held-out LOSO 4 speaker × 3 seed, nested leave-one-dev-speaker-out calibration. Đây là nghiên cứu trên bốn speaker L2-ARCTIC, không phải validation trên tập người học ASA. |
+| Dải OP2 | Ràng buộc FRR ≤ 5% áp dụng trên dev. Test FRR không được bảo đảm; giá trị test tổng hợp qua 12 lượt là 0,0816 ± 0,0266 cho `auto`. |
+| Calibration | Brier/ECE/NLL được báo cáo cho Platt/isotonic/auto khi có xác suất. Các artifact được fit trên ba speaker dev; không được chuyển sang mô hình M3, inventory, nhóm L1 hoặc miền dữ liệu khác nếu chưa hiệu chuẩn lại. |
+| M2 QC trên dữ liệu khác | Từ vựng quality flag, cấu trúc QC và nguồn inventory cần được audit lại khi đổi phiên bản M2 hoặc dữ liệu. Xem `data_contract.md` §1.5. |
+| Chạy Windows | M4 tests, M3 tests, root tests và run LOSO thật đã chạy trong môi trường Windows hiện tại. Môi trường Windows khác vẫn cần kiểm chứng riêng. |
+| M2 hiện có | Không sửa module M2. M4 dùng adapter đọc-only; test gốc và test M3 đều đạt trong lần chạy được ghi ở báo cáo giao thức. |
 
 Phần mềm qua được kiểm thử **không** đồng nghĩa M4 đã được kiểm chứng khoa học.
 
@@ -39,10 +38,11 @@ Phần mềm qua được kiểm thử **không** đồng nghĩa M4 đã đượ
 13. **Không thể chứng minh file kho phone là của M2.** M4 ghi tên file, SHA-256 và vân tay, và so sánh với mọi `phone_id` quan sát được; việc trỏ đúng `configs/phone_to_id.json` là trách nhiệm người chạy.
 14. **Hash audio chỉ phát hiện khác bản ghi âm khi cả hai bên có hash.** Mặc định thiếu hash ⇒ cảnh báo `audio_hash_not_comparable`, không dừng; bật `input_checks.require_audio_hash_match` để bắt buộc.
 
-## 3. Việc cần làm khi có dữ liệu thật
+## 3. Việc cần làm trước khi dùng trong sản phẩm
 
-1. Chạy `asa-m4 audit-m2 --m2-root ../m2` (so sánh đủ 39 phone, đọc mọi JSON căn chỉnh thật, liệt kê từ vựng cờ); điền `alignment_qc.*_flag_codes`; chạy với `--phone-to-id` và `configs/real_m2.yaml` (`require_verified: true`). Đọc `../m2/docs/data_contract.md` để xác nhận các mục ở §1.5.
-2. Viết adapter M3 nếu M3 thật khác hợp đồng đề xuất (khuyến nghị: M3 xuất đúng hợp đồng này).
-3. Kiểm toán chú thích → CSV nhãn vàng → chia người nói → hiệu chỉnh dev → đánh giá test **một lần**.
-4. Chạy `sensitivity` trên mẫu đại diện và báo cáo kèm theo.
-5. Cân nhắc: bộ phát hiện đặc trưng âm vị học cho méo âm; hiệu chỉnh theo L1; hiệu chỉnh chèn; ghi tên/phiên bản mô hình M3 vào artifact.
+1. Thu thập thêm người học ASA ở nhiều L1, mức năng lực và điều kiện ghi âm; giữ speaker-independent test.
+2. Đo độ nhất quán giữa người gán nhãn, adjudicate các trường hợp không đồng thuận và công bố quy tắc target/perceived.
+3. Tạo gold insertion riêng nếu cần đo insertion precision/recall; hiện các ứng viên insertion chỉ được đếm theo timestamp.
+4. Đánh giá lại OP2 trên nhiều speaker test: giới hạn FRR ở dev không bảo đảm FRR trên speaker mới.
+5. Khi thay checkpoint, revision, inventory hoặc nhóm learner, chạy lại hiệu chuẩn LOSO và đánh giá held-out. Calibration artifact hiện chỉ có giá trị trong điều kiện provenance nó được fit.
+6. Mở rộng số lượng speaker và báo cáo khoảng tin cậy theo speaker; bốn fold hiện tại không đủ để khẳng định hiệu năng quần thể.

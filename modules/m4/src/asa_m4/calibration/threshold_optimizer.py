@@ -7,7 +7,13 @@ import numpy as np
 from ..exceptions import CalibrationError
 
 
-def best_risk_threshold(risk: np.ndarray, is_error: np.ndarray, objective: str = "f1") -> float:
+def best_risk_threshold(
+    risk: np.ndarray,
+    is_error: np.ndarray,
+    objective: str = "f1",
+    *,
+    max_frr: float = 5 / 100,
+) -> float:
     """Return ``thr`` such that ``risk >= thr`` predicts *error*, optimising ``objective``.
 
     ``risk``: higher = more error-like.  The threshold is placed midway between two
@@ -40,6 +46,20 @@ def best_risk_threshold(risk: np.ndarray, is_error: np.ndarray, objective: str =
         value = np.where(denom > 0, 2 * tp / np.maximum(denom, 1), 0.0)
     elif objective == "youden":
         value = tp / n_pos - fp / n_neg
+    elif objective == "recall_at_frr":
+        _validate_frr(max_frr)
+        candidates = [(0.0, float(np.nextafter(rs[0], np.inf)))]
+        for i in np.flatnonzero(group_end):
+            if fp[i] / n_neg > max_frr:
+                continue
+            threshold = (
+                float((rs[i] + rs[i + 1]) / 2.0)
+                if i + 1 < rs.size
+                else float(np.nextafter(rs[i], -np.inf))
+            )
+            candidates.append((float(tp[i] / n_pos), threshold))
+        # Maximise recall; ties prefer the highest threshold (fewest false reports).
+        return max(candidates, key=lambda item: (item[0], item[1]))[1]
     else:
         raise CalibrationError(f"Unknown objective {objective!r}")
     value = np.where(group_end, value, -np.inf)
@@ -47,3 +67,8 @@ def best_risk_threshold(risk: np.ndarray, is_error: np.ndarray, objective: str =
     if k + 1 < rs.size:
         return float((rs[k] + rs[k + 1]) / 2.0)
     return float(np.nextafter(rs[k], -np.inf))
+
+
+def _validate_frr(max_frr: float) -> None:
+    if not np.isfinite(max_frr) or not 0 <= max_frr <= 1:
+        raise CalibrationError("max_frr must be finite and within [0, 1]")

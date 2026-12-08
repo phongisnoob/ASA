@@ -1,5 +1,7 @@
 # Báo cáo triển khai cuối cùng – ASA M4 (cập nhật tích hợp M2 v1.0)
 
+> **Bản chụp lịch sử:** báo cáo này ghi trạng thái trước khi truy cập được M2/M3 và nhãn L2-ARCTIC thật. Các khẳng định bên dưới rằng không có dữ liệu hoặc kết quả thực nghiệm đã được thay thế bởi [báo cáo giao thức LOSO M4 ngày 2026-12-08](../../../docs/reports/m4_loso_protocol_2026-12-08.md). Nội dung về các sửa đổi tích hợp M2 ban đầu vẫn là lịch sử triển khai, không phải trạng thái kiểm chứng hiện tại.
+
 > **Điều quan trọng nhất cần đọc:** yêu cầu cập nhật này nói gói M2 thật và các JSON căn chỉnh thật có sẵn ở `../m2/`.
 > **Trong môi trường thực thi của M4, thư mục này không tồn tại** (đã tìm toàn bộ hệ thống tệp; thư mục tải lên trống; không có
 > `phone_to_id.json`, `id_to_phone.json`, `phoneme_inventory.json`, `docs/data_contract.md` của M2, hay `S001/S002/S003.json` thật).

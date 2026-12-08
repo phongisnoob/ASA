@@ -1,8 +1,8 @@
 """Gold-label contract for M4 evaluation/calibration (neutral CSV).
 
-NO real annotation file (e.g. L2-ARCTIC ``all_l1_phoneme_annotations.csv``) was available
-when this was written, so its semantics have NOT been audited.  Convert real annotations
-to this contract *after* an annotation audit (see docs/evaluation.md section 1).
+The CSV stays neutral about annotation sources. Real labels must be converted only after an
+annotation audit; the four-speaker L2-ARCTIC conversion and its sequence-alignment rule are
+documented in ``docs/evaluation.md`` and ``docs/reports/m4_loso_protocol_2026-12-08.md``.
 
 Columns
 -------

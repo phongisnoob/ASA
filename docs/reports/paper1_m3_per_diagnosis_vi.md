@@ -4,7 +4,7 @@ Ngày chạy: 2026-12-07. Trạng thái: hoàn tất bước 1–4; bước 5 d�
 
 ## Nguồn và phạm vi
 
-Các history, checkpoint metadata, manifest và audio dùng cho thí nghiệm nằm ở máy cục bộ trong `D:\Project\asa-m3`; không có kết nối Drive để đọc trực tiếp. Tôi không thay checkpoint lịch sử trong thư mục đó. Trọng số XLS-R đã ghim revision `1a640f32ac3e39899438a2931f9924c02f080a54`. Mọi đầu ra thí nghiệm mới và cache nằm trong `.tmp/` bị Git bỏ qua. Báo cáo này chỉ lưu số tổng hợp và mã speaker giả danh; không lưu audio, metadata từng utterance hay thông tin sinh viên.
+Các history, checkpoint metadata, manifest và audio dùng cho thí nghiệm nằm trong thư mục dữ liệu cục bộ bên ngoài monorepo; không có kết nối Drive để đọc trực tiếp. Tôi không thay checkpoint lịch sử trong thư mục đó. Trọng số XLS-R đã ghim revision `1a640f32ac3e39899438a2931f9924c02f080a54`. Mọi đầu ra thí nghiệm mới và cache nằm trong `.tmp/` bị Git bỏ qua. Báo cáo này chỉ lưu số tổng hợp và mã speaker giả danh; không lưu audio, metadata từng utterance hay thông tin sinh viên.
 
 ## 1. PER được tính như thế nào
 
@@ -107,7 +107,7 @@ Chưa lập bảng so sánh A/B, chưa tính 10 cặp nhầm lẫn phổ biến 
 
 ## Lệnh chạy lại và trạng thái kiểm tra
 
-- Huấn luyện/validation các lớp trung gian: `python .tmp\paper1_per_diagnosis_20261207_train_layers_seedfix.py` (dùng dữ liệu và checkpoint cục bộ tại `D:\Project\asa-m3`; tạo đầu ra dưới `.tmp/`).
+- Huấn luyện/validation các lớp trung gian: `python .tmp\paper1_per_diagnosis_20261207_train_layers_seedfix.py` (dùng dữ liệu và checkpoint cục bộ bên ngoài monorepo; tạo đầu ra dưới `.tmp/`).
 - Đánh giá test lớp 18 từ cache đã fingerprint: `python .tmp\paper1_per_diagnosis_20261207_eval_cached.py`.
 - Đường cong baseline 30/100/300 được tổng hợp từ history cục bộ vào CSV và PNG liên kết ở trên.
 - Test lớp 18 dùng cache đã fingerprint để tránh chạy lại encoder. Các lượt CUDA/CPU toàn encoder không tạo báo cáo test hoàn chỉnh; báo cáo test được tạo từ hidden states cache và head checkpoint.

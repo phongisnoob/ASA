@@ -3,8 +3,11 @@
 # not scientific constants.  Change and document them per experiment.
 method: auto                 # auto | global_threshold | phone_specific_threshold | platt | isotonic
 feature: log_margin          # log_margin | peak_log_margin | target_mean_log_posterior
-objective: f1                # threshold objective for the mispronunciation class: f1 | youden
+objective: f1                # f1 | youden | recall_at_frr (max recall with an FRR cap)
 uncertain_band_width: 0.0    # 0 = no 'uncertain' band around the threshold
+tune_uncertain_band: false   # if true, tune band by grouped OOF CV (LOSO protocol only)
+min_selective_coverage: 0.8  # OOF coverage floor when tuning the uncertain band
+max_frr: 0.05                # false accusation cap for objective=recall_at_frr; dev only
 min_total_instances: 100     # refuse to calibrate with fewer annotated dev phones
 min_class_instances: 20      # ... or fewer than this per class (correct / error)
 min_phone_instances: 30      # phone-specific thresholds need at least this many dev instances

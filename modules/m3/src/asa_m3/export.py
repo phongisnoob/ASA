@@ -13,7 +13,21 @@ from .ctc import greedy_decode
 from .inventory import PhoneInventory
 
 
-def export_m4(sample_id: str, speaker_id: str | None, audio_path: Path, sample_rate: int, probabilities: np.ndarray, starts: np.ndarray, ends: np.ndarray, inventory: PhoneInventory, output_dir: Path, model_name: str, model_revision: str | None = None, audio_provenance: dict[str,str] | None=None) -> tuple[Path, Path]:
+def export_m4(
+    sample_id: str,
+    speaker_id: str | None,
+    audio_path: Path,
+    sample_rate: int,
+    probabilities: np.ndarray,
+    starts: np.ndarray,
+    ends: np.ndarray,
+    inventory: PhoneInventory,
+    output_dir: Path,
+    model_name: str,
+    model_revision: str | None = None,
+    audio_provenance: dict[str, str] | None = None,
+    model_provenance: dict[str, object] | None = None,
+) -> tuple[Path, Path]:
     probs=np.asarray(probabilities,dtype=np.float32);starts=np.asarray(starts,dtype=np.float64);ends=np.asarray(ends,dtype=np.float64)
     if inventory.num_classes!=40 or inventory.blank_id!=0:raise ValueError("M4 export requires 40 classes and CTC blank ID 0")
     if probs.ndim!=2 or probs.shape[0]==0 or probs.shape[1]!=40 or not np.isfinite(probs).all():raise ValueError("Posterior matrix must be non-empty, finite and exactly [T,40]")
@@ -43,5 +57,7 @@ def export_m4(sample_id: str, speaker_id: str | None, audio_path: Path, sample_r
     output_dir.mkdir(parents=True,exist_ok=True);npz_path=output_dir/f"{sample_id}.m3.npz";json_path=output_dir/f"{sample_id}.m3.json"
     np.savez_compressed(npz_path,scores=probs,frame_start_seconds=starts,frame_end_seconds=ends,frame_centers_seconds=centers,decoded_phone_ids=np.asarray(ids,dtype=np.int64),decoded_phones=np.asarray(labels),decoded_start_seconds=np.asarray(decoded_starts),decoded_end_seconds=np.asarray(decoded_ends),decoded_confidence=np.asarray(confidence))
     metadata={"schema_version":"1.0","kind":"asa_m3_phone_posteriors","sample_id":sample_id,"speaker_id":speaker_id,"phone_inventory_id":inventory.inventory_id,"phone_inventory_version":inventory.version,"ctc_blank_id":inventory.blank_id,"num_classes":40,"num_frames":len(probs),"scores_type":"probabilities","scores_file":npz_path.name,"scores_key":"scores","audio_duration_seconds":duration,"audio_sample_rate_hz":sample_rate,"audio_sha256":digest.hexdigest(),"audio_hash_semantics":"sha256_of_exact_m2_canonical_wav_supplied_to_m3" if audio_provenance else "sha256_of_supplied_wav; m2_canonical_unverified","audio_provenance":audio_provenance,"model_name":model_name,"model_revision":model_revision,"frame_timing_type":"centers","frame_timing_key":"frame_centers_seconds","decoding_mode":"ctc_greedy","phone_to_id":inventory.phone_to_id,"phone_class_order":"blank at class 0, remaining columns indexed by M2 phone IDs","class_order":["<blank>"]+[inventory.id_to_phone[i] for i in range(1,40)],"decoded_confidence_type":"uncalibrated_frame_posterior"}
+    if model_provenance is not None:
+        metadata["model_provenance"] = model_provenance
     json_path.write_text(json.dumps(metadata,indent=2),encoding="utf-8")
     return json_path,npz_path

@@ -1,19 +1,26 @@
 # Đánh giá MDD
 
-> Không có kết quả đánh giá thực nghiệm nào trong kho mã này. Dữ liệu tổng hợp trong test chỉ kiểm tra *đường ống*, và tách biệt hoàn toàn khỏi mọi tuyên bố hiệu năng.
+> Đã chạy một thí nghiệm nghiên cứu 4-fold LOSO trên 466 câu tiếng Việt với M3 Layer 18. Đây không phải
+> kiểm định trên người học ASA; kết quả và giới hạn được ghi tại [`m4_loso_protocol_2026-12-08.md`](../../../docs/reports/m4_loso_protocol_2026-12-08.md).
+> Fixture tổng hợp chỉ kiểm tra đường ống, không đóng góp vào số liệu thực nghiệm.
 
-## 1. Kiểm toán chú thích (BẮT BUỘC làm trước khi dùng nhãn)
+## 1. Kiểm toán nhãn L2-ARCTIC đã dùng
 
-Khi viết M4 không có `all_l1_phoneme_annotations.csv` hay chú thích L2-ARCTIC nào, nên **chưa kiểm toán được**. Trước khi chuyển sang CSV nhãn vàng, hãy trả lời bằng tài liệu đi kèm bộ dữ liệu:
+Nguồn là `phones` tier trong TextGrid **thủ công** của L2-ARCTIC, qua parser M3 đã dùng cho manifest nhãn phone thực tế.
+Các hàng trong manifest 466 câu được đối chiếu lại với audio, annotation TextGrid và archive nguồn; `*`/`err`
+không được coi là phone thật. Tập gồm HQTV/PNV/THV/TLV, 466 câu đủ điều kiện và 134 câu bị loại (37/25/40/32 theo speaker;
+159 event `*`, 3 event `err`). Forced-alignment tier không làm nhãn perceived.
 
-1. Nhãn là phone **mục tiêu** (canonical) hay phone **thực tế** (realized)? Một cột tên "phoneme" chưa chắc là phát âm thực tế.
-2. Thay thế có được chú thích tường minh không (cặp mục tiêu→thực tế)? Xóa và chèn được biểu diễn thế nào?
-3. Ranh giới phone do người đánh dấu tay hay tự động sinh? Có được adjudicate (thống nhất giữa nhiều người) không?
-4. Kho ký hiệu phone nào? Ánh xạ sang kho CMU39 của ASA (gộp/bỏ ký hiệu như `err`, `sil`, `sp`, biến thể dấu nhấn) ra sao?
-5. Mốc thời gian có cùng phiên bản audio (tần số lấy mẫu, cắt/đệm) với audio đã đưa vào M2/M3 không?
-6. Chỉ số `phone_index` của M2 ↔ vị trí trong nhãn: có thể ghép 1–1 và ổn định không? (Evaluator báo `n_target_phone_label_mismatches` nếu `target_phone` lệch.)
+Nhãn M4 được dựng bằng cách căn chuỗi M2 `canonical_phones` với chuỗi perceived từ manifest bằng minimum-edit
+alignment của M4. Tiebreak là diagonal, deletion, insertion; tiebreak thời gian tắt. Nhãn M2 `realized_phone` không
+được đọc. Có 15.484 M2 target phones: 11.793 correct, 2.488 substitution, 1.203 deletion; 123 insertion operations
+không đưa vào các hàng phone detection. Chuỗi perceived có 14.404 phone, khớp số tham chiếu của M3 Layer 18.
+Do M2 G2P và manual canonical tag có thể khác nhau, kết quả được định nghĩa theo target M2 và chuỗi perceived,
+không theo tag correctness gốc; mọi chuyển đổi mới cần giữ cùng quy tắc hoặc cung cấp mapping đã adjudicate.
 
-Nếu không có nhãn MDD vàng hợp lệ: **chưa thể đánh giá có giám sát**. `evaluate`/`calibrate` sẽ dừng với lỗi rõ ràng thay vì in số.
+Với dữ liệu khác, không nạp một cột `phoneme` chưa kiểm toán. Xác nhận nó là perceived hay canonical, nguồn là manual
+hay forced alignment, inventory/stress/silence rules, hash audio và quy tắc ánh xạ sang `phone_index`. `evaluate` và
+`calibrate` dừng khi không có gold hợp lệ.
 
 ## 2. Chia dữ liệu theo người nói
 
@@ -36,7 +43,8 @@ Nếu không có nhãn MDD vàng hợp lệ: **chưa thể đánh giá có giám
 | FRR (tỉ lệ từ chối sai) | FP / (FP + TN) |
 | DER (tỉ lệ lỗi chẩn đoán) | DE / (CD + DE) trên các phone *thay thế* được phát hiện đúng; CD: giả thuyết = phone thực tế gán nhãn |
 | ROC-AUC, PR-AUC | không cần ngưỡng; dùng `−log_margin` làm "rủi ro" (cũng cho `peak_log_margin`, `target_mean_log_posterior`) |
-| Brier, ECE | chỉ khi có `calibrated_error_probability` (Platt/isotonic); ECE chia khoảng đều `ece_bins` |
+| Brier, ECE, NLL | chỉ khi có `calibrated_error_probability` (Platt/isotonic); ECE chia khoảng đều `ece_bins` |
+| AURC | diện tích risk–coverage theo thứ tự confidence của prediction; selective metrics vẫn báo cùng coverage |
 
 Báo cáo (`evaluation.json`, `confusion_matrix.csv`, `summary.txt`) gồm: tổng thể, **theo phone**, **theo loại nhãn vàng**, **theo L1**;
 **luôn kèm số mẫu và phân phối lớp**; nhóm nhỏ hơn `min_group_size` chỉ có số đếm (`reason: insufficient_samples`).
@@ -49,6 +57,21 @@ Cách xử lý phone không có quyết định dứt khoát:
 * Dự đoán `scored_uncalibrated` không có phone nào "decided" ⇒ báo cảnh báo, chỉ còn AUC không ngưỡng.
 
 Không báo cáo chỉ số không tính được một cách đáng tin cậy: giá trị chia cho 0 là `null`, không phải 0.
+
+## 6. Kết quả LOSO và giới hạn
+
+`asa-m4 evaluate-loso` chạy 4 folds × 3 seeds, 5 calibration methods (`global_threshold`, `phone_specific_threshold`,
+`platt`, `isotonic`, `auto`) và OP1/OP2; inner CV là leave-one-dev-speaker-out trên 3 speaker. Mỗi artifact lưu danh sách
+speaker dev và runner từ chối mọi overlap với speaker test. Toàn bộ output JSON/CSV/report được mô tả trong báo cáo giao thức.
+
+Một phone không đủ interval khung vẫn nằm trong mẫu số và được tính vào `alignment_exclusion`; ở lần chạy hiện tại
+24/15.484 phone target thiếu `min_usable_frames` (0,15%). Tập test từng fold vẫn được báo riêng. Insertion là bảng
+candidate-level, không tham gia F1 detection; khi không có gold insertion được adjudicate, precision/recall insertions
+để `null`, chỉ báo số candidate và tình trạng timestamp.
+
+Runner xuất `per_run_metrics.csv`, `per_speaker_summary.csv`, `diagnosis_confusion_matrix.csv`,
+`top_false_report_groups.csv`, `reliability_diagram.csv`, `evaluation.json` và `report.md`. Ma trận chẩn đoán giữ
+các cột `uncertain`/`not_evaluated`; CSV có từng speaker giữ lại qua ba seed và hàng gộp `ALL`.
 
 ## 4. Phân tích độ nhạy theo ranh giới
 

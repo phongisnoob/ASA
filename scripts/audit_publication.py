@@ -3,6 +3,7 @@ from __future__ import annotations
 import argparse
 import json
 import re
+import subprocess
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -11,11 +12,6 @@ ALLOWED_SYNTHETIC = {
     "modules/m2/examples/audio/ex_002.wav",
     "modules/m2/examples/audio/ex_003.wav",
     "modules/m4/examples/m3_output_contract/S001.m3.npz",
-}
-IGNORED_DIRS = {
-    ".git", ".venv", ".venv-demo", ".venv-m2", ".venv-m3", ".venv-m4",
-    ".pytest_cache", ".mypy_cache", ".ruff_cache", "__pycache__", "node_modules",
-    "build", "dist", ".tmp",
 }
 FORBIDDEN_EXTENSIONS = {".zip", ".pt", ".pth", ".ckpt", ".safetensors", ".flac", ".mp3", ".ogg"}
 SECRET_PATTERNS = [
@@ -33,10 +29,22 @@ PERSONAL_PATH_PATTERNS = [
 
 
 def iter_files(root: Path):
-    for path in root.rglob("*"):
-        relative = path.relative_to(root)
-        if any(part in IGNORED_DIRS for part in relative.parts):
+    """Yield paths Git could publish: tracked plus unignored, untracked files.
+
+    Ignored local assets (for example `.env`, checkpoints, caches and audio) do not
+    enter the publication candidate set. If an ignored asset is force-added, Git
+    lists it as tracked and the audit examines it.
+    """
+    result = subprocess.run(
+        ["git", "-C", str(root), "ls-files", "-z", "--cached", "--others", "--exclude-standard"],
+        check=True,
+        capture_output=True,
+    )
+    for raw in result.stdout.split(b"\0"):
+        if not raw:
             continue
+        relative = Path(raw.decode("utf-8", errors="surrogateescape"))
+        path = root / relative
         if path.is_file():
             yield path
 
@@ -83,7 +91,7 @@ def audit(root: Path) -> dict:
         "findings": findings,
         "files": sorted(included, key=lambda row: row["path"]),
         "allowed_synthetic_fixtures": sorted(ALLOWED_SYNTHETIC),
-        "note": "M2 WAVs are generated pure tones; M4 NPZ is explicitly synthetic contract data.",
+        "note": "Audits tracked and unignored untracked Git candidates; standard-ignored local assets are excluded unless force-added to the index.",
     }
 
 

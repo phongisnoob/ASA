@@ -190,7 +190,9 @@ JSON xác định (khóa theo thứ tự cố định, không NaN, UTF-8, `\n`).
 
 ## 4. Nhãn vàng – CSV (`evaluation/gold.py`)
 
-Chưa kiểm toán được annotation thật nên đây là hợp đồng *trung lập*; hãy chuyển đổi chú thích thật sang định dạng này **sau** khi kiểm toán (xem `evaluation.md`).
+Đây là hợp đồng CSV *trung lập*. Một conversion thực nghiệm đã kiểm toán cho bốn speaker tiếng Việt được mô tả trong
+[`evaluation.md`](evaluation.md) và [`m4_loso_protocol_2026-12-08.md`](../../../docs/reports/m4_loso_protocol_2026-12-08.md).
+Không dùng trực tiếp canonical/forced labels làm realized phone; nguồn khác vẫn phải qua kiểm toán trước khi chuyển đổi.
 
 | Cột | Bắt buộc | Ghi chú |
 |---|---|---|

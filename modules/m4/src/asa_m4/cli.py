@@ -27,6 +27,7 @@ from .config import (
 from .evaluation.confusion_matrix import to_csv
 from .evaluation.evaluator import evaluate, feature_from_result, load_predictions
 from .evaluation.gold import load_gold
+from .evaluation.loso_runner import run_loso, run_loso_smoke
 from .evaluation.sensitivity import boundary_sensitivity
 from .evaluation.splits import assert_speaker_disjoint, speaker_independent_split
 from .exceptions import EvaluationError, M3InputMissingError, M4Error
@@ -327,6 +328,46 @@ def cmd_evaluate(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_evaluate_loso(args: argparse.Namespace) -> int:
+    cfg, inv = _setup(args)
+    if args.smoke_test:
+        report = run_loso_smoke(args.output_dir, cfg, inv)
+        print(
+            f"synthetic smoke: {len(report['per_run_metrics'])} evaluations; "
+            f"reports written to {args.output_dir}"
+        )
+        return 0
+    if not args.manifest or not args.gold:
+        raise EvaluationError("Real LOSO requires both --manifest and --gold")
+    demo_artifact = None
+    if args.demo_artifact_speaker or args.demo_artifact_seed or args.demo_artifact_op:
+        if not all((args.demo_artifact_speaker, args.demo_artifact_seed, args.demo_artifact_op,
+                    args.demo_artifact_output)):
+            raise EvaluationError(
+                "Demo artifact packaging requires --demo-artifact-speaker, --demo-artifact-seed, "
+                "--demo-artifact-op and --demo-artifact-output together"
+            )
+        demo_artifact = (
+            args.demo_artifact_speaker, args.demo_artifact_seed, args.demo_artifact_op
+        )
+    elif args.demo_artifact_output:
+        raise EvaluationError("--demo-artifact-output requires an explicit fold, seed and OP")
+    report = run_loso(
+        args.manifest,
+        args.gold,
+        args.output_dir,
+        cfg,
+        inv,
+        demo_artifact=demo_artifact,
+        demo_artifact_path=args.demo_artifact_output,
+    )
+    print(
+        f"real LOSO: {len(report['per_run_metrics'])} evaluations; "
+        f"reports written to {args.output_dir}"
+    )
+    return 0
+
+
 # ------------------------------------------------------------------------------ sensitivity
 def cmd_sensitivity(args: argparse.Namespace) -> int:
     cfg, inv = _setup(args)
@@ -434,6 +475,20 @@ def build_parser() -> argparse.ArgumentParser:
     )
     p.add_argument("--evaluation-config", help="configs/evaluation.yaml")
     p.set_defaults(func=cmd_evaluate)
+
+    p = sub.add_parser(
+        "evaluate-loso", help="fit and evaluate M4 under the fixed 4-speaker × 3-seed LOSO protocol"
+    )
+    _common(p)
+    p.add_argument("--manifest", help="JSON manifest containing all 12 checkpoint-bound M2/M3 runs")
+    p.add_argument("--gold", help="audited normalized phone-level gold CSV for the 466 eligible samples")
+    p.add_argument("--output-dir", required=True)
+    p.add_argument("--smoke-test", action="store_true", help="run the complete protocol on synthetic fixtures")
+    p.add_argument("--demo-artifact-speaker", choices=("HQTV", "PNV", "THV", "TLV"))
+    p.add_argument("--demo-artifact-seed", type=int, choices=(42, 52, 62))
+    p.add_argument("--demo-artifact-op", choices=("OP1", "OP2"))
+    p.add_argument("--demo-artifact-output", help="copy the selected fold-specific artifact here")
+    p.set_defaults(func=cmd_evaluate_loso)
 
     p = sub.add_parser("sensitivity", help="boundary-perturbation sensitivity for one sample")
     _common(p)

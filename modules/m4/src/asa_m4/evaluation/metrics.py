@@ -105,6 +105,16 @@ def brier_score(y_true: IntArr, p: FloatArr) -> float | None:
     return None if len(t) == 0 else float(((q - t) ** 2).mean())
 
 
+def negative_log_likelihood(y_true: IntArr, p: FloatArr) -> float | None:
+    """Binary log loss for calibrated error probabilities."""
+    t = np.asarray(y_true, dtype=float)
+    q = np.asarray(p, dtype=float)
+    if len(t) == 0:
+        return None
+    q = np.clip(q, np.finfo(float).tiny, 1.0 - np.finfo(float).eps)
+    return float(-np.mean(t * np.log(q) + (1 - t) * np.log1p(-q)))
+
+
 def expected_calibration_error(
     y_true: IntArr, p: FloatArr, n_bins: int = 10
 ) -> dict[str, Any] | None:

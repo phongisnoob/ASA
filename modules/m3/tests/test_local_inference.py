@@ -202,6 +202,12 @@ def test_local_inference_exports_m4_readable_output(tmp_path: Path, inventory, d
         device=device,
     )
     metadata = json.loads(paths[0].read_text(encoding="utf-8"))
+    checkpoint_metadata = json.loads(
+        (checkpoint.parent / "checkpoint_metadata.json").read_text(encoding="utf-8")
+    )
+    assert metadata["model_provenance"]["checkpoint_sha256"] == checkpoint_metadata["ctc_head_sha256"]
+    assert metadata["model_provenance"]["checkpoint_seed"] == checkpoint_metadata["seed"]
+    assert metadata["model_provenance"]["held_out_speaker"] == checkpoint_metadata["held_out_speaker"]
     with np.load(paths[1], allow_pickle=False) as arrays:
         scores = arrays[metadata["scores_key"]]
         centers = arrays["frame_centers_seconds"]

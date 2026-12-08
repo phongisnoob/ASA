@@ -199,6 +199,8 @@ def test_insertion_candidate_has_timing_word_and_neighbour(tmp_path, cfg):
     )
     assert c["decision"] == "uncertain" and Reason.INSERTION_NOT_CALIBRATED in c["reason_codes"]
     assert res["summary"]["n_insertion_candidates"] == 1
+    assert res["summary"]["n_insertion_candidates_with_timestamp"] == 1
+    assert res["summary"]["n_insertion_candidates_without_timestamp"] == 0
     assert res["word_results"][0]["n_insertion_candidates"] == 1
     assert [p["decision"] for p in res["phone_results"]] == [
         "uncertain"

@@ -176,8 +176,11 @@ class CalibrationSettings:
 
     method: str = "auto"
     feature: str = "log_margin"
-    objective: str = "f1"  # "f1" | "youden"
+    objective: str = "f1"  # f1 | youden | recall_at_frr
     uncertain_band_width: float = 0.0  # policy choice, 0 = no uncertain band
+    tune_uncertain_band: bool = False
+    min_selective_coverage: float = 4 / 5
+    max_frr: float = 5 / 100
     min_total_instances: int = 100
     min_class_instances: int = 20
     min_phone_instances: int = 30
@@ -194,8 +197,13 @@ class CalibrationSettings:
     def validate(self) -> None:
         _require(self.method in CALIBRATION_METHODS, f"method must be one of {CALIBRATION_METHODS}")
         _require(self.feature in CALIBRATION_FEATURES, "feature invalid")
-        _require(self.objective in ("f1", "youden"), "objective must be f1|youden")
+        _require(
+            self.objective in ("f1", "youden", "recall_at_frr"),
+            "objective must be f1|youden|recall_at_frr",
+        )
         _require(self.uncertain_band_width >= 0, "uncertain_band_width must be >= 0")
+        _require(0 <= self.min_selective_coverage <= 1, "min_selective_coverage must be in [0, 1]")
+        _require(0 <= self.max_frr <= 1, "max_frr must be in [0, 1]")
         _require(self.cv_folds >= 2, "cv_folds must be >= 2")
         _require(self.logistic_l2 >= 0, "logistic_l2 must be >= 0")
         _require(self.cv_selection_tolerance >= 0, "cv_selection_tolerance must be >= 0")

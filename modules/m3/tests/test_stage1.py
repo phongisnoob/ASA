@@ -297,7 +297,8 @@ def test_exporter_writes_m4_metadata_npz_and_hash(tmp_path, inventory):
         wf.setnchannels(1); wf.setsampwidth(2); wf.setframerate(16000); wf.writeframes(b"\0\0"*16000)
     probs=np.full((5,40),1e-4,dtype=np.float32); probs[:,1]=.9961
     starts=np.arange(5,dtype=np.float64)*.02; ends=starts+.025
-    jp,npz=export_m4("s","speaker",wav_path,16000,probs,starts,ends,inventory,tmp_path/"out","synthetic-test")
+    model_provenance={"checkpoint_sha256":"a"*64,"checkpoint_fold":1,"checkpoint_seed":42,"held_out_speaker":"HQTV","hidden_state_layer":18,"resolved_model_revision":"synthetic-revision"}
+    jp,npz=export_m4("s","speaker",wav_path,16000,probs,starts,ends,inventory,tmp_path/"out","synthetic-test",model_provenance=model_provenance)
     meta=json.loads(jp.read_text(encoding="utf-8"))
     with np.load(npz,allow_pickle=False) as arrays:
         assert arrays["scores"].shape==(5,40)
@@ -306,6 +307,7 @@ def test_exporter_writes_m4_metadata_npz_and_hash(tmp_path, inventory):
     assert meta["kind"]=="asa_m3_phone_posteriors" and meta["audio_sha256"]
     assert meta["phone_inventory_id"]==inventory.inventory_id and meta["decoding_mode"]=="ctc_greedy"
     assert meta["audio_hash_semantics"].startswith("sha256_of_supplied_wav")
+    assert meta["model_provenance"]==model_provenance
 
 
 @pytest.mark.parametrize("bad",[np.empty((0,40),dtype=np.float32),np.full((2,40),np.nan,dtype=np.float32),np.full((2,39),1/39,dtype=np.float32)])

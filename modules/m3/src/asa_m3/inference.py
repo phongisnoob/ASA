@@ -156,6 +156,14 @@ def predict(
             "m2_sample_id": sample_id,
             "frame_centers_seconds": centers.tolist(),
         },
+        {
+            "checkpoint_sha256": verified_checkpoint["sha256"],
+            "checkpoint_fold": verified_checkpoint["fold"],
+            "checkpoint_seed": verified_checkpoint["seed"],
+            "held_out_speaker": metadata.get("held_out_speaker"),
+            "hidden_state_layer": config["model"].get("hidden_state_layer"),
+            "resolved_model_revision": state.get("resolved_model_revision"),
+        },
     )
     exported = json.loads(paths[0].read_text(encoding="utf-8"))
     if exported.get("audio_sha256") != canonical_hash:

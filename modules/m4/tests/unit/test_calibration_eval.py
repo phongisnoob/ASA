@@ -88,6 +88,8 @@ def test_brier_and_ece_by_hand():
     ece = M.expected_calibration_error([1, 1, 0, 0], [0.9, 0.9, 0.1, 0.1], 10)
     assert ece["ece"] == pytest.approx(0.1) and sum(b["count"] for b in ece["bins"]) == 4
     assert M.expected_calibration_error([], [], 5) is None
+    assert M.negative_log_likelihood([1, 0], [0.8, 0.2]) == pytest.approx(-np.log(0.8))
+    assert np.isfinite(M.negative_log_likelihood([1, 0], [1.0, 0.0]))
 
 
 # ------------------------------------------------------------------------------ thresholds
@@ -102,6 +104,15 @@ def test_threshold_optimizer_separable_midpoint_and_errors():
         best_risk_threshold(np.ones(5), np.array([0, 1, 0, 1, 0]))  # constant score
     with pytest.raises(CalibrationError):
         best_risk_threshold(r, y, "nope")
+    low_false_report = best_risk_threshold(
+        np.array([0.1, 0.2, 0.3, 0.8, 0.9]),
+        np.array([0, 0, 1, 1, 1]),
+        "recall_at_frr",
+        max_frr=0.0,
+    )
+    forced = np.array([0.1, 0.2, 0.3, 0.8, 0.9]) >= low_false_report
+    assert forced[:2].sum() == 0  # FRR is zero: no correct phone is falsely flagged
+    assert forced[2:].sum() == 3  # all errors flagged with no correct-phone false reports
 
 
 # ------------------------------------------------------------------------------ calibrator
@@ -332,7 +343,8 @@ def _pred(idx, target, decision, hyp=None, margin=0.0, p_err=None, etype=None):
         "log_margin": margin,
         "target_mean_log_posterior": margin,
         "calibrated_error_probability": p_err,
-        "evidence": {"peak_log_margin": margin},
+        "evidence": {"peak_log_margin": margin, "score_value": margin, "threshold_used": 0.0},
+        "reason_codes": [],
     }
 
 
@@ -385,6 +397,13 @@ def test_evaluator_matches_hand_computed_values():
         and det["n_uncertain"] == 1
         and det["coverage"] == pytest.approx(5 / 6)
     )
+    assert det["selective_f1"] == det["metrics"]["f1"]
+    assert det["abstention_rate"] == pytest.approx(1 / 6)
+    assert det["conflict_rate"] == 0.0
+    forced = rep["forced_decision"]
+    assert forced["counts"] == {"tp": 3, "fp": 1, "fn": 0, "tn": 2}
+    assert forced["f1"] == pytest.approx(0.8571428571428571)
+    assert forced["far"] == 0.0 and forced["frr"] == pytest.approx(1 / 3)
     assert det["metrics"]["precision"] == pytest.approx(0.75) and det["metrics"]["recall"] == 1.0
     assert det["metrics"]["far"] == 0.0 and det["metrics"]["frr"] == pytest.approx(0.5)
     d = rep["diagnosis"]
@@ -406,7 +425,33 @@ def test_evaluator_matches_hand_computed_values():
         rep["detection_all_gold_undecided_as_not_flagged"]["counts"]["tn"] == 2
     )  # uncertain counted as not flagged
     q = rep["calibration_quality"]
-    assert q["n"] == 5 and q["brier"] is not None and q["ece"]["ece"] >= 0
+    assert q["n"] == 5 and q["brier"] is not None and q["nll"] is not None and q["ece"]["ece"] >= 0
+    assert rep["detection_overall"]["risk_coverage"]["n_ranked"] == 6
+
+
+def test_all_correct_selective_metrics_keep_undefined_values_null():
+    preds = {"A": {"analysis_status": "scored_calibrated", "insertion_candidates": [],
+                   "phone_results": [_pred(i, "TH", "correct", margin=2, p_err=0.1) for i in range(2)]}}
+    gold = GoldTable([_g("A", "T1", i, "correct", "TH") for i in range(2)], "sha", "gold.csv")
+    report = evaluate(preds, gold, EvaluationSettings(min_group_size=1))
+    assert report["detection_overall"]["coverage"] == 1.0
+    assert report["detection_overall"]["selective_f1"] is None
+    assert report["forced_decision"]["f1"] is None
+    assert report["forced_decision"]["roc_auc"] is None
+
+
+def test_conflict_is_counted_as_abstention_and_forced_not_flagged():
+    from asa_m4.schemas.m4_output import Reason
+
+    preds, gold = _hand_case()
+    conflict_row = preds["A"]["phone_results"][5]
+    conflict_row["reason_codes"] = [Reason.CONFLICT]
+    artifact = make_artifact(speakers=["DEV_A", "DEV_B"])
+    report = evaluate(preds, gold, EvaluationSettings(min_group_size=1), calibration=artifact)
+    assert report["detection_overall"]["n_conflict"] == 1
+    assert report["detection_overall"]["conflict_rate"] == pytest.approx(1 / 6)
+    assert report["detection_overall"]["coverage"] == pytest.approx(5 / 6)
+    assert report["forced_decision"]["counts"]["tn"] == 2
 
 
 def test_small_groups_report_counts_not_metrics():
@@ -433,6 +478,34 @@ def test_missing_predictions_are_counted_not_dropped():
         ]
         == 1
     )
+
+
+def test_insertion_candidates_count_events_and_leave_unlabeled_quality_undefined():
+    preds = {
+        "A": {
+            "analysis_status": "scored_calibrated",
+            "phone_results": [_pred(0, "TH", "correct", margin=2, p_err=0.1)],
+            "summary": {
+                "n_insertion_candidates": 2,
+                "n_insertion_candidates_with_timestamp": 1,
+                "n_insertion_candidates_without_timestamp": 1,
+            },
+            # The decoded sequence has two identical candidate identities. The summary
+            # keeps event counts; the list contains only candidates that can be located.
+            "insertion_candidates": [
+                {"after_phone_index": 0, "decoded_phone": "S", "has_timestamp": True,
+                 "start_time": 0.1, "end_time": 0.2}
+            ],
+        }
+    }
+    gold = GoldTable([_g("A", "T1", 0, "correct", "TH")], "sha", "gold.csv")
+    report = evaluate(preds, gold, EvaluationSettings(min_group_size=1))
+    insertion = report["insertion_candidates"]
+    assert insertion["n_candidates"] == 2
+    assert insertion["n_candidates_with_timestamp"] == 1
+    assert insertion["n_candidates_without_timestamp"] == 1
+    assert insertion["n_gold"] == 0
+    assert insertion["precision"] is None and insertion["recall"] is None
 
 
 def test_evaluation_refuses_speakers_used_for_calibration():

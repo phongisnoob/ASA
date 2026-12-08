@@ -79,19 +79,25 @@ def _sigmoid(x: np.ndarray) -> np.ndarray:
     return 1.0 / (1.0 + np.exp(-np.clip(x, -500, 500)))
 
 
-def _fit_threshold(scores: np.ndarray, y: np.ndarray, objective: str) -> dict[str, Any]:
-    thr_risk = best_risk_threshold(-scores, y, objective)
+def _fit_threshold(
+    scores: np.ndarray, y: np.ndarray, settings: CalibrationSettings
+) -> dict[str, Any]:
+    thr_risk = best_risk_threshold(
+        -scores, y, settings.objective, max_frr=settings.max_frr
+    )
     return {"type": "threshold", "threshold": float(-thr_risk)}
 
 
-def _fit_platt(scores: np.ndarray, y: np.ndarray, objective: str, l2: float) -> dict[str, Any]:
+def _fit_platt(
+    scores: np.ndarray, y: np.ndarray, settings: CalibrationSettings
+) -> dict[str, Any]:
     mu, sd = float(scores.mean()), float(scores.std())
     if sd == 0:
         raise CalibrationError("Score has zero variance on dev data; cannot fit Platt scaling.")
     z = (scores - mu) / sd
     X = np.column_stack([z, np.ones_like(z)])
     w = np.zeros(2)
-    reg = np.diag([l2, 0.0])
+    reg = np.diag([settings.logistic_l2, 0.0])
     for _ in range(200):
         p = _sigmoid(X @ w)
         grad = X.T @ (p - y) + reg @ w
@@ -112,7 +118,9 @@ def _fit_platt(scores: np.ndarray, y: np.ndarray, objective: str, l2: float) -> 
         "type": "platt",
         "a": a,
         "b": b,
-        "threshold_p_error": best_risk_threshold(p_in, y, objective),
+        "threshold_p_error": best_risk_threshold(
+            p_in, y, settings.objective, max_frr=settings.max_frr
+        ),
     }
 
 
@@ -133,7 +141,9 @@ def _pav_increasing(y: np.ndarray, w: np.ndarray) -> np.ndarray:
     return np.repeat(vals, cnts)
 
 
-def _fit_isotonic(scores: np.ndarray, y: np.ndarray, objective: str) -> dict[str, Any]:
+def _fit_isotonic(
+    scores: np.ndarray, y: np.ndarray, settings: CalibrationSettings
+) -> dict[str, Any]:
     ux = np.unique(scores)  # ascending score
     mean_y = np.array(
         [y[scores == v].mean() for v in ux[::-1]]
@@ -151,7 +161,9 @@ def _fit_isotonic(scores: np.ndarray, y: np.ndarray, objective: str) -> dict[str
         "type": "isotonic",
         "x": [float(v) for v in xs],
         "y": [float(v) for v in ys],
-        "threshold_p_error": best_risk_threshold(p_in, y, objective),
+        "threshold_p_error": best_risk_threshold(
+            p_in, y, settings.objective, max_frr=settings.max_frr
+        ),
     }
 
 
@@ -159,13 +171,13 @@ def _fit_method(method: str, ex: CalibrationExamples, s: CalibrationSettings) ->
     y = ex.is_error.astype(float)
     sc = ex.scores.astype(float)
     if method == "global_threshold":
-        return _Fitted(method, _fit_threshold(sc, y, s.objective))
+        return _Fitted(method, _fit_threshold(sc, y, s))
     if method == "platt":
-        return _Fitted(method, _fit_platt(sc, y, s.objective, s.logistic_l2))
+        return _Fitted(method, _fit_platt(sc, y, s))
     if method == "isotonic":
-        return _Fitted(method, _fit_isotonic(sc, y, s.objective))
+        return _Fitted(method, _fit_isotonic(sc, y, s))
     if method == "phone_specific_threshold":
-        glob = _fit_threshold(sc, y, s.objective)
+        glob = _fit_threshold(sc, y, s)
         phone_models: dict[str, dict[str, Any]] = {}
         for ph in sorted(set(ex.phones)):
             m = np.array([p == ph for p in ex.phones])
@@ -178,7 +190,7 @@ def _fit_method(method: str, ex: CalibrationExamples, s: CalibrationSettings) ->
             ):
                 try:
                     phone_models[ph] = {
-                        **_fit_threshold(sc[m], y[m], s.objective),
+                        **_fit_threshold(sc[m], y[m], s),
                         "n_dev": int(m.sum()),
                     }
                 except CalibrationError:
@@ -189,16 +201,50 @@ def _fit_method(method: str, ex: CalibrationExamples, s: CalibrationSettings) ->
     raise CalibrationError(f"Unknown method {method!r}")
 
 
-def _predict(f: _Fitted, ex: CalibrationExamples) -> tuple[np.ndarray, np.ndarray | None]:
+def _predict(
+    f: _Fitted, ex: CalibrationExamples
+) -> tuple[np.ndarray, np.ndarray | None, np.ndarray]:
     pred = np.zeros(ex.n, dtype=int)
     probs = np.full(ex.n, np.nan)
+    margins = np.zeros(ex.n, dtype=float)
     for i, (ph, sc) in enumerate(zip(ex.phones, ex.scores, strict=True)):
         model = f.phone_models.get(ph, f.global_model)
         v = apply_model(model, float(sc), 0.0)
         pred[i] = 1 if v.verdict == "error" else 0
         if v.p_error is not None:
             probs[i] = v.p_error
-    return pred, (None if np.isnan(probs).all() else probs)
+            margins[i] = abs(v.p_error - v.threshold_used)
+        else:
+            margins[i] = abs(float(sc) - v.threshold_used)
+    return pred, (None if np.isnan(probs).all() else probs), margins
+
+
+def _select_band(
+    y: np.ndarray,
+    pred: np.ndarray,
+    margins: np.ndarray,
+    min_coverage: float,
+) -> tuple[float, dict[str, float]]:
+    """Select an abstention width using only speaker-grouped out-of-fold dev predictions."""
+    candidates = sorted(
+        {0.0, *(float(v) for v in np.quantile(margins, [1 / 10, 2 / 10, 3 / 10, 4 / 10, 1 / 2]))}
+    )
+    best: tuple[float, float, float] | None = None
+    for width in candidates:
+        decided = margins >= width
+        coverage = float(decided.mean())
+        if coverage < min_coverage or not decided.any():
+            continue
+        c = confusion_counts(y[decided], pred[decided])
+        score = prf_from_counts(c)["f1"]
+        f1 = 0.0 if score is None else float(score)
+        candidate = (f1, coverage, -width)
+        if best is None or candidate > best:
+            best = candidate
+    if best is None:
+        return 0.0, {"selective_f1": 0.0, "coverage": 1.0}
+    width = -best[2]
+    return width, {"selective_f1": best[0], "coverage": best[1]}
 
 
 def _grouped_folds(speakers: list[str], k: int, seed: int) -> list[set[str]]:
@@ -220,6 +266,7 @@ def _cv_compare(
     for method in methods:
         oof_pred = np.full(ex.n, -1, dtype=int)
         oof_prob = np.full(ex.n, np.nan)
+        oof_margin = np.full(ex.n, np.nan)
         failures = 0
         for held in folds:
             val_mask = np.array([sp in held for sp in ex.speaker_ids])
@@ -228,8 +275,9 @@ def _cv_compare(
             except CalibrationError:
                 failures += 1
                 continue
-            pred, probs = _predict(fitted, ex.subset(val_mask))
+            pred, probs, margins = _predict(fitted, ex.subset(val_mask))
             oof_pred[val_mask] = pred
+            oof_margin[val_mask] = margins
             if probs is not None:
                 oof_prob[val_mask] = probs
         ok = oof_pred >= 0
@@ -246,6 +294,12 @@ def _cv_compare(
         has_p = ~np.isnan(oof_prob) & ok
         if has_p.any():
             entry["brier"] = brier_score(ex.is_error[has_p], oof_prob[has_p])
+        if s.tune_uncertain_band:
+            width, selective = _select_band(
+                ex.is_error[ok], oof_pred[ok], oof_margin[ok], s.min_selective_coverage
+            )
+            entry["selected_uncertain_band_width"] = width
+            entry["selective_cv"] = selective
         report[method] = entry
     return report
 
@@ -294,17 +348,39 @@ def fit_calibration(
         usable = [m for m in candidates if cv_report[m].get("usable")]
         if not usable:
             raise CalibrationError("No calibration method was usable in cross-validation.")
-        best_f1 = max((cv_report[m].get("f1") or 0.0) for m in usable)
+        if settings.objective == "recall_at_frr":
+            feasible = [
+                m
+                for m in usable
+                if cv_report[m].get("frr") is not None
+                and cv_report[m]["frr"] <= settings.max_frr
+            ]
+            if not feasible:
+                raise CalibrationError(
+                    "No calibration method met the development FRR constraint in grouped CV."
+                )
+            best_score = max((cv_report[m].get("recall") or 0.0) for m in feasible)
+            eligible = feasible
+            metric = "recall"
+        else:
+            best_score = max((cv_report[m].get("f1") or 0.0) for m in usable)
+            eligible = usable
+            metric = "f1"
         method = next(
             m
             for m in SIMPLICITY_ORDER
-            if m in usable
-            and (cv_report[m].get("f1") or 0.0) >= best_f1 - settings.cv_selection_tolerance
+            if m in eligible
+            and (cv_report[m].get(metric) or 0.0)
+            >= best_score - settings.cv_selection_tolerance
+        )
+        selection_metric = (
+            "recall subject to the development FRR cap"
+            if settings.objective == "recall_at_frr"
+            else "F1 of the error class"
         )
         notes.append(
-            "method=auto chose "
-            f"{method!r} by speaker-grouped cross-validated F1 of the error class, preferring "
-            f"the simplest method within {settings.cv_selection_tolerance} F1 of the best. "
+            f"method=auto chose {method!r} by speaker-grouped cross-validated {selection_metric}, "
+            f"preferring the simplest method within {settings.cv_selection_tolerance} of the best. "
             "CV figures are on development speakers only."
         )
     else:
@@ -313,7 +389,7 @@ def fit_calibration(
             cv_report = _cv_compare(ex, [method], settings)
 
     fitted = _fit_method(method, ex, settings)
-    pred, probs = _predict(fitted, ex)
+    pred, probs, _ = _predict(fitted, ex)
     in_sample = {
         "note": "in-sample on the development set (optimistic); do NOT report as test performance",
         "n": ex.n,
@@ -340,6 +416,10 @@ def fit_calibration(
         "phone_counts": phone_counts,
     }
     stamp = created_at or _dt.datetime.now(_dt.UTC).replace(microsecond=0).isoformat()
+    band_width = settings.uncertain_band_width
+    if settings.tune_uncertain_band and cv_report and method in cv_report:
+        band_width = float(cv_report[method].get("selected_uncertain_band_width", band_width))
+        notes.append("uncertain-band width selected on speaker-grouped OOF development predictions.")
     payload = json.dumps(
         {
             "m": method,
@@ -347,7 +427,7 @@ def fit_calibration(
             "g": fitted.global_model,
             "p": fitted.phone_models,
             "dev": dev_info,
-            "band": settings.uncertain_band_width,
+            "band": band_width,
         },
         sort_keys=True,
     )
@@ -358,7 +438,7 @@ def fit_calibration(
         method=method,
         feature=settings.feature,
         objective=settings.objective,
-        uncertain_band_width=settings.uncertain_band_width,
+        uncertain_band_width=band_width,
         inventory=inventory_info,
         development_data=dev,
         global_model=fitted.global_model,

@@ -17,7 +17,7 @@ import numpy as np
 from ..config import EvaluationSettings
 from ..exceptions import EvaluationError
 from ..schemas.calibration import CalibrationArtifact
-from ..schemas.m4_output import KIND
+from ..schemas.m4_output import KIND, Reason
 from .confusion_matrix import build_confusion
 from .gold import PHONE_LABELS, GoldRow, GoldTable
 from .metrics import (
@@ -26,6 +26,7 @@ from .metrics import (
     confusion_counts,
     diagnosis_error_rate,
     expected_calibration_error,
+    negative_log_likelihood,
     prf_from_counts,
     roc_auc,
 )
@@ -108,6 +109,54 @@ def _detection_block(rows: list[tuple[GoldRow, str]], min_n: int) -> dict[str, A
     return block
 
 
+def _risk_coverage(
+    joined: list[tuple[GoldRow, str, dict[str, Any] | None]], method: str
+) -> dict[str, Any]:
+    ranked: list[tuple[float, int]] = []
+    probabilistic = method in ("platt", "isotonic")
+    for gold, _, prediction in joined:
+        if prediction is None or Reason.CONFLICT in prediction.get("reason_codes", []):
+            continue
+        evidence = prediction.get("evidence") or {}
+        threshold = evidence.get("threshold_used")
+        if threshold is None:
+            continue
+        if probabilistic:
+            value = prediction.get("calibrated_error_probability")
+            is_error_prediction = None if value is None else float(value) >= float(threshold)
+        else:
+            value = evidence.get("score_value")
+            is_error_prediction = None if value is None else float(value) < float(threshold)
+        if value is None:
+            continue
+        margin = abs(float(value) - float(threshold))
+        ranked.append((margin, int(bool(is_error_prediction) != (gold.label != "correct"))))
+    if not ranked:
+        return {"n_ranked": 0, "max_coverage_of_gold": 0.0, "aurc": None, "curve": []}
+    ranked.sort(key=lambda item: item[0], reverse=True)
+    n = len(ranked)
+    curve = [{"coverage": 0.0, "risk": 0.0}]
+    errors = 0
+    i = 0
+    while i < n:
+        j = i
+        while j + 1 < n and ranked[j + 1][0] == ranked[i][0]:
+            j += 1
+        errors += sum(item[1] for item in ranked[i : j + 1])
+        curve.append({"coverage": (j + 1) / n, "risk": errors / (j + 1)})
+        i = j + 1
+    aurc = sum(
+        (right["coverage"] - left["coverage"]) * (right["risk"] + left["risk"]) / 2
+        for left, right in zip(curve, curve[1:])
+    )
+    return {
+        "n_ranked": n,
+        "max_coverage_of_gold": n / len(joined),
+        "aurc": aurc,
+        "curve": curve,
+    }
+
+
 def evaluate(
     predictions: dict[str, dict[str, Any]],
     gold: GoldTable,
@@ -173,10 +222,30 @@ def evaluate(
     # ---- detection (overall + groups) ----------------------------------------------------
     pairs = [(g, d) for g, d, _ in joined]
     report["detection_overall"] = _detection_block(pairs, 1)
+    detection = report["detection_overall"]
+    conflict_count = sum(
+        1
+        for _, _, prediction in joined
+        if prediction is not None and Reason.CONFLICT in prediction.get("reason_codes", [])
+    )
+    detection["n_conflict"] = conflict_count
+    detection["conflict_rate"] = conflict_count / len(joined) if joined else None
+    detection["abstention_rate"] = (
+        1.0 - detection["coverage"] if detection["coverage"] is not None else None
+    )
+    detection["selective_f1"] = (detection.get("metrics") or {}).get("f1")
+    detection["risk_coverage"] = _risk_coverage(
+        joined, calibration.method if calibration is not None else ""
+    )
     strict_pred = [1 if d in ERROR_DECISIONS else 0 for _, d in pairs]
     strict_true = [0 if g.label == "correct" else 1 for g, _ in pairs]
     report["detection_all_gold_undecided_as_not_flagged"] = {
         "note": "uncertain / not_evaluated / missing predictions count as 'not flagged'",
+        "counts": confusion_counts(strict_true, strict_pred),
+        **prf_from_counts(confusion_counts(strict_true, strict_pred)),
+    }
+    report["forced_decision"] = {
+        "note": "uncertain, not_evaluated and missing_prediction are mapped to correct (not flagged)",
         "counts": confusion_counts(strict_true, strict_pred),
         **prf_from_counts(confusion_counts(strict_true, strict_pred)),
     }
@@ -211,6 +280,12 @@ def evaluate(
             "pr_auc": average_precision(ys, ss) if ys else None,
         }
     report["threshold_free"] = auc
+    report["forced_decision"]["pr_auc"] = auc["log_margin"]["pr_auc"]
+    report["forced_decision"]["roc_auc"] = auc["log_margin"]["roc_auc"]
+    report["forced_decision"]["auc_n_scorable"] = auc["log_margin"]["n"]
+    report["forced_decision"]["auc_note"] = (
+        "Ranking AUC uses rows with a usable log_margin; forced threshold metrics include all gold rows."
+    )
 
     # ---- diagnosis ------------------------------------------------------------------------
     cd = de = 0
@@ -230,6 +305,22 @@ def evaluate(
         if n_gold_sub
         else None,
         "definition": "DER = DE / (CD + DE) over gold substitutions predicted as substitution",
+    }
+    reason_counts = Counter(
+        reason
+        for _, _, prediction in joined
+        if prediction is not None
+        for reason in prediction.get("reason_codes", [])
+    )
+    report["diagnosis_evidence"] = {
+        "n_conflict": reason_counts.get(Reason.CONFLICT, 0),
+        "conflict_rate": reason_counts.get(Reason.CONFLICT, 0) / len(joined) if joined else None,
+        "n_acoustic_only_diagnosis": reason_counts.get(Reason.ACOUSTIC_ONLY_DIAGNOSIS, 0),
+        "acoustic_only_diagnosis_rate": (
+            reason_counts.get(Reason.ACOUSTIC_ONLY_DIAGNOSIS, 0) / len(joined)
+            if joined
+            else None
+        ),
     }
     types: dict[str, Any] = {}
     for t in ERROR_DECISIONS:
@@ -259,6 +350,7 @@ def evaluate(
         {
             "n": len(ys),
             "brier": brier_score(ys, ps),
+            "nll": negative_log_likelihood(ys, ps),
             "ece": expected_calibration_error(ys, ps, settings.ece_bins),
         }
         if ys
@@ -274,19 +366,50 @@ def evaluate(
         for g in gold.insertion_rows
         if g.sample_id in predictions
     }
+    gold_sample_ids = {g.sample_id for g in gold.rows}
+    scoped_predictions = {
+        sid: res for sid, res in predictions.items() if sid in gold_sample_ids
+    }
+
+    def _insertion_counts(result: dict[str, Any]) -> tuple[int, int, int]:
+        summary = result.get("summary") or {}
+        candidates = result.get("insertion_candidates") or []
+        total = int(summary.get("n_insertion_candidates", len(candidates)))
+        with_timestamp = summary.get("n_insertion_candidates_with_timestamp")
+        if with_timestamp is None:
+            with_timestamp = sum(
+                1
+                for candidate in candidates
+                if candidate.get(
+                    "has_timestamp",
+                    candidate.get("start_time") is not None
+                    and candidate.get("end_time") is not None,
+                )
+            )
+        with_timestamp = int(with_timestamp)
+        without_timestamp = summary.get("n_insertion_candidates_without_timestamp")
+        if without_timestamp is None:
+            without_timestamp = max(0, total - with_timestamp)
+        return total, with_timestamp, int(without_timestamp)
+
     ins_pred = {
         (sid, c["after_phone_index"], c["decoded_phone"])
-        for sid, res in predictions.items()
-        for c in res["insertion_candidates"]
-        if sid in {g.sample_id for g in gold.rows}
+        for sid, res in scoped_predictions.items()
+        for c in res.get("insertion_candidates", [])
     }
+    counts = [_insertion_counts(res) for res in scoped_predictions.values()]
+    n_candidates = sum(item[0] for item in counts)
+    n_candidates_with_timestamp = sum(item[1] for item in counts)
+    n_candidates_without_timestamp = sum(item[2] for item in counts)
     tp_i = len(ins_gold & ins_pred)
     report["insertion_candidates"] = {
-        "note": "candidate-level; insertion decisions are never calibrated in v1",
+        "note": "candidate-level counts; insertion decisions are never calibrated in v1; precision/recall require insertion gold labels",
         "n_gold": len(ins_gold),
-        "n_candidates": len(ins_pred),
+        "n_candidates": n_candidates,
+        "n_candidates_with_timestamp": n_candidates_with_timestamp,
+        "n_candidates_without_timestamp": n_candidates_without_timestamp,
         "matched": tp_i,
-        "precision": (tp_i / len(ins_pred)) if ins_pred else None,
+        "precision": (tp_i / n_candidates) if ins_gold and n_candidates else None,
         "recall": (tp_i / len(ins_gold)) if ins_gold else None,
     }
     n_ins_total = len(gold.insertion_rows)

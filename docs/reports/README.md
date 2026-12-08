@@ -1,4 +1,8 @@
-# Preparation reports
+# Research and preparation reports
 
-Generated source copy and publication audit reports are stored here. No
-participant-level research output is included.
+Source-copy, publication-audit, and aggregate research reports are stored here. The M4 LOSO report contains
+aggregate metrics and protocol provenance only; raw audio, annotations, posteriors, checkpoints, and
+sample-level predictions remain local and are not committed.
+
+- [M4 4-fold LOSO calibration and evaluation protocol](m4_loso_protocol_2026-12-08.md)
+- [M3 Layer 18 diagnosis and checkpoint provenance](m3_diagnosis_2026-12-08.md)

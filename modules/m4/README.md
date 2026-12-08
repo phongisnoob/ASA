@@ -10,10 +10,10 @@ bao nhiêu – và khi nào **không đủ bằng chứng** để kết luận.
 >
 > | Mức | Trạng thái |
 > |---|---|
-> | **Đối chiếu M2 thật** (`../m2`, `phone_to_id.json`) | M2 source hiện có trong monorepo. Integration test đã chạy M2 chuẩn bị và kiểm tra corpus; chưa chạy MFA alignment ở đây, nên M4 chưa kiểm toán JSON alignment M2 thật. Fixture M4 đi kèm vẫn là synthetic. Chạy `asa-m4 audit-m2 --m2-root ../m2` khi có JSON alignment. |
-> | Hợp đồng M3 (đề xuất v1.0) | Kiểm thử bằng dữ liệu M3 **tổng hợp**. Hợp đồng M3 vẫn là **đề xuất**. |
-> | Suy luận với đầu ra M3 thật | **Chưa xác minh** (chưa có đầu ra M3 thật). |
-> | Đánh giá với nhãn MDD của người | **Chưa thực hiện**; **không có số liệu hiệu năng nào**. |
+> | **M2 thật** | Đã đọc và ghép 466 JSON căn chỉnh ngoài checkout với M4; file dữ liệu không commit. |
+> | M3 Layer 18 | Đầu ra posterior tạo từ 12 checkpoint đã băm và feature cache Layer 18; PER 12 run khớp báo cáo M3. |
+> | Nhãn perceived | 466 manifest row được xác minh với archive/audio/manual TextGrid; 134 câu không chắc bị loại. |
+> | M4 LOSO | Đã chạy đủ 12 outer run × 5 calibrator × 2 operating point. Đây là nghiên cứu bốn speaker, không phải xác nhận trên người học ASA. |
 >
 > * Kiểm thử phần mềm đạt **không** có nghĩa M4 đã được kiểm chứng khoa học.
 > * Không có ngưỡng nào được "bịa" sẵn: chưa có artifact hiệu chỉnh thì M4 chỉ **chấm điểm thô** (`scored_uncalibrated`) và mọi quyết định là `uncertain`.
@@ -179,9 +179,10 @@ Phát hiện *xóa* và *chèn* dùng **căn chỉnh chuỗi** (quy hoạch đ�
 
 ## 9. Đánh giá MDD
 
-`asa-m4 evaluate` chỉ tính chỉ số khi có nhãn vàng hợp lệ: Precision/Recall/F1/macro-F1, FAR, FRR, ROC-AUC, PR-AUC,
-DER, ma trận nhầm lẫn, Brier/ECE; theo phone, loại lỗi, nhóm L1; luôn kèm số mẫu. Chia dữ liệu **theo người nói**
-(`asa-m4 make-split`). Nhóm quá nhỏ chỉ báo số đếm. Chi tiết: [`docs/evaluation.md`](docs/evaluation.md).
+`asa-m4 evaluate` tính chỉ số từ nhãn vàng hợp lệ. `asa-m4 evaluate-loso` chạy protocol 4 × 3, nested speaker-grouped
+calibration, selective/forced metrics, FAR/FRR, ROC/PR-AUC, AURC, Brier/ECE/NLL, substitution/deletion F1, conflict,
+acoustic-only diagnosis, insertion counts, cùng `diagnosis_confusion_matrix.csv`. Xem [`docs/evaluation.md`](docs/evaluation.md) và
+[`docs/reports/m4_loso_protocol_2026-12-08.md`](../../docs/reports/m4_loso_protocol_2026-12-08.md).
 
 ## 10. Cách đọc kết quả
 

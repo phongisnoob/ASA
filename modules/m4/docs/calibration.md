@@ -42,7 +42,8 @@ asa-m4 evaluate --predictions outputs/pred_cal --gold data/annotations/all.csv -
 
 ## 4. Phương pháp
 
-Hướng điểm: **cao = ủng hộ target**. Mục tiêu tối ưu (`objective`): F1 của lớp *lỗi* hoặc chỉ số Youden.
+Hướng điểm: **cao = ủng hộ target**. Mục tiêu (`objective`) gồm F1 của lớp *lỗi*, Youden hoặc
+`recall_at_frr` (tối đa recall lỗi trong khi FRR trên dữ liệu dev không vượt `max_frr`).
 
 | `method` | Mô hình | Có xác suất? |
 |---|---|---|
@@ -56,6 +57,19 @@ Hướng điểm: **cao = ủng hộ target**. Mục tiêu tối ưu (`objective
 Dải không chắc `uncertain_band_width` (mặc định 0) là chính sách của người dùng chứ không phải hằng số khoa học: điểm trong `[t − w, t + w)` ⇒ `uncertain`.
 
 `feature` (đặc trưng điểm): `log_margin` (mặc định), `peak_log_margin`, hoặc `target_mean_log_posterior`.
+
+`tune_uncertain_band` bật chọn độ rộng dải `uncertain` từ dự đoán out-of-fold được nhóm theo người nói;
+`min_selective_coverage` đặt sàn coverage. Hai cài đặt này tắt trong cấu hình mặc định. Runner LOSO dùng
+`cv_folds=3`, coverage sàn 80% và chọn band trong vòng CV nội bộ, chỉ với ba speaker dev của mỗi fold.
+
+### Hai điểm vận hành của giao thức LOSO
+
+* **OP1:** tối đa F1 lỗi trong CV nhóm theo speaker.
+* **OP2:** tối đa recall lỗi với **dev FRR ≤ 5%**. Theo định nghĩa M4, FRR = FP/(FP+TN), tức tỷ lệ
+  đúng bị gắn cờ sai; vì thế đây là ràng buộc giảm báo lỗi oan. Đề bài ban đầu gọi nhầm chỉ số này là FAR;
+  FAR trong M4 là FN/(TP+FN), tức lỗi bị bỏ sót. Ràng buộc chỉ áp dụng trên dev, không đảm bảo FRR trên test.
+
+Kết quả thực nghiệm 4-fold nằm trong [`m4_loso_protocol_2026-12-08.md`](../../../docs/reports/m4_loso_protocol_2026-12-08.md).
 
 ## 5. Nội dung artifact
 

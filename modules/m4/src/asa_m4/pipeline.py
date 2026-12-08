@@ -341,9 +341,10 @@ def analyze_loaded(
 
     # ---- insertion candidates ----------------------------------------------------------
     insertions: list[dict[str, Any]] = []
+    insertion_candidates = find_insertion_candidates(ops) if assessment.usable and ops is not None else []
     if assessment.usable and ops is not None:
         if decoded is not None and decoded.has_timing:
-            for cand in find_insertion_candidates(ops):
+            for cand in insertion_candidates:
                 dt = cand.decoded
                 insertions.append(
                     {
@@ -367,13 +368,14 @@ def analyze_loaded(
                         else None,
                         "candidate_type": "insertion",
                         "decision": "uncertain",
+                        "has_timestamp": dt.start is not None and dt.end is not None,
                         "error_type": None,
                         "calibrated_confidence": None,
                         "reason_codes": [Reason.INSERTION_NOT_CALIBRATED],
                         "evidence": {"decoded_source": decoded.source},
                     }
                 )
-        else:
+        elif insertion_candidates:
             flags.append(
                 _flag(
                     Reason.INSERTION_NO_TIMING,
@@ -399,7 +401,12 @@ def analyze_loaded(
         "evaluated_fraction": (n_eval / len(phone_results)) if phone_results else None,
         "decision_counts": counts,
         "n_phones_with_error_candidate": sum(1 for p in phone_results if p["error_candidate"]),
-        "n_insertion_candidates": len(insertions),
+        "n_insertion_candidates": len(insertion_candidates),
+        "n_insertion_candidates_with_timestamp": sum(
+            1 for item in insertions if item.get("has_timestamp")
+        ),
+        "n_insertion_candidates_without_timestamp": len(insertion_candidates)
+        - sum(1 for item in insertions if item.get("has_timestamp")),
         "sequence_evidence_available": ops is not None,
         "note": "No aggregate pronunciation score is reported: no validated scoring method exists.",
     }
