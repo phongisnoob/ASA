@@ -549,6 +549,7 @@ def test_asa_m3_predict_uses_saved_layer_18_with_fake_encoder(monkeypatch, tmp_p
         lambda *args, **kwargs: {
             "fold": 1,
             "seed": 42,
+            "sha256": "0" * 64,
             "metadata": {"fold_id": 1, "seed": 42},
         },
     )
@@ -615,6 +616,7 @@ def test_asa_m3_predict_uses_saved_layer_18_with_fake_encoder(monkeypatch, tmp_p
         model_name,
         revision,
         provenance,
+        model_provenance=None,
     ):
         captured.append(probabilities.copy())
         output_dir = tmp_path / f"synthetic_export_layer_{len(captured)}"

@@ -6,12 +6,12 @@ import csv
 import json
 import math
 import re
-import sys
 from functools import lru_cache
 from pathlib import Path
 from typing import Any
 
-REPO_ROOT = Path(__file__).resolve().parents[2]
+from tools.module_roots import make_importable, module_root
+
 TOOL_DIR = Path(__file__).resolve().parent
 ALLOWED_PASSAGE_IDS = {
     "A1", "A2", "B1", "B2", "B3", "C1", "C2", "D1", "E1", "E2", "F1", "F2"
@@ -209,9 +209,7 @@ def token_spans(text: str) -> list[tuple[str, int, int]]:
 
 @lru_cache(maxsize=1)
 def load_cmudict_backend() -> Any:
-    m2_src = REPO_ROOT / "modules" / "m2" / "src"
-    if str(m2_src) not in sys.path:
-        sys.path.insert(0, str(m2_src))
+    make_importable("m2")
     try:
         from asa_m2.g2p.cmudict_backend import CMUdictBackend
 
@@ -229,7 +227,7 @@ def lookup_pronunciations(word: str, backend: Any | None = None) -> list[list[st
 
 @lru_cache(maxsize=1)
 def load_phone_inventory() -> dict[str, dict[str, Any]]:
-    path = REPO_ROOT / "modules" / "m2" / "configs" / "phoneme_inventory.json"
+    path = module_root("m2") / "configs" / "phoneme_inventory.json"
     with path.open("r", encoding="utf-8") as handle:
         data = json.load(handle)
     return {str(phone["arpabet"]): phone for phone in data["phones"]}

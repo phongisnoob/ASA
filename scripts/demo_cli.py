@@ -24,10 +24,20 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
-REPO_ROOT = Path(__file__).resolve().parents[1]
-M2_ROOT = REPO_ROOT / "modules" / "m2"
-M3_ROOT = REPO_ROOT / "modules" / "m3"
-M4_ROOT = REPO_ROOT / "modules" / "m4"
+if __package__ in {None, ""}:  # support `python scripts/demo_cli.py`
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+from tools.module_roots import (  # noqa: E402
+    REPO_ROOT,
+    make_importable,
+    module_root,
+    pythonpath_with,
+)
+
+# ASA_M2_ROOT / ASA_M3_ROOT / ASA_M4_ROOT override these, as in docs/development.md.
+M2_ROOT = module_root("m2")
+M3_ROOT = module_root("m3")
+M4_ROOT = module_root("m4")
 M2_SRC = M2_ROOT / "src"
 M2_PHONE_TO_ID = M2_SRC / "asa_m2" / "resources" / "phone_to_id.json"
 PINNED_REVISION = "1a640f32ac3e39899438a2931f9924c02f080a54"
@@ -148,7 +158,6 @@ def _probe_audio_with_m2(
 ) -> AudioProbe:
     code = (
         "import json,sys; "
-        f"sys.path.insert(0, {str(M2_SRC)!r}); "
         "from asa_m2.audio.loader import probe_audio; "
         "info=probe_audio(sys.argv[1]); "
         "print(json.dumps({'format':info.format,'sample_rate':info.sample_rate,'channels':info.channels,'duration_s':info.duration_s}))"
@@ -159,6 +168,7 @@ def _probe_audio_with_m2(
         capture_output=True,
         timeout=30,
         check=False,
+        env=pythonpath_with("m2"),
     )
     if result.returncode:
         raise RuntimeError(
@@ -981,9 +991,7 @@ def l2arctic_per_check(audio_path: Path, decoded_phones: list[str]) -> dict[str,
     synthetic = speaker_root.name.upper().startswith(
         "SYNTHETIC"
     ) or annotation_path.name.upper().startswith("SYNTHETIC")
-    source = str(M3_ROOT / "src")
-    if source not in sys.path:
-        sys.path.insert(0, source)
+    make_importable("m3")
     try:
         from asa_m3.annotations import parse_manual_phone_label
         from asa_m3.inventory import PhoneInventory

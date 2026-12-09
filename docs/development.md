@@ -33,6 +33,19 @@ PyYAML, and SoundFile. The copied M3 CLI now defaults to the sibling monorepo
 modules and accepts `ASA_M2_ROOT` / `ASA_M4_ROOT` overrides. Pretrained encoder
 and fine-tuned CTC files remain external.
 
+### Module root overrides
+
+| Variable | Default | Honoured by |
+| --- | --- | --- |
+| `ASA_M2_ROOT` | `modules/m2` | M3 CLI, `scripts/demo_cli.py`, `tools/paper1_text` |
+| `ASA_M3_ROOT` | `modules/m3` | `scripts/demo_cli.py` |
+| `ASA_M4_ROOT` | `modules/m4` | M3 CLI, `scripts/demo_cli.py` |
+
+Scripts and tools resolve these through `tools/module_roots.py`; the M3 package
+keeps its own copy in `asa_m3.module_paths` so it stays installable on its own.
+An installed `asa_m2` / `asa_m3` package is used as is unless the matching
+override is set.
+
 ## M4
 
 ```powershell
@@ -40,6 +53,39 @@ py -3.12 -m venv .venv-m4
 .\.venv-m4\Scripts\python.exe -m pip install -r modules/m4/requirements-ci.txt
 .\.venv-m4\Scripts\python.exe -m pip install -e modules/m4 --no-deps
 .\.venv-m4\Scripts\python.exe -m pytest modules/m4/tests -q
+```
+
+## Repository scripts, tools, services and demo
+
+These suites live outside the module packages. Run them from the repository root.
+
+| Suite | Environment | Command |
+| --- | --- | --- |
+| `scripts/tests` (`demo_cli`, `check_mfa_env`), `tools/tests` | M3 CI environment plus editable M2/M3/M4 | `python -m pytest scripts/tests tools/tests -q` |
+| `tools/paper1_text/tests` | `tools/paper1_text/requirements.txt` + M2 | `python -m pytest tools/paper1_text/tests -q` |
+| `tests/unit/test_demo_ui_formatters.py`, `tests/integration/test_demo_validation.py` | `apps/demo/requirements-dev.txt` | `python -m pytest tests/unit/test_demo_ui_formatters.py tests/integration/test_demo_validation.py -q` |
+| `tests/integration/test_service_guards.py` | `apps/services/requirements-dev.txt` | `python -m pytest tests/integration/test_service_guards.py -q` |
+| `tests/unit/test_m3_colab_helpers.py` | M3 CI environment plus editable M2/M3/M4 | `python -m pytest tests/unit/test_m3_colab_helpers.py -q` |
+
+```powershell
+py -3.12 -m venv .venv-scripts
+.\.venv-scripts\Scripts\python.exe -m pip install -r modules/m3/requirements-ci.txt
+.\.venv-scripts\Scripts\python.exe -m pip install -e modules/m2 -e modules/m4 -e modules/m3 --no-deps
+.\.venv-scripts\Scripts\python.exe -m pytest scripts/tests tools/tests -q
+```
+
+`.github/workflows/ci.yml` runs every suite above in its own job.
+
+## Lint and type checks
+
+M2 and M4 configure ruff and mypy in their `pyproject.toml`; M3, `apps/`,
+`scripts/`, `tools/` and `tests/` use the root `ruff.toml` and `mypy.ini`.
+Run each from its own directory so the nearest configuration applies:
+
+```powershell
+ruff check modules/m2 ; ruff check modules/m4 ; ruff check .
+cd modules/m2 ; mypy src ; cd ../m4 ; mypy src ; cd ../..
+mypy
 ```
 
 ## Contract integration test
