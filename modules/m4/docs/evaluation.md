@@ -44,7 +44,7 @@ hay forced alignment, inventory/stress/silence rules, hash audio và quy tắc �
 | DER (tỉ lệ lỗi chẩn đoán) | DE / (CD + DE) trên các phone *thay thế* được phát hiện đúng; CD: giả thuyết = phone thực tế gán nhãn |
 | ROC-AUC, PR-AUC | không cần ngưỡng; dùng `−log_margin` làm "rủi ro" (cũng cho `peak_log_margin`, `target_mean_log_posterior`) |
 | Brier, ECE, NLL | chỉ khi có `calibrated_error_probability` (Platt/isotonic); ECE chia khoảng đều `ece_bins` |
-| AURC | diện tích risk–coverage theo thứ tự confidence của prediction; selective metrics vẫn báo cùng coverage |
+| AURC | trung bình selective risk trên n mức coverage (xếp theo confidence của prediction, nhóm hòa tính theo risk cuối nhóm); selective metrics vẫn báo cùng coverage |
 
 Báo cáo (`evaluation.json`, `confusion_matrix.csv`, `summary.txt`) gồm: tổng thể, **theo phone**, **theo loại nhãn vàng**, **theo L1**;
 **luôn kèm số mẫu và phân phối lớp**; nhóm nhỏ hơn `min_group_size` chỉ có số đếm (`reason: insufficient_samples`).

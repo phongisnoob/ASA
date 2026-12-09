@@ -13,7 +13,7 @@ from asa_m4.calibration.calibrator import CalibrationExamples, fit_calibration
 from asa_m4.calibration.threshold_optimizer import best_risk_threshold
 from asa_m4.config import CalibrationSettings, EvaluationSettings
 from asa_m4.evaluation import metrics as M
-from asa_m4.evaluation.evaluator import evaluate
+from asa_m4.evaluation.evaluator import _risk_coverage, evaluate, load_predictions
 from asa_m4.evaluation.gold import GoldRow, GoldTable, load_gold
 from asa_m4.evaluation.splits import assert_speaker_disjoint, speaker_independent_split
 from asa_m4.exceptions import (
@@ -607,3 +607,51 @@ def test_insertion_event_counts_use_detected_total_not_located_count():
     assert insertion["n_candidates"] == 3
     timed = insertion["n_candidates_with_timestamp"]
     assert timed + insertion["n_candidates_without_timestamp"] == 3
+
+
+def test_insertion_precision_counts_only_emitted_candidates():
+    preds = {
+        "A": {
+            "analysis_status": "scored_calibrated",
+            "phone_results": [_pred(0, "TH", "correct", margin=2, p_err=0.1)],
+            # five detected, but only two carry timing and are emitted for matching
+            "summary": {"n_insertion_candidates_detected": 5},
+            "insertion_candidates": [
+                {"after_phone_index": 0, "decoded_phone": "S", "has_timestamp": True},
+                {"after_phone_index": 1, "decoded_phone": "T", "has_timestamp": True},
+            ],
+        }
+    }
+    gold = GoldTable(
+        [
+            _g("A", "T1", 0, "correct", "TH"),
+            GoldRow("A", "T1", "insertion", None, None, "S", 0, "ARA", "test"),
+        ],
+        "sha",
+        "gold.csv",
+    )
+    insertion = evaluate(preds, gold, EvaluationSettings(min_group_size=1))["insertion_candidates"]
+    assert insertion["n_candidates"] == 5
+    assert insertion["precision"] == pytest.approx(0.5) and insertion["recall"] == 1.0
+
+
+def test_aurc_is_the_mean_selective_risk():
+    def pred(score):
+        return {"evidence": {"threshold_used": 0.0, "score_value": score}, "reason_codes": []}
+
+    joined = [
+        (_g("A", "T1", 0, "correct", "TH"), "x", pred(-5.0)),  # most confident, and wrong
+        (_g("A", "T1", 1, "correct", "S"), "x", pred(1.0)),  # less confident, right
+    ]
+    rc = _risk_coverage(joined, "global_threshold")
+    assert rc["aurc"] == pytest.approx((1.0 + 0.5) / 2)
+    assert rc["curve"][0] == {"coverage": 0.5, "risk": 1.0}
+
+
+def test_unreadable_prediction_file_is_an_error(tmp_path):
+    (tmp_path / "ok.json").write_text(
+        '{"kind": "asa_m4_mdd_result", "sample_id": "A"}', encoding="utf-8"
+    )
+    (tmp_path / "broken.json").write_text('{"kind": "asa_m4_mdd', encoding="utf-8")
+    with pytest.raises(EvaluationError, match="broken.json"):
+        load_predictions(tmp_path)

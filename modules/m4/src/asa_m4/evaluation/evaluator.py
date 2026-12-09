@@ -53,8 +53,11 @@ def load_predictions(path: str | Path) -> tuple[dict[str, dict[str, Any]], str]:
         raw = f.read_bytes()
         try:
             d = json.loads(raw.decode("utf-8"))
-        except (UnicodeDecodeError, json.JSONDecodeError):
-            continue
+        except (UnicodeDecodeError, json.JSONDecodeError) as exc:
+            raise EvaluationError(
+                f"Prediction file {f.name} is not valid UTF-8 JSON ({exc}); fix or remove it "
+                "rather than letting its samples count as missing."
+            ) from exc
         if not isinstance(d, dict) or d.get("kind") != KIND:
             continue
         sid = d["sample_id"]
@@ -135,7 +138,7 @@ def _risk_coverage(
         return {"n_ranked": 0, "max_coverage_of_gold": 0.0, "aurc": None, "curve": []}
     ranked.sort(key=lambda item: item[0], reverse=True)
     n = len(ranked)
-    curve = [{"coverage": 0.0, "risk": 0.0}]
+    curve: list[dict[str, float]] = []
     errors = 0
     i = 0
     while i < n:
@@ -145,9 +148,11 @@ def _risk_coverage(
         errors += sum(item[1] for item in ranked[i : j + 1])
         curve.append({"coverage": (j + 1) / n, "risk": errors / (j + 1)})
         i = j + 1
+    # Mean selective risk over the n coverage levels (Geifman et al.): each tie group adds
+    # its size times the risk at the group's end.
     aurc = sum(
-        (right["coverage"] - left["coverage"]) * (right["risk"] + left["risk"]) / 2
-        for left, right in zip(curve, curve[1:], strict=False)
+        (point["coverage"] - previous) * point["risk"]
+        for point, previous in zip(curve, [0.0] + [p["coverage"] for p in curve], strict=False)
     )
     return {
         "n_ranked": n,
@@ -422,7 +427,8 @@ def evaluate(
         "n_candidates_with_timestamp": n_candidates_with_timestamp,
         "n_candidates_without_timestamp": n_candidates_without_timestamp,
         "matched": tp_i,
-        "precision": (tp_i / n_candidates) if ins_gold and n_candidates else None,
+        # only emitted (timed) candidates can match gold, so they are the denominator
+        "precision": (tp_i / len(ins_pred)) if ins_gold and ins_pred else None,
         "recall": (tp_i / len(ins_gold)) if ins_gold else None,
     }
     n_ins_total = len(gold.insertion_rows)

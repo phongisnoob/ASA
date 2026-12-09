@@ -15,8 +15,10 @@ from .audio import load_audio
 from .audio_dataset import sha256_file
 from .checkpoint_io import load_checkpoint_safely
 from .ctc import greedy_decode
+from .feature_cache import encoder_checkpoint_fingerprint
 from .metrics import align_counts, align_sequence, phone_level_metrics
 from .model import FrozenXLSRCTC
+from .module_paths import configured_xlsr_dir
 from .timing import frame_intervals
 from .training import validate_checkpoint_provenance
 
@@ -64,6 +66,26 @@ def evaluate(prediction_dir: Path, split_manifest: Path, inventory) -> dict[str,
         all_alignment.extend(align_sequence(ref,hyp))
         for key in (row["speaker_id"], "overall", "L1:"+row["l1"]): groups[key][0]+=s;groups[key][1]+=d;groups[key][2]+=i;groups[key][3]+=len(ref)
     return {"metric":"sequence_phone_error_rate_percent", "test_speakers":sorted({r['speaker_id'] for r in test}), "test_utterances":len(test), "by_speaker_and_l1":{"|".join(k) if isinstance(k,tuple) else k:{"substitutions":v[0],"deletions":v[1],"insertions":v[2],"reference_phones":v[3],"per_percent":100*(v[0]+v[1]+v[2])/max(1,v[3])} for k,v in groups.items()}, "phone_metrics":phone_level_metrics(all_alignment,inventory.id_to_phone)}
+
+
+def resolve_training_encoder(model_config: dict, state: dict) -> Path:
+    """Local XLS-R directory whose weights match the ones the CTC head was trained on.
+
+    The recorded training path is used when it exists here (a Colab path usually does not);
+    otherwise the configured local encoder. Its weight fingerprint must equal the one the
+    checkpoint recorded, so test PER is never computed with a different encoder.
+    """
+    recorded = Path(str(model_config["checkpoint"])).expanduser()
+    encoder = recorded if recorded.is_dir() else configured_xlsr_dir()
+    expected = state.get("encoder_checkpoint_fingerprint")
+    if expected is None:
+        from .model_validation import verify_local_xlsr_snapshot
+
+        verify_local_xlsr_snapshot(encoder, state.get("resolved_model_revision") or model_config.get("revision"))
+        return encoder
+    if encoder_checkpoint_fingerprint(encoder) != expected:
+        raise ValueError(f"XLS-R encoder weights differ from the ones this checkpoint was trained on: {encoder}")
+    return encoder
 
 
 def evaluate_loso(fold_root: Path, inventory, report_dir: Path | None = None) -> dict[str, object]:
@@ -115,8 +137,8 @@ def evaluate_loso(fold_root: Path, inventory, report_dir: Path | None = None) ->
                 raise ValueError(f"Fold {fold_number}, seed {seed} checkpoint provenance does not match its split")
             if state.get("split_manifest_sha256")!=sha256_file(split_path):raise ValueError(f"Fold {fold_number}, seed {seed} checkpoint was trained against another split")
             validate_checkpoint_provenance(state,inventory,config)
-            layer=config["model"].get("hidden_state_layer")
-            model=(FrozenXLSRCTC(config["model"]["checkpoint"],state.get("resolved_model_revision"),inventory.num_classes,hidden_state_layer=layer) if layer is not None else FrozenXLSRCTC(config["model"]["checkpoint"],state.get("resolved_model_revision"),inventory.num_classes))
+            layer=config["model"].get("hidden_state_layer");encoder_dir=str(resolve_training_encoder(config["model"],state))
+            model=(FrozenXLSRCTC(encoder_dir,state.get("resolved_model_revision"),inventory.num_classes,hidden_state_layer=layer) if layer is not None else FrozenXLSRCTC(encoder_dir,state.get("resolved_model_revision"),inventory.num_classes))
             validate_checkpoint_provenance(state,inventory,config,model);model.head.load_state_dict(state["head"]);model.to(device).eval()
             counts=[0,0,0,0];alignment=[];sample_rows=[]
             pred_dir=fold_root/"predictions"/f"fold_{fold_number}"/f"seed_{seed}";pred_dir.mkdir(parents=True,exist_ok=True)
