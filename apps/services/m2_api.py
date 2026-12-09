@@ -4,6 +4,8 @@ import csv
 import json
 import os
 import shutil
+from collections.abc import Iterator
+from contextlib import contextmanager
 from pathlib import Path
 
 import anyio
@@ -36,6 +38,28 @@ def health() -> dict:
     }
 
 
+@contextmanager
+def claim_workspace(run_dir: Path) -> Iterator[Path]:
+    """Create ``run_dir`` for this request only, and remove it if the request does not succeed.
+
+    ``mkdir(exist_ok=False)`` is the ownership test: a request whose directory already exists
+    gets 409 before it owns anything, so it can never delete another request's workspace.
+    Cleanup runs on any exit that is not a normal return, including task cancellation when a
+    client disconnects (``CancelledError`` is not an ``Exception``).
+    """
+    try:
+        run_dir.mkdir(parents=True, exist_ok=False)
+    except FileExistsError:
+        raise HTTPException(status_code=409, detail="request workspace already exists") from None
+    succeeded = False
+    try:
+        yield run_dir
+        succeeded = True
+    finally:
+        if not succeeded:
+            shutil.rmtree(run_dir, ignore_errors=True)
+
+
 @app.post("/v1/align")
 async def align(
     request_id: str = Form(...),
@@ -51,12 +75,7 @@ async def align(
     if Path(audio.filename or "upload.wav").suffix.lower() != ".wav":
         raise HTTPException(status_code=415, detail="upload a WAV file")
 
-    run_dir = WORK_ROOT / request_id
-    try:
-        run_dir.mkdir(parents=True, exist_ok=False)
-    except FileExistsError:
-        raise HTTPException(status_code=409, detail="request workspace already exists")
-    try:
+    with claim_workspace(WORK_ROOT / request_id) as run_dir:
         inbox = run_dir / "input"
         inbox.mkdir()
         audio_path = inbox / "upload.wav"
@@ -128,9 +147,6 @@ async def align(
             "m2_record": record,
             "note": "M2 intervals are canonical targets and approximate timing, not actual-phone evidence.",
         }
-    except Exception:
-        shutil.rmtree(run_dir, ignore_errors=True)
-        raise
 
 
 @app.delete("/v1/work/{request_id}")
