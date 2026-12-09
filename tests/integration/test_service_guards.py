@@ -21,6 +21,28 @@ def test_request_id_rejects_path_traversal() -> None:
     assert error.value.status_code == 422
 
 
+@pytest.mark.parametrize("value", ["../../app/x", "a/b", "..", ".hidden", "", "a" * 129])
+def test_identifier_rejects_path_like_values(value: str) -> None:
+    with pytest.raises(HTTPException) as error:
+        common.checked_identifier(value, "sample_id")
+    assert error.value.status_code == 422
+
+
+def test_m4_rejects_traversing_sample_id_before_writing(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.delenv("ASA_M4_CALIBRATION_PATH", raising=False)
+    request = _m4_request(tmp_path, monkeypatch)
+    request.sample_id = "../../escaped"
+    calls: list[list[str]] = []
+    _mock_m4_cli(monkeypatch, calls)
+    with pytest.raises(HTTPException) as error:
+        m4_api.analyze(request)
+    assert error.value.status_code == 422
+    assert calls == []
+    assert not (tmp_path / "work" / "escaped.m4.json").exists()
+
+
 def test_work_path_rejects_files_outside_shared_volume(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:

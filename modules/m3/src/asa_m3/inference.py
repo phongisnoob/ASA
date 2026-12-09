@@ -8,10 +8,10 @@ from pathlib import Path
 
 import numpy as np
 import torch
-from torch.torch_version import TorchVersion
 
 from .artifacts import XLSR_REVISION, verify_checkpoint_metadata
 from .audio import load_canonical_audio
+from .checkpoint_io import load_checkpoint_safely
 from .export import export_m4
 from .m2_audio import verify_m2_audio
 from .model import FrozenXLSRCTC
@@ -54,26 +54,6 @@ def load_ctc_head(state: dict, model: FrozenXLSRCTC, inventory) -> None:
     model.head.load_state_dict(head, strict=True)
     if model.head.weight.shape != (40, 1024) or model.head.bias.shape != (40,):
         raise ValueError("Loaded CTC head must have weight [40,1024] and bias [40]")
-
-
-def load_checkpoint_safely(checkpoint: Path) -> dict:
-    """Read known tensor/config/RNG value types without enabling arbitrary pickle globals."""
-    reconstruct = getattr(getattr(np, "_core", None), "multiarray", None)
-    if reconstruct is None:
-        reconstruct = np.core.multiarray
-    reconstruct = reconstruct._reconstruct
-    allowed = [TorchVersion, reconstruct, np.ndarray, np.dtype, type(np.dtype(np.uint32))]
-    try:
-        with torch.serialization.safe_globals(allowed):
-            state = torch.load(checkpoint, map_location="cpu", weights_only=True)
-    except Exception as exc:
-        raise RuntimeError(
-            "Checkpoint could not be loaded by PyTorch's restricted weights-only loader; "
-            "refusing unsafe pickle loading"
-        ) from exc
-    if not isinstance(state, dict):
-        raise ValueError("Checkpoint root must be a state dictionary")
-    return state
 
 
 def predict(

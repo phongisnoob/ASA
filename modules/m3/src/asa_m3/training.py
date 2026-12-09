@@ -18,6 +18,7 @@ import torch.nn.functional as F
 from torch.utils.data import DataLoader
 
 from .audio import AUDIO_PREPROCESSING_FINGERPRINT, AUDIO_PREPROCESSING_SPEC
+from .checkpoint_io import load_checkpoint_safely
 from .ctc import greedy_decode, validate_target
 from .metrics import align_counts
 from .model import FrozenXLSRCTC
@@ -181,7 +182,7 @@ def train(config: dict, split_manifest: Path, run_dir: Path, inventory, resume: 
     optimizer=torch.optim.AdamW(model.head.parameters(),lr=tcfg["learning_rate"],weight_decay=tcfg["weight_decay"])
     start_epoch=0;best_per=float("inf");best_val_loss=float("inf");patience=0;resume_rng=None
     if resume:
-        state=torch.load(resume,map_location=device,weights_only=False)
+        state=load_checkpoint_safely(resume,map_location=device)
         start_epoch,best_per,best_val_loss,patience,resume_rng=restore_training_state(state,model,optimizer,inventory,config,hashlib.sha256(split_manifest.read_bytes()).hexdigest())
     run_dir.mkdir(parents=True,exist_ok=True)
     effective={"config":config,"training_config_fingerprint":_sha256_json(config),"split_manifest":str(split_manifest),"split_manifest_sha256":hashlib.sha256(split_manifest.read_bytes()).hexdigest(),"device":str(device),"python_version":platform.python_version(),"torch_version":torch.__version__,"speaker_counts":{n:len(speaker_sets[n]) for n in splits}}

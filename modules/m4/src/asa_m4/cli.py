@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import argparse
 import csv
+import json
 import logging
 import sys
 from pathlib import Path
@@ -254,6 +255,48 @@ def cmd_analyze_dir(args: argparse.Namespace) -> int:
 
 
 # ------------------------------------------------------------------------------ calibrate
+# M3 model_provenance field -> calibration development_data scope field
+_M3_PROVENANCE_TO_SCOPE = (
+    ("checkpoint_sha256", "m3_checkpoint_sha256"),
+    ("held_out_speaker", "outer_fold_speaker"),
+    ("checkpoint_seed", "outer_seed"),
+    ("hidden_state_layer", "m3_hidden_state_layer"),
+    ("resolved_model_revision", "m3_encoder_revision"),
+)
+
+
+def _calibration_scope_from_predictions(preds: dict[str, dict[str, Any]]) -> dict[str, Any]:
+    """Scope fields shared by every prediction's M3 model, so the artifact is checkpoint-bound.
+
+    Predictions without recorded M3 provenance leave the artifact unscoped (as before), with
+    a warning; predictions from different M3 models are refused.
+    """
+    seen = {
+        json.dumps(
+            {
+                scope_key: ((r.get("provenance") or {}).get("m3_model_provenance") or {}).get(key)
+                for key, scope_key in _M3_PROVENANCE_TO_SCOPE
+            },
+            sort_keys=True,
+        )
+        for r in preds.values()
+    }
+    scopes = [json.loads(s) for s in seen]
+    if len(scopes) > 1:
+        raise EvaluationError(
+            "Calibration predictions come from more than one M3 checkpoint or model setting: "
+            + "; ".join(sorted(seen))
+        )
+    scope = scopes[0]
+    if scope["m3_checkpoint_sha256"] is None:
+        log.warning(
+            "Predictions record no M3 checkpoint; the calibration artifact will be unscoped "
+            "and M4 cannot refuse it for scores from another checkpoint."
+        )
+        return {}
+    return scope
+
+
 def cmd_calibrate(args: argparse.Namespace) -> int:
     cfg, inv = _setup(args)
     settings = load_calibration_settings(args.calibration_config)
@@ -270,6 +313,7 @@ def cmd_calibrate(args: argparse.Namespace) -> int:
         assert_speaker_disjoint(
             gold.speakers, forbidden, ("calibration (dev) speakers", "forbidden (test) speakers")
         )
+    scope_info = _calibration_scope_from_predictions(preds)
     pidx = {
         (sid, p["phone_index"]): p
         for sid, r in preds.items()
@@ -303,6 +347,7 @@ def cmd_calibrate(args: argparse.Namespace) -> int:
             "split_column": settings.split_column,
             "n_gold_phone_rows": len(gold.phone_rows),
             "n_gold_rows_without_usable_score": n_missing,
+            **scope_info,
         },
         created_at=args.created_at,
     )

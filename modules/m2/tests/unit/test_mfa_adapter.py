@@ -244,6 +244,16 @@ def test_non_empty_output_dir_requires_overwrite(fake_mfa, corpus, tmp_path):
     assert res.status == "success" and "--overwrite" in res.command
 
 
+def test_overwrite_does_not_reuse_stale_textgrids(fake_mfa, corpus, tmp_path, monkeypatch):
+    root, d = corpus
+    out = tmp_path / "out"
+    first = MFAAdapter(cfg()).align(root, out, expected_samples=["S1", "S2"], dictionary=str(d))
+    assert first.status == "success"
+    monkeypatch.setenv("FAKE_MFA_MODE", "missing_last")
+    res = MFAAdapter(cfg()).align(root, out, expected_samples=["S1", "S2"], dictionary=str(d), overwrite=True, raise_on_missing=False)
+    assert res.status == "partial" and res.missing_samples == ["S2"]
+
+
 def test_validate_corpus_wrapper(fake_mfa, corpus, tmp_path, monkeypatch):
     root, d = corpus
     res = MFAAdapter(cfg()).validate_corpus(root, dictionary=str(d), log_dir=tmp_path / "logs")

@@ -293,6 +293,9 @@ class MFAAdapter:
             raise OutputExistsError(f"alignment output directory {output_dir} is not empty; pass --overwrite to reuse it",
                                     details={"path": str(output_dir)})
         output_dir.mkdir(parents=True, exist_ok=True)
+        # A TextGrid left by an earlier run must not be counted as this run's output.
+        for stale in output_dir.rglob("*.TextGrid"):
+            stale.unlink()
         cmd = self.build_align_command(corpus_dir, output_dir, dictionary=dictionary, overwrite=overwrite)
         proc, duration, out_log, err_log, cmd_file, timeout_note = self._execute(cmd, log_dir, "mfa_align", version)
         details: dict[str, Any] = {"stdout_log": str(out_log), "stderr_log": str(err_log), "command": cmd}

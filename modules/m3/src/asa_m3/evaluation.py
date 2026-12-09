@@ -13,6 +13,7 @@ import torch
 
 from .audio import load_audio
 from .audio_dataset import sha256_file
+from .checkpoint_io import load_checkpoint_safely
 from .ctc import greedy_decode
 from .metrics import align_counts, align_sequence, phone_level_metrics
 from .model import FrozenXLSRCTC
@@ -109,7 +110,7 @@ def evaluate_loso(fold_root: Path, inventory, report_dir: Path | None = None) ->
             if not metadata.get("complete") or metadata.get("ctc_head_sha256")!=sha256_file(checkpoint):
                 incomplete_runs.append({"fold":fold_number,"seed":seed,"held_out_speaker":heldout,"status":"training_incomplete_or_checkpoint_checksum_invalid"})
                 continue
-            state=torch.load(checkpoint,map_location="cpu",weights_only=False);config=state.get("config")
+            state=load_checkpoint_safely(checkpoint);config=state.get("config")
             if state.get("split_policy")!="loso_with_utterance_level_validation" or state.get("held_out_speaker")!=heldout or state.get("seed")!=seed or state.get("fold_id")!=fold_number or not isinstance(config,dict):
                 raise ValueError(f"Fold {fold_number}, seed {seed} checkpoint provenance does not match its split")
             if state.get("split_manifest_sha256")!=sha256_file(split_path):raise ValueError(f"Fold {fold_number}, seed {seed} checkpoint was trained against another split")

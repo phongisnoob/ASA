@@ -8,6 +8,8 @@ from pathlib import Path
 from fastapi import HTTPException
 
 RUN_ID_RE = re.compile(r"^[a-f0-9]{32}$")
+# Same rule as asa_m2.utils.paths.validate_identifier: safe as a single file-name component.
+IDENTIFIER_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_.-]{0,127}$")
 WORK_ROOT = Path(os.environ.get("ASA_WORK_ROOT", "/work")).resolve()
 
 
@@ -15,6 +17,15 @@ def checked_run_id(value: str) -> str:
     if not RUN_ID_RE.fullmatch(value):
         raise HTTPException(
             status_code=422, detail="request_id must be a 32-character lowercase hex token"
+        )
+    return value
+
+
+def checked_identifier(value: str, kind: str) -> str:
+    if not IDENTIFIER_RE.fullmatch(value) or ".." in value:
+        raise HTTPException(
+            status_code=422,
+            detail=f"{kind} may only use A-Z a-z 0-9 _ . - and must start with a letter or digit",
         )
     return value
 

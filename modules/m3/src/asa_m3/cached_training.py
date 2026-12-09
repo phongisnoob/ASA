@@ -19,6 +19,7 @@ import torch.nn.functional as F
 
 from .audio import AUDIO_PREPROCESSING_FINGERPRINT
 from .audio_dataset import sha256_file, verify_manifest_row
+from .checkpoint_io import load_checkpoint_safely
 from .ctc import greedy_decode, validate_target
 from .feature_cache import encoder_checkpoint_fingerprint
 from .loso import validate_loso_fold_rows
@@ -190,7 +191,7 @@ def train_cached(config: dict, split_manifest: Path, run_dir: Path, inventory, f
         pass
     else:
         resume_from=Path(resume_from)
-        state=torch.load(resume_from,map_location="cpu",weights_only=False)
+        state=load_checkpoint_safely(resume_from)
         validate_checkpoint_provenance(state,inventory,config,model)
         if state.get("split_manifest_sha256")!=split_sha or state.get("seed")!=seed or state.get("fold_id")!=fold_id:
             raise ValueError("Resume checkpoint split, seed, or fold identity mismatch")

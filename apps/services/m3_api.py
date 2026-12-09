@@ -11,7 +11,7 @@ import numpy as np
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
 
-from .common import WORK_ROOT, checked_run_id, run_cli, work_path
+from .common import WORK_ROOT, checked_identifier, checked_run_id, run_cli, work_path
 
 app = FastAPI(title="ASA M3 service", docs_url=None, redoc_url=None)
 M3_ROOT = Path(__file__).resolve().parents[2] / "modules" / "m3"
@@ -96,6 +96,9 @@ def health() -> dict:
 @app.post("/v1/predict")
 def predict(request: PredictRequest) -> dict:
     request_id = checked_run_id(request.request_id)
+    checked_identifier(request.sample_id, "sample_id")
+    if request.speaker_id:
+        checked_identifier(request.speaker_id, "speaker_id")
     missing = readiness()
     if missing:
         raise HTTPException(status_code=503, detail={"stage": "M3 preflight", "missing": missing})

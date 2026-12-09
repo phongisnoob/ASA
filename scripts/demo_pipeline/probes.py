@@ -46,8 +46,9 @@ def _probe_audio_with_m2(path: Path, interpreter: str, runner: Callable[..., Any
 
 
 _CHECKPOINT_READER = r"""
-import json, sys, torch
-state = torch.load(sys.argv[1], map_location='cpu', weights_only=False)
+import json, sys
+from asa_m3.checkpoint_io import load_checkpoint_safely
+state = load_checkpoint_safely(sys.argv[1])
 if not isinstance(state, dict):
     raise TypeError('checkpoint root must be a mapping')
 config = state.get('config')

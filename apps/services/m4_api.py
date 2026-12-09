@@ -9,7 +9,7 @@ from typing import Any
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
 
-from .common import WORK_ROOT, checked_run_id, run_cli, work_path
+from .common import WORK_ROOT, checked_identifier, checked_run_id, run_cli, work_path
 
 app = FastAPI(title="ASA M4 service", docs_url=None, redoc_url=None)
 M4_ROOT = Path(__file__).resolve().parents[2] / "modules" / "m4"
@@ -119,10 +119,11 @@ def health() -> dict:
 @app.post("/v1/analyze")
 def analyze(request: AnalyzeRequest) -> dict:
     request_id = checked_run_id(request.request_id)
+    sample_id = checked_identifier(request.sample_id, "sample_id")
     m2_json = work_path(request.m2_json_path)
     m3_json = work_path(request.m3_json_path)
     m3_scores = work_path(request.m3_scores_path)
-    output = WORK_ROOT / request_id / "m4" / f"{request.sample_id}.m4.json"
+    output = WORK_ROOT / request_id / "m4" / f"{sample_id}.m4.json"
     output.parent.mkdir(parents=True, exist_ok=True)
     args = [
         "asa-m4",

@@ -94,7 +94,8 @@ Artifact do `evaluate-loso` tạo ghi trong `development_data` checkpoint M3 đ�
 * speaker của mẫu nằm trong `development_data.speaker_ids` ⇒ `status = verified_in_sample_speaker` và cờ chất
   lượng `calibration_speaker_in_development_set` (kết quả in-sample);
 * khác bất kỳ trường nào, hoặc M3 thiếu `model_provenance` ⇒ `CalibrationScopeError` (CLI thoát mã 2), không ghi đầu ra;
-* artifact không ghi checkpoint (ví dụ từ `asa-m4 calibrate`) ⇒ vẫn áp dụng, `verified = false`, `status = unscoped`.
+* `asa-m4 calibrate` lấy scope từ `provenance.m3_model_provenance` của các prediction: tất cả phải cùng một checkpoint/seed/layer/revision M3, nếu lẫn nhiều checkpoint thì từ chối.
+* artifact không ghi checkpoint (prediction cũ không có `m3_model_provenance`) ⇒ vẫn áp dụng, `verified = false`, `status = unscoped`.
 
 `asa-m4 inspect-calibration --calibration <file>` kiểm tra artifact (kind, schema, kho phone) và in phạm vi này ra JSON;
 m4-api dùng lệnh này cho `/health`.

@@ -620,6 +620,7 @@ def run_colab_smoke_test(
     from asa_m3.audio import AUDIO_PREPROCESSING_FINGERPRINT, load_audio
     from asa_m3.cached_training import train_cached
     from asa_m3.canonical_audio import prepare_canonical_manifest
+    from asa_m3.checkpoint_io import load_checkpoint_safely
     from asa_m3.cli import inventory as load_inventory
     from asa_m3.ctc import greedy_decode
     from asa_m3.dataset import audit_archives, prepare_archives
@@ -750,7 +751,7 @@ def run_colab_smoke_test(
         timings["train"] = round(time.perf_counter() - t0, 3)
 
         t0 = time.perf_counter()
-        state = torch.load(best_pt, map_location="cpu", weights_only=False)
+        state = load_checkpoint_safely(best_pt)
         factory = model_factory or FrozenXLSRCTC
         model = factory(str(xlsr_dir), revision, inv.num_classes)
         model.head.load_state_dict(state["head"])

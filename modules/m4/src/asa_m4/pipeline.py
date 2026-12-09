@@ -464,6 +464,7 @@ def analyze_loaded(
             "m3_scores_sha256": m3.scores_file_sha256,
         },
         "m3_processing": m3.processing,
+        "m3_model_provenance": m3.meta.model_provenance,
         "frame_timing_type": m3.timing.kind,
         "decoded_sequence": None
         if decoded is None
