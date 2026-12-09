@@ -149,6 +149,29 @@ def cmd_audit_m2(args: argparse.Namespace) -> int:
     return 0 if rep["ok"] else 1
 
 
+# ------------------------------------------------------------------------------ inspect
+def cmd_inspect_calibration(args: argparse.Namespace) -> int:
+    """Load and validate a calibration artifact; print its identity and M3 scope as JSON."""
+    _, inv = _setup(args)
+    art = load_calibration(args.calibration, inv)
+    if art is None:  # pragma: no cover - argparse requires --calibration
+        raise M4Error("--calibration is required")
+    sys.stdout.write(
+        dumps(
+            {
+                "calibration_version": art.calibration_version,
+                "method": art.method,
+                "feature": art.feature,
+                "objective": art.objective,
+                "scoped": art.scope.is_scoped,
+                "scope": art.scope.to_dict(),
+            },
+            2,
+        )
+    )
+    return 0
+
+
 # ------------------------------------------------------------------------------ analyze
 def _run_one(
     m2_json: Path,
@@ -438,6 +461,14 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--calibration", help="calibration artifact JSON (else score-only mode)")
     p.add_argument("--quiet", action="store_true")
     p.set_defaults(func=cmd_analyze)
+
+    p = sub.add_parser(
+        "inspect-calibration",
+        help="validate a calibration artifact and print the M3 model it is scoped to",
+    )
+    _common(p)
+    p.add_argument("--calibration", required=True, help="calibration artifact JSON")
+    p.set_defaults(func=cmd_inspect_calibration)
 
     p = sub.add_parser(
         "analyze-dir", help="analyse every <id>.json in --m2-dir with <id>.m3.json in --m3-dir"

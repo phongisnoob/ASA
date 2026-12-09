@@ -117,6 +117,7 @@ Nguồn ghi ở `evidence.hypothesis_source`. Khi chuỗi nói "xóa" thì giả
 | Mã | Ý nghĩa |
 |---|---|
 | `not_calibrated` | chưa có artifact hiệu chỉnh ⇒ không quyết định dứt khoát |
+| `calibration_speaker_in_development_set` | cờ chất lượng: speaker của mẫu nằm trong tập dev của artifact ⇒ quyết định là in-sample |
 | `insufficient_alignment_quality` | căn chỉnh M2 không dùng được |
 | `insufficient_acoustic_evidence` | không đủ khung M3 cho phone |
 | `zero_duration_interval`, `invalid_interval_timestamps`, `interval_outside_audio` | mốc thời gian M2 không hợp lệ |

@@ -22,6 +22,7 @@ from .diagnosis.sequence_aligner import AlignOp, DecodedToken, TargetToken, alig
 from .diagnosis.word_aggregator import aggregate_words
 from .exceptions import AlignmentQualityError, InventoryMismatchError
 from .inventory import PhoneInventory, load_inventory
+from .calibration.scope import check_calibration_scope
 from .schemas.calibration import CalibrationArtifact
 from .schemas.m2_input import M2Record
 from .schemas.m3_input import DecodedSequence, M3Evidence
@@ -231,6 +232,11 @@ def analyze_loaded(
     *,
     extra_provenance: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
+    scope_block = (
+        check_calibration_scope(calibration, m3.meta.model_provenance, m2.speaker_id)
+        if calibration is not None
+        else None
+    )
     flags: list[dict[str, Any]] = []
     for w in validate_pair(m2, m3, cfg):
         flags.append(_flag(w, "warning", "M2/M3 identity field not comparable"))
@@ -426,7 +432,16 @@ def analyze_loaded(
         "development_speakers": calibration.development_data.get("n_speakers")
         if calibrated and calibration
         else None,
+        "scope": scope_block if calibrated else None,
     }
+    if calibrated and scope_block is not None and scope_block["status"] == "verified_in_sample_speaker":
+        flags.append(
+            _flag(
+                Reason.CALIBRATION_SPEAKER_IN_DEVELOPMENT,
+                "warning",
+                "This speaker was in the calibration development set; decisions are in-sample.",
+            )
+        )
     prov: dict[str, Any] = {
         "asa_m4_version": __version__,
         "python": platform.python_version(),

@@ -66,6 +66,7 @@ class Reason:
     """Machine-readable reason codes (stable vocabulary, documented in docs/algorithm.md)."""
 
     NOT_CALIBRATED = "not_calibrated"
+    CALIBRATION_SPEAKER_IN_DEVELOPMENT = "calibration_speaker_in_development_set"
     INSUFFICIENT_ALIGNMENT_QUALITY = "insufficient_alignment_quality"
     INSUFFICIENT_ACOUSTIC_EVIDENCE = "insufficient_acoustic_evidence"
     ZERO_DURATION = "zero_duration_interval"

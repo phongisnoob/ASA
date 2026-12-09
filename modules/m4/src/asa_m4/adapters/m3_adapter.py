@@ -49,6 +49,14 @@ CONTRACT_HELP = (
 )
 
 
+def _model_provenance(raw: Any) -> dict[str, Any] | None:
+    if raw is None:
+        return None
+    if not isinstance(raw, dict):
+        raise M3SchemaError("M3 model_provenance must be an object when present")
+    return dict(raw)
+
+
 def _sha256(path: Path) -> str:
     h = hashlib.sha256()
     with path.open("rb") as fh:
@@ -133,6 +141,7 @@ def parse_m3_metadata(
         decoding_mode=None if data.get("decoding_mode") is None else str(data["decoding_mode"]),
         source_name=source_name,
         source_sha256=source_sha256,
+        model_provenance=_model_provenance(data.get("model_provenance")),
     )
 
 

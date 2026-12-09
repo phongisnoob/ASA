@@ -65,6 +65,50 @@ def apply_model(model: dict[str, Any], score: float, band: float, scope: str = "
     return Verdict(v, p, t, scope)
 
 
+@dataclass(frozen=True)
+class CalibrationScope:
+    """The M3 model whose scores a calibration artifact was fitted on.
+
+    LOSO-fitted artifacts record these in ``development_data``. Hand-fitted artifacts
+    (``asa-m4 calibrate``) may record none, in which case the scope is unknown and
+    ``is_scoped`` is False.
+    """
+
+    m3_checkpoint_sha256: str | None
+    outer_fold_speaker: str | None
+    outer_seed: int | None
+    m3_hidden_state_layer: int | None
+    m3_encoder_revision: str | None
+    development_speakers: tuple[str, ...]
+
+    @property
+    def is_scoped(self) -> bool:
+        return self.m3_checkpoint_sha256 is not None
+
+    @classmethod
+    def from_development_data(cls, dev: dict[str, Any]) -> CalibrationScope:
+        seed = dev.get("outer_seed")
+        layer = dev.get("m3_hidden_state_layer")
+        return cls(
+            m3_checkpoint_sha256=dev.get("m3_checkpoint_sha256") or None,
+            outer_fold_speaker=dev.get("outer_fold_speaker") or None,
+            outer_seed=None if seed is None else int(seed),
+            m3_hidden_state_layer=None if layer is None else int(layer),
+            m3_encoder_revision=dev.get("m3_encoder_revision") or None,
+            development_speakers=tuple(str(s) for s in dev.get("speaker_ids", [])),
+        )
+
+    def to_dict(self) -> dict[str, Any]:
+        return {
+            "m3_checkpoint_sha256": self.m3_checkpoint_sha256,
+            "outer_fold_speaker": self.outer_fold_speaker,
+            "outer_seed": self.outer_seed,
+            "m3_hidden_state_layer": self.m3_hidden_state_layer,
+            "m3_encoder_revision": self.m3_encoder_revision,
+            "development_speakers": list(self.development_speakers),
+        }
+
+
 @dataclass
 class CalibrationArtifact:
     calibration_version: str
@@ -82,6 +126,10 @@ class CalibrationArtifact:
     notes: list[str]
     schema_version: str = ARTIFACT_VERSION
     kind: str = ARTIFACT_KIND
+
+    @property
+    def scope(self) -> CalibrationScope:
+        return CalibrationScope.from_development_data(self.development_data)
 
     def model_for(self, phone: str) -> tuple[dict[str, Any], str]:
         if phone in self.phone_models:

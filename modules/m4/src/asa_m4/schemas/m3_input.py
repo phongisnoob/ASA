@@ -66,6 +66,7 @@ class M3Metadata:
     decoding_mode: str | None
     source_name: str
     source_sha256: str | None = None
+    model_provenance: dict[str, Any] | None = None
 
 
 @dataclass(frozen=True)
