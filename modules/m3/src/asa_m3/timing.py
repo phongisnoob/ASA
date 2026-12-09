@@ -29,7 +29,7 @@ def convolution_geometry(config) -> ConvGeometry:
     if not kernels or not strides or len(kernels) != len(strides):
         raise ValueError("Model config must provide matching conv_kernel and conv_stride lists")
     receptive, jump = 1, 1
-    for kernel, stride in zip(kernels, strides):
+    for kernel, stride in zip(kernels, strides, strict=True):
         receptive += (int(kernel) - 1) * jump
         jump *= int(stride)
     return ConvGeometry(jump, receptive)
@@ -41,7 +41,7 @@ def convolution_output_length(num_samples: int, config) -> int:
     strides = getattr(config, "conv_stride", None)
     if kernels is None and isinstance(config, dict):
         kernels, strides = config.get("conv_kernel"), config.get("conv_stride")
-    for kernel, stride in zip(kernels, strides):
+    for kernel, stride in zip(kernels, strides, strict=True):
         length = (length - int(kernel)) // int(stride) + 1
     return max(0, length)
 

@@ -10,6 +10,8 @@ from types import SimpleNamespace
 import numpy as np
 import pytest
 import torch
+from torch import nn
+
 from asa_m3 import model_validation
 from asa_m3.inference import (
     _validate_inference_config,
@@ -20,7 +22,6 @@ from asa_m3.inventory import PhoneInventory
 from asa_m3.model import FrozenXLSRCTC
 from asa_m3.module_paths import M2_ROOT, M4_ROOT
 from asa_m3.training import checkpoint_provenance, validate_checkpoint_provenance
-from torch import nn
 
 
 @pytest.fixture

@@ -12,16 +12,21 @@ import soundfile as sf
 import torch
 from torch import nn
 
-from asa_m3.audio import AUDIO_PREPROCESSING_FINGERPRINT, load_audio, load_canonical_audio, preprocess_waveform
-from asa_m3.audio_dataset import sha256_file
-from asa_m3.evaluation import aggregate_loso_counts, _write_per_speaker_results
+from asa_m3 import loso_runner
+from asa_m3.audio import (
+    AUDIO_PREPROCESSING_FINGERPRINT,
+    load_audio,
+    load_canonical_audio,
+    preprocess_waveform,
+)
+from asa_m3.cached_training import _load_cached, train_cached
+from asa_m3.evaluation import _write_per_speaker_results, aggregate_loso_counts
 from asa_m3.feature_cache import extract_frozen_features
 from asa_m3.inventory import PhoneInventory
 from asa_m3.loso import make_vietnamese_loso, materialize_loso_folds, validate_loso_fold_rows
+from asa_m3.module_paths import M2_ROOT as M2
+from asa_m3.module_paths import M4_ROOT as M4
 from asa_m3.timing import convolution_geometry, convolution_output_length, frame_intervals
-from asa_m3.cached_training import train_cached, _load_cached
-from asa_m3 import loso_runner
-from asa_m3.module_paths import M2_ROOT as M2, M4_ROOT as M4
 
 PROJECT = Path(__file__).resolve().parents[1]
 
@@ -390,7 +395,7 @@ def test_shared_waveform_preprocessing_preserves_m2_canonical_bytes(tmp_path):
     import sys
     sys.path.insert(0,str(M2/"src"))
     from asa_m2.audio.loader import load_audio as m2_load_audio
-    from asa_m2.audio.resampler import prepare_audio,write_wav
+    from asa_m2.audio.resampler import prepare_audio, write_wav
     from asa_m2.config import AudioConfig
     source=tmp_path/"stereo_44k.wav";seconds=np.arange(4410,dtype=np.float64)/44100
     signal=np.stack([0.2*np.sin(2*np.pi*260*seconds),0.1*np.sin(2*np.pi*390*seconds)],axis=1)

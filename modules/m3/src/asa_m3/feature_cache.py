@@ -12,9 +12,9 @@ import numpy as np
 import torch
 from transformers import AutoModel
 
+from .artifacts import sha256_file as _sha256
 from .audio import AUDIO_PREPROCESSING_FINGERPRINT, load_canonical_audio
 from .timing import convolution_geometry, frame_intervals
-from .artifacts import sha256_file as _sha256
 
 
 def encoder_checkpoint_fingerprint(checkpoint: Path) -> str:
@@ -129,7 +129,7 @@ def extract_frozen_features(canonical_manifest: Path, checkpoint: Path, revision
                         output = model(input_values=values, output_hidden_states=True)
                         hidden_states = getattr(output, "hidden_states", None)
                         if hidden_states is None or hidden_state_layer >= len(hidden_states):
-                            raise ValueError("Encoder did not return the requested transformer hidden state")
+                            raise ValueError("Encoder did not return the requested transformer hidden state") from exc
                         features = hidden_states[hidden_state_layer][0].float().numpy()
             expected_frames = int(model._get_feat_extract_output_lengths(torch.tensor([len(audio)])).item())
             if features.shape[0] != expected_frames:

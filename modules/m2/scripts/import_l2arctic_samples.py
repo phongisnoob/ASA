@@ -1,9 +1,9 @@
 
-from pathlib import Path
-from zipfile import ZipFile
 import csv
 import shutil
 import sys
+from pathlib import Path
+from zipfile import ZipFile
 
 # Project root
 ROOT = Path(__file__).resolve().parents[1]

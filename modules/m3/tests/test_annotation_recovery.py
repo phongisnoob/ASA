@@ -1,17 +1,14 @@
 from __future__ import annotations
 
 import io
-import json
 import wave
 import zipfile
-from collections import Counter
 
 import pytest
 
 from asa_m3.annotations import parse_manual_phone_label
 from asa_m3.cli import inventory as load_inventory
 from asa_m3.dataset import audit_archive, build_annotation_audit_summary
-
 
 COUNTS = {
     "HQTV": (113, 37, 3497, 43),

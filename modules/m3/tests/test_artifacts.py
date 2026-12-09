@@ -7,6 +7,7 @@ import zipfile
 from pathlib import Path
 
 import pytest
+
 from asa_m3.artifacts import (
     discover_loso_checkpoints,
     inspect_checkpoint_zip,

@@ -7,13 +7,13 @@ import hashlib
 import json
 from pathlib import Path
 
-from .cached_training import train_cached
-from .loso import SPEAKERS, materialize_loso_folds
-from .audio_dataset import verify_manifest_row
-from .feature_cache import encoder_checkpoint_fingerprint
-from .cached_training import _load_cached
 from transformers import AutoConfig
+
 from .audio import AUDIO_PREPROCESSING_FINGERPRINT
+from .audio_dataset import verify_manifest_row
+from .cached_training import _load_cached, train_cached
+from .feature_cache import encoder_checkpoint_fingerprint
+from .loso import SPEAKERS, materialize_loso_folds
 
 
 def _prepare_verified_folds(config: dict,manifest: Path,folds_json: Path,fold_root: Path,feature_cache_dir: Path,inventory) -> tuple[dict,list[Path],Path]:

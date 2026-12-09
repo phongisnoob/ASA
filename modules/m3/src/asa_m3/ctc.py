@@ -6,7 +6,7 @@ import numpy as np
 
 
 def minimum_ctc_frames(target: list[int] | tuple[int, ...]) -> int:
-    return len(target) + sum(a == b for a, b in zip(target, target[1:]))
+    return len(target) + sum(a == b for a, b in zip(target, target[1:], strict=False))
 
 
 def validate_target(target: list[int] | tuple[int, ...], *, blank_id: int, num_classes: int, input_frames: int) -> None:

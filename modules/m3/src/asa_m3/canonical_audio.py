@@ -10,9 +10,9 @@ from pathlib import Path
 
 import soundfile as sf
 
+from .artifacts import sha256_file as _sha256
 from .audio import preprocess_waveform
 from .module_paths import M2_ROOT, M4_ROOT
-from .artifacts import sha256_file as _sha256
 
 M2_CANONICAL_AUDIO_SPEC = {
     "downmix": "arithmetic mean across channels (M2 stereo_to_mono=mean)",
@@ -36,6 +36,7 @@ def prepare_canonical_manifest(source_manifest: Path, output_dir: Path, destinat
     sys.path.insert(0, str(m2_src))
     from asa_m2.audio.loader import load_audio
     from asa_m2.config import AudioConfig
+
     from .audio_dataset import verify_manifest_row
     from .inventory import PhoneInventory
 

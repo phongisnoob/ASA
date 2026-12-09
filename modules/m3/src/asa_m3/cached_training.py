@@ -5,28 +5,32 @@ from __future__ import annotations
 import csv
 import hashlib
 import json
+import os
 import random
 import shutil
-import os
 import tempfile
 import time
 from pathlib import Path
 
 import numpy as np
+import soundfile as sf
 import torch
 import torch.nn.functional as F
 
 from .audio import AUDIO_PREPROCESSING_FINGERPRINT
 from .audio_dataset import sha256_file, verify_manifest_row
 from .ctc import greedy_decode, validate_target
+from .feature_cache import encoder_checkpoint_fingerprint
 from .loso import validate_loso_fold_rows
 from .metrics import align_counts
 from .model import FrozenXLSRCTC
-from .training import checkpoint_provenance, validate_checkpoint_provenance
 from .timing import convolution_output_length, frame_intervals
-from .feature_cache import encoder_checkpoint_fingerprint
-import soundfile as sf
-from .training import restore_rng_state, rng_state
+from .training import (
+    checkpoint_provenance,
+    restore_rng_state,
+    rng_state,
+    validate_checkpoint_provenance,
+)
 
 
 def _atomic_torch_save(value, destination: Path) -> None:

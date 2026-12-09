@@ -8,9 +8,11 @@ import os
 import sys
 from pathlib import Path
 
-from .dataset import audit_archives, audit_archive, build_annotation_audit_summary, prepare_archives
+from .dataset import audit_archive, audit_archives, build_annotation_audit_summary, prepare_archives
 from .inventory import PhoneInventory
-from .module_paths import M2_ROOT as M2, M3_ROOT as ROOT, M4_ROOT as M4
+from .module_paths import M2_ROOT as M2
+from .module_paths import M3_ROOT as ROOT
+from .module_paths import M4_ROOT as M4
 
 
 def inventory() -> PhoneInventory:
@@ -90,7 +92,8 @@ def main(argv: list[str] | None = None) -> int:
             return 0
         if args.command == "make-split":
             import hashlib
-            from .training import make_speaker_split, atomic_write_json
+
+            from .training import atomic_write_json, make_speaker_split
             status_path=args.output.parent/"split_status.json"
             try:
                 result=make_speaker_split(args.manifest,args.output,args.seed);result["status"]="ready"
@@ -109,6 +112,7 @@ def main(argv: list[str] | None = None) -> int:
             count=upgrade_manifest_annotation_provenance(args.archive,args.manifest,inv,args.report);print(f"Bound {count} manifest rows to their source manual TextGrid and archive hashes.");return 0
         if args.command == "train":
             import yaml
+
             from .training import train
             cfg=yaml.safe_load(args.config.read_text(encoding="utf-8")); best=train(cfg,args.split,args.output,inv,args.resume); print(f"Training completed; best checkpoint: {best}"); return 0
         if args.command == "predict":
@@ -145,8 +149,8 @@ def main(argv: list[str] | None = None) -> int:
             from .loso import make_vietnamese_loso
             result=make_vietnamese_loso(args.manifest,args.output,args.summary,args.seed,args.validation_fraction); print(json.dumps({k:v for k,v in result.items() if k!="folds"},indent=2)); return 0
         if args.command == "extract-features":
-            from .feature_cache import extract_frozen_features
             from .audio import AUDIO_PREPROCESSING_FINGERPRINT
+            from .feature_cache import extract_frozen_features
             result=extract_frozen_features(args.manifest,args.checkpoint,args.revision,args.cache,AUDIO_PREPROCESSING_FINGERPRINT,args.device,hidden_state_layer=args.hidden_state_layer); print(json.dumps(result,indent=2)); return 0
         if args.command == "train-all-folds":
             import yaml

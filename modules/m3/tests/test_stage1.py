@@ -1,7 +1,7 @@
 from __future__ import annotations
 
-import json
 import csv
+import json
 import shutil
 import subprocess
 import wave
@@ -13,17 +13,24 @@ import torch
 from torch import nn
 
 from asa_m3.annotations import parse_manual_phone_label
+from asa_m3.audio import AUDIO_PREPROCESSING_FINGERPRINT, preprocess_waveform
+from asa_m3.audio_dataset import verify_manifest_row
 from asa_m3.ctc import greedy_decode, minimum_ctc_frames, validate_target
+from asa_m3.dataset import audit_archive, prepare_archive
+from asa_m3.export import export_m4
 from asa_m3.inventory import PhoneInventory
+from asa_m3.m2_audio import verify_m2_audio
 from asa_m3.metrics import align_counts, align_sequence, phone_level_metrics
 from asa_m3.model import FrozenXLSRCTC
-from asa_m3.training import make_speaker_split,checkpoint_provenance,validate_checkpoint_provenance,restore_training_state,rng_state
-from asa_m3.export import export_m4
-from asa_m3.audio import preprocess_waveform,AUDIO_PREPROCESSING_FINGERPRINT
-from asa_m3.audio_dataset import verify_manifest_row
-from asa_m3.dataset import audit_archive,prepare_archive
-from asa_m3.m2_audio import verify_m2_audio
-from asa_m3.module_paths import M2_ROOT as M2, M4_ROOT as M4
+from asa_m3.module_paths import M2_ROOT as M2
+from asa_m3.module_paths import M4_ROOT as M4
+from asa_m3.training import (
+    checkpoint_provenance,
+    make_speaker_split,
+    restore_training_state,
+    rng_state,
+    validate_checkpoint_provenance,
+)
 
 PROJECT = Path(__file__).resolve().parents[1]
 
@@ -117,7 +124,7 @@ def test_encoder_is_frozen_and_head_updates():
     head_before = model.head.weight.detach().clone()
     logits = model(torch.randn(1, 5)); loss = logits.sum(); loss.backward()
     torch.optim.SGD(model.head.parameters(), lr=.01).step()
-    assert all(p.grad is None and torch.equal(p, old) for p, old in zip(model.encoder.parameters(), before))
+    assert all(p.grad is None and torch.equal(p, old) for p, old in zip(model.encoder.parameters(), before, strict=True))
     assert not torch.equal(head_before, model.head.weight)
     assert model(torch.randn(1, 5)).shape == (1,5,40)
     assert not model.encoder.training

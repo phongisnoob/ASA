@@ -5,18 +5,19 @@ from __future__ import annotations
 import csv
 import json
 from collections import defaultdict
-from statistics import mean, median, pstdev
 from pathlib import Path
+from statistics import mean, median, pstdev
 
 import numpy as np
+import torch
 
-from .metrics import align_counts, align_sequence, phone_level_metrics
 from .audio import load_audio
 from .audio_dataset import sha256_file
+from .ctc import greedy_decode
+from .metrics import align_counts, align_sequence, phone_level_metrics
 from .model import FrozenXLSRCTC
 from .timing import frame_intervals
 from .training import validate_checkpoint_provenance
-from .ctc import greedy_decode
 
 
 def aggregate_loso_counts(per_speaker: list[dict], alignments: list[tuple[int | None,int | None]], inventory, unique_test_utterances: int) -> dict[str,object]:
@@ -41,7 +42,6 @@ def _write_per_speaker_results(path: Path, per_speaker: list[dict]) -> None:
         writer.writeheader()
         for row in per_speaker:
             writer.writerow({**row, "results_by_seed": json.dumps(row["results_by_seed"], sort_keys=True)})
-import torch
 
 
 def evaluate(prediction_dir: Path, split_manifest: Path, inventory) -> dict[str, object]:

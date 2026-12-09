@@ -63,7 +63,7 @@ def migrate_legacy_sample_ids(archive_path: Path, manifest_path: Path, inventory
     migration_report.parent.mkdir(parents=True,exist_ok=True)
     with migration_report.open("w",newline="",encoding="utf-8") as fh:
         writer=csv.DictWriter(fh,fieldnames=["old_sample_id","new_sample_id","old_audio_path","new_audio_path","old_annotation_path","new_annotation_path","migration_policy"]);writer.writeheader()
-        for old,row in zip(legacy,prepared):writer.writerow({"old_sample_id":old["sample_id"],"new_sample_id":row["sample_id"],"old_audio_path":old["audio_path"],"new_audio_path":row["audio_path"],"old_annotation_path":old["annotation_path"],"new_annotation_path":row["annotation_path"],"migration_policy":"speaker-prefixed ID, source files preserved; source_audio_sha256 hashes original archive WAV, never M2 canonical WAV"})
+        for old,row in zip(legacy,prepared,strict=True):writer.writerow({"old_sample_id":old["sample_id"],"new_sample_id":row["sample_id"],"old_audio_path":old["audio_path"],"new_audio_path":row["audio_path"],"old_annotation_path":old["annotation_path"],"new_annotation_path":row["annotation_path"],"migration_policy":"speaker-prefixed ID, source files preserved; source_audio_sha256 hashes original archive WAV, never M2 canonical WAV"})
     return len(prepared)
 
 
