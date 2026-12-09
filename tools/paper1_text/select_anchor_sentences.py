@@ -18,22 +18,21 @@ from tools.paper1_text.common import (  # noqa: E402
     configured_path,
     default_config_path,
     has_boundary_pause,
-    load_config,
+    is_contraction,
     load_cmudict_backend,
+    load_config,
     load_phone_inventory,
     load_rules,
     load_spelling_lists,
-    is_contraction,
     lookup_pronunciations,
     markdown_escape,
     phone_base,
-    tokenize,
     token_spans,
+    tokenize,
     write_json,
     write_markdown,
 )
-from tools.paper1_text.phonology import group_evidence_for_word
-from tools.paper1_text.phonology import PROVISIONAL_DEFINITION_NOTE
+from tools.paper1_text.phonology import PROVISIONAL_DEFINITION_NOTE, group_evidence_for_word
 
 TARGET_GROUP_CODES = ["C1", "C2", "C3", "C4", "K1", "K2", "K3", "K4", "V1", "V2", "O1", "P1"]
 
@@ -242,7 +241,10 @@ def select_anchors(
                         for failure in entry["failures"]
                     )
                     if entry["failures"]
-                    else f"Eligible but outside the {requested_count}-sentence budget under the stated greedy criterion."
+                    else (
+                        f"Eligible but outside the {requested_count}-sentence budget under the "
+                        "stated greedy criterion."
+                    )
                 ),
                 "failures": entry["failures"],
             }
@@ -268,7 +270,7 @@ def select_anchors(
         }
         for group in TARGET_GROUP_CODES
     ]
-    covered_groups = [item["group"] for item in group_occurrence_table if item["occurrences"] > 0]
+    covered_groups = [group for group in TARGET_GROUP_CODES if selected_group_counts[group] > 0]
     return {
         "report_version": "1.0",
         "data_label": data_label,
@@ -281,7 +283,8 @@ def select_anchors(
         "algorithm": ANCHOR_ALGORITHM,
         "minimum_group_occurrences": minimum_group_occurrences,
         "r5_policy_note": (
-            "The shared-100 text has no target_word column, so all R5 findings are warnings and do not exclude sentences."
+            "The shared-100 text has no target_word column, so all R5 findings are warnings and "
+            "do not exclude sentences."
         ),
         "provisional_group_definition_note": PROVISIONAL_DEFINITION_NOTE,
         "covered_target_groups": sorted(covered_groups),
@@ -306,11 +309,13 @@ def render_markdown(report: dict[str, Any]) -> str:
         "# Paper #1 anchor sentence selection",
         "",
         f"- Data label: **{markdown_escape(report['data_label'])}**",
-        f"- Status: **{report['status']}** · selected {report['selected_count']} / {report['requested_count']}",
+        f"- Status: **{report['status']}** · selected {report['selected_count']} / "
+        f"{report['requested_count']}",
         f"- Input: `{markdown_escape(report['input'])}`",
         f"- Covered groups: {', '.join(report['covered_target_groups']) or 'none'}",
         f"- Minimum occurrences per group: {report['minimum_group_occurrences']}",
-        f"- Groups below minimum: {', '.join(report['groups_below_minimum_occurrences']) or 'none'}",
+        "- Groups below minimum: "
+        f"{', '.join(report['groups_below_minimum_occurrences']) or 'none'}",
         f"- Covered phones: {len(report['covered_arpabet_phones'])} / 39",
         f"- R5 policy: {markdown_escape(report['r5_policy_note'])}",
         "- Spelling consistency metric: not supplied; no spelling-ease score was fabricated.",
@@ -335,7 +340,8 @@ def render_markdown(report: dict[str, Any]) -> str:
             "",
             "## Selected sentences",
             "",
-            "| Original line | Sentence | Error groups | Target word: group, position, count | ARPAbet phones | Reason |",
+            "| Original line | Sentence | Error groups | Target word: group, position, count | "
+            "ARPAbet phones | Reason |",
             "|---:|---|---|---|---|---|",
         ]
     )
@@ -375,7 +381,8 @@ def render_markdown(report: dict[str, Any]) -> str:
     )
     for item in report["rejected"]:
         lines.append(
-            f"| {item['line_number']} | {markdown_escape(item['sentence'])} | {markdown_escape(item['reason'])} |"
+            f"| {item['line_number']} | {markdown_escape(item['sentence'])} | "
+            f"{markdown_escape(item['reason'])} |"
         )
     return "\n".join(lines)
 
@@ -416,7 +423,8 @@ def main(argv: list[str] | None = None) -> int:
         ]
         if len(lines) != 100:
             raise InputConfigurationError(
-                f"arctic_shared_100 must contain exactly 100 non-empty lines; found {len(lines)}: {input_path}"
+                f"arctic_shared_100 must contain exactly 100 non-empty lines; found {len(lines)}: "
+                f"{input_path}"
             )
         report = select_anchors(
             lines,

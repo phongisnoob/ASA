@@ -6,7 +6,6 @@ import csv
 import hashlib
 import importlib.metadata
 import json
-import os
 import platform
 import random
 import re
@@ -22,12 +21,11 @@ from zipfile import ZipFile
 import numpy as np
 import soundfile as sf
 import torch
-from asa_m3.artifacts import sha256_file  # re-exported for callers of this module
-
-from scripts.jsonio import write_json
 import torch.nn.functional as F
 import yaml
 
+from asa_m3.artifacts import sha256_file  # re-exported for callers of this module
+from scripts.jsonio import write_json
 
 BYTES_PER_FLOAT32 = 4
 XLSR_HIDDEN_SIZE = 1024
@@ -100,7 +98,8 @@ def inspect_environment(
             "Python hien tai thap hon >=3.12 trong modules/m3/pyproject.toml. "
             "Khong ha yeu cau pyproject.toml; hay tao moi truong Python 3.12 rieng bang uv "
             "(vi du: `uv venv --python 3.12 /content/venv-m3`) va cai goi vao do. "
-            "Rui ro: moi truong /content bi xoa khi mat phien Colab, can cai lai khi khoi dong lai, "
+            "Rui ro: moi truong /content bi xoa khi mat phien Colab, can cai lai khi khoi dong "
+            "lai, "
             "va phai chon dung torch khop CUDA."
         )
     return result
@@ -545,10 +544,12 @@ def package_checkpoint_artifacts(
     card_lines = [
         "# ASA M3 CTC Head — Draft Model Card",
         "",
-        "> Ban nhap tu dong. Khong commit trong so `.pt` len Git. Cap nhat `docs/model.md` sau khi chon checkpoint cuoi cung.",
+        "> Ban nhap tu dong. Khong commit trong so `.pt` len Git. Cap nhat `docs/model.md` sau "
+        "khi chon checkpoint cuoi cung.",
         "",
         "## Model Provenance",
-        f"- Encoder: `{package_meta['encoder_model_id']}` @ `{package_meta['encoder_revision']}` (frozen)",
+        f"- Encoder: `{package_meta['encoder_model_id']}` @ `{package_meta['encoder_revision']}` "
+        "(frozen)",
         f"- Encoder weight SHA-256: `{package_meta['encoder_checkpoint_sha256']}`",
         "- CTC Head: 40-class linear head (blank ID 0 + 39 CMUdict ARPAbet phones)",
         f"- CTC Checkpoint SHA-256: `{ckpt_sha}`",
@@ -559,7 +560,8 @@ def package_checkpoint_artifacts(
         "",
         "## Limitations",
         "- Output posteriors are uncalibrated unless separately calibrated in M4.",
-        "- Trained/evaluated only on verified manual L2-ARCTIC annotations; Vietnamese student read-aloud validation is separate.",
+        "- Trained/evaluated only on verified manual L2-ARCTIC annotations; Vietnamese student "
+        "read-aloud validation is separate.",
     ]
     card_out = output_dir / "MODEL_CARD_DRAFT.md"
     card_out.write_text("\n".join(card_lines) + "\n", encoding="utf-8")
@@ -802,7 +804,10 @@ def run_colab_smoke_test(
             "mode": "single_speaker_forward_backward_only",
             "speaker": speakers[0],
             "single_step_ctc_loss": round(float(loss.detach().cpu()), 4),
-            "note": "Chi co 1 nguoi noi; khong vuot rao split nhieu nguoi noi cua M3. Can >=2 (smoke LOSO) hoac 4 nguoi noi (full LOSO).",
+            "note": (
+                "Chi co 1 nguoi noi; khong vuot rao split nhieu nguoi noi cua M3. Can >=2 (smoke "
+                "LOSO) hoac 4 nguoi noi (full LOSO)."
+            ),
         }
 
     report = {

@@ -8,6 +8,26 @@ permissions:
   contents: read
 
 jobs:
+  lint-and-types:
+    # ruff and mypy: modules/m2 and modules/m4 use their pyproject.toml settings,
+    # everything else uses the root ruff.toml and mypy.ini.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: modules/m2/requirements-dev.txt
+      - run: python -m pip install -r modules/m2/requirements-dev.txt types-PyYAML
+      - run: python -m pip install -e modules/m2 -e modules/m4 --no-deps
+      - run: ruff check .
+      - run: mypy src
+        working-directory: modules/m2
+      - run: mypy src
+        working-directory: modules/m4
+      - run: mypy
+
   m2:
     runs-on: ubuntu-latest
     steps:

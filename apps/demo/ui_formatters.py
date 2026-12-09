@@ -7,7 +7,6 @@ import math
 from collections import defaultdict
 from typing import Any
 
-
 REASON_LABELS = {
     "not_calibrated": "No validated calibration is applied",
     "insufficient_alignment_quality": "Alignment quality is insufficient",
@@ -50,16 +49,24 @@ DECISION_LABELS = {
     "not_evaluated": "Not evaluated",
 }
 
+
+def _decision_label(decision: Any) -> str:
+    return DECISION_LABELS.get(str(decision), str(decision))
+
+
 STATUS_COPY = {
     "scored_calibrated": (
-        "A calibration artifact was applied. This research prototype is not a validated language assessment."
+        "A calibration artifact was applied. This research prototype is not a validated language "
+        "assessment."
     ),
     "scored_uncalibrated": (
-        "No calibration artifact was applied, so phone decisions remain uncertain. Raw error candidates are shown for review. "
+        "No calibration artifact was applied, so phone decisions remain uncertain. Raw error "
+        "candidates are shown for review. "
         "This research prototype is not a validated language assessment."
     ),
     "insufficient_alignment_quality": (
-        "M2 alignment quality was insufficient for scored phone decisions. Review the timing and technical flags below. "
+        "M2 alignment quality was insufficient for scored phone decisions. Review the timing and "
+        "technical flags below. "
         "This research prototype is not a validated language assessment."
     ),
 }
@@ -138,7 +145,8 @@ def _word_cards(result: dict[str, Any]) -> str:
         for phone in phones:
             status = _phone_class(phone)
             chips.append(
-                f'<span class="phone-pill {status}" title="{_e(DECISION_LABELS.get(phone.get("decision"), phone.get("decision")))}">'
+                f'<span class="phone-pill {status}" '
+                f'title="{_e(_decision_label(phone.get("decision")))}">'
                 f"{_candidate(phone)}</span>"
             )
         insertion_count = int(word.get("n_insertion_candidates") or 0)
@@ -152,8 +160,10 @@ def _word_cards(result: dict[str, Any]) -> str:
         cards.append(
             f'<article class="word-card {state}"><div class="word-heading">'
             f"<strong>{_e(word_label)}</strong>"
-            f'<span class="decision-label">{_e(DECISION_LABELS.get(state, "Uncertain"))}</span></div>'
-            f'<div class="phone-pills">{"".join(chips) or no_phone_detail}</div>{insertion}</article>'
+            f'<span class="decision-label">{_e(DECISION_LABELS.get(state, "Uncertain"))}</span>'
+            "</div>"
+            f'<div class="phone-pills">{"".join(chips) or no_phone_detail}</div>'
+            f"{insertion}</article>"
         )
     if not cards:
         return '<p class="empty-note">M4 did not return word-level results.</p>'
@@ -180,14 +190,18 @@ def _phone_table(result: dict[str, Any], view: str) -> str:
         timing = "—" if start is None or end is None else f"{_fmt(start)}–{_fmt(end)} s"
         decision = phone.get("decision", "not_evaluated")
         rows.append(
-            f"<tr><td>{_e(phone.get('word', '—'))}</td><td><strong>{_e(phone.get('target_phone', '—'))}</strong></td>"
-            f'<td>{_e(timing)}</td><td><span class="decision-tag {_e(decision)}">{_e(DECISION_LABELS.get(decision, decision))}</span></td>'
+            f"<tr><td>{_e(phone.get('word', '—'))}</td><td><strong>"
+            f"{_e(phone.get('target_phone', '—'))}</strong></td>"
+            f'<td>{_e(timing)}</td><td><span class="decision-tag {_e(decision)}">'
+            f"{_e(DECISION_LABELS.get(decision, decision))}</span></td>"
             f"<td>{_candidate(phone)}</td><td>{_e(_fmt(phone.get('log_margin')))}</td>"
-            f'<td><div class="reason-list">{_reason_text(phone.get("reason_codes"))}</div></td></tr>'
+            f'<td><div class="reason-list">{_reason_text(phone.get("reason_codes"))}</div></td>'
+            "</tr>"
         )
     return (
         '<div class="table-scroll"><table class="phone-table"><thead><tr>'
-        "<th>Word</th><th>Target</th><th>Time (s)</th><th>Decision</th><th>Candidate / competitor</th>"
+        "<th>Word</th><th>Target</th><th>Time (s)</th><th>Decision</th><th>Candidate / "
+        "competitor</th>"
         "<th>Log margin</th><th>Reason</th></tr></thead><tbody>"
         + "".join(rows)
         + "</tbody></table></div>"
@@ -197,9 +211,15 @@ def _phone_table(result: dict[str, Any], view: str) -> str:
 def render_overview(result: dict[str, Any] | None) -> str:
     """Render the status, summary cards, legend, and word-level M4 feedback."""
     if not isinstance(result, dict):
-        return '<p class="empty-note">Add a WAV recording and transcript, then analyze to see results.</p>'
+        return (
+            '<p class="empty-note">Add a WAV recording and transcript, then analyze to see '
+            "results.</p>"
+        )
     if result.get("status") == "unavailable":
-        return f'<div class="status-banner unavailable"><strong>Analysis unavailable</strong><p>{_e(result.get("message", "The run could not be completed."))}</p></div>'
+        return (
+            '<div class="status-banner unavailable"><strong>Analysis unavailable</strong><p>'
+            f"{_e(result.get('message', 'The run could not be completed.'))}</p></div>"
+        )
 
     status = str(result.get("analysis_status", ""))
     titles = {
@@ -226,11 +246,13 @@ def render_overview(result: dict[str, Any] | None) -> str:
     )
     return (
         f'<section class="status-banner {_e(status)}"><div><strong>{_e(title)}</strong>'
-        f"<p>{_e(STATUS_COPY.get(status, 'M4 did not provide a recognized analysis status.'))}</p></div>"
+        f"<p>{_e(STATUS_COPY.get(status, 'M4 did not provide a recognized analysis status.'))}</p>"
+        "</div>"
         f"<code>{_e(status or 'missing')}</code></section>"
         f'<div class="kpi-grid">{cards}</div>'
         '<div class="section-heading"><div><h3>Word and phone feedback</h3>'
-        "<p>Phone candidates describe model evidence; they are not confirmed speech errors.</p></div></div>"
+        "<p>Phone candidates describe model evidence; they are not confirmed speech "
+        "errors.</p></div></div>"
         '<div class="legend"><span class="legend-dot correct"></span> Correct '
         '<span class="legend-dot substitution"></span> Substitution '
         '<span class="legend-dot deletion"></span> Deletion '

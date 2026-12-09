@@ -11,8 +11,8 @@ import numpy as np
 import pytest
 
 from scripts import demo_cli
-from scripts.demo_pipeline import stages
 from scripts.checks import CheckStatus
+from scripts.demo_pipeline import stages
 
 REPO = Path(__file__).resolve().parents[2]
 M3_SRC = REPO / "modules" / "m3" / "src"
@@ -190,9 +190,9 @@ def test_preflight_reports_missing_mfa_acoustic_model(tmp_path):
     model_check = _check(report, "MFA acoustic model")
     assert report.exit_code == 2
     assert model_check.status == CheckStatus.MISSING
-    assert (
-        model_check.detail
-        == "'english_us_arpa' is not installed; pass an installed model path or install it with `mfa model download acoustic english_us_arpa`"
+    assert model_check.detail == (
+        "'english_us_arpa' is not installed; pass an installed model path or install it with "
+        "`mfa model download acoustic english_us_arpa`"
     )
 
 
@@ -286,7 +286,8 @@ def test_expect_layer_18_fails_when_checkpoint_does_not_record_a_layer(tmp_path)
     assert check.status == CheckStatus.ERROR
     assert "hidden_state_layer=None; experiment_label=None; num_classes=40;" in check.detail
     assert check.detail.endswith(
-        "checkpoint does not record hidden_state_layer; --expect-layer 18 requires a layer-18 checkpoint"
+        "checkpoint does not record hidden_state_layer; --expect-layer 18 requires a layer-18 "
+        "checkpoint"
     )
 
 
@@ -354,9 +355,9 @@ def test_calibration_changes_first_analysis_line_and_names_speakers():
         {"id": "cal-SYNTHETIC-DEMO-ONLY", "development_speakers": ["SYNTHETIC_DEV"]},
     )
     assert uncalibrated == f"analysis_status=scored_uncalibrated | {demo_cli.UNCALIBRATED_NOTE}"
-    assert (
-        calibrated
-        == "analysis_status=scored_calibrated | calibration_id=cal-SYNTHETIC-DEMO-ONLY | calibrated_on_speakers=SYNTHETIC_DEV"
+    assert calibrated == (
+        "analysis_status=scored_calibrated | calibration_id=cal-SYNTHETIC-DEMO-ONLY | "
+        "calibrated_on_speakers=SYNTHETIC_DEV"
     )
 
 
@@ -768,9 +769,9 @@ def test_pipeline_runs_the_service_cli_chain_and_writes_a_synthetic_report(
     )
     assert demo_cli.run_demo(args, deps) == 0
     console = capsys.readouterr().out
-    assert (
-        console.splitlines()[0]
-        == "analysis_status=scored_calibrated | calibration_id=cal-SYNTHETIC-DEMO-ONLY | calibrated_on_speakers=SYNTHETIC_DEV"
+    assert console.splitlines()[0] == (
+        "analysis_status=scored_calibrated | calibration_id=cal-SYNTHETIC-DEMO-ONLY | "
+        "calibrated_on_speakers=SYNTHETIC_DEV"
     )
     assert "SYNTHETIC_FIXTURE_TEST_ONLY" in console
     assert "Chuỗi giải mã tự do: HH AH" in console

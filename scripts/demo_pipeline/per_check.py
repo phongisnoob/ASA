@@ -19,7 +19,9 @@ def l2arctic_per_check(audio_path: Path, decoded_phones: list[str]) -> dict[str,
     if audio_path.parent.name.casefold() != "wav":
         return {
             "status": "not_applicable",
-            "reason": "input is not under a speaker/wav directory with a sibling annotation directory",
+            "reason": (
+                "input is not under a speaker/wav directory with a sibling annotation directory"
+            ),
             "synthetic": False,
         }
     speaker_root = audio_path.parent.parent

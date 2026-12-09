@@ -16,12 +16,12 @@ import numpy as np
 import soundfile as sf
 
 if __package__:
-    from .ui_formatters import render_analysis, render_overview, render_phone_table
+    from .ui_formatters import render_overview, render_phone_table
 else:  # Running apps/demo/app.py directly in the local Compose demo.
     import sys
 
     sys.path.insert(0, str(Path(__file__).resolve().parent))
-    from ui_formatters import render_analysis, render_overview, render_phone_table
+    from ui_formatters import render_overview, render_phone_table  # type: ignore[no-redef]
 
 MAX_UPLOAD_MB = int(os.environ.get("ASA_MAX_UPLOAD_MB", "15"))
 MAX_AUDIO_SECONDS = float(os.environ.get("ASA_MAX_AUDIO_SECONDS", "30"))
@@ -51,7 +51,8 @@ def validate_wav_file(path: str | Path | None) -> tuple[bool, str]:
     if info.format != "WAV" or info.channels < 1 or info.samplerate < 8000:
         return (
             False,
-            "Use a readable PCM WAV with at least one audio channel and a sample rate of 8 kHz or higher.",
+            "Use a readable PCM WAV with at least one audio channel and a sample rate of 8 kHz or "
+            "higher.",
         )
     if info.duration <= 0 or info.duration > MAX_AUDIO_SECONDS:
         return False, f"Recording duration must be at most {MAX_AUDIO_SECONDS:g} seconds."
@@ -128,11 +129,14 @@ def _render_confidence(frames: list[dict[str, Any]]) -> str:
         '<line x1="48" y1="18" x2="48" y2="182" stroke="#94a3b8"/>'
         '<line x1="48" y1="182" x2="742" y2="182" stroke="#94a3b8"/>'
         '<line x1="48" y1="100" x2="742" y2="100" stroke="#dbe4ee" stroke-dasharray="4 5"/>'
-        '<text x="10" y="24" class="axis-label">1.0</text><text x="18" y="187" class="axis-label">0</text>'
-        f'<polyline fill="none" stroke="#2563eb" stroke-width="2.4" stroke-linejoin="round" points="{polyline}"/>'
+        '<text x="10" y="24" class="axis-label">1.0</text><text x="18" y="187" class="axis-label">'
+        "0</text>"
+        '<polyline fill="none" stroke="#2563eb" stroke-width="2.4" stroke-linejoin="round" '
+        f'points="{polyline}"/>'
         f'<text x="48" y="208" class="axis-label">{start}s</text>'
         f'<text x="700" y="208" class="axis-label">{end}s</text>'
-        '</svg><p class="chart-caption">Maximum frame posterior · uncalibrated · not a correctness probability</p></div>'
+        '</svg><p class="chart-caption">Maximum frame posterior · uncalibrated · not a '
+        "correctness probability</p></div>"
     )
 
 
@@ -161,16 +165,24 @@ def _render_alignment(m2_record: dict[str, Any]) -> str:
             str(row.get("canonical_target_phone") or row.get("aligned_label") or "phone")
         )
         rects.append(
-            f'<rect x="{x:.1f}" y="{lane_y}" width="{w:.1f}" height="{lane_h}" rx="4" fill="#dbeafe" stroke="#2563eb"/>'
+            f'<rect x="{x:.1f}" y="{lane_y}" width="{w:.1f}" height="{lane_h}" rx="4" '
+            'fill="#dbeafe" stroke="#2563eb"/>'
             f'<text x="{x + 4:.1f}" y="{lane_y + 26}" class="phone-label">{label}</text>'
         )
     return (
-        f'<div class="chart-wrap"><svg viewBox="0 0 {width} 86" width="{width}" height="86" style="width:{width}px;max-width:none" role="img" aria-label="'
+        f'<div class="chart-wrap"><svg viewBox="0 0 {width} 86" width="{width}" height="86" '
+        f'style="width:{width}px;max-width:none" role="img" aria-label="'
         'M2 canonical phone targets placed on their approximate forced-alignment time intervals" '
         'xmlns="http://www.w3.org/2000/svg">'
         + "".join(rects)
-        + f'<text x="12" y="80" class="axis-label">0s</text><text x="{width - 58}" y="80" class="axis-label">{duration:.2f}s</text>'
-        + '</svg><p class="chart-caption">M2 canonical targets with approximate alignment times · not actual-phone evidence</p></div>'
+        + (
+            f'<text x="12" y="80" class="axis-label">0s</text><text x="{width - 58}" y="80" '
+            f'class="axis-label">{duration:.2f}s</text>'
+        )
+        + (
+            '</svg><p class="chart-caption">M2 canonical targets with approximate alignment times '
+            "· not actual-phone evidence</p></div>"
+        )
     )
 
 
@@ -234,7 +246,10 @@ def _view_payload(
         "m3_decoded_phones": decoded,
         "m3_frame_max_posteriors": _frame_points(m3_data),
         "m4_analysis": m4_result,
-        "notice": "M2 alignment is canonical-target timing; M3 posteriors are experimental and uncalibrated; M4 does not provide a validated aggregate score.",
+        "notice": (
+            "M2 alignment is canonical-target timing; M3 posteriors are experimental and "
+            "uncalibrated; M4 does not provide a validated aggregate score."
+        ),
     }
     return (
         _render_alignment(m2_record),
@@ -282,6 +297,7 @@ def run_live(audio: str | None, transcript: str | None) -> tuple[Any, ...]:
     ok, text_message = validate_transcript(transcript)
     if not ok:
         return _error_outputs(text_message)
+    assert audio is not None and transcript is not None  # both validators reject None
 
     request_id = uuid.uuid4().hex
     m2_data: dict[str, Any] | None = None
@@ -364,7 +380,9 @@ def load_configured_example() -> tuple[Any, ...]:
         return (
             None,
             *_error_outputs(
-                "No permission-cleared example is configured. Set ASA_DEMO_EXAMPLE_BUNDLE to an external bundle.json after confirming its audio and artifacts may be shown publicly."
+                "No permission-cleared example is configured. Set ASA_DEMO_EXAMPLE_BUNDLE to an "
+                "external bundle.json after confirming its audio and artifacts may be shown "
+                "publicly."
             ),
         )
     try:
@@ -375,7 +393,8 @@ def load_configured_example() -> tuple[Any, ...]:
         bundle = json.loads(bundle_path.read_text(encoding="utf-8"))
         if bundle.get("permission_status") != "cleared" or not bundle.get("permission_reference"):
             raise ValueError(
-                "Example bundle must declare permission_status='cleared' and a permission_reference."
+                "Example bundle must declare permission_status='cleared' and a "
+                "permission_reference."
             )
         audio_path = _inside_bundle(root, bundle["audio_file"])
         info = sf.info(str(audio_path))
@@ -453,80 +472,25 @@ def load_configured_example() -> tuple[Any, ...]:
         return (None, *_error_outputs(f"Configured example could not be loaded: {exc}"))
 
 
-CSS = """
-:root { --ink:#1e293b; --muted:#475569; --blue:#1d4ed8; --paper:#f4f7fb; --line:#dbe3ed; }
-.gradio-container { max-width:1320px !important; margin:auto !important; background:var(--paper); color:var(--ink); }
-body { background:var(--paper); color:var(--ink); font-size:16px; }
-h1,h2,h3 { color:#172b4d !important; letter-spacing:-.025em; }
-.hero { padding:28px 32px; border:1px solid var(--line); border-radius:18px; background:#fff; box-shadow:0 8px 28px #2538580d; }
-.hero-top { display:flex; align-items:center; justify-content:space-between; gap:18px; flex-wrap:wrap; }
-.hero h1 { font-size:clamp(1.8rem,4vw,2.5rem); line-height:1.15; margin:8px 0; }
-.hero p { max-width:72ch; line-height:1.6; color:#334155; margin-bottom:0; }
-.eyebrow { color:#1e40af; font-size:.8rem; font-weight:750; text-transform:uppercase; letter-spacing:.1em; }
-.badge-row { display:flex; gap:8px; flex-wrap:wrap; }
-.system-badge,.legend { display:inline-flex; align-items:center; gap:8px; padding:8px 11px; border:1px solid var(--line); border-radius:999px; background:#fff; color:#334155; font-size:.9rem; }
-.notice { border:1px solid #cbd9eb; border-left:4px solid #2563eb; border-radius:12px; padding:14px 18px; background:#eff6ff; color:#243b5a; line-height:1.55; }
-.input-card { border:1px solid var(--line); border-radius:16px; padding:18px; background:#fff; }
-.helper { color:var(--muted); font-size:.92rem; }
-.quick-examples { display:flex; gap:8px; flex-wrap:wrap; }
-.quick-examples button { min-height:44px; }
-.status-banner { display:flex; justify-content:space-between; align-items:flex-start; gap:16px; padding:17px 20px; border:1px solid #dbe3ed; border-left:5px solid #64748b; border-radius:14px; background:#fff; color:#1e293b; }
-.status-banner p { margin:5px 0 0; line-height:1.5; color:#334155; }
-.status-banner code { color:#334155; background:#f1f5f9; border-radius:6px; padding:5px 8px; overflow-wrap:anywhere; }
-.status-banner.scored_calibrated { border-left-color:#15803d; background:#f0fdf4; }
-.status-banner.scored_uncalibrated { border-left-color:#b45309; background:#fffbeb; }
-.status-banner.insufficient_alignment_quality,.status-banner.unavailable { border-left-color:#b91c1c; background:#fef2f2; }
-.kpi-grid { display:grid; grid-template-columns:repeat(5,minmax(120px,1fr)); gap:12px; margin:14px 0 24px; }
-.kpi { padding:15px 16px; background:#fff; border:1px solid var(--line); border-radius:13px; }
-.kpi span { display:block; color:#475569; font-size:.9rem; }
-.kpi strong { display:block; font-size:1.65rem; color:#172b4d; margin-top:4px; }
-.section-heading { margin:22px 0 10px; }
-.section-heading h3 { margin-bottom:3px; }
-.section-heading p { margin:0; color:var(--muted); }
-.legend { border-radius:10px; margin:4px 0 14px; flex-wrap:wrap; }
-.legend-dot { width:11px; height:11px; border-radius:50%; display:inline-block; margin-left:5px; }
-.legend-dot.correct { background:#15803d; }.legend-dot.substitution { background:#b42318; }.legend-dot.deletion { background:#b45309; }.legend-dot.uncertain { background:#64748b; }
-.word-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:10px; }
-.word-card { border:1px solid var(--line); border-top:4px solid #64748b; border-radius:12px; background:#fff; padding:13px; min-width:0; }
-.word-card.correct { border-top-color:#15803d; }.word-card.substitution { border-top-color:#b42318; }.word-card.deletion { border-top-color:#b45309; }.word-card.uncertain { border-top-color:#64748b; }
-.word-heading { display:flex; justify-content:space-between; gap:8px; align-items:center; }
-.word-heading strong { font-size:1.1rem; overflow-wrap:anywhere; }
-.decision-label { color:#475569; font-size:.82rem; }
-.phone-pills { display:flex; flex-wrap:wrap; gap:6px; margin-top:12px; }
-.phone-pill { display:inline-flex; padding:5px 8px; border-radius:8px; font:600 .84rem ui-monospace,monospace; background:#f1f5f9; color:#334155; }
-.phone-pill.correct,.decision-tag.correct { background:#dcfce7; color:#14532d; }.phone-pill.substitution,.decision-tag.substitution { background:#fee2e2; color:#7f1d1d; }.phone-pill.deletion,.decision-tag.deletion { background:#ffedd5; color:#7c2d12; }.phone-pill.uncertain,.decision-tag.uncertain,.decision-tag.not_evaluated { background:#f1f5f9; color:#334155; }
-.word-insertion { display:block; margin-top:9px; color:#7c2d12; font-size:.86rem; }
-.detail-heading { margin-top:26px; }
-.table-scroll { overflow:auto; border:1px solid var(--line); border-radius:12px; background:#fff; }
-.phone-table { width:100%; border-collapse:collapse; min-width:900px; }
-.phone-table th,.phone-table td { text-align:left; vertical-align:top; padding:11px 12px; border-bottom:1px solid #e8edf3; }
-.phone-table th { color:#334155; background:#f8fafc; font-size:.87rem; }
-.decision-tag { display:inline-block; padding:4px 7px; border-radius:7px; background:#f1f5f9; white-space:nowrap; }
-.reason-list { min-width:170px; display:grid; gap:5px; }.reason-item { color:#334155; font-size:.88rem; }
-.reason-item code { display:block; color:#64748b; font-size:.75rem; overflow-wrap:anywhere; }
-.chart-wrap { border:1px solid var(--line); background:#fff; padding:12px; border-radius:10px; overflow-x:auto; }
-.chart-wrap svg { width:100%; height:auto; min-width:360px; }
-.axis-label,.chart-caption,.empty-note { fill:#475569; color:#475569; font:14px system-ui,sans-serif; }
-.chart-caption { margin:8px 4px 0; font-size:.9rem; }.phone-label { fill:#172b4d; font:12px system-ui,sans-serif; }
-button:focus-visible,input:focus-visible,textarea:focus-visible,[tabindex]:focus-visible { outline:3px solid #1d4ed8 !important; outline-offset:2px !important; }
-button { min-height:44px; }
-@media (max-width:850px) { .kpi-grid { grid-template-columns:repeat(2,minmax(120px,1fr)); } .hero { padding:22px; } }
-@media (max-width:520px) { .gradio-container { padding:8px !important; } .hero { padding:18px; } .status-banner { flex-direction:column; } .kpi-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; } .kpi { padding:12px; } }
-@media (prefers-reduced-motion:reduce) { *,*::before,*::after { scroll-behavior:auto !important; animation-duration:.01ms !important; transition-duration:.01ms !important; } }
-"""
+# The stylesheet lives beside this module so markup stays out of the Python source.
+CSS = (Path(__file__).resolve().parent / "demo.css").read_text(encoding="utf-8")
 
 
 with gr.Blocks(title="ASA Pronunciation Research Demo", delete_cache=(300, 300)) as demo:
     gr.HTML(
-        '<header class="hero"><div class="hero-top"><div><div class="eyebrow">ASA · Research prototype</div>'
+        '<header class="hero"><div class="hero-top"><div><div class="eyebrow">ASA · Research '
+        "prototype</div>"
         '<h1>ASA — Pronunciation Analysis Demo</h1></div><div class="badge-row">'
         '<span class="system-badge">Pipeline · M2 → M3 → M4</span>'
         '<span class="system-badge">Sequential service calls</span></div></div>'
-        "<p>Explore expected phone timing alongside acoustic evidence. This prototype does not provide a validated overall pronunciation score.</p></header>"
+        "<p>Explore expected phone timing alongside acoustic evidence. This prototype does not "
+        "provide a validated overall pronunciation score.</p></header>"
     )
     gr.Markdown(
-        '<div class="notice"><strong>Research scope.</strong> M2 timing marks canonical targets, not what the speaker actually produced. '
-        "M3 posteriors are experimental and uncalibrated. M4 decisions are uncertain unless an applicable calibration artifact is used. "
+        '<div class="notice"><strong>Research scope.</strong> M2 timing marks canonical targets, '
+        "not what the speaker actually produced. "
+        "M3 posteriors are experimental and uncalibrated. M4 decisions are uncertain unless an "
+        "applicable calibration artifact is used. "
         "Uploaded audio is processed in a temporary workspace and removed after each request.</div>"
     )
 
@@ -540,7 +504,8 @@ with gr.Blocks(title="ASA Pronunciation Research Demo", delete_cache=(300, 300))
                     format="wav",
                 )
                 gr.Markdown(
-                    f'<p class="helper">WAV only · up to {MAX_UPLOAD_MB} MiB · up to {MAX_AUDIO_SECONDS:g} seconds</p>'
+                    f'<p class="helper">WAV only · up to {MAX_UPLOAD_MB} MiB · up to '
+                    f"{MAX_AUDIO_SECONDS:g} seconds</p>"
                 )
                 transcript_input = gr.Textbox(
                     label="Transcript",
@@ -557,7 +522,8 @@ with gr.Blocks(title="ASA Pronunciation Research Demo", delete_cache=(300, 300))
                     run_button = gr.Button("Analyze pronunciation", variant="primary")
                     clear_button = gr.Button("Clear", variant="secondary")
                 live_status = gr.Markdown(
-                    "Services are contacted sequentially; any unavailable service is shown in the result."
+                    "Services are contacted sequentially; any unavailable service is shown in the "
+                    "result."
                 )
             overview_output = gr.HTML(label="Pronunciation overview", value=render_overview(None))
             phone_filter = gr.Radio(
@@ -670,7 +636,8 @@ with gr.Blocks(title="ASA Pronunciation Research Demo", delete_cache=(300, 300))
 
         with gr.Tab("Configured example", id="example"):
             gr.Markdown(
-                "A permission-cleared, precomputed bundle must be configured outside the repository. "
+                "A permission-cleared, precomputed bundle must be configured outside the "
+                "repository. "
                 "This mode never creates or substitutes model predictions."
             )
             example_button = gr.Button("Load configured example", variant="secondary")

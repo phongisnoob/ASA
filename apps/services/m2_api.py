@@ -7,10 +7,10 @@ import shutil
 from collections.abc import Iterator
 from contextlib import contextmanager
 from pathlib import Path
+from typing import Annotated
 
 import anyio
 import soundfile as sf
-
 from fastapi import FastAPI, File, Form, HTTPException, UploadFile
 
 from .common import WORK_ROOT, checked_run_id, run_cli
@@ -64,10 +64,10 @@ def claim_workspace(run_dir: Path) -> Iterator[Path]:
 
 @app.post("/v1/align")
 async def align(
-    request_id: str = Form(...),
-    transcript: str = Form(...),
-    speaker_id: str = Form("DEMO_ANONYMOUS"),
-    audio: UploadFile = File(...),
+    request_id: Annotated[str, Form()],
+    transcript: Annotated[str, Form()],
+    audio: Annotated[UploadFile, File()],
+    speaker_id: Annotated[str, Form()] = "DEMO_ANONYMOUS",
 ) -> dict:
     request_id = checked_run_id(request_id)
     if not transcript.strip() or len(transcript) > 2000:
@@ -77,7 +77,10 @@ async def align(
     if not MFA_MODEL:
         raise HTTPException(
             status_code=503,
-            detail="M2 is not ready: set ASA_MFA_ACOUSTIC_MODEL to an installed MFA English acoustic model",
+            detail=(
+                "M2 is not ready: set ASA_MFA_ACOUSTIC_MODEL to an installed MFA English acoustic "
+                "model"
+            ),
         )
     if Path(audio.filename or "upload.wav").suffix.lower() != ".wav":
         raise HTTPException(status_code=415, detail="upload a WAV file")
@@ -107,7 +110,10 @@ async def align(
         if info.format != "WAV" or info.channels < 1 or info.samplerate < 8000:
             raise HTTPException(
                 status_code=422,
-                detail="Use a readable WAV with at least one audio channel and a sample rate of 8 kHz or higher.",
+                detail=(
+                    "Use a readable WAV with at least one audio channel and a sample rate of 8 "
+                    "kHz or higher."
+                ),
             )
         if info.duration <= 0 or info.duration > MAX_SECONDS:
             raise HTTPException(
@@ -214,7 +220,10 @@ async def align(
             "audio_sha256": rows[0]["audio"]["output_sha256"],
             "audio_duration_seconds": rows[0]["audio"]["output_duration_s"],
             "m2_record": record,
-            "note": "M2 intervals are canonical targets and approximate timing, not actual-phone evidence.",
+            "note": (
+                "M2 intervals are canonical targets and approximate timing, not actual-phone "
+                "evidence."
+            ),
         }
 
 

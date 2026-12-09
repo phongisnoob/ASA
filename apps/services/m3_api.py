@@ -156,5 +156,8 @@ def predict(request: PredictRequest) -> dict:
         "metadata": metadata,
         "decoded_phones": decoded,
         "frame_max_posteriors": frames,
-        "note": "Frame posteriors are experimental and uncalibrated; they are not correctness probabilities.",
+        "note": (
+            "Frame posteriors are experimental and uncalibrated; they are not correctness "
+            "probabilities."
+        ),
     }

@@ -7,8 +7,8 @@ from tools.paper1_text.common import (
     load_cmudict_backend,
     load_config,
     load_passages,
-    load_yaml,
     load_spelling_lists,
+    load_yaml,
     phone_base,
     spelling_word_sets,
 )

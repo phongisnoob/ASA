@@ -33,11 +33,13 @@ from tools.paper1_text.common import (  # noqa: E402
     phone_base,
     spelling_word_sets,
     target_words_for_row,
-    tokenize,
     token_spans,
+    tokenize,
     write_json,
     write_markdown,
 )
+
+FOLLOWING_CONDITIONS = ("vowel", "consonant", "pause")
 
 
 def _block_code(row: dict[str, str]) -> str:
@@ -130,7 +132,7 @@ def post_target_balance(
             if index == len(words) - 1 or has_boundary_pause(
                 row["text"], spans[index][2], spans[index + 1][1]
             ):
-                conditions = {"pause"}
+                conditions: set[str] = {"pause"}
             else:
                 next_prons = lookup_pronunciations(words[index + 1], lookup)
                 if not next_prons:
@@ -143,7 +145,7 @@ def post_target_balance(
                         }
                     )
                     continue
-                conditions: set[str] = set()
+                conditions = set()
                 for pronunciation in next_prons:
                     if not pronunciation:
                         continue
@@ -159,11 +161,10 @@ def post_target_balance(
                 cells[(block, condition)].add(normalized)
 
     blocks = sorted({row.get("block", "").strip() or row["passage_id"] for row in rows})
-    conditions = ["vowel", "consonant", "pause"]
     report: list[dict[str, Any]] = []
     warnings: list[dict[str, Any]] = []
     for block in blocks:
-        for condition in conditions:
+        for condition in FOLLOWING_CONDITIONS:
             count = len(cells.get((block, condition), set()))
             cell = {
                 "block": block,
@@ -182,7 +183,10 @@ def post_target_balance(
                         "word": None,
                         "word_index": None,
                         "text": None,
-                        "message": f"R9 cell has {count} distinct target words; minimum is {minimum_distinct_words}.",
+                        "message": (
+                            f"R9 cell has {count} distinct target words; minimum is "
+                            f"{minimum_distinct_words}."
+                        ),
                         "details": cell,
                     }
                 )
@@ -223,7 +227,9 @@ def evaluate_passages(
         pronunciations_by_word = [lookup_pronunciations(word, backend) for word in tokens]
         block_code = _block_code(row)
 
-        for index, (word, pronunciations) in enumerate(zip(tokens, pronunciations_by_word), 1):
+        for index, (word, pronunciations) in enumerate(
+            zip(tokens, pronunciations_by_word, strict=True), 1
+        ):
             normalized = normalize_word(word)
             is_lexical_word = not DIGIT_RE.search(word)
             if is_lexical_word:
@@ -254,7 +260,7 @@ def evaluate_passages(
                         details={"minimum_zipf": r6_minimum, "zipf": None},
                     )
                 )
-            elif is_lexical_word and zipf < r6_minimum:
+            elif is_lexical_word and zipf is not None and zipf < r6_minimum:
                 issues.append(
                     _make_issue(
                         row,
@@ -417,7 +423,10 @@ def evaluate_passages(
             "sentence_id": row["sentence_id"],
             "block": row["block"],
             "text": row["text"],
-            "reason": "Instructor review required for idioms and overly familiar sentences; no automatic detector is used.",
+            "reason": (
+                "Instructor review required for idioms and overly familiar sentences; no "
+                "automatic detector is used."
+            ),
         }
         for row in rows
     ]
@@ -438,7 +447,9 @@ def evaluate_passages(
             ),
         },
         "spelling_consistency_metric": None,
-        "spelling_consistency_note": "No researcher-supplied metric; spelling ease is not scored or inferred.",
+        "spelling_consistency_note": (
+            "No researcher-supplied metric; spelling ease is not scored or inferred."
+        ),
         "summary": {
             "passage_count": len(rows),
             "lexical_word_count": r1_word_count,
@@ -461,8 +472,10 @@ def render_markdown(report: dict[str, Any]) -> str:
         f"- Data label: **{markdown_escape(report['data_label'])}**",
         f"- Status: **{report['status']}**",
         f"- Passages: {report['summary']['passage_count']}",
-        f"- CMUdict OOV rate: {report['summary']['oov_rate_percent']:.3f}% ({report['summary']['oov_word_count']} / {report['summary']['lexical_word_count']})",
-        f"- Errors: {report['summary']['error_count']} · warnings: {report['summary']['warning_count']}",
+        f"- CMUdict OOV rate: {report['summary']['oov_rate_percent']:.3f}% "
+        f"({report['summary']['oov_word_count']} / {report['summary']['lexical_word_count']})",
+        f"- Errors: {report['summary']['error_count']} · warnings: "
+        f"{report['summary']['warning_count']}",
         f"- Frequency source: `{markdown_escape(report['frequency_source'])}`",
         f"- R5 policy: {markdown_escape(report['r5_policy']['note'])}",
         "- Spelling consistency metric: not supplied; no score was fabricated.",
@@ -505,7 +518,8 @@ def render_markdown(report: dict[str, Any]) -> str:
             "",
             "## Instructor manual review",
             "",
-            "Every sentence is listed because idioms and overly familiar sentences require human judgment.",
+            "Every sentence is listed because idioms and overly familiar sentences require human "
+            "judgment.",
             "",
             "| Passage | Sentence | Block | Text |",
             "|---|---|---|---|",
@@ -563,7 +577,8 @@ def main(argv: list[str] | None = None) -> int:
         print(f"JSON report: {args.json_out.resolve()}")
         print(f"Markdown report: {args.markdown_out.resolve()}")
         print(
-            f"{report['summary']['error_count']} errors; {report['summary']['warning_count']} warnings"
+            f"{report['summary']['error_count']} errors; {report['summary']['warning_count']} "
+            "warnings"
         )
         return 1 if report["summary"]["error_count"] else 0
     except (InputConfigurationError, ValueError, OSError) as exc:

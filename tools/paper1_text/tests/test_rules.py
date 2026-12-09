@@ -93,7 +93,8 @@ def test_r4_sentence_length_7_to_14_pass_and_fail():
     assert "R4" in codes(check("The singer has a red hat."))
     assert "R4" in codes(
         check(
-            "The teacher reads the tiny book inside a quiet place while the kind singer waits by the door."
+            "The teacher reads the tiny book inside a quiet place while the kind singer waits by "
+            "the door."
         )
     )
 

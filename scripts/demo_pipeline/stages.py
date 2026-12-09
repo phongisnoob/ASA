@@ -100,7 +100,7 @@ def _write_json(path: Path, data: dict[str, Any], *, overwrite: bool) -> None:
                 if path.exists():
                     raise FileExistsError(
                         f"output already exists: {path}; pass --overwrite to replace it"
-                    )
+                    ) from None
                 os.replace(temp_path, path)
             else:
                 temp_path.unlink()

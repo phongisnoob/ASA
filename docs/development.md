@@ -78,12 +78,14 @@ py -3.12 -m venv .venv-scripts
 
 ## Lint and type checks
 
-M2 and M4 configure ruff and mypy in their `pyproject.toml`; M3, `apps/`,
-`scripts/`, `tools/` and `tests/` use the root `ruff.toml` and `mypy.ini`.
-Run each from its own directory so the nearest configuration applies:
+M2 and M4 configure ruff and mypy in their `pyproject.toml`; M3 has its own
+`[tool.ruff]` that keeps its compact copied-source layout. `apps/`, `scripts/`,
+`tools/` and `tests/` use the root `ruff.toml` and `mypy.ini`. ruff picks the
+nearest configuration for each file, so one command from the root covers all of
+them. The `lint-and-types` CI job runs exactly these:
 
 ```powershell
-ruff check modules/m2 ; ruff check modules/m4 ; ruff check .
+ruff check .
 cd modules/m2 ; mypy src ; cd ../m4 ; mypy src ; cd ../..
 mypy
 ```

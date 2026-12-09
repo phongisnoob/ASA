@@ -26,7 +26,6 @@ from tools.paper1_text.common import (  # noqa: E402
     markdown_escape,
     normalize_word,
     phone_base,
-    tokenize,
     token_spans,
     write_json,
     write_markdown,
@@ -34,8 +33,8 @@ from tools.paper1_text.common import (  # noqa: E402
 from tools.paper1_text.phonology import (  # noqa: E402
     PROVISIONAL_DEFINITION_NOTE,
     VOWEL_PHONES,
-    group_evidence_for_word,
     group_codes,
+    group_evidence_for_word,
     labels_for_word,
 )
 
@@ -44,6 +43,10 @@ LNR_PHONES = {"L", "N", "R"}
 TARGET_GROUPS = ["C1", "C2", "C3", "C4", "K1", "K2", "K3", "K4", "V1", "V2", "O1", "P1"]
 MAX_CANDIDATES_PER_WORD = 10
 
+LOW_FREQUENCY_NOTE = (
+    "Check Zipf against the learner A1–B2 range; low-frequency concern was noted by the researcher."
+)
+
 SPECIFIC_REVIEW_REASONS = {
     "could": "May have a weak form in ordinary connected speech.",
     "does": "May have a weak form in ordinary connected speech.",
@@ -51,12 +54,12 @@ SPECIFIC_REVIEW_REASONS = {
     "though": "Contains /ð/ (K4), which may introduce a confound.",
     "thought": "Contains /θ/ (K4), which may introduce a confound.",
     "friend": "Final consonant cluster; also relevant to C3.",
-    "yacht": "Check Zipf against the learner A1–B2 range; low-frequency concern was noted by the researcher.",
-    "colonel": "Check Zipf against the learner A1–B2 range; low-frequency concern was noted by the researcher.",
-    "choir": "Check Zipf against the learner A1–B2 range; low-frequency concern was noted by the researcher.",
-    "aisle": "Check Zipf against the learner A1–B2 range; low-frequency concern was noted by the researcher.",
-    "queue": "Check Zipf against the learner A1–B2 range; low-frequency concern was noted by the researcher.",
-    "sword": "Check Zipf against the learner A1–B2 range; low-frequency concern was noted by the researcher.",
+    "yacht": LOW_FREQUENCY_NOTE,
+    "colonel": LOW_FREQUENCY_NOTE,
+    "choir": LOW_FREQUENCY_NOTE,
+    "aisle": LOW_FREQUENCY_NOTE,
+    "queue": LOW_FREQUENCY_NOTE,
+    "sword": LOW_FREQUENCY_NOTE,
 }
 
 
@@ -281,8 +284,12 @@ def analyze_controls(
         "frequency_source": frequency_source,
         "minimum_candidate_zipf": minimum_zipf,
         "spelling_consistency_metric": None,
-        "spelling_consistency_note": "No spelling-consistency metric was supplied; spelling ease is not scored or inferred.",
-        "control_selection_policy": "Candidates are suggestions only. No control word is selected automatically.",
+        "spelling_consistency_note": (
+            "No spelling-consistency metric was supplied; spelling ease is not scored or inferred."
+        ),
+        "control_selection_policy": (
+            "Candidates are suggestions only. No control word is selected automatically."
+        ),
         "provisional_group_definition_note": PROVISIONAL_DEFINITION_NOTE,
         "summary": {
             "d1_sentence_count": len(d1_rows),
@@ -293,7 +300,9 @@ def analyze_controls(
                 "maximum_approx_words": high_budget,
                 "status": count_status,
             },
-            "control_cell_target": "8–10 distinct D1 words per error-group × following-condition cell",
+            "control_cell_target": (
+                "8–10 distinct D1 words per error-group × following-condition cell"
+            ),
             "outside_8_10_cells": sum(cell["status"] != "in_range" for cell in cells),
         },
         "d1_words": words_report,
@@ -330,15 +339,18 @@ def render_markdown(report: dict[str, Any]) -> str:
         f"- Data label: **{markdown_escape(report['data_label'])}**",
         f"- Status: **{report['status']}**",
         f"- Frequency source: `{markdown_escape(report['frequency_source'])}`",
-        f"- D1 word tokens: {report['summary']['d1_word_token_count']} ({budget['status']}; target ~63–195)",
-        f"- Error-group × following-condition cells outside 8–10 words: {report['summary']['outside_8_10_cells']}",
+        f"- D1 word tokens: {report['summary']['d1_word_token_count']} ({budget['status']}; "
+        "target ~63–195)",
+        "- Error-group × following-condition cells outside 8–10 words: "
+        f"{report['summary']['outside_8_10_cells']}",
         "- Spelling consistency metric: not supplied; spelling ease is not scored or inferred.",
         f"- {report['provisional_group_definition_note']}",
         "- Candidate rows are for reviewer selection; no controls are selected automatically.",
         "",
         "## Candidate table",
         "",
-        "| D1 word | Group labels | Group positions / counts | Candidate | Match | Zipf | Spelling ease | Reviewer decision | Review note |",
+        "| D1 word | Group labels | Group positions / counts | Candidate | Match | Zipf | "
+        "Spelling ease | Reviewer decision | Review note |",
         "|---|---|---|---|---|---:|---|---|---|",
     ]
     for item in report["d1_words"]:
@@ -396,7 +408,8 @@ def render_markdown(report: dict[str, Any]) -> str:
     )
     for cell in report["budget_cells"]:
         lines.append(
-            f"| {cell['error_group']} | {cell['following_condition']} | {cell['distinct_d1_words']} | {cell['status']} |"
+            f"| {cell['error_group']} | {cell['following_condition']} | "
+            f"{cell['distinct_d1_words']} | {cell['status']} |"
         )
     lines.extend(
         [
@@ -452,7 +465,8 @@ def main(argv: list[str] | None = None) -> int:
         print(f"JSON report: {args.json_out.resolve()}")
         print(f"Markdown report: {args.markdown_out.resolve()}")
         print(
-            f"D1 words: {report['summary']['d1_word_token_count']}; candidate rows: {len(report['candidate_table'])}"
+            f"D1 words: {report['summary']['d1_word_token_count']}; candidate rows: "
+            f"{len(report['candidate_table'])}"
         )
         return 0
     except (InputConfigurationError, ValueError, OSError) as exc:

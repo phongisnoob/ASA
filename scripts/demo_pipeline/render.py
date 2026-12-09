@@ -28,7 +28,8 @@ def _calibration_speakers(calibration: dict[str, Any] | None) -> str:
 def analysis_header(analysis_status: str, calibration: dict[str, Any] | None) -> str:
     if calibration:
         return (
-            f"analysis_status={analysis_status} | calibration_id={calibration.get('id', 'unknown')} | "
+            f"analysis_status={analysis_status} | "
+            f"calibration_id={calibration.get('id', 'unknown')} | "
             f"calibrated_on_speakers={_calibration_speakers(calibration)}"
         )
     return f"analysis_status={analysis_status} | {UNCALIBRATED_NOTE}"
@@ -74,7 +75,8 @@ def render_evidence_table(
     ]
 
     phone_results = list(result.get("phone_results", []))
-    canonical = list((m2_record or {}).get("canonical_phones") or [])
+    record = m2_record or {}
+    canonical = list(record.get("canonical_phones") or [])
     if canonical:
         by_index: dict[int, dict[str, Any]] = {}
         for position, phone in enumerate(phone_results):
@@ -87,10 +89,10 @@ def render_evidence_table(
                 by_index.setdefault(int(index), phone)
         interval_by_index = {
             item.get("canonical_phone_index"): item
-            for item in (m2_record.get("phone_alignments") or [])
+            for item in (record.get("phone_alignments") or [])
             if item.get("canonical_phone_index") is not None
         }
-        tokens = m2_record.get("tokens") or []
+        tokens = record.get("tokens") or []
         rendered: list[dict[str, Any]] = []
         for position, target in enumerate(canonical):
             index = int(target.get("index", target.get("canonical_phone_index", position)))
@@ -118,7 +120,7 @@ def render_evidence_table(
                     "decision": (scored or {}).get("decision") or "not_evaluated",
                 }
             )
-        known = {int(item.get("canonical_phone_index")) for item in rendered}
+        known = {int(item["canonical_phone_index"]) for item in rendered}
         rendered.extend(
             phone
             for phone in phone_results

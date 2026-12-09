@@ -94,21 +94,23 @@ def _check_audio(
             checks, "WAV", CheckStatus.ERROR, f"M2 probe_audio failed: {type(exc).__name__}: {exc}"
         )
         return None
-    data = {
+    audio_format, sample_rate = str(info.format), int(info.sample_rate)
+    channels, duration = int(info.channels), float(info.duration_s)
+    data: dict[str, Any] = {
         "path": str(path.resolve()),
-        "format": str(info.format),
-        "sample_rate_hz": int(info.sample_rate),
-        "channels": int(info.channels),
-        "duration_seconds": float(info.duration_s),
+        "format": audio_format,
+        "sample_rate_hz": sample_rate,
+        "channels": channels,
+        "duration_seconds": duration,
     }
     problems: list[str] = []
-    if data["format"].upper() != "WAV":
-        problems.append(f"format is {data['format']}, expected WAV")
-    if data["sample_rate_hz"] != 16000:
-        problems.append(f"sample rate is {data['sample_rate_hz']} Hz, expected 16000 Hz")
-    if data["channels"] != 1:
-        problems.append(f"audio has {data['channels']} channels, expected mono")
-    if not 0 < data["duration_seconds"] <= MAX_AUDIO_SECONDS:
+    if audio_format.upper() != "WAV":
+        problems.append(f"format is {audio_format}, expected WAV")
+    if sample_rate != 16000:
+        problems.append(f"sample rate is {sample_rate} Hz, expected 16000 Hz")
+    if channels != 1:
+        problems.append(f"audio has {channels} channels, expected mono")
+    if not 0 < duration <= MAX_AUDIO_SECONDS:
         problems.append(
             f"duration is {data['duration_seconds']:g}s, expected >0 and <= {MAX_AUDIO_SECONDS:g}s"
         )
@@ -268,7 +270,8 @@ def _check_mfa_model(
             checks,
             "MFA acoustic model",
             CheckStatus.MISSING,
-            f"{model!r} is not installed; pass an installed model path or install it with `mfa model download acoustic {model}`",
+            f"{model!r} is not installed; pass an installed model path or install it with `mfa "
+            f"model download acoustic {model}`",
         )
         return None
 
@@ -291,7 +294,8 @@ def _checkpoint_details(
         )
     if expected_layer is not None and layer is None:
         problems.append(
-            f"checkpoint does not record hidden_state_layer; --expect-layer {expected_layer} requires a layer-{expected_layer} checkpoint"
+            f"checkpoint does not record hidden_state_layer; --expect-layer {expected_layer} "
+            f"requires a layer-{expected_layer} checkpoint"
         )
     elif expected_layer is not None and layer != expected_layer:
         problems.append(
@@ -302,7 +306,8 @@ def _checkpoint_details(
     class_order = state.get("class_order")
     if num_classes != 40 or not isinstance(class_order, list) or len(class_order) != 40:
         problems.append(
-            f"checkpoint must declare 40 classes; num_classes={num_classes!r}, class_order_length={len(class_order) if isinstance(class_order, list) else None}"
+            f"checkpoint must declare 40 classes; num_classes={num_classes!r}, "
+            f"class_order_length={len(class_order) if isinstance(class_order, list) else None}"
         )
     revision = state.get("resolved_model_revision") or model_cfg.get("revision")
     if revision != PINNED_REVISION:
@@ -310,7 +315,8 @@ def _checkpoint_details(
     experiment_label = state.get("experiment_label")
     if layer is not None and experiment_label != "experimental":
         problems.append(
-            f"layer-{layer} checkpoint must declare experiment_label='experimental'; got {experiment_label!r}"
+            f"layer-{layer} checkpoint must declare experiment_label='experimental'; got "
+            f"{experiment_label!r}"
         )
 
     configured_encoder = model_cfg.get("checkpoint")
@@ -320,12 +326,14 @@ def _checkpoint_details(
             configured_path = M3_ROOT / configured_path
         if configured_path.resolve() != xlsr_path.expanduser().resolve():
             problems.append(
-                f"checkpoint config points to XLS-R {configured_path.resolve()}, not --xlsr-dir {xlsr_path.expanduser().resolve()}; "
+                f"checkpoint config points to XLS-R {configured_path.resolve()}, not --xlsr-dir "
+                f"{xlsr_path.expanduser().resolve()}; "
                 "asa-m3 predict has no encoder-directory override"
             )
     elif xlsr_path is not None:
         problems.append(
-            "checkpoint config is missing model.checkpoint, so the supplied --xlsr-dir cannot be verified as the encoder used by asa-m3 predict"
+            "checkpoint config is missing model.checkpoint, so the supplied --xlsr-dir cannot be "
+            "verified as the encoder used by asa-m3 predict"
         )
 
     details = {
@@ -385,7 +393,8 @@ def _check_calibration(path_arg: Path | None, checks: list[Check]) -> dict[str, 
         checks,
         "M4 calibration",
         CheckStatus.OK,
-        f"id={info['id']}; calibrated on speakers={', '.join(info['development_speakers']) or 'unknown'}",
+        f"id={info['id']}; calibrated on "
+        f"speakers={', '.join(info['development_speakers']) or 'unknown'}",
     )
     return info
 
@@ -439,8 +448,10 @@ def _check_checkpoint_and_device(
                 report.checkpoint = details
                 detail = (
                     f"hidden_state_layer={details.get('hidden_state_layer')}; "
-                    f"experiment_label={details.get('experiment_label')}; num_classes={details.get('num_classes')}; "
-                    f"encoder_revision={details.get('encoder_revision')}; fold_id={details.get('fold_id')}; seed={details.get('seed')}"
+                    f"experiment_label={details.get('experiment_label')}; "
+                    f"num_classes={details.get('num_classes')}; "
+                    f"encoder_revision={details.get('encoder_revision')}; "
+                    f"fold_id={details.get('fold_id')}; seed={details.get('seed')}"
                 )
                 if problems:
                     _record_check(

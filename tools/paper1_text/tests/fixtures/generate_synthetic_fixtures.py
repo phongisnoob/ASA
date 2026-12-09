@@ -18,7 +18,8 @@ PASSAGES = [
         "C1",
         "C1-01",
         "C",
-        "The teacher reads the tiny book inside a quiet place while the kind singer waits by the door.",
+        "The teacher reads the tiny book inside a quiet place while the kind singer waits by the "
+        "door.",
     ),
     ("C2", "C2-01", "C", "The children take the bus stop every day after school."),
     ("E1", "E1-01", "E", "The xylophone made a bright sound in the room."),

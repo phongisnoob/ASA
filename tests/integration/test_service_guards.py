@@ -68,7 +68,12 @@ def test_m2_offloads_cli_and_cleans_failed_workspace(
 
     async def check_event_loop_health() -> bool:
         task = asyncio.create_task(
-            m2_api.align(request_id, "sample transcript", "speaker", _wav_upload())
+            m2_api.align(
+                request_id=request_id,
+                transcript="sample transcript",
+                speaker_id="speaker",
+                audio=_wav_upload(),
+            )
         )
         await asyncio.sleep(0.05)
         responsive = cli_started.is_set() and m2_api.health()["process"] == "ok" and not task.done()
@@ -93,7 +98,14 @@ def test_m2_rejects_wav_below_8khz_and_cleans_workspace(
     monkeypatch.setattr(m2_api, "MFA_MODEL", "test-acoustic-model")
 
     with pytest.raises(HTTPException) as error:
-        asyncio.run(m2_api.align(request_id, "sample transcript", "speaker", _wav_upload(4_000)))
+        asyncio.run(
+            m2_api.align(
+                request_id=request_id,
+                transcript="sample transcript",
+                speaker_id="speaker",
+                audio=_wav_upload(4_000),
+            )
+        )
 
     assert error.value.status_code == 422
     assert "8 kHz" in str(error.value.detail)
@@ -118,7 +130,14 @@ def test_m2_collision_returns_409_and_keeps_the_other_requests_workspace(
     )
 
     with pytest.raises(HTTPException) as error:
-        asyncio.run(m2_api.align(request_id, "sample transcript", "speaker", _wav_upload()))
+        asyncio.run(
+            m2_api.align(
+                request_id=request_id,
+                transcript="sample transcript",
+                speaker_id="speaker",
+                audio=_wav_upload(),
+            )
+        )
 
     assert error.value.status_code == 409
     assert owned_by_first_request.read_bytes() == b"first request audio"
@@ -145,7 +164,12 @@ def test_m2_cancelled_request_cleans_its_own_workspace(
 
     async def cancel_mid_alignment() -> None:
         task = asyncio.create_task(
-            m2_api.align(request_id, "sample transcript", "speaker", _wav_upload())
+            m2_api.align(
+                request_id=request_id,
+                transcript="sample transcript",
+                speaker_id="speaker",
+                audio=_wav_upload(),
+            )
         )
         while not cli_started.is_set():
             await asyncio.sleep(0.01)

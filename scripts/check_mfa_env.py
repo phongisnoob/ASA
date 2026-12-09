@@ -11,9 +11,9 @@ import subprocess
 import sys
 import tempfile
 import urllib.request
+from collections.abc import Sequence
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Sequence
 
 if __package__ in {None, ""}:  # support `python scripts/check_mfa_env.py`
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
@@ -130,7 +130,8 @@ def _probe_model(
             Check(
                 CheckStatus.ERROR,
                 label,
-                f"không kiểm tra được bằng `mfa model inspect`: {exc}; kiểm tra cài đặt MFA và chạy lại",
+                f"không kiểm tra được bằng `mfa model inspect`: {exc}; kiểm tra cài đặt MFA và "
+                "chạy lại",
             ),
             False,
         )
@@ -149,7 +150,8 @@ def _probe_model(
         Check(
             CheckStatus.MISSING,
             label,
-            f"{model!r} chưa có; tải bằng `mfa model download {model_type} {model}` hoặc đặt file model hợp lệ",
+            f"{model!r} chưa có; tải bằng `mfa model download {model_type} {model}` hoặc đặt file "
+            "model hợp lệ",
         ),
         True,
     )
@@ -183,7 +185,8 @@ def _download_missing(
             Check(
                 CheckStatus.ERROR,
                 "MFA model registry",
-                "không kết nối được GitHub; chưa thử tải model; kết nối mạng rồi chạy lại --download",
+                "không kết nối được GitHub; chưa thử tải model; kết nối mạng rồi chạy lại "
+                "--download",
             )
         )
         return
@@ -224,7 +227,8 @@ def _download_missing(
             checks[index] = Check(
                 CheckStatus.ERROR,
                 checks[index].name,
-                f"tải xong nhưng chưa inspect được: {_tail(inspected)}; kiểm tra MFA_ROOT_DIR và chạy inspect lại",
+                f"tải xong nhưng chưa inspect được: {_tail(inspected)}; kiểm tra MFA_ROOT_DIR và "
+                "chạy inspect lại",
             )
 
 
@@ -250,7 +254,10 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument(
         "--dictionary",
         default=GENERATED_DICTIONARY,
-        help="dictionary name/path; default 'generated' matches M2 prepare-corpus and needs no MFA dictionary download",
+        help=(
+            "dictionary name/path; default 'generated' matches M2 prepare-corpus and needs no MFA "
+            "dictionary download"
+        ),
     )
     parser.add_argument(
         "--download",
@@ -298,7 +305,10 @@ def main(argv: Sequence[str] | None = None) -> int:
                 reason = (
                     f"{_tail(result)}; tạo lại môi trường từ environment-mfa.yml"
                     if result.returncode != 0
-                    else f"đang có {version}, cần đúng {EXPECTED_VERSION}; tạo lại môi trường từ environment-mfa.yml"
+                    else (
+                        f"đang có {version}, cần đúng {EXPECTED_VERSION}; tạo lại môi trường từ "
+                        "environment-mfa.yml"
+                    )
                 )
                 checks.append(Check(CheckStatus.ERROR, "MFA version", reason))
         except (OSError, subprocess.SubprocessError) as exc:
@@ -306,7 +316,8 @@ def main(argv: Sequence[str] | None = None) -> int:
                 Check(
                     CheckStatus.ERROR,
                     "MFA version",
-                    f"không chạy được `mfa version`: {exc}; cài lại môi trường từ environment-mfa.yml",
+                    f"không chạy được `mfa version`: {exc}; cài lại môi trường từ "
+                    "environment-mfa.yml",
                 )
             )
 

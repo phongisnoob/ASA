@@ -2,7 +2,6 @@ from __future__ import annotations
 
 import ast
 import csv
-import hashlib
 import io
 import json
 import re
@@ -59,7 +58,8 @@ def _synthetic_textgrid(phone: str = "AA", duration_s: float = 0.2) -> bytes:
     text = (
         'File type = "ooTextFile"\nObject class = "TextGrid"\n\n'
         'item [1]:\n    class = "IntervalTier"\n    name = "phones"\n'
-        f'    intervals [1]:\n        xmin = 0\n        xmax = {duration_s}\n        text = "{phone}"\n'
+        f"    intervals [1]:\n        xmin = 0\n        xmax = {duration_s}\n        text = "
+        f'"{phone}"\n'
     )
     return text.encode("utf-8")
 

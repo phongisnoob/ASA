@@ -112,7 +112,7 @@ def labels_for_word(
     ):
         labels.add("C2_ed")
 
-    for raw_phones, phones in zip(pronunciations, variants):
+    for raw_phones, phones in zip(pronunciations, variants, strict=True):
         if not phones:
             continue
         if phones[-1] in {"S", "Z"}:
@@ -207,7 +207,7 @@ def group_evidence_for_word(
     spelling_lists: dict[str, Any],
     lookup: Any | None = None,
 ) -> list[dict[str, Any]]:
-    """Report group positions/counts for one word token, unioning variants without double counting."""
+    """Group positions and counts for one word token; variants are unioned, not double-counted."""
     backend = lookup or load_cmudict_backend()
     labels = labels_for_word(word, pronunciations, spelling_lists, backend)
     if not labels:
@@ -263,7 +263,7 @@ def group_evidence_for_word(
         per_group["O1"]["whole_word"] = 1
 
     output: list[dict[str, Any]] = []
-    label_groups = {group: [] for group in group_codes(labels)}
+    label_groups: dict[str, list[str]] = {group: [] for group in group_codes(labels)}
     for label in labels:
         for group in label_groups:
             if (group == "C4" and label == "C4_schwa") or (

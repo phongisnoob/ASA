@@ -95,7 +95,10 @@ def audit(root: Path) -> dict:
         "findings": findings,
         "files": sorted(included, key=lambda row: row["path"]),
         "allowed_synthetic_fixtures": sorted(ALLOWED_SYNTHETIC),
-        "note": "Audits tracked and unignored untracked Git candidates; standard-ignored local assets are excluded unless force-added to the index.",
+        "note": (
+            "Audits tracked and unignored untracked Git candidates; standard-ignored local assets "
+            "are excluded unless force-added to the index."
+        ),
     }
 
 
