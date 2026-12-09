@@ -12,6 +12,7 @@ from . import __version__
 from .acoustic.ctc_decoder import greedy_decode
 from .adapters.m2_adapter import load_m2
 from .adapters.m3_adapter import load_m3
+from .calibration.scope import check_calibration_scope
 from .config import M4Config, config_hash, config_to_dict
 from .detection.deletion_detector import find_deletion_candidates
 from .detection.insertion_detector import find_insertion_candidates
@@ -22,7 +23,6 @@ from .diagnosis.sequence_aligner import AlignOp, DecodedToken, TargetToken, alig
 from .diagnosis.word_aggregator import aggregate_words
 from .exceptions import AlignmentQualityError, InventoryMismatchError
 from .inventory import PhoneInventory, load_inventory
-from .calibration.scope import check_calibration_scope
 from .schemas.calibration import CalibrationArtifact
 from .schemas.m2_input import M2Record
 from .schemas.m3_input import DecodedSequence, M3Evidence
@@ -347,7 +347,9 @@ def analyze_loaded(
 
     # ---- insertion candidates ----------------------------------------------------------
     insertions: list[dict[str, Any]] = []
-    insertion_candidates = find_insertion_candidates(ops) if assessment.usable and ops is not None else []
+    insertion_candidates = (
+        find_insertion_candidates(ops) if assessment.usable and ops is not None else []
+    )
     if assessment.usable and ops is not None:
         if decoded is not None and decoded.has_timing:
             for cand in insertion_candidates:
@@ -436,7 +438,8 @@ def analyze_loaded(
         else None,
         "scope": scope_block if calibrated else None,
     }
-    if calibrated and scope_block is not None and scope_block["status"] == "verified_in_sample_speaker":
+    in_sample = scope_block is not None and scope_block["status"] == "verified_in_sample_speaker"
+    if calibrated and in_sample:
         flags.append(
             _flag(
                 Reason.CALIBRATION_SPEAKER_IN_DEVELOPMENT,

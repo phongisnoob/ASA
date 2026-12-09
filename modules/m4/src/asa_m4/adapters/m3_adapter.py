@@ -23,7 +23,7 @@ from ..exceptions import (
     M3InputMissingError,
     M3SchemaError,
 )
-from ..hashing import normalise_sha256
+from ..hashing import normalise_sha256, sha256_file
 from ..inventory import PhoneInventory
 from ..schemas.m3_input import (
     M3_KIND,
@@ -56,13 +56,6 @@ def _model_provenance(raw: Any) -> dict[str, Any] | None:
         raise M3SchemaError("M3 model_provenance must be an object when present")
     return dict(raw)
 
-
-def _sha256(path: Path) -> str:
-    h = hashlib.sha256()
-    with path.open("rb") as fh:
-        for chunk in iter(lambda: fh.read(1 << 20), b""):
-            h.update(chunk)
-    return h.hexdigest()
 
 
 def _as_int(value: Any, name: str) -> int:
@@ -311,7 +304,7 @@ def load_m3(
         log_probs=processed.log_probs,
         timing=timing,
         decoded=decoded,
-        scores_file_sha256=_sha256(sp),
+        scores_file_sha256=sha256_file(sp),
         warnings=list(processed.warnings),
         processing={
             "scores_type_declared": meta.scores_type,

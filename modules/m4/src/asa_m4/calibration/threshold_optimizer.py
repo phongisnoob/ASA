@@ -82,9 +82,10 @@ def _recall_at_frr_threshold(
     for i in np.flatnonzero(group_end):
         if fp[i] / n_neg > max_frr or tp[i] == 0:
             continue
-        threshold = (
-            float((rs[i] + rs[i + 1]) / 2.0) if i + 1 < rs.size else float(np.nextafter(rs[i], -np.inf))
-        )
+        if i + 1 < rs.size:
+            threshold = float((rs[i] + rs[i + 1]) / 2.0)
+        else:
+            threshold = float(np.nextafter(rs[i], -np.inf))
         candidate = (float(tp[i] / n_pos), threshold)
         # Maximise recall; ties prefer the highest threshold (fewest false reports).
         if best is None or candidate > best:

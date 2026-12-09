@@ -7,15 +7,11 @@ inputs and never reports them as experimental evidence.
 
 from __future__ import annotations
 
-import csv
-import hashlib
 import json
-import math
-import tempfile
 from collections import Counter, defaultdict
-from dataclasses import replace
+from dataclasses import dataclass, field, replace
 from pathlib import Path
-from typing import Any
+from typing import Any, NamedTuple
 
 import numpy as np
 
@@ -27,12 +23,46 @@ from ..evaluation.evaluator import evaluate, feature_from_result
 from ..evaluation.gold import GoldRow, GoldTable, load_gold
 from ..evaluation.splits import assert_speaker_disjoint
 from ..exceptions import CalibrationError, EvaluationError
+from ..hashing import sha256_file
 from ..inventory import PhoneInventory, split_stress
 from ..pipeline import analyze_loaded
 from ..schemas.calibration import CalibrationArtifact
+from .loso_report import aggregate_false_report_groups, summarize_runs, write_loso_outputs
 
 SPEAKERS = ("HQTV", "PNV", "THV", "TLV")
 SEEDS = (42, 52, 62)
+ELIGIBLE_UTTERANCE_COUNT = 466
+EXCLUDED_UTTERANCE_COUNT = 134
+
+
+class RunKey(NamedTuple):
+    """One outer LOSO run: the held-out test speaker and the M3 training seed."""
+
+    held_out_speaker: str
+    seed: int
+
+
+EXPECTED_RUNS: frozenset[RunKey] = frozenset(
+    RunKey(speaker, seed) for speaker in SPEAKERS for seed in SEEDS
+)
+
+
+@dataclass(frozen=True)
+class DemoArtifactSpec:
+    """Which run/operating point's calibration to also save as the demo artifact."""
+
+    held_out_speaker: str
+    seed: int
+    operating_point: str
+    path: Path
+
+    def matches(self, run: RunKey, operating_point: str) -> bool:
+        return (
+            run == RunKey(self.held_out_speaker, self.seed)
+            and operating_point == self.operating_point
+        )
+
+
 FOLD_NUMBER = {speaker: i + 1 for i, speaker in enumerate(SPEAKERS)}
 XLSR_REVISION = "1a640f32ac3e39899438a2931f9924c02f080a54"
 CHECKPOINT_SHA256 = {
@@ -60,17 +90,10 @@ OPERATING_POINTS = {
     "OP1": ("f1", "Research / balanced: maximize error-class F1 on grouped dev CV."),
     "OP2": (
         "recall_at_frr",
-        "Development false-accusation-constrained: maximize error recall subject to dev FRR <= 5%; test FRR has no guarantee.",
+        "Development false-accusation-constrained: maximize error recall subject to dev FRR <= "
+        "5%; test FRR has no guarantee.",
     ),
 }
-
-
-def _sha256(path: Path) -> str:
-    digest = hashlib.sha256()
-    with path.open("rb") as stream:
-        for chunk in iter(lambda: stream.read(1 << 20), b""):
-            digest.update(chunk)
-    return digest.hexdigest()
 
 
 def _resolve(base: Path, raw: str) -> Path:
@@ -97,10 +120,14 @@ def _read_manifest(path: Path, *, smoke: bool) -> dict[str, Any]:
 
 def _validate_real_dataset_block(dataset: dict[str, Any]) -> None:
     expected_excluded = {"HQTV": 37, "PNV": 25, "THV": 40, "TLV": 32}
-    if dataset.get("eligible_utterance_count") != 466:
-        raise EvaluationError("Real LOSO requires exactly 466 eligible utterances")
-    if dataset.get("excluded_utterance_count") != 134:
-        raise EvaluationError("Real LOSO manifest must record the 134 excluded utterances")
+    if dataset.get("eligible_utterance_count") != ELIGIBLE_UTTERANCE_COUNT:
+        raise EvaluationError(
+            f"Real LOSO requires exactly {ELIGIBLE_UTTERANCE_COUNT} eligible utterances"
+        )
+    if dataset.get("excluded_utterance_count") != EXCLUDED_UTTERANCE_COUNT:
+        raise EvaluationError(
+            f"Real LOSO manifest must record the {EXCLUDED_UTTERANCE_COUNT} excluded utterances"
+        )
     if dataset.get("excluded_by_speaker") != expected_excluded:
         raise EvaluationError("excluded_by_speaker must match the verified M3 report counts")
     events = dataset.get("excluded_annotation_events")
@@ -111,7 +138,9 @@ def _validate_real_dataset_block(dataset: dict[str, Any]) -> None:
     if dataset.get("m3_encoder_revision") != XLSR_REVISION:
         raise EvaluationError("The manifest M3 encoder revision differs from the verified report")
     if dataset.get("speaker_ids") != list(SPEAKERS):
-        raise EvaluationError(f"Real dataset speaker_ids must be {list(SPEAKERS)} in protocol order")
+        raise EvaluationError(
+            f"Real dataset speaker_ids must be {list(SPEAKERS)} in protocol order"
+        )
 
 
 def _validate_checkpoint(run: dict[str, Any], held_out: str, seed: int, base: Path) -> str:
@@ -120,7 +149,7 @@ def _validate_checkpoint(run: dict[str, Any], held_out: str, seed: int, base: Pa
     checkpoint = _resolve(base, str(run.get("checkpoint", "")))
     if not checkpoint.is_file():
         raise EvaluationError(f"Missing checkpoint file for {held_out}/{seed}: {checkpoint}")
-    actual_sha = _sha256(checkpoint)
+    actual_sha = sha256_file(checkpoint)
     expected_sha = CHECKPOINT_SHA256[(held_out, seed)]
     if actual_sha != expected_sha:
         raise EvaluationError(
@@ -172,12 +201,14 @@ def _validate_m3_provenance(
     }
     if not isinstance(model, dict):
         raise EvaluationError(
-            f"{metadata_path.name}: M3 output lacks model_provenance; regenerate with verified M3 export"
+            f"{metadata_path.name}: M3 output lacks model_provenance; regenerate with verified M3 "
+            "export"
         )
     for key, value in expected.items():
         if model.get(key) != value:
             raise EvaluationError(
-                f"{metadata_path.name}: model_provenance.{key}={model.get(key)!r}; expected {value!r}"
+                f"{metadata_path.name}: model_provenance.{key}={model.get(key)!r}; expected "
+                f"{value!r}"
             )
 
 
@@ -222,7 +253,9 @@ def _pairs_for_run(
     return loaded, m2_hashes
 
 
-def _index_predictions(predictions: dict[str, dict[str, Any]]) -> dict[tuple[str, int], dict[str, Any]]:
+def _index_predictions(
+    predictions: dict[str, dict[str, Any]],
+) -> dict[tuple[str, int], dict[str, Any]]:
     return {
         (sid, row["phone_index"]): row
         for sid, result in predictions.items()
@@ -231,7 +264,9 @@ def _index_predictions(predictions: dict[str, dict[str, Any]]) -> dict[tuple[str
     }
 
 
-def _validate_gold_against_m2(gold: GoldTable, loaded: dict[str, tuple[Any, Any, str]], inv: PhoneInventory) -> None:
+def _validate_gold_against_m2(
+    gold: GoldTable, loaded: dict[str, tuple[Any, Any, str]], inv: PhoneInventory
+) -> None:
     gold_by_sample: dict[str, dict[int, GoldRow]] = defaultdict(dict)
     for row in gold.phone_rows:
         if row.sample_id not in loaded:
@@ -239,9 +274,11 @@ def _validate_gold_against_m2(gold: GoldTable, loaded: dict[str, tuple[Any, Any,
         m2, _, speaker = loaded[row.sample_id]
         if row.speaker_id != speaker:
             raise EvaluationError(f"Gold speaker differs from M2/M3 for {row.sample_id}")
+        if row.phone_index is None:
+            raise EvaluationError(f"Gold phone row without phone_index in {row.sample_id}")
         if row.phone_index in gold_by_sample[row.sample_id]:
             raise EvaluationError(f"Duplicate gold phone_index for sample {row.sample_id}")
-        gold_by_sample[row.sample_id][int(row.phone_index)] = row
+        gold_by_sample[row.sample_id][row.phone_index] = row
         if not row.target_phone:
             raise EvaluationError("LOSO gold CSV requires target_phone for every target phone row")
         target = split_stress(row.target_phone)[0]
@@ -264,7 +301,9 @@ def _validate_gold_against_m2(gold: GoldTable, loaded: dict[str, tuple[Any, Any,
                     f"at {sid}:{pidx}"
                 )
             if row.label == "substitution" and row.realized_phone not in inv.phone_to_id:
-                raise EvaluationError(f"Substitution phone {row.realized_phone!r} outside inventory")
+                raise EvaluationError(
+                    f"Substitution phone {row.realized_phone!r} outside inventory"
+                )
             if row.label == "deletion" and row.realized_phone is not None:
                 raise EvaluationError(f"Deletion row {sid}:{pidx} must not name a realized phone")
 
@@ -278,7 +317,11 @@ def _score_exclusions(
     counts: Counter[str] = Counter()
     for row in gold_rows:
         prediction = predictions.get(row.sample_id)
-        phone = index.get((row.sample_id, int(row.phone_index))) if row.phone_index is not None else None
+        phone = (
+            index.get((row.sample_id, int(row.phone_index)))
+            if row.phone_index is not None
+            else None
+        )
         if prediction is None or phone is None:
             counts["missing_prediction_or_phone_row"] += 1
         elif prediction["analysis_status"] == "insufficient_alignment_quality":
@@ -316,12 +359,17 @@ def _calibration_examples(
     missing: Counter[str] = Counter()
     for row in rows:
         prediction = predictions.get(row.sample_id)
-        phone = index.get((row.sample_id, int(row.phone_index))) if row.phone_index is not None else None
+        phone = (
+            index.get((row.sample_id, int(row.phone_index)))
+            if row.phone_index is not None
+            else None
+        )
         score = feature_from_result(phone, feature) if phone else None
         if phone is None or score is None or phone.get("target_phone") is None:
             reason = (
                 "insufficient_alignment_quality"
-                if prediction and prediction.get("analysis_status") == "insufficient_alignment_quality"
+                if prediction
+                and prediction.get("analysis_status") == "insufficient_alignment_quality"
                 else ((phone or {}).get("reason_codes") or ["missing_or_unusable_score"])[0]
             )
             missing[reason] += 1
@@ -331,9 +379,14 @@ def _calibration_examples(
         scores.append(float(score))
         labels.append(0 if row.label == "correct" else 1)
     return (
-        CalibrationExamples(speakers, phones, np.asarray(scores, dtype=float), np.asarray(labels, dtype=int)),
-        {"n_gold_phone_rows": len(rows), "n_rows_without_usable_score": int(sum(missing.values())),
-         "unusable_score_reasons": dict(sorted(missing.items()))},
+        CalibrationExamples(
+            speakers, phones, np.asarray(scores, dtype=float), np.asarray(labels, dtype=int)
+        ),
+        {
+            "n_gold_phone_rows": len(rows),
+            "n_rows_without_usable_score": int(sum(missing.values())),
+            "unusable_score_reasons": dict(sorted(missing.items())),
+        },
     )
 
 
@@ -352,6 +405,9 @@ def _flatten_result(
     quality = report["calibration_quality"]
     ranking = report["threshold_free"]["log_margin"]
     diagnosis = report["error_type_metrics"]
+    thresholds = report.get("phone_specific_thresholds") or {}
+    fallback_phones = thresholds.get("n_test_gold_phones_using_global_fallback")
+    n_test_phones = thresholds.get("n_test_gold_phones")
     return {
         "held_out_speaker": held_out,
         "seed": seed,
@@ -382,30 +438,26 @@ def _flatten_result(
         "deletion_f1": diagnosis["deletion"].get("f1"),
         "n_conflict": det["n_conflict"],
         "n_acoustic_only_diagnosis": report["diagnosis_evidence"]["n_acoustic_only_diagnosis"],
-        "acoustic_only_diagnosis_rate": report["diagnosis_evidence"]["acoustic_only_diagnosis_rate"],
+        "acoustic_only_diagnosis_rate": report["diagnosis_evidence"][
+            "acoustic_only_diagnosis_rate"
+        ],
         "insertion_candidates": report["insertion_candidates"]["n_candidates"],
         "insertions_with_timestamp": report["insertion_candidates"]["n_candidates_with_timestamp"],
-        "insertions_without_timestamp": report["insertion_candidates"]["n_candidates_without_timestamp"],
+        "insertions_without_timestamp": report["insertion_candidates"][
+            "n_candidates_without_timestamp"
+        ],
         "insertion_timestamp_rate": (
             report["insertion_candidates"]["n_candidates_with_timestamp"]
             / report["insertion_candidates"]["n_candidates"]
-            if report["insertion_candidates"]["n_candidates"] else None
+            if report["insertion_candidates"]["n_candidates"]
+            else None
         ),
         "phone_specific_threshold_count": len(artifact.phone_models),
-        "phone_specific_fallback_test_phones": (
-            (report.get("phone_specific_thresholds") or {}).get(
-                "n_test_gold_phones_using_global_fallback"
-            )
-        ),
+        "phone_specific_fallback_test_phones": fallback_phones,
         "phone_specific_fallback_rate": (
-            (report.get("phone_specific_thresholds") or {}).get(
-                "n_test_gold_phones_using_global_fallback"
-            )
-            / (report.get("phone_specific_thresholds") or {}).get("n_test_gold_phones")
-            if (report.get("phone_specific_thresholds") or {}).get("n_test_gold_phones")
-            and (report.get("phone_specific_thresholds") or {}).get(
-                "n_test_gold_phones_using_global_fallback"
-            ) is not None else None
+            fallback_phones / n_test_phones
+            if fallback_phones is not None and n_test_phones
+            else None
         ),
         "alignment_n_gold_phone_rows": exclusion["n_gold_phone_rows"],
         "alignment_n_scored": exclusion["n_scored"],
@@ -419,11 +471,13 @@ def _top_false_report_groups(
     gold: GoldTable, predictions: dict[str, dict[str, Any]], limit: int | None = 5
 ) -> list[dict[str, Any]]:
     index = _index_predictions(predictions)
-    groups: dict[str, dict[str, int]] = defaultdict(lambda: {"n_gold_correct": 0, "false_reports": 0})
+    groups: dict[str, dict[str, int]] = defaultdict(
+        lambda: {"n_gold_correct": 0, "false_reports": 0}
+    )
     for row in gold.phone_rows:
-        if row.label != "correct":
+        if row.label != "correct" or row.phone_index is None:
             continue
-        prediction = index.get((row.sample_id, int(row.phone_index)))
+        prediction = index.get((row.sample_id, row.phone_index))
         phone = (prediction or {}).get("target_phone") or row.target_phone or "unknown"
         groups[phone]["n_gold_correct"] += 1
         if prediction and prediction.get("decision") in ("substitution", "deletion"):
@@ -443,305 +497,405 @@ def _top_false_report_groups(
     return ordered if limit is None else ordered[:limit]
 
 
-def _aggregate_false_report_groups(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
-    combined: dict[tuple[str, str, str], dict[str, int]] = defaultdict(
-        lambda: {"n_gold_correct": 0, "false_reports": 0}
+@dataclass(frozen=True)
+class _LosoInputs:
+    """Validated inputs shared by every fold of one ``run_loso`` call."""
+
+    manifest_file: Path
+    manifest: dict[str, Any]
+    manifest_sha256: str
+    gold: GoldTable
+    gold_ids: frozenset[str]
+    smoke: bool
+
+    @property
+    def base(self) -> Path:
+        return self.manifest_file.parent
+
+
+@dataclass(frozen=True)
+class _LosoSettings:
+    cfg: M4Config
+    inventory: PhoneInventory
+    calibration: CalibrationSettings
+    evaluation: EvaluationSettings
+    output: Path
+    demo_artifact: DemoArtifactSpec | None
+
+    @property
+    def artifact_root(self) -> Path:
+        return self.output / "artifacts"
+
+
+@dataclass
+class _FoldOutcome:
+    """Everything one (held-out speaker, seed) run contributes to the report."""
+
+    detail: dict[str, Any]
+    metric_rows: list[dict[str, Any]] = field(default_factory=list)
+    false_report_rows: list[dict[str, Any]] = field(default_factory=list)
+    reliability_rows: list[dict[str, Any]] = field(default_factory=list)
+
+
+@dataclass(frozen=True)
+class _FoldData:
+    run: RunKey
+    checkpoint_sha256: str | None
+    loaded: dict[str, tuple[Any, Any, str]]
+    examples: CalibrationExamples
+    dev_score_detail: dict[str, Any]
+    n_dev_rows: int
+    test_rows: list[GoldRow]
+    test_gold: GoldTable
+    test_exclusion: dict[str, Any]
+
+
+def _load_loso_inputs(
+    manifest_path: str | Path, gold_path: str | Path, *, smoke: bool
+) -> _LosoInputs:
+    manifest_file = Path(manifest_path).resolve()
+    manifest = _read_manifest(manifest_file, smoke=smoke)
+    gold = load_gold(gold_path, split_column="split", use_split=None)
+    if set(gold.speakers) != set(SPEAKERS):
+        raise EvaluationError(f"LOSO gold must contain exactly these speakers: {SPEAKERS}")
+    gold_ids = frozenset(row.sample_id for row in gold.rows)
+    if not smoke and len(gold_ids) != ELIGIBLE_UTTERANCE_COUNT:
+        raise EvaluationError(
+            f"Real LOSO gold must cover exactly {ELIGIBLE_UTTERANCE_COUNT} utterances, "
+            f"got {len(gold_ids)}"
+        )
+    return _LosoInputs(manifest_file, manifest, sha256_file(manifest_file), gold, gold_ids, smoke)
+
+
+def _calibration_settings(manifest: dict[str, Any], *, smoke: bool) -> CalibrationSettings:
+    """Protocol calibration settings; the smoke test may relax the sample-size minimums."""
+    settings = CalibrationSettings(
+        method="auto",
+        feature="log_margin",
+        objective="f1",
+        cv_folds=3,
+        min_total_instances=100,
+        min_class_instances=20,
+        min_phone_instances=30,
+        min_phone_class_instances=5,
+        min_isotonic_instances=500,
+        tune_uncertain_band=True,
+        min_selective_coverage=4 / 5,
+        max_frr=5 / 100,
     )
-    for row in rows:
-        key = (row["operating_point"], row["requested_method"], row["target_phone"])
-        combined[key]["n_gold_correct"] += row["n_gold_correct"]
-        combined[key]["false_reports"] += row["false_reports"]
-    grouped: dict[tuple[str, str], list[dict[str, Any]]] = defaultdict(list)
-    for (op, method, phone), counts in combined.items():
-        grouped[(op, method)].append(
-            {"operating_point": op, "requested_method": method, "target_phone": phone,
-             **counts,
-             "false_report_rate": counts["false_reports"] / counts["n_gold_correct"]
-             if counts["n_gold_correct"] else None}
-        )
-    result: list[dict[str, Any]] = []
-    for key, values in sorted(grouped.items()):
-        result.extend(
-            {"rank": rank, **row}
-            for rank, row in enumerate(
-                sorted(values, key=lambda v: (v["false_report_rate"] or 0, v["false_reports"]), reverse=True)[:5],
-                start=1,
-            )
-        )
-    return result
+    if not smoke:
+        return settings
+    minimums = manifest.get("calibration_minimums") or {}
+    return replace(
+        settings,
+        min_total_instances=int(minimums.get("min_total_instances", 8)),
+        min_class_instances=int(minimums.get("min_class_instances", 4)),
+        min_phone_instances=int(minimums.get("min_phone_instances", 4)),
+        min_phone_class_instances=int(minimums.get("min_phone_class_instances", 1)),
+        min_isotonic_instances=int(minimums.get("min_isotonic_instances", 8)),
+    )
 
 
-def _mean_sd(values: list[float]) -> dict[str, float | int | None]:
-    if not values:
-        return {"n": 0, "mean": None, "sd": None}
-    return {
-        "n": len(values),
-        "mean": float(np.mean(values)),
-        "sd": float(np.std(values, ddof=0)),
+def _run_key(run: dict[str, Any], seen: set[RunKey]) -> RunKey:
+    key = RunKey(str(run.get("fold_speaker", "")), int(run.get("seed", -1)))
+    if key not in EXPECTED_RUNS or key in seen:
+        raise EvaluationError(f"Invalid or duplicate fold/seed run: {tuple(key)}")
+    return key
+
+
+def _prepare_fold(
+    run_spec: dict[str, Any],
+    run: RunKey,
+    inputs: _LosoInputs,
+    settings: _LosoSettings,
+    m2_hash_by_sample: dict[str, str],
+) -> tuple[_FoldData, dict[str, dict[str, Any]], dict[str, Any]]:
+    """Load and validate one run's M2/M3 pairs, and split gold into dev and test speakers."""
+    held_out, seed = run
+    gold = inputs.gold
+    checkpoint_sha = (
+        None if inputs.smoke else _validate_checkpoint(run_spec, held_out, seed, inputs.base)
+    )
+    loaded, m2_hashes = _pairs_for_run(
+        run_spec,
+        inputs.base,
+        settings.cfg,
+        settings.inventory,
+        held_out=held_out,
+        seed=seed,
+        checkpoint_sha=checkpoint_sha,
+        smoke=inputs.smoke,
+    )
+    sample_ids = set(loaded)
+    if sample_ids != inputs.gold_ids:
+        raise EvaluationError(
+            f"Run {held_out}/{seed} sample IDs differ from gold: "
+            f"missing={len(inputs.gold_ids - sample_ids)}, "
+            f"extra={len(sample_ids - inputs.gold_ids)}"
+        )
+    for sid, digest in m2_hashes.items():
+        if m2_hash_by_sample.setdefault(sid, digest) != digest:
+            raise EvaluationError(f"M2 JSON changed across LOSO runs for {sid}")
+    _validate_gold_against_m2(gold, loaded, settings.inventory)
+
+    raw_predictions = {
+        sid: analyze_loaded(m2, m3, settings.cfg, settings.inventory)
+        for sid, (m2, m3, _) in loaded.items()
     }
-
-
-def _summaries(rows: list[dict[str, Any]]) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
-    metric_fields = (
-        "coverage", "abstention_rate", "conflict_rate", "selective_precision", "selective_recall",
-        "selective_f1", "selective_macro_f1", "forced_precision", "forced_recall", "forced_f1",
-        "forced_macro_f1", "pr_auc", "roc_auc", "aurc", "far", "frr", "ece", "brier", "nll",
-        "substitution_f1", "deletion_f1", "acoustic_only_diagnosis_rate",
-        "insertion_candidates", "insertions_with_timestamp", "insertions_without_timestamp",
-        "insertion_timestamp_rate", "phone_specific_threshold_count",
-        "phone_specific_fallback_test_phones", "phone_specific_fallback_rate",
-        "alignment_exclusion_rate",
+    dev_speakers = sorted(set(gold.speakers) - {held_out})
+    assert_speaker_disjoint(dev_speakers, {held_out}, ("development", "test"))
+    dev_rows = [row for row in gold.phone_rows if row.speaker_id in dev_speakers]
+    test_rows = [row for row in gold.rows if row.speaker_id == held_out]
+    test_gold = GoldTable(
+        test_rows,
+        gold.sha256,
+        gold.source,
+        split_filter=f"held_out:{held_out}",
+        notes=list(gold.notes),
     )
-    by_method: dict[tuple[str, str], list[dict[str, Any]]] = defaultdict(list)
-    by_speaker: dict[tuple[str, str, str], list[dict[str, Any]]] = defaultdict(list)
-    for row in rows:
-        by_method[(row["operating_point"], row["requested_method"])].append(row)
-        by_speaker[(row["held_out_speaker"], row["operating_point"], row["requested_method"])].append(row)
-    all_summary: list[dict[str, Any]] = []
-    for (op, method), values in sorted(by_method.items()):
-        entry: dict[str, Any] = {
-            "operating_point": op,
-            "requested_method": method,
-            "n_runs": len(values),
-            "resolved_methods": dict(Counter(v["resolved_method"] for v in values)),
-        }
-        for metric in metric_fields:
-            nums = [float(v[metric]) for v in values if v.get(metric) is not None and math.isfinite(float(v[metric]))]
-            entry[metric] = _mean_sd(nums)
-        all_summary.append(entry)
-    speaker_summary: list[dict[str, Any]] = []
-    for (speaker, op, method), values in sorted(by_speaker.items()):
-        entry = {"held_out_speaker": speaker, "operating_point": op, "requested_method": method, "n_seeds": len(values)}
-        for metric in metric_fields:
-            nums = [float(v[metric]) for v in values if v.get(metric) is not None and math.isfinite(float(v[metric]))]
-            entry[metric] = _mean_sd(nums)
-        speaker_summary.append(entry)
-    return all_summary, speaker_summary
+    test_ids = {row.sample_id for row in test_rows}
+    test_exclusion = _score_exclusions(
+        [row for row in gold.phone_rows if row.speaker_id == held_out],
+        {sid: raw_predictions[sid] for sid in test_ids},
+        settings.cfg,
+    )
+    examples, dev_score_detail = _calibration_examples(
+        dev_rows, raw_predictions, settings.calibration.feature
+    )
+    if held_out in set(examples.speaker_ids):
+        raise EvaluationError("Internal zero-leakage guard failed before calibration fit")
+    data = _FoldData(
+        run,
+        checkpoint_sha,
+        loaded,
+        examples,
+        dev_score_detail,
+        len(dev_rows),
+        test_rows,
+        test_gold,
+        test_exclusion,
+    )
+    detail: dict[str, Any] = {
+        "fold_speaker": held_out,
+        "seed": seed,
+        "checkpoint_sha256": checkpoint_sha,
+        "n_input_samples": len(loaded),
+        "development_speakers": dev_speakers,
+        "test_speaker": held_out,
+        "development_scoring_exclusion": dev_score_detail,
+        "alignment_exclusion_all_speakers": _score_exclusions(
+            gold.phone_rows, raw_predictions, settings.cfg
+        ),
+        "alignment_exclusion_test_speaker": test_exclusion,
+        "methods": [],
+    }
+    return data, raw_predictions, detail
 
 
-def _write_csv(path: Path, rows: list[dict[str, Any]]) -> None:
-    path.parent.mkdir(parents=True, exist_ok=True)
-    if not rows:
-        path.write_text("\n", encoding="utf-8")
+def _fit_fold_calibration(
+    fold: _FoldData,
+    inputs: _LosoInputs,
+    settings: _LosoSettings,
+    calibration: CalibrationSettings,
+    artifact_path: Path,
+) -> CalibrationArtifact:
+    held_out, seed = fold.run
+    artifact = fit_calibration(
+        fold.examples,
+        calibration,
+        inventory_info=settings.inventory.describe(),
+        dev_info={
+            "annotation_file": inputs.gold.source,
+            "annotation_sha256": inputs.gold.sha256,
+            "input_manifest_sha256": inputs.manifest_sha256,
+            "outer_fold_speaker": held_out,
+            "outer_seed": seed,
+            "outer_test_speakers": [held_out],
+            "m3_checkpoint_sha256": fold.checkpoint_sha256,
+            "m3_hidden_state_layer": None if inputs.smoke else 18,
+            "m3_encoder_revision": "synthetic" if inputs.smoke else XLSR_REVISION,
+            "n_gold_phone_rows": fold.n_dev_rows,
+            **fold.dev_score_detail,
+            "cv_protocol": "leave_one_dev_speaker_out",
+        },
+        created_at="2026-12-08T00:00:00+07:00" if inputs.smoke else None,
+    )
+    artifact.save(artifact_path)
+    assert_speaker_disjoint(
+        artifact.development_data.get("speaker_ids", []),
+        {held_out},
+        ("calibration artifact dev speakers", "outer test speaker"),
+    )
+    return artifact
+
+
+def _evaluate_method(
+    fold: _FoldData,
+    inputs: _LosoInputs,
+    settings: _LosoSettings,
+    operating_point: str,
+    requested_method: str,
+    outcome: _FoldOutcome,
+) -> None:
+    """Fit one method at one operating point on dev speakers; evaluate it on the held-out one."""
+    held_out, seed = fold.run
+    objective, op_description = OPERATING_POINTS[operating_point]
+    calibration = replace(
+        settings.calibration, method=requested_method, objective=objective, seed=seed
+    )
+    artifact_path = (
+        settings.artifact_root
+        / held_out
+        / f"seed_{seed}"
+        / f"{operating_point}_{requested_method}.json"
+    )
+    method_ref = {"operating_point": operating_point, "requested_method": requested_method}
+    try:
+        artifact = _fit_fold_calibration(fold, inputs, settings, calibration, artifact_path)
+    except CalibrationError as exc:
+        outcome.detail["methods"].append(
+            {**method_ref, "status": "calibration_failed", "error": str(exc)}
+        )
         return
-    fields = list(dict.fromkeys(key for row in rows for key in row))
-    with path.open("w", encoding="utf-8", newline="") as stream:
-        writer = csv.DictWriter(stream, fieldnames=fields, lineterminator="\n")
-        writer.writeheader()
-        writer.writerows(rows)
 
-
-def _aggregate_diagnosis_confusions(runs: list[dict[str, Any]]) -> list[dict[str, Any]]:
-    labels_by_key: dict[tuple[str, str, str], tuple[list[str], list[str]]] = {}
-    counts: dict[tuple[str, str, str], Counter[tuple[str, str]]] = defaultdict(Counter)
-    for run in runs:
-        speaker = str(run["fold_speaker"])
-        for method in run["methods"]:
-            evaluation = method.get("evaluation")
-            if not isinstance(evaluation, dict):
-                continue
-            confusion = evaluation.get("confusion_matrix")
-            if not isinstance(confusion, dict):
-                continue
-            gold_labels = list(confusion["gold_labels"])
-            predicted_labels = list(confusion["predicted_labels"])
-            matrix = confusion["matrix"]
-            keys = (
-                (speaker, str(method["operating_point"]), str(method["requested_method"])),
-                ("ALL", str(method["operating_point"]), str(method["requested_method"])),
-            )
-            for key in keys:
-                labels_by_key[key] = (gold_labels, predicted_labels)
-                for i, gold_label in enumerate(gold_labels):
-                    for j, predicted_label in enumerate(predicted_labels):
-                        counts[key][(gold_label, predicted_label)] += int(matrix[i][j])
-
-    rows: list[dict[str, Any]] = []
-    for key in sorted(labels_by_key):
-        speaker, op, method = key
-        gold_labels, predicted_labels = labels_by_key[key]
-        for gold_label in gold_labels:
-            row: dict[str, Any] = {
-                "held_out_speaker": speaker,
-                "operating_point": op,
-                "requested_method": method,
-                "gold_label": gold_label,
-                "n_gold": sum(counts[key][(gold_label, predicted)] for predicted in predicted_labels),
-            }
-            row.update(
-                {f"pred_{predicted}": counts[key][(gold_label, predicted)] for predicted in predicted_labels}
-            )
-            rows.append(row)
-    return rows
-
-
-def _write_outputs(output: Path, report: dict[str, Any]) -> None:
-    if "diagnosis_confusion_matrix" not in report:
-        report["diagnosis_confusion_matrix"] = _aggregate_diagnosis_confusions(report["runs"])
-    output.mkdir(parents=True, exist_ok=True)
-    (output / "evaluation.json").write_text(
-        json.dumps(report, ensure_ascii=False, indent=2, allow_nan=False) + "\n", encoding="utf-8"
+    calibrated_test = {
+        sid: analyze_loaded(*fold.loaded[sid][:2], settings.cfg, settings.inventory, artifact)
+        for sid in sorted({row.sample_id for row in fold.test_rows})
+    }
+    evaluation = evaluate(
+        calibrated_test, fold.test_gold, settings.evaluation, calibration=artifact
     )
-    _write_csv(output / "per_run_metrics.csv", report["per_run_metrics"])
-    _write_csv(output / "per_speaker_summary.csv", report["per_speaker_summary"])
-    _write_csv(output / "diagnosis_confusion_matrix.csv", report["diagnosis_confusion_matrix"])
-    _write_csv(output / "top_false_report_groups.csv", report["top_false_report_groups"])
-    _write_csv(output / "reliability_diagram.csv", report["reliability_diagram"])
-    lines = [
-        "# ASA M4: kết quả đánh giá 4-fold LOSO",
-        "",
-        f"- Loại dữ liệu: {report['run_mode']}",
-        f"- Số lượt: {len(report['runs'])} (4 folds × 3 seeds)",
-        f"- Sample hợp lệ: {report['dataset']['eligible_utterance_count']}",
-        f"- Số kết quả method × operating point: {len(report['per_run_metrics'])}",
-        "- Mean ± SD dùng SD quần thể (`ddof=0`); giá trị không tính được giữ `null`.",
-        "",
-        "## Tổng hợp theo phương pháp",
-        "",
-        "| OP | Method | Coverage | Selective P | Selective R | Selective F1 | Selective macro F1 | Forced P | Forced R | Forced F1 | Forced macro F1 | PR-AUC | ROC-AUC | AURC | FAR | FRR |",
-        "|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|",
-    ]
-    for row in report["summary"]:
-        def cell(key: str) -> str:
-            metric = row[key]
-            if metric["mean"] is None:
-                return "—"
-            return f"{metric['mean']:.4f} ± {metric['sd']:.4f}"
-        lines.append(
-            f"| {row['operating_point']} | {row['requested_method']} | {cell('coverage')} | "
-            f"{cell('selective_precision')} | {cell('selective_recall')} | {cell('selective_f1')} | "
-            f"{cell('selective_macro_f1')} | {cell('forced_precision')} | {cell('forced_recall')} | "
-            f"{cell('forced_f1')} | {cell('forced_macro_f1')} | {cell('pr_auc')} | {cell('roc_auc')} | "
-            f"{cell('aurc')} | {cell('far')} | {cell('frr')} |"
+    fallback_phones = (
+        sum(
+            1
+            for row in fold.test_rows
+            if row.label != "insertion"
+            and split_stress(str(row.target_phone))[0] not in artifact.phone_models
         )
-    lines.extend([
-        "",
-        "## Chất lượng calibration",
-        "",
-        "ECE dùng 10 equal-width bins. `—` nghĩa là phương pháp không xuất xác suất lỗi đã hiệu chuẩn.",
-        "",
-        "| OP | Method | ECE | Brier | NLL |",
-        "|---|---|---:|---:|---:|",
-    ])
-    for row in report["summary"]:
-        def cell(key: str) -> str:
-            metric = row[key]
-            if metric["mean"] is None:
-                return "—"
-            return f"{metric['mean']:.4f} ± {metric['sd']:.4f}"
-        lines.append(
-            f"| {row['operating_point']} | {row['requested_method']} | {cell('ece')} | "
-            f"{cell('brier')} | {cell('nll')} |"
+        if artifact.method == "phone_specific_threshold"
+        else None
+    )
+    evaluation.update(
+        {
+            "operating_point": operating_point,
+            "operating_point_description": op_description,
+            "requested_method": requested_method,
+            "resolved_method": artifact.method,
+            "uncertain_band_width": artifact.uncertain_band_width,
+            "phone_specific_thresholds": {
+                "n_phone_models": len(artifact.phone_models),
+                "n_test_gold_phones_using_global_fallback": fallback_phones,
+                "n_test_gold_phones": len(fold.test_gold.phone_rows),
+            },
+            "alignment_exclusion": fold.test_exclusion,
+            "calibration_development_exclusion": fold.dev_score_detail,
+        }
+    )
+    relative_artifact = str(artifact_path.relative_to(settings.output))
+    row = _flatten_result(
+        held_out,
+        seed,
+        requested_method,
+        operating_point,
+        evaluation,
+        artifact,
+        fold.test_exclusion,
+    )
+    row["artifact_path"] = relative_artifact
+    outcome.metric_rows.append(row)
+    outcome.detail["methods"].append(
+        {
+            **method_ref,
+            "resolved_method": artifact.method,
+            "status": "ok",
+            "uncertain_band_width": artifact.uncertain_band_width,
+            "artifact_path": relative_artifact,
+            "evaluation": evaluation,
+        }
+    )
+    run_ref = {"fold_speaker": held_out, "seed": seed, **method_ref}
+    for phone in _top_false_report_groups(fold.test_gold, calibrated_test, limit=None):
+        outcome.false_report_rows.append({**run_ref, **phone, "resolved_method": artifact.method})
+    ece = evaluation.get("calibration_quality", {}).get("ece") or {}
+    for bin_info in ece.get("bins", []):
+        outcome.reliability_rows.append({**run_ref, "resolved_method": artifact.method, **bin_info})
+    demo = settings.demo_artifact
+    if demo is not None and demo.matches(fold.run, operating_point):
+        target = demo.path.resolve()
+        artifact.save(target)
+        outcome.detail["demo_artifact"] = {
+            "path": str(target),
+            "speaker_scope": artifact.development_data["speaker_ids"],
+            "held_out_speaker": held_out,
+            "seed": seed,
+            "operating_point": operating_point,
+        }
+
+
+def _run_fold(
+    run_spec: dict[str, Any],
+    run: RunKey,
+    inputs: _LosoInputs,
+    settings: _LosoSettings,
+    m2_hash_by_sample: dict[str, str],
+) -> _FoldOutcome:
+    fold, _, detail = _prepare_fold(run_spec, run, inputs, settings, m2_hash_by_sample)
+    outcome = _FoldOutcome(detail)
+    for operating_point in OPERATING_POINTS:
+        for requested_method in METHODS:
+            _evaluate_method(fold, inputs, settings, operating_point, requested_method, outcome)
+    return outcome
+
+
+def _check_completeness(seen: set[RunKey], n_metric_rows: int, *, smoke: bool) -> None:
+    if seen != EXPECTED_RUNS:
+        missing = [tuple(key) for key in sorted(EXPECTED_RUNS - seen)]
+        raise EvaluationError(f"LOSO manifest is missing fold/seed runs: {missing}")
+    if not smoke and n_metric_rows != len(EXPECTED_RUNS) * len(METHODS) * len(OPERATING_POINTS):
+        raise EvaluationError(
+            "At least one required method/operating-point calibration failed; see evaluation.json"
         )
-    lines.extend([
-        "",
-        "## Chẩn đoán, căn chỉnh và insertion",
-        "",
-        "| OP | Method | Substitution F1 | Deletion F1 | Conflict rate | Acoustic-only diagnosis rate | Alignment exclusion | Insertion candidates | With timestamp | Without timestamp | Timestamp fraction |",
-        "|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|",
-    ])
-    for row in report["summary"]:
-        def cell(key: str) -> str:
-            metric = row[key]
-            if metric["mean"] is None:
-                return "—"
-            return f"{metric['mean']:.4f} ± {metric['sd']:.4f}"
-        lines.append(
-            f"| {row['operating_point']} | {row['requested_method']} | {cell('substitution_f1')} | "
-            f"{cell('deletion_f1')} | {cell('conflict_rate')} | {cell('acoustic_only_diagnosis_rate')} | "
-            f"{cell('alignment_exclusion_rate')} | {cell('insertion_candidates')} | "
-            f"{cell('insertions_with_timestamp')} | {cell('insertions_without_timestamp')} | "
-            f"{cell('insertion_timestamp_rate')} |"
-        )
-    lines.extend([
-        "",
-        "Insertion precision/recall are null unless a separately adjudicated insertion gold set is supplied. "
-        "Counts above are candidate-level and do not enter phone detection metrics.",
-        "",
-        "## Ngưỡng phone-specific và fallback global",
-        "",
-        "| OP | Requested method | Phone models | Test phones using global fallback | Fallback rate |",
-        "|---|---|---:|---:|---:|",
-    ])
-    for row in report["summary"]:
-        if row["requested_method"] not in ("phone_specific_threshold", "auto"):
-            continue
-        def fallback_cell(key: str) -> str:
-            metric = row[key]
-            if metric["mean"] is None:
-                return "—"
-            return f"{metric['mean']:.4f} ± {metric['sd']:.4f} (n={metric['n']})"
-        lines.append(
-            f"| {row['operating_point']} | {row['requested_method']} | "
-            f"{fallback_cell('phone_specific_threshold_count')} | "
-            f"{fallback_cell('phone_specific_fallback_test_phones')} | "
-            f"{fallback_cell('phone_specific_fallback_rate')} |"
-        )
-    lines.extend([
-        "",
-        "## Theo speaker giữ lại (auto, mean ± SD qua ba seed)",
-        "",
-        "| Held-out speaker | OP | Coverage | Selective F1 | Forced F1 | PR-AUC | AURC | FRR | Substitution F1 | Deletion F1 |",
-        "|---|---|---:|---:|---:|---:|---:|---:|---:|---:|",
-    ])
-    for row in report["per_speaker_summary"]:
-        if row["requested_method"] != "auto":
-            continue
-        def speaker_cell(key: str) -> str:
-            metric = row[key]
-            if metric["mean"] is None:
-                return "—"
-            return f"{metric['mean']:.4f} ± {metric['sd']:.4f}"
-        lines.append(
-            f"| {row['held_out_speaker']} | {row['operating_point']} | {speaker_cell('coverage')} | "
-            f"{speaker_cell('selective_f1')} | {speaker_cell('forced_f1')} | {speaker_cell('pr_auc')} | "
-            f"{speaker_cell('aurc')} | {speaker_cell('frr')} | {speaker_cell('substitution_f1')} | "
-            f"{speaker_cell('deletion_f1')} |"
-        )
-    lines.extend([
-        "",
-        "## Năm nhóm phone báo lỗi oan nhiều nhất (auto, gộp các fold và seed)",
-        "",
-        "| OP | Rank | Target phone | False reports | Gold-correct phones | False-report rate |",
-        "|---|---:|---|---:|---:|---:|",
-    ])
-    for row in report["top_false_report_groups"]:
-        if row["requested_method"] != "auto":
-            continue
-        lines.append(
-            f"| {row['operating_point']} | {row['rank']} | {row['target_phone']} | "
-            f"{row['false_reports']} | {row['n_gold_correct']} | {row['false_report_rate']:.4f} |"
-        )
-    lines.extend([
-        "",
-        "## Ma trận nhầm lẫn chẩn đoán (auto, gộp 12 lượt)",
-        "",
-        "`uncertain` và `not_evaluated` là các cột riêng; insertion không nằm trong ma trận phone target.",
-        "",
-        "| OP | Gold | Correct | Substitution | Deletion | Uncertain | Not evaluated | Missing |",
-        "|---|---|---:|---:|---:|---:|---:|---:|",
-    ])
-    for row in report["diagnosis_confusion_matrix"]:
-        if row["held_out_speaker"] != "ALL" or row["requested_method"] != "auto":
-            continue
-        lines.append(
-            f"| {row['operating_point']} | {row['gold_label']} | {row['pred_correct']} | "
-            f"{row['pred_substitution']} | {row['pred_deletion']} | {row['pred_uncertain']} | "
-            f"{row['pred_not_evaluated']} | {row['pred_missing_prediction']} |"
-        )
-    lines.extend([
-        "",
-        "## Tệp đầu ra",
-        "",
-        "- `evaluation.json`: chi tiết theo fold, seed, method, confusion matrix và metric.",
-        "- `per_run_metrics.csv`: 12 lượt × method × operating point, gồm AURC, chẩn đoán, insertion và loại trừ.",
-        "- `per_speaker_summary.csv`: mean ± SD qua ba seed cho từng speaker giữ lại và method.",
-        "- `diagnosis_confusion_matrix.csv`: phone-level confusion rows by held-out speaker and aggregated.",
-        "- `top_false_report_groups.csv`: năm nhóm phone có false-report rate cao nhất cho từng method/OP.",
-        "- `reliability_diagram.csv`: bins reliability của Platt/isotonic; ECE dùng 10 bins đều.",
-        "",
-    ])
-    (output / "report.md").write_text("\n".join(lines), encoding="utf-8", newline="\n")
+    if smoke and n_metric_rows == 0:
+        raise EvaluationError("Synthetic smoke produced no calibrated evaluation results")
+
+
+def _assemble_report(
+    inputs: _LosoInputs, settings: _LosoSettings, outcomes: list[_FoldOutcome]
+) -> dict[str, Any]:
+    metric_rows = [row for outcome in outcomes for row in outcome.metric_rows]
+    false_report_rows = [row for outcome in outcomes for row in outcome.false_report_rows]
+    summaries = summarize_runs(metric_rows)
+    return {
+        "kind": "asa_m4_4fold_loso_evaluation",
+        "schema_version": "1.0",
+        "run_mode": "synthetic_smoke_test" if inputs.smoke else "real_l2_arctic_evaluation",
+        "synthetic_only": inputs.smoke,
+        "input_manifest_sha256": inputs.manifest_sha256,
+        "gold_sha256": inputs.gold.sha256,
+        "protocol": {
+            "speakers": list(SPEAKERS),
+            "seeds": list(SEEDS),
+            "methods": list(METHODS),
+            "operating_points": {
+                key: {"description": value[1], "objective": value[0]}
+                for key, value in OPERATING_POINTS.items()
+            },
+            "nested_cv": "3-fold leave-one-dev-speaker-out per outer fold and seed",
+            "positive_class": "substitution or deletion",
+            "forced_uncertain_rule": "uncertain/not_evaluated/missing_prediction => not flagged "
+            "(correct)",
+            "ece_bins": settings.evaluation.ece_bins,
+            "sd_convention": "population SD (ddof=0)",
+        },
+        "dataset": inputs.manifest["dataset"],
+        "runs": [outcome.detail for outcome in outcomes],
+        "per_run_metrics": metric_rows,
+        "summary": summaries.by_method,
+        "per_speaker_summary": summaries.by_held_out_speaker,
+        "top_false_report_groups": aggregate_false_report_groups(false_report_rows),
+        "top_false_report_groups_by_run": false_report_rows,
+        "reliability_diagram": [row for outcome in outcomes for row in outcome.reliability_rows],
+    }
 
 
 def run_loso(
@@ -752,399 +906,30 @@ def run_loso(
     inventory: PhoneInventory,
     *,
     smoke: bool = False,
-    demo_artifact: tuple[str, int, str] | None = None,
-    demo_artifact_path: str | Path | None = None,
+    demo_artifact: DemoArtifactSpec | None = None,
 ) -> dict[str, Any]:
-    manifest_file = Path(manifest_path).resolve()
-    base = manifest_file.parent
-    manifest = _read_manifest(manifest_file, smoke=smoke)
-    gold = load_gold(gold_path, split_column="split", use_split=None)
-    if set(gold.speakers) != set(SPEAKERS):
-        raise EvaluationError(f"LOSO gold must contain exactly these speakers: {SPEAKERS}")
-    gold_ids = {row.sample_id for row in gold.rows}
-    if not smoke and len(gold_ids) != 466:
-        raise EvaluationError(f"Real LOSO gold must cover exactly 466 utterances, got {len(gold_ids)}")
+    """Run the 4 speakers × 3 seeds LOSO protocol and write ``output_dir``.
 
-    seen_runs: set[tuple[str, int]] = set()
-    rows_out: list[dict[str, Any]] = []
-    detailed_runs: list[dict[str, Any]] = []
-    group_rows: list[dict[str, Any]] = []
-    reliability_rows: list[dict[str, Any]] = []
-    expected_ids: set[str] | None = None
-    global_m2_hashes: dict[str, str] = {}
-    output = Path(output_dir).resolve()
-    artifact_root = output / "artifacts"
-    ev_settings = EvaluationSettings(min_group_size=1, ece_bins=10)
-    calibration_base = CalibrationSettings(
-        method="auto", feature="log_margin", objective="f1", cv_folds=3,
-        min_total_instances=100, min_class_instances=20, min_phone_instances=30,
-        min_phone_class_instances=5, min_isotonic_instances=500, tune_uncertain_band=True,
-        min_selective_coverage=4 / 5, max_frr=5 / 100,
+    Validation, per-fold fitting/evaluation and report assembly are separate steps; every
+    fold fits calibration on its three development speakers only.
+    """
+    inputs = _load_loso_inputs(manifest_path, gold_path, smoke=smoke)
+    settings = _LosoSettings(
+        cfg=cfg,
+        inventory=inventory,
+        calibration=_calibration_settings(inputs.manifest, smoke=smoke),
+        evaluation=EvaluationSettings(min_group_size=1, ece_bins=10),
+        output=Path(output_dir).resolve(),
+        demo_artifact=demo_artifact,
     )
-    minimums = manifest.get("calibration_minimums") or {}
-    if smoke:
-        calibration_base = replace(
-            calibration_base,
-            min_total_instances=int(minimums.get("min_total_instances", 8)),
-            min_class_instances=int(minimums.get("min_class_instances", 4)),
-            min_phone_instances=int(minimums.get("min_phone_instances", 4)),
-            min_phone_class_instances=int(minimums.get("min_phone_class_instances", 1)),
-            min_isotonic_instances=int(minimums.get("min_isotonic_instances", 8)),
-        )
-
-    for run in manifest["runs"]:
-        held_out = str(run.get("fold_speaker", ""))
-        seed = int(run.get("seed", -1))
-        key = (held_out, seed)
-        if key not in {(speaker, s) for speaker in SPEAKERS for s in SEEDS} or key in seen_runs:
-            raise EvaluationError(f"Invalid or duplicate fold/seed run: {key}")
-        seen_runs.add(key)
-        checkpoint_sha = None if smoke else _validate_checkpoint(run, held_out, seed, base)
-        loaded, m2_hashes = _pairs_for_run(
-            run, base, cfg, inventory, held_out=held_out, seed=seed,
-            checkpoint_sha=checkpoint_sha, smoke=smoke,
-        )
-        sample_ids = set(loaded)
-        if sample_ids != gold_ids:
-            raise EvaluationError(
-                f"Run {held_out}/{seed} sample IDs differ from gold: "
-                f"missing={len(gold_ids - sample_ids)}, extra={len(sample_ids - gold_ids)}"
-            )
-        if expected_ids is None:
-            expected_ids = sample_ids
-        elif sample_ids != expected_ids:
-            raise EvaluationError("The 12 runs do not contain the same 466 eligible sample IDs")
-        for sid, digest in m2_hashes.items():
-            previous = global_m2_hashes.setdefault(sid, digest)
-            if previous != digest:
-                raise EvaluationError(f"M2 JSON changed across LOSO runs for {sid}")
-        _validate_gold_against_m2(gold, loaded, inventory)
-
-        raw_predictions = {
-            sid: analyze_loaded(m2, m3, cfg, inventory)
-            for sid, (m2, m3, _) in loaded.items()
-        }
-        dev_speakers = sorted(set(gold.speakers) - {held_out})
-        test_speakers = {held_out}
-        assert_speaker_disjoint(dev_speakers, test_speakers, ("development", "test"))
-        dev_rows = [row for row in gold.phone_rows if row.speaker_id in dev_speakers]
-        test_rows = [row for row in gold.rows if row.speaker_id == held_out]
-        test_gold = GoldTable(
-            test_rows, gold.sha256, gold.source, split_filter=f"held_out:{held_out}", notes=list(gold.notes)
-        )
-        test_ids = {row.sample_id for row in test_rows}
-        test_predictions_raw = {sid: raw_predictions[sid] for sid in test_ids}
-        full_exclusion = _score_exclusions(gold.phone_rows, raw_predictions, cfg)
-        test_exclusion = _score_exclusions(
-            [row for row in gold.phone_rows if row.speaker_id == held_out], test_predictions_raw, cfg
-        )
-        ex, dev_score_detail = _calibration_examples(
-            dev_rows, raw_predictions, calibration_base.feature
-        )
-        if set(ex.speaker_ids) & test_speakers:
-            raise EvaluationError("Internal zero-leakage guard failed before calibration fit")
-        run_detail: dict[str, Any] = {
-            "fold_speaker": held_out,
-            "seed": seed,
-            "checkpoint_sha256": checkpoint_sha,
-            "n_input_samples": len(loaded),
-            "development_speakers": dev_speakers,
-            "test_speaker": held_out,
-            "development_scoring_exclusion": dev_score_detail,
-            "alignment_exclusion_all_speakers": full_exclusion,
-            "alignment_exclusion_test_speaker": test_exclusion,
-            "methods": [],
-        }
-
-        for op, (objective, op_description) in OPERATING_POINTS.items():
-            for requested_method in METHODS:
-                settings = replace(
-                    calibration_base,
-                    method=requested_method,
-                    objective=objective,
-                    seed=seed,
-                )
-                artifact_path = artifact_root / held_out / f"seed_{seed}" / f"{op}_{requested_method}.json"
-                try:
-                    artifact = fit_calibration(
-                        ex,
-                        settings,
-                        inventory_info=inventory.describe(),
-                        dev_info={
-                            "annotation_file": gold.source,
-                            "annotation_sha256": gold.sha256,
-                            "input_manifest_sha256": _sha256(manifest_file),
-                            "outer_fold_speaker": held_out,
-                            "outer_seed": seed,
-                            "outer_test_speakers": [held_out],
-                            "m3_checkpoint_sha256": checkpoint_sha,
-                            "m3_hidden_state_layer": 18 if not smoke else None,
-                            "m3_encoder_revision": XLSR_REVISION if not smoke else "synthetic",
-                            "n_gold_phone_rows": len(dev_rows),
-                            **dev_score_detail,
-                            "cv_protocol": "leave_one_dev_speaker_out",
-                        },
-                        created_at="2026-12-08T00:00:00+07:00" if smoke else None,
-                    )
-                    artifact.save(artifact_path)
-                except CalibrationError as exc:
-                    run_detail["methods"].append(
-                        {"operating_point": op, "requested_method": requested_method,
-                         "status": "calibration_failed", "error": str(exc)}
-                    )
-                    continue
-
-                assert_speaker_disjoint(
-                    artifact.development_data.get("speaker_ids", []),
-                    test_speakers,
-                    ("calibration artifact dev speakers", "outer test speaker"),
-                )
-                calibrated_test = {
-                    sid: analyze_loaded(*loaded[sid][:2], cfg, inventory, artifact)
-                    for sid in test_ids
-                }
-                evaluation = evaluate(
-                    calibrated_test, test_gold, ev_settings, calibration=artifact
-                )
-                evaluation["operating_point"] = op
-                evaluation["operating_point_description"] = op_description
-                evaluation["requested_method"] = requested_method
-                evaluation["resolved_method"] = artifact.method
-                evaluation["uncertain_band_width"] = artifact.uncertain_band_width
-                evaluation["phone_specific_thresholds"] = {
-                    "n_phone_models": len(artifact.phone_models),
-                    "n_test_gold_phones_using_global_fallback": (
-                        sum(
-                            1 for row in test_rows
-                            if row.label != "insertion"
-                            and split_stress(str(row.target_phone))[0] not in artifact.phone_models
-                        )
-                        if artifact.method == "phone_specific_threshold"
-                        else None
-                    ),
-                    "n_test_gold_phones": len(test_gold.phone_rows),
-                }
-                evaluation["alignment_exclusion"] = test_exclusion
-                evaluation["calibration_development_exclusion"] = dev_score_detail
-                row = _flatten_result(
-                    held_out, seed, requested_method, op, evaluation, artifact, test_exclusion
-                )
-                row["phone_specific_fallback_test_phones"] = evaluation["phone_specific_thresholds"]["n_test_gold_phones_using_global_fallback"]
-                row["artifact_path"] = str(artifact_path.relative_to(output))
-                rows_out.append(row)
-                run_detail["methods"].append(
-                    {"operating_point": op, "requested_method": requested_method,
-                     "resolved_method": artifact.method, "status": "ok",
-                     "uncertain_band_width": artifact.uncertain_band_width,
-                     "artifact_path": str(artifact_path.relative_to(output)),
-                     "evaluation": evaluation}
-                )
-                for phone in _top_false_report_groups(test_gold, calibrated_test, limit=None):
-                    group_rows.append({"fold_speaker": held_out, "seed": seed,
-                                       "operating_point": op, "requested_method": requested_method,
-                                       **phone, "resolved_method": artifact.method})
-                quality = evaluation.get("calibration_quality", {})
-                ece = quality.get("ece") or {}
-                for bin_info in ece.get("bins", []):
-                    reliability_rows.append({"fold_speaker": held_out, "seed": seed,
-                                             "operating_point": op, "requested_method": requested_method,
-                                             "resolved_method": artifact.method, **bin_info})
-                if demo_artifact == (held_out, seed, op) and demo_artifact_path is not None:
-                    target = Path(demo_artifact_path).resolve()
-                    artifact.save(target)
-                    run_detail["demo_artifact"] = {
-                        "path": str(target), "speaker_scope": artifact.development_data["speaker_ids"],
-                        "held_out_speaker": held_out, "seed": seed, "operating_point": op,
-                    }
-        detailed_runs.append(run_detail)
-
-    expected_run_keys = {(speaker, seed) for speaker in SPEAKERS for seed in SEEDS}
-    if seen_runs != expected_run_keys:
-        missing = sorted(expected_run_keys - seen_runs)
-        raise EvaluationError(f"LOSO manifest is missing fold/seed runs: {missing}")
-    if not smoke and len(rows_out) != len(expected_run_keys) * len(METHODS) * len(OPERATING_POINTS):
-        raise EvaluationError(
-            "At least one required method/operating-point calibration failed; see evaluation.json"
-        )
-    if smoke and len(rows_out) == 0:
-        raise EvaluationError("Synthetic smoke produced no calibrated evaluation results")
-    summary, speaker_summary = _summaries(rows_out)
-    top_groups = _aggregate_false_report_groups(group_rows)
-    report = {
-        "kind": "asa_m4_4fold_loso_evaluation",
-        "schema_version": "1.0",
-        "run_mode": "synthetic_smoke_test" if smoke else "real_l2_arctic_evaluation",
-        "synthetic_only": smoke,
-        "input_manifest_sha256": _sha256(manifest_file),
-        "gold_sha256": gold.sha256,
-        "protocol": {
-            "speakers": list(SPEAKERS), "seeds": list(SEEDS),
-            "methods": list(METHODS), "operating_points": {
-                key: {"description": value[1], "objective": value[0]} for key, value in OPERATING_POINTS.items()
-            },
-            "nested_cv": "3-fold leave-one-dev-speaker-out per outer fold and seed",
-            "positive_class": "substitution or deletion",
-            "forced_uncertain_rule": "uncertain/not_evaluated/missing_prediction => not flagged (correct)",
-            "ece_bins": ev_settings.ece_bins,
-            "sd_convention": "population SD (ddof=0)",
-        },
-        "dataset": manifest["dataset"],
-        "runs": detailed_runs,
-        "per_run_metrics": rows_out,
-        "summary": summary,
-        "per_speaker_summary": speaker_summary,
-        "top_false_report_groups": top_groups,
-        "top_false_report_groups_by_run": group_rows,
-        "reliability_diagram": reliability_rows,
-    }
-    _write_outputs(output, report)
+    seen: set[RunKey] = set()
+    m2_hash_by_sample: dict[str, str] = {}
+    outcomes: list[_FoldOutcome] = []
+    for run_spec in inputs.manifest["runs"]:
+        run = _run_key(run_spec, seen)
+        seen.add(run)
+        outcomes.append(_run_fold(run_spec, run, inputs, settings, m2_hash_by_sample))
+    _check_completeness(seen, sum(len(o.metric_rows) for o in outcomes), smoke=smoke)
+    report = _assemble_report(inputs, settings, outcomes)
+    write_loso_outputs(settings.output, report)
     return report
-
-
-def _smoke_sample(
-    directory: Path,
-    sample_id: str,
-    speaker_id: str,
-    local_index: int,
-    inventory: PhoneInventory,
-) -> tuple[Path, Path, Path, list[dict[str, Any]]]:
-    phones = ["TH", "IH", "NG", "K"]
-    starts = np.arange(25, dtype=float) * 0.02
-    ends = starts + 0.02
-    scores = np.full(
-        (25, inventory.num_classes), (1 - 95 / 100) / (inventory.num_classes - 1), dtype=np.float64
-    )
-    scores[:, inventory.blank_id] = 95 / 100
-    outcomes: dict[int, str] = {}
-    if local_index % 3 == 0:
-        outcomes[0] = "S"
-    elif local_index % 3 == 1:
-        outcomes[1] = "deletion"
-    phone_alignments: list[dict[str, Any]] = []
-    canonical: list[dict[str, Any]] = []
-    gold_rows: list[dict[str, Any]] = []
-    for i, phone in enumerate(phones):
-        start, end = 0.04 + i * 0.10, 0.14 + i * 0.10
-        base_id = inventory.phone_id(phone)
-        outcome = outcomes.get(i)
-        produced = inventory.phone_id(outcome) if outcome and outcome != "deletion" else base_id
-        canonical.append({"index": i, "word_index": 0, "token": "think", "base_phone": phone,
-                          "phone_id": base_id, "stress": 1 if phone == "IH" else None})
-        phone_alignments.append({"phone_index": i, "interval_index": i, "word_index": 0,
-                                 "aligned_label": phone, "label_role": "phone",
-                                 "aligned_base_phone": phone, "aligned_phone_id": base_id,
-                                 "canonical_phone_index": i, "canonical_target_phone": phone,
-                                 "canonical_target_stress": 1 if phone == "IH" else None,
-                                 "start_time": start, "end_time": end, "source_tier": "phones",
-                                 "realized_phone": None,
-                                 "realized_phone_status": "not_determined_by_forced_alignment"})
-        frame_lo, frame_hi = int(round(start / 0.02)), int(round(end / 0.02))
-        strength = (78 + ((local_index + i) % 4) * 4) / 100
-        for frame in range(frame_lo, frame_hi):
-            if outcome == "deletion":
-                main, mass = inventory.blank_id, strength
-            else:
-                main, mass = produced, strength
-            row = np.full(inventory.num_classes, (1 - mass) / (inventory.num_classes - 1))
-            row[main] = mass
-            scores[frame] = row
-        label = "correct" if outcome is None else ("deletion" if outcome == "deletion" else "substitution")
-        gold_rows.append({"sample_id": sample_id, "speaker_id": speaker_id, "label": label,
-                          "phone_index": i, "target_phone": phone,
-                          "realized_phone": (None if label == "deletion" else (phone if label == "correct" else outcome)),
-                          "l1": "vi"})
-    m2 = {
-        "schema_version": "1.0", "sample_id": sample_id, "speaker_id": speaker_id,
-        "reference_text": "think", "tokens": ["think"], "canonical_phones": canonical,
-        "word_alignments": [{"word_index": 0, "word": "think", "start_time": 0.04, "end_time": 0.44}],
-        "phone_alignments": phone_alignments,
-        "alignment_metadata": {"status": "success", "qc_summary": {"synthetic": True}},
-        "quality_flags": [], "provenance": {"synthetic": True},
-    }
-    # Emit a timestamped greedy sequence directly from these synthetic posteriors.
-    path = scores.argmax(axis=1)
-    decoded_ids: list[int] = []
-    decoded_starts: list[float] = []
-    decoded_ends: list[float] = []
-    i = 0
-    while i < len(path):
-        j = i + 1
-        while j < len(path) and path[j] == path[i]:
-            j += 1
-        if path[i] != inventory.blank_id:
-            decoded_ids.append(int(path[i]))
-            decoded_starts.append(float(starts[i]))
-            decoded_ends.append(float(ends[j - 1]))
-        i = j
-    m2_path = directory / f"{sample_id}.json"
-    m3_path = directory / f"{sample_id}.m3.json"
-    npz_path = directory / f"{sample_id}.m3.npz"
-    m2_path.write_text(json.dumps(m2, ensure_ascii=False), encoding="utf-8")
-    np.savez(
-        npz_path, scores=scores, frame_start_seconds=starts, frame_end_seconds=ends,
-        decoded_phone_ids=np.asarray(decoded_ids, dtype=np.int64),
-        decoded_start_seconds=np.asarray(decoded_starts), decoded_end_seconds=np.asarray(decoded_ends),
-    )
-    metadata = {
-        "schema_version": "1.0", "kind": "asa_m3_phone_posteriors", "sample_id": sample_id,
-        "speaker_id": speaker_id, "phone_inventory_id": inventory.inventory_id,
-        "phone_inventory_version": inventory.version, "ctc_blank_id": inventory.blank_id,
-        "num_classes": inventory.num_classes, "num_frames": len(scores), "scores_type": "probabilities",
-        "scores_file": npz_path.name, "scores_key": "scores", "audio_duration_seconds": 1 / 2,
-        "audio_sample_rate_hz": 16000, "model_name": "SYNTHETIC-NOT-A-MODEL",
-        "model_revision": "synthetic", "frame_timing_type": "intervals",
-        "decoding_mode": "ctc_greedy", "synthetic": True,
-    }
-    m3_path.write_text(json.dumps(metadata), encoding="utf-8")
-    return m2_path, m3_path, npz_path, gold_rows
-
-
-def run_loso_smoke(
-    output_dir: str | Path, cfg: M4Config, inventory: PhoneInventory
-) -> dict[str, Any]:
-    """Run the actual 4×3 LOSO path over small, generated fixtures in a temporary directory."""
-    with tempfile.TemporaryDirectory(prefix="asa_m4_loso_smoke_") as temp:
-        root = Path(temp)
-        samples_dir = root / "samples"
-        samples_dir.mkdir()
-        gold_rows: list[dict[str, Any]] = []
-        sample_pairs: list[dict[str, Any]] = []
-        for speaker in SPEAKERS:
-            for local_index in range(6):
-                sid = f"SYN_{speaker}_{local_index:02d}"
-                m2, m3, scores, labels = _smoke_sample(samples_dir, sid, speaker, local_index, inventory)
-                gold_rows.extend(labels)
-                sample_pairs.append({"sample_id": sid, "speaker_id": speaker,
-                                     "m2_json": str(m2), "m3_json": str(m3), "m3_scores": str(scores)})
-        gold_path = root / "gold.csv"
-        with gold_path.open("w", encoding="utf-8", newline="") as stream:
-            writer = csv.DictWriter(stream, fieldnames=["sample_id", "speaker_id", "label", "phone_index",
-                                                        "target_phone", "realized_phone", "l1"], lineterminator="\n")
-            writer.writeheader()
-            writer.writerows(gold_rows)
-        runs = [
-            {"fold_speaker": speaker, "seed": seed, "checkpoint_sha256": "synthetic",
-             "samples": sample_pairs}
-            for speaker in SPEAKERS for seed in SEEDS
-        ]
-        manifest_path = root / "manifest.json"
-        manifest_path.write_text(
-            json.dumps({
-                "kind": "asa_m4_loso_input", "schema_version": "1.0",
-                "dataset": {"eligible_utterance_count": len(sample_pairs), "excluded_utterance_count": 0,
-                            "speaker_ids": list(SPEAKERS), "synthetic_only": True},
-                "calibration_minimums": {"min_total_instances": 8, "min_class_instances": 4,
-                                         "min_phone_instances": 4, "min_phone_class_instances": 1,
-                                         "min_isotonic_instances": 8},
-                "runs": runs,
-            }, indent=2), encoding="utf-8"
-        )
-        report = run_loso(
-            manifest_path, gold_path, output_dir, cfg, inventory, smoke=True
-        )
-        expected = len(SPEAKERS) * len(SEEDS) * len(METHODS) * len(OPERATING_POINTS)
-        if len(report["per_run_metrics"]) != expected:
-            raise EvaluationError(
-                f"Synthetic smoke expected {expected} method evaluations, got {len(report['per_run_metrics'])}"
-            )
-        return report

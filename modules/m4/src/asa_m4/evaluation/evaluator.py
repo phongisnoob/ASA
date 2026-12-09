@@ -147,7 +147,7 @@ def _risk_coverage(
         i = j + 1
     aurc = sum(
         (right["coverage"] - left["coverage"]) * (right["risk"] + left["risk"]) / 2
-        for left, right in zip(curve, curve[1:])
+        for left, right in zip(curve, curve[1:], strict=False)
     )
     return {
         "n_ranked": n,
@@ -245,7 +245,9 @@ def evaluate(
         **prf_from_counts(confusion_counts(strict_true, strict_pred)),
     }
     report["forced_decision"] = {
-        "note": "uncertain, not_evaluated and missing_prediction are mapped to correct (not flagged)",
+        "note": (
+            "uncertain, not_evaluated and missing_prediction are mapped to correct (not flagged)"
+        ),
         "counts": confusion_counts(strict_true, strict_pred),
         **prf_from_counts(confusion_counts(strict_true, strict_pred)),
     }
@@ -284,7 +286,8 @@ def evaluate(
     report["forced_decision"]["roc_auc"] = auc["log_margin"]["roc_auc"]
     report["forced_decision"]["auc_n_scorable"] = auc["log_margin"]["n"]
     report["forced_decision"]["auc_note"] = (
-        "Ranking AUC uses rows with a usable log_margin; forced threshold metrics include all gold rows."
+        "Ranking AUC uses rows with a usable log_margin; "
+        "forced threshold metrics include all gold rows."
     )
 
     # ---- diagnosis ------------------------------------------------------------------------
@@ -404,13 +407,16 @@ def evaluate(
         for sid, res in scoped_predictions.items()
         for c in res.get("insertion_candidates", [])
     }
-    counts = [_insertion_counts(res) for res in scoped_predictions.values()]
-    n_candidates = sum(item[0] for item in counts)
-    n_candidates_with_timestamp = sum(item[1] for item in counts)
-    n_candidates_without_timestamp = sum(item[2] for item in counts)
+    insertion_counts = [_insertion_counts(res) for res in scoped_predictions.values()]
+    n_candidates = sum(item[0] for item in insertion_counts)
+    n_candidates_with_timestamp = sum(item[1] for item in insertion_counts)
+    n_candidates_without_timestamp = sum(item[2] for item in insertion_counts)
     tp_i = len(ins_gold & ins_pred)
     report["insertion_candidates"] = {
-        "note": "candidate-level counts; insertion decisions are never calibrated in v1; precision/recall require insertion gold labels",
+        "note": (
+            "candidate-level counts; insertion decisions are never calibrated in v1; "
+            "precision/recall require insertion gold labels"
+        ),
         "n_gold": len(ins_gold),
         "n_candidates": n_candidates,
         "n_candidates_with_timestamp": n_candidates_with_timestamp,

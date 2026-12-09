@@ -419,7 +419,9 @@ def fit_calibration(
     band_width = settings.uncertain_band_width
     if settings.tune_uncertain_band and cv_report and method in cv_report:
         band_width = float(cv_report[method].get("selected_uncertain_band_width", band_width))
-        notes.append("uncertain-band width selected on speaker-grouped OOF development predictions.")
+        notes.append(
+            "uncertain-band width selected on speaker-grouped OOF development predictions."
+        )
     payload = json.dumps(
         {
             "m": method,

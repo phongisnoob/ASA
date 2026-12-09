@@ -467,8 +467,9 @@ def test_evaluator_matches_hand_computed_values():
 
 
 def test_all_correct_selective_metrics_keep_undefined_values_null():
+    rows = [_pred(i, "TH", "correct", margin=2, p_err=0.1) for i in range(2)]
     preds = {"A": {"analysis_status": "scored_calibrated", "insertion_candidates": [],
-                   "phone_results": [_pred(i, "TH", "correct", margin=2, p_err=0.1) for i in range(2)]}}
+                   "phone_results": rows}}
     gold = GoldTable([_g("A", "T1", i, "correct", "TH") for i in range(2)], "sha", "gold.csv")
     report = evaluate(preds, gold, EvaluationSettings(min_group_size=1))
     assert report["detection_overall"]["coverage"] == 1.0
@@ -604,4 +605,5 @@ def test_insertion_event_counts_use_detected_total_not_located_count():
     gold = GoldTable([_g("A", "T1", 0, "correct", "TH")], "sha", "gold.csv")
     insertion = evaluate(preds, gold, EvaluationSettings(min_group_size=1))["insertion_candidates"]
     assert insertion["n_candidates"] == 3
-    assert insertion["n_candidates_with_timestamp"] + insertion["n_candidates_without_timestamp"] == 3
+    timed = insertion["n_candidates_with_timestamp"]
+    assert timed + insertion["n_candidates_without_timestamp"] == 3

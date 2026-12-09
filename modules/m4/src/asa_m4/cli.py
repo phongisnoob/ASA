@@ -27,7 +27,8 @@ from .config import (
 from .evaluation.confusion_matrix import to_csv
 from .evaluation.evaluator import evaluate, feature_from_result, load_predictions
 from .evaluation.gold import load_gold
-from .evaluation.loso_runner import run_loso, run_loso_smoke
+from .evaluation.loso_runner import DemoArtifactSpec, run_loso
+from .evaluation.loso_smoke import run_loso_smoke
 from .evaluation.sensitivity import boundary_sensitivity
 from .evaluation.splits import assert_speaker_disjoint, speaker_independent_split
 from .exceptions import EvaluationError, M3InputMissingError, M4Error
@@ -370,8 +371,11 @@ def cmd_evaluate_loso(args: argparse.Namespace) -> int:
                 "Demo artifact packaging requires --demo-artifact-speaker, --demo-artifact-seed, "
                 "--demo-artifact-op and --demo-artifact-output together"
             )
-        demo_artifact = (
-            args.demo_artifact_speaker, args.demo_artifact_seed, args.demo_artifact_op
+        demo_artifact = DemoArtifactSpec(
+            args.demo_artifact_speaker,
+            args.demo_artifact_seed,
+            args.demo_artifact_op,
+            Path(args.demo_artifact_output),
         )
     elif args.demo_artifact_output:
         raise EvaluationError("--demo-artifact-output requires an explicit fold, seed and OP")
@@ -382,7 +386,6 @@ def cmd_evaluate_loso(args: argparse.Namespace) -> int:
         cfg,
         inv,
         demo_artifact=demo_artifact,
-        demo_artifact_path=args.demo_artifact_output,
     )
     print(
         f"real LOSO: {len(report['per_run_metrics'])} evaluations; "
@@ -512,9 +515,15 @@ def build_parser() -> argparse.ArgumentParser:
     )
     _common(p)
     p.add_argument("--manifest", help="JSON manifest containing all 12 checkpoint-bound M2/M3 runs")
-    p.add_argument("--gold", help="audited normalized phone-level gold CSV for the 466 eligible samples")
+    p.add_argument(
+        "--gold", help="audited normalized phone-level gold CSV for the 466 eligible samples"
+    )
     p.add_argument("--output-dir", required=True)
-    p.add_argument("--smoke-test", action="store_true", help="run the complete protocol on synthetic fixtures")
+    p.add_argument(
+        "--smoke-test",
+        action="store_true",
+        help="run the complete protocol on synthetic fixtures",
+    )
     p.add_argument("--demo-artifact-speaker", choices=("HQTV", "PNV", "THV", "TLV"))
     p.add_argument("--demo-artifact-seed", type=int, choices=(42, 52, 62))
     p.add_argument("--demo-artifact-op", choices=("OP1", "OP2"))
