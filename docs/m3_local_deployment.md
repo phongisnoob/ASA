@@ -24,6 +24,27 @@ PNV, fold 3 THV, and fold 4 TLV. Seeds 42, 52, and 62 are preserved for every
 fold. Pick a specific `best.pt` for a run; M3 does not route speakers to folds
 or declare one fold a universal production model.
 
+### Demo default (not a production model)
+
+The local technical demo pins one checkpoint so every document, `.env.example`
+and the M4 demo calibration refer to the same model:
+
+| Field | Demo default |
+| --- | --- |
+| Checkpoint | `local-models/m3-layer18/fold_1/seed_42/best.pt` |
+| Fold / held-out speaker / seed | fold 1 / HQTV / 42 |
+| Hidden-state layer | 18 |
+| CTC head SHA-256 | `66ccdf09e3659c81a5a58b761d38bd03aa99d6e63e97982bc1f8845c5cfe2491` |
+| XLS-R revision | `1a640f32ac3e39899438a2931f9924c02f080a54` |
+
+This is a pinned demo choice, not a model selection: the 12 Layer 18 LOSO runs
+have not been compared for deployment and none is a production model. The
+Layer 18 checkpoints are separate from the earlier last-layer package under
+`local-models/m3/checkpoints/` (fold 1 / seed 42 there has a different SHA-256).
+M4 calibration artifacts are fitted on one checkpoint's scores; `asa-m4 analyze`
+refuses an artifact whose recorded checkpoint, fold, seed, layer or encoder
+revision differs from the M3 output's `model_provenance`.
+
 The loader checks the checkpoint sidecar and SHA-256, the original training
 configuration fingerprint, 40-class M2 ordering, blank ID 0, hidden size 1024,
 the preprocessing fingerprint, and the frozen-encoder provenance. It reads the
@@ -61,12 +82,13 @@ until this receipt and the `asa-m3 validate-model` check pass.
 ## Windows inference
 
 Python 3.12 or newer is required. Install M3 dependencies in the environment
-that will run inference. Choose the fold and seed explicitly:
+that will run inference. Choose the checkpoint explicitly; the commands below use
+the demo default:
 
 ```powershell
 py -3.12 -m pip install -e .\modules\m3
 $env:ASA_M3_XLSR_DIR = (Resolve-Path .\local-models\m3\models\xls-r-300m).Path
-$env:ASA_M3_CTC_CHECKPOINT = (Resolve-Path .\local-models\m3\checkpoints\fold_4\seed_52\best.pt).Path
+$env:ASA_M3_CTC_CHECKPOINT = (Resolve-Path .\local-models\m3-layer18\fold_1\seed_42\best.pt).Path
 $env:ASA_M3_MODEL_REVISION = '1a640f32ac3e39899438a2931f9924c02f080a54'
 
 asa-m3 validate-model `
@@ -94,8 +116,8 @@ For `docker compose`, mount the two directories from `.env`:
 
 ```dotenv
 ASA_XLSR_HOST_DIR=./local-models/m3/models/xls-r-300m
-ASA_CTC_HOST_DIR=./local-models/m3/checkpoints
-ASA_M3_CTC_CHECKPOINT=/models/ctc/fold_4/seed_52/best.pt
+ASA_CTC_HOST_DIR=./local-models/m3-layer18
+ASA_M3_CTC_CHECKPOINT=/models/ctc/fold_1/seed_42/best.pt
 ```
 
 The container stays unready until `ASA_M3_CTC_CHECKPOINT` names one verified
@@ -123,6 +145,22 @@ asa-m4 analyze `
   --output .\outputs\m4-results\<sample-id>.json
 ```
 
+Without `--calibration`, M4 reports `scored_uncalibrated` decisions. To apply a
+calibration artifact, check which checkpoint it was fitted on, then pass it:
+
+```powershell
+asa-m4 inspect-calibration `
+  --calibration .\local-models\m4\calibration.json `
+  --phone-to-id .\modules\m2\src\asa_m2\resources\phone_to_id.json
+# add to the analyze command above:
+#   --calibration .\local-models\m4\calibration.json
+```
+
+`analyze` exits with `CalibrationScopeError` if the artifact's recorded
+checkpoint, fold, seed, layer or encoder revision differs from the M3 output's
+`model_provenance`. An artifact with no recorded checkpoint (for example one from
+`asa-m4 calibrate`) is applied with `calibration.scope.verified: false`.
+
 ## Google Colab
 
 Put the repository and the verified artifacts in Google Drive, then mount the
@@ -136,7 +174,7 @@ import os
 repo = '/content/drive/MyDrive/ASA-platform'
 os.chdir(repo)
 os.environ['ASA_M3_XLSR_DIR'] = f'{repo}/local-models/m3/models/xls-r-300m'
-os.environ['ASA_M3_CTC_CHECKPOINT'] = f'{repo}/local-models/m3/checkpoints/fold_4/seed_52/best.pt'
+os.environ['ASA_M3_CTC_CHECKPOINT'] = f'{repo}/local-models/m3-layer18/fold_1/seed_42/best.pt'
 os.environ['ASA_M3_MODEL_REVISION'] = '1a640f32ac3e39899438a2931f9924c02f080a54'
 ```
 
