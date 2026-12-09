@@ -68,8 +68,10 @@ def test_demo_cli_honours_root_overrides(tmp_path: Path, monkeypatch: pytest.Mon
     monkeypatch.setenv("ASA_M2_ROOT", str(tmp_path / "m2"))
     monkeypatch.setenv("ASA_M4_ROOT", str(tmp_path / "m4"))
     from scripts import demo_cli
+    from scripts.demo_pipeline import core
 
     try:
+        importlib.reload(core)
         reloaded = importlib.reload(demo_cli)
         assert reloaded.M2_ROOT == (tmp_path / "m2").resolve()
         assert reloaded.M2_PHONE_TO_ID.is_relative_to((tmp_path / "m2").resolve())
@@ -78,6 +80,7 @@ def test_demo_cli_honours_root_overrides(tmp_path: Path, monkeypatch: pytest.Mon
     finally:
         monkeypatch.delenv("ASA_M2_ROOT")
         monkeypatch.delenv("ASA_M4_ROOT")
+        importlib.reload(core)
         importlib.reload(demo_cli)
 
 

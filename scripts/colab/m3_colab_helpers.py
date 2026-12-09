@@ -22,6 +22,9 @@ from zipfile import ZipFile
 import numpy as np
 import soundfile as sf
 import torch
+from asa_m3.artifacts import sha256_file  # re-exported for callers of this module
+
+from scripts.jsonio import write_json
 import torch.nn.functional as F
 import yaml
 
@@ -50,14 +53,6 @@ def assert_active_commit_matches_pin(mode: str, active_commit: str, pinned_commi
             f"ACTIVE_COMMIT={active!r}, PINNED_COMMIT={pinned!r}."
         )
 
-
-def sha256_file(path: Path) -> str:
-    """Compute SHA-256 hex digest of a file in 1 MiB chunks."""
-    digest = hashlib.sha256()
-    with path.open("rb") as stream:
-        for chunk in iter(lambda: stream.read(1 << 20), b""):
-            digest.update(chunk)
-    return digest.hexdigest()
 
 
 def _existing_parent(path: Path) -> Path:
@@ -419,7 +414,7 @@ def write_fold_result_json(fold_root: Path, fold_number: int, seed: int) -> Path
         "history": history,
     }
     out_path = run_dir / "fold_result.json"
-    out_path.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
+    write_json(out_path, payload)
     return out_path
 
 
@@ -459,7 +454,7 @@ def write_evaluation_provenance(
         "speaker_variability": eval_report.get("speaker_variability"),
     }
     output_path.parent.mkdir(parents=True, exist_ok=True)
-    output_path.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
+    write_json(output_path, payload)
     return output_path
 
 
@@ -509,7 +504,7 @@ def package_checkpoint_artifacts(
         "evaluation_present": eval_summary is not None,
     }
     meta_out = output_dir / "checkpoint_package_metadata.json"
-    meta_out.write_text(json.dumps(package_meta, ensure_ascii=False, indent=2), encoding="utf-8")
+    write_json(meta_out, package_meta)
 
     if eval_summary and "all_12_fold_seed_runs" in eval_summary:
         runs_info = eval_summary["all_12_fold_seed_runs"]
@@ -623,7 +618,7 @@ def run_colab_smoke_test(
     # 1. Audit + prepare raw manifests (reusing existing prepared data if idempotent)
     t0 = time.perf_counter()
     audit_report = audit_archives(selected_archives, inv)
-    (smoke_reports / "smoke_dataset_audit.json").write_text(json.dumps(audit_report, indent=2), encoding="utf-8")
+    write_json(smoke_reports / "smoke_dataset_audit.json", audit_report)
     raw_manifest = smoke_data / "actual_phone_manifest.csv"
     if not raw_manifest.is_file():
         prepare_archives(selected_archives, smoke_data, inv)
@@ -705,7 +700,7 @@ def run_colab_smoke_test(
             "canonical_manifest_sha256": sha256_file(canonical_manifest),
             "inventory_fingerprint": inv.fingerprint(),
         }
-        (fold_dir / "fold_manifest.json").write_text(json.dumps(fold_meta, indent=2), encoding="utf-8")
+        write_json(fold_dir / "fold_manifest.json", fold_meta)
         last_pt = smoke_run_dir / "last.pt"
         best_pt = train_cached(
             cfg,
@@ -790,7 +785,7 @@ def run_colab_smoke_test(
         "step_timings_seconds": timings,
         "evaluation": eval_result,
     }
-    (smoke_reports / "smoke_test_report.json").write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
+    write_json(smoke_reports / "smoke_test_report.json", report)
     return report
 
 

@@ -69,7 +69,7 @@ def test_wrong_version_fails_with_expected_version(monkeypatch, tmp_path, capsys
 
     output = capsys.readouterr().out
     assert exit_code == 1
-    assert "LỖ" in output
+    assert "LỖI" in output
     assert "đang có 3.4.2, cần đúng 3.4.3" in output
 
 
@@ -171,3 +171,12 @@ def test_docker_uses_the_root_mfa_environment_file_as_the_source_of_truth():
     assert "montreal-forced-aligner=3.4.3" in environment
     assert "conda env create -f /tmp/environment-mfa.yml" in dockerfile
     assert "montreal-forced-aligner=3.4.3" not in dockerfile
+
+
+def test_check_status_labels_and_blocking():
+    from scripts.checks import CheckStatus
+
+    assert [status.value for status in CheckStatus] == ["OK", "THIẾU", "LỖI"]
+    assert not CheckStatus.OK.blocks_run
+    assert CheckStatus.MISSING.blocks_run and CheckStatus.ERROR.blocks_run
+    assert f"{CheckStatus.ERROR:<5}|" == "LỖI  |"
