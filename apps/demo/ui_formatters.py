@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import html
+import math
 from collections import defaultdict
 from typing import Any
 
@@ -69,12 +70,18 @@ def _e(value: Any) -> str:
 
 
 def _fmt(value: Any, digits: int = 2) -> str:
-    return "—" if value is None else f"{value:.{digits}f}" if isinstance(value, (int, float)) else str(value)
+    if value is None:
+        return "—"
+    if isinstance(value, float) and not math.isfinite(value):
+        return "—"
+    return f"{value:.{digits}f}" if isinstance(value, (int, float)) else str(value)
 
 
 def _candidate(phone: dict[str, Any]) -> str:
     candidate = phone.get("error_candidate") or {}
     target = phone.get("target_phone")
+    if phone.get("decision") == "deletion" or candidate.get("candidate_type") == "deletion":
+        return f"{_e(target)} → ∅"
     if phone.get("decision") == "correct" and not candidate:
         return _e(target)
     hypothesis = candidate.get("hypothesis_phone") or phone.get("predicted_phone_hypothesis")
@@ -102,13 +109,21 @@ def _reason_text(codes: Any) -> str:
 
 
 def _word_cards(result: dict[str, Any]) -> str:
-    phones_by_word: dict[int, list[dict[str, Any]]] = defaultdict(list)
+    phones_by_word: dict[int | None, list[dict[str, Any]]] = defaultdict(list)
     for phone in result.get("phone_results", []):
-        phones_by_word[int(phone.get("word_index") or 0)].append(phone)
+        raw_index = phone.get("word_index")
+        index = int(raw_index) if raw_index is not None else None
+        phones_by_word[index].append(phone)
 
     cards = []
-    for word in result.get("word_results", []):
-        index = int(word.get("word_index") or 0)
+    words = list(result.get("word_results", []))
+    if None in phones_by_word and not any(word.get("word_index") is None for word in words):
+        words.append({"word_index": None, "word": "(unassigned)"})
+
+    no_phone_detail = '<span class="muted">No phone detail</span>'
+    for word in words:
+        raw_index = word.get("word_index")
+        index = int(raw_index) if raw_index is not None else None
         phones = phones_by_word.get(index, [])
         states = {_phone_class(phone) for phone in phones}
         if "substitution" in states:
@@ -127,12 +142,14 @@ def _word_cards(result: dict[str, Any]) -> str:
                 f'{_candidate(phone)}</span>'
             )
         insertion_count = int(word.get("n_insertion_candidates") or 0)
-        insertion = f'<span class="word-insertion">+{insertion_count} insertion candidate</span>' if insertion_count else ""
+        candidate_noun = "candidate" if insertion_count == 1 else "candidates"
+        insertion = f'<span class="word-insertion">+{insertion_count} insertion {candidate_noun}</span>' if insertion_count else ""
+        word_label = "(unassigned)" if index is None else word.get("word", "(unassigned)")
         cards.append(
             f'<article class="word-card {state}"><div class="word-heading">'
-            f'<strong>{_e(word.get("word", "(unassigned)"))}</strong>'
+            f'<strong>{_e(word_label)}</strong>'
             f'<span class="decision-label">{_e(DECISION_LABELS.get(state, "Uncertain"))}</span></div>'
-            f'<div class="phone-pills">{"".join(chips) or "<span class=\"muted\">No phone detail</span>"}</div>{insertion}</article>'
+            f'<div class="phone-pills">{"".join(chips) or no_phone_detail}</div>{insertion}</article>'
         )
     if not cards:
         return '<p class="empty-note">M4 did not return word-level results.</p>'
@@ -165,8 +182,8 @@ def _phone_table(result: dict[str, Any], view: str) -> str:
     )
 
 
-def render_analysis(result: dict[str, Any] | None, view: str = "All phones") -> str:
-    """Render the user-facing M4 result and filtered phone details as escaped HTML."""
+def render_overview(result: dict[str, Any] | None) -> str:
+    """Render the status, summary cards, legend, and word-level M4 feedback."""
     if not isinstance(result, dict):
         return '<p class="empty-note">Add a WAV recording and transcript, then analyze to see results.</p>'
     if result.get("status") == "unavailable":
@@ -204,7 +221,20 @@ def render_analysis(result: dict[str, Any] | None, view: str = "All phones") -> 
         '<span class="legend-dot deletion"></span> Deletion '
         '<span class="legend-dot uncertain"></span> Uncertain / review</div>'
         f'{_word_cards(result)}'
+    )
+
+
+def render_phone_table(result: dict[str, Any] | None, view: str = "All phones") -> str:
+    """Render only the filtered phone-detail table for a completed analysis."""
+    if not isinstance(result, dict) or result.get("status") == "unavailable":
+        return ""
+    return (
         '<div class="section-heading detail-heading"><div><h3>Phone details</h3>'
         '<p>Log margin is an uncalibrated evidence score, not a probability.</p></div></div>'
         f'{_phone_table(result, view)}'
     )
+
+
+def render_analysis(result: dict[str, Any] | None, view: str = "All phones") -> str:
+    """Compatibility wrapper rendering both the overview and filtered phone details."""
+    return render_overview(result) + render_phone_table(result, view)

@@ -41,7 +41,10 @@ def test_decisions_candidates_insertions_and_filters_render() -> None:
     for decision in ("substitution", "deletion", "uncertain", "insertion"):
         rendered = formatters.render_analysis(_result("scored_calibrated", decision))
         assert decision.title() in rendered or decision in rendered
-        assert "TH → D" in rendered
+        if decision == "deletion":
+            assert "TH → ∅" in rendered
+        else:
+            assert "TH → D" in rendered
     result = _result("scored_calibrated", "uncertain")
     result["phone_results"][0]["error_candidate"] = None
     assert "No phone rows match" in formatters.render_analysis(result, "Errors only")
@@ -55,3 +58,64 @@ def test_transcript_derived_fields_are_html_escaped() -> None:
     rendered = formatters.render_analysis(result)
     assert "&lt;img" in rendered
     assert "<img" not in rendered
+
+
+def test_deletion_without_hypothesis_renders_empty_target() -> None:
+    result = _result("scored_calibrated", "deletion")
+    phone = result["phone_results"][0]
+    phone["error_candidate"] = {"candidate_type": "deletion", "hypothesis_phone": None}
+    phone["predicted_phone_hypothesis"] = None
+    phone["best_competing_phone"] = "D"
+
+    rendered = formatters.render_phone_table(result)
+
+    assert "TH → ∅" in rendered
+    assert " vs " not in rendered
+
+
+def test_unassigned_phone_has_its_own_word_card() -> None:
+    result = _result("scored_uncalibrated")
+    result["phone_results"].append({
+        **result["phone_results"][0],
+        "word_index": None,
+        "target_phone": "Q",
+    })
+
+    rendered = formatters.render_overview(result)
+
+    assert '<strong>think</strong>' in rendered
+    assert '<strong>(unassigned)</strong>' in rendered
+    assert rendered.count('<span class="phone-pill ') == 2
+
+
+def test_non_finite_log_margin_and_insertion_pluralization() -> None:
+    result = _result("scored_uncalibrated")
+    result["phone_results"][0]["log_margin"] = float("nan")
+    result["word_results"][0]["n_insertion_candidates"] = 1
+
+    singular = formatters.render_overview(result)
+    assert "+1 insertion candidate</span>" in singular
+
+    result["word_results"][0]["n_insertion_candidates"] = 2
+
+    rendered = formatters.render_analysis(result)
+
+    assert "—" in rendered
+    assert "nan" not in rendered.lower()
+    assert "+2 insertion candidates" in rendered
+
+    result["phone_results"][0]["log_margin"] = float("inf")
+    assert "<td>—</td>" in formatters.render_phone_table(result)
+
+
+def test_overview_and_phone_table_render_independently() -> None:
+    result = _result("scored_calibrated")
+
+    overview = formatters.render_overview(result)
+    phone_table = formatters.render_phone_table(result)
+
+    assert "Calibrated" in overview
+    assert "<table" not in overview
+    assert "Phone details" not in overview
+    assert "Phone details" in phone_table
+    assert "<table" in phone_table

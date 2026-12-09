@@ -15,6 +15,11 @@ M4_ROOT = Path(__file__).resolve().parents[2] / "modules" / "m4"
 PHONE_TO_ID = Path(__file__).resolve().parents[2] / "modules/m2/src/asa_m2/resources/phone_to_id.json"
 
 
+def _calibration_path() -> Path | None:
+    configured = os.environ.get("ASA_M4_CALIBRATION_PATH", "").strip()
+    return Path(configured) if configured else None
+
+
 class AnalyzeRequest(BaseModel):
     request_id: str
     sample_id: str
@@ -25,7 +30,28 @@ class AnalyzeRequest(BaseModel):
 
 @app.get("/health")
 def health() -> dict:
-    return {"service": "m4", "process": "ok", "ready": bool(shutil.which("asa-m4") and PHONE_TO_ID.is_file()), "missing": [] if shutil.which("asa-m4") and PHONE_TO_ID.is_file() else ["asa-m4 CLI or M2 phone inventory"]}
+    cli_available = bool(shutil.which("asa-m4"))
+    phone_inventory_available = PHONE_TO_ID.is_file()
+    missing = []
+    if not cli_available:
+        missing.append("asa-m4 CLI")
+    if not phone_inventory_available:
+        missing.append("M2 phone inventory")
+
+    calibration_path = _calibration_path()
+    calibration_available = calibration_path is None or calibration_path.is_file()
+    if calibration_path is not None and not calibration_available:
+        missing.append(f"ASA_M4_CALIBRATION_PATH file is missing: {calibration_path}")
+
+    response = {
+        "service": "m4",
+        "process": "ok",
+        "ready": not missing,
+        "missing": missing,
+    }
+    if calibration_path is not None:
+        response["calibration_configured"] = calibration_available
+    return response
 
 
 @app.post("/v1/analyze")
@@ -36,9 +62,15 @@ def analyze(request: AnalyzeRequest) -> dict:
     m3_scores = work_path(request.m3_scores_path)
     output = WORK_ROOT / request_id / "m4" / f"{request.sample_id}.m4.json"
     output.parent.mkdir(parents=True, exist_ok=True)
+    args = [
+        "asa-m4", "analyze", "--phone-to-id", str(PHONE_TO_ID), "--m2-json", str(m2_json),
+        "--m3-json", str(m3_json), "--m3-scores", str(m3_scores), "--output", str(output), "--quiet",
+    ]
+    calibration_path = _calibration_path()
+    if calibration_path is not None:
+        args.extend(["--calibration", str(calibration_path)])
     run_cli(
-        ["asa-m4", "analyze", "--phone-to-id", str(PHONE_TO_ID), "--m2-json", str(m2_json),
-         "--m3-json", str(m3_json), "--m3-scores", str(m3_scores), "--output", str(output), "--quiet"],
+        args,
         timeout=300,
         cwd=M4_ROOT,
     )

@@ -16,12 +16,12 @@ import numpy as np
 import soundfile as sf
 
 if __package__:
-    from .ui_formatters import render_analysis
+    from .ui_formatters import render_analysis, render_overview, render_phone_table
 else:  # Running apps/demo/app.py directly in the local Compose demo.
     import sys
 
     sys.path.insert(0, str(Path(__file__).resolve().parent))
-    from ui_formatters import render_analysis
+    from ui_formatters import render_analysis, render_overview, render_phone_table
 
 MAX_UPLOAD_MB = int(os.environ.get("ASA_MAX_UPLOAD_MB", "15"))
 MAX_AUDIO_SECONDS = float(os.environ.get("ASA_MAX_AUDIO_SECONDS", "30"))
@@ -142,9 +142,9 @@ def _render_alignment(m2_record: dict[str, Any]) -> str:
     duration = max(float(row["end_time"]) for row in intervals)
     if duration <= 0:
         return '<p class="empty-note">M2 returned no displayable timing range.</p>'
-    width, lane_y, lane_h = 900, 22, 42
+    width, lane_y, lane_h = max(900, len(intervals) * 28), 22, 42
     rects = []
-    for row in intervals[:100]:
+    for row in intervals:
         start = max(0.0, float(row["start_time"]))
         end = min(duration, float(row["end_time"]))
         if end <= start:
@@ -156,11 +156,11 @@ def _render_alignment(m2_record: dict[str, Any]) -> str:
             f'<text x="{x + 4:.1f}" y="{lane_y + 26}" class="phone-label">{label}</text>'
         )
     return (
-        '<div class="chart-wrap"><svg viewBox="0 0 900 86" role="img" aria-label="'
+        f'<div class="chart-wrap"><svg viewBox="0 0 {width} 86" width="{width}" height="86" style="width:{width}px;max-width:none" role="img" aria-label="'
         'M2 canonical phone targets placed on their approximate forced-alignment time intervals" '
         'xmlns="http://www.w3.org/2000/svg">'
         + "".join(rects)
-        + f'<text x="12" y="80" class="axis-label">0s</text><text x="842" y="80" class="axis-label">{duration:.2f}s</text>'
+        + f'<text x="12" y="80" class="axis-label">0s</text><text x="{width - 58}" y="80" class="axis-label">{duration:.2f}s</text>'
         + '</svg><p class="chart-caption">M2 canonical targets with approximate alignment times · not actual-phone evidence</p></div>'
     )
 
@@ -435,11 +435,12 @@ with gr.Blocks(title="ASA Pronunciation Research Demo", delete_cache=(300, 300))
                     run_button = gr.Button("Analyze pronunciation", variant="primary")
                     clear_button = gr.Button("Clear", variant="secondary")
                 live_status = gr.Markdown("Services are contacted sequentially; any unavailable service is shown in the result.")
+            overview_output = gr.HTML(label="Pronunciation overview", value=render_overview(None))
             phone_filter = gr.Radio(
                 choices=["All phones", "Errors only", "Uncertain & candidates"],
                 value="All phones", label="Phone detail filter", interactive=True,
             )
-            analysis_output = gr.HTML(label="Pronunciation analysis", value=render_analysis(None))
+            phone_table_output = gr.HTML(label="Phone details", value=render_phone_table(None))
             with gr.Accordion("Technical details & raw JSON", open=False):
                 insertion_table = gr.Dataframe(
                     headers=["Word", "Candidate phone", "Start (s)", "End (s)", "Reason"],
@@ -468,12 +469,15 @@ with gr.Blocks(title="ASA Pronunciation Research Demo", delete_cache=(300, 300))
                 show_progress="full",
             )
             run_event.then(
-                fn=lambda result, view: render_analysis(result, view),
-                inputs=[m4_json, phone_filter], outputs=[analysis_output],
+                fn=render_overview,
+                inputs=[m4_json], outputs=[overview_output],
+            ).then(
+                fn=render_phone_table,
+                inputs=[m4_json, phone_filter], outputs=[phone_table_output],
             )
             phone_filter.change(
-                fn=lambda result, view: render_analysis(result, view),
-                inputs=[m4_json, phone_filter], outputs=[analysis_output],
+                fn=render_phone_table,
+                inputs=[m4_json, phone_filter], outputs=[phone_table_output],
             )
             example_one.click(lambda: "I think this is a good idea.", outputs=[transcript_input])
             example_two.click(lambda: "The weather is nice today.", outputs=[transcript_input])
@@ -482,10 +486,10 @@ with gr.Blocks(title="ASA Pronunciation Research Demo", delete_cache=(300, 300))
                 fn=lambda: (None, "", "All phones", [], "", None, None, [], None,
                             '<p class="empty-note">No M2 output.</p>',
                             '<p class="empty-note">No M3 output.</p>',
-                            '<p class="empty-note">Add a WAV recording and transcript, then analyze to see results.</p>'),
+                            render_overview(None), render_phone_table(None)),
                 outputs=[audio_input, transcript_input, phone_filter, phone_table, sequence_output,
                          m4_json, json_export, insertion_table, run_metadata, alignment_output, confidence_output,
-                         analysis_output],
+                         overview_output, phone_table_output],
             )
 
         with gr.Tab("Configured example", id="example"):
@@ -495,11 +499,12 @@ with gr.Blocks(title="ASA Pronunciation Research Demo", delete_cache=(300, 300))
             )
             example_button = gr.Button("Load configured example", variant="secondary")
             example_audio = gr.Audio(label="Permission-cleared example audio", interactive=False, type="filepath")
+            example_overview = gr.HTML(label="Pronunciation overview", value=render_overview(None))
             example_filter = gr.Radio(
                 choices=["All phones", "Errors only", "Uncertain & candidates"],
                 value="All phones", label="Phone detail filter", interactive=True,
             )
-            example_analysis = gr.HTML(label="Pronunciation analysis", value=render_analysis(None))
+            example_phone_table = gr.HTML(label="Phone details", value=render_phone_table(None))
             with gr.Accordion("Technical details & raw JSON", open=False):
                 example_insertion_table = gr.Dataframe(
                     headers=["Word", "Candidate phone", "Start (s)", "End (s)", "Reason"],
@@ -524,12 +529,15 @@ with gr.Blocks(title="ASA Pronunciation Research Demo", delete_cache=(300, 300))
                 concurrency_limit=1,
             )
             example_event.then(
-                fn=lambda result, view: render_analysis(result, view),
-                inputs=[example_json, example_filter], outputs=[example_analysis],
+                fn=render_overview,
+                inputs=[example_json], outputs=[example_overview],
+            ).then(
+                fn=render_phone_table,
+                inputs=[example_json, example_filter], outputs=[example_phone_table],
             )
             example_filter.change(
-                fn=lambda result, view: render_analysis(result, view),
-                inputs=[example_json, example_filter], outputs=[example_analysis],
+                fn=render_phone_table,
+                inputs=[example_json, example_filter], outputs=[example_phone_table],
             )
 
 

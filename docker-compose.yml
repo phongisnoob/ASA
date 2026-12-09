@@ -50,8 +50,10 @@ services:
       dockerfile: docker/m4.Dockerfile
     environment:
       ASA_WORK_ROOT: /work
+      ASA_M4_CALIBRATION_PATH: ${ASA_M4_CALIBRATION_PATH:-}
     volumes:
       - pipeline-work:/work
+      - ${ASA_M4_CALIBRATION_HOST_DIR:-./local-models/m4}:/models/m4:ro
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=3).read()"]
       interval: 15s

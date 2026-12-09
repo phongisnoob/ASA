@@ -1,8 +1,8 @@
 {
   "status": "pass",
   "root": ".",
-  "files_scanned": 341,
-  "total_bytes": 3386568,
+  "files_scanned": 343,
+  "total_bytes": 3423382,
   "findings": [],
   "files": [
     {
@@ -11,11 +11,11 @@
     },
     {
       "path": ".env.example",
-      "bytes": 1625
+      "bytes": 1879
     },
     {
       "path": ".github/workflows/ci.yml",
-      "bytes": 4869
+      "bytes": 4941
     },
     {
       "path": ".gitignore",
@@ -47,11 +47,11 @@
     },
     {
       "path": "apps/demo/README.md",
-      "bytes": 2205
+      "bytes": 2781
     },
     {
       "path": "apps/demo/app.py",
-      "bytes": 21938
+      "bytes": 32253
     },
     {
       "path": "apps/demo/requirements-browser.txt",
@@ -70,8 +70,12 @@
       "bytes": 685
     },
     {
+      "path": "apps/demo/ui_formatters.py",
+      "bytes": 11831
+    },
+    {
       "path": "apps/services/README.md",
-      "bytes": 864
+      "bytes": 1223
     },
     {
       "path": "apps/services/__init__.py",
@@ -83,7 +87,7 @@
     },
     {
       "path": "apps/services/m2_api.py",
-      "bytes": 6154
+      "bytes": 6801
     },
     {
       "path": "apps/services/m3_api.py",
@@ -91,7 +95,7 @@
     },
     {
       "path": "apps/services/m4_api.py",
-      "bytes": 1935
+      "bytes": 2855
     },
     {
       "path": "apps/services/requirements-dev.txt",
@@ -99,7 +103,7 @@
     },
     {
       "path": "apps/services/requirements.txt",
-      "bytes": 72
+      "bytes": 90
     },
     {
       "path": "contracts/m2/README.md",
@@ -131,7 +135,7 @@
     },
     {
       "path": "docker-compose.yml",
-      "bytes": 3122
+      "bytes": 3256
     },
     {
       "path": "docker/demo.Dockerfile",
@@ -1243,7 +1247,7 @@
     },
     {
       "path": "scripts/check_demo_browser.py",
-      "bytes": 1842
+      "bytes": 3143
     },
     {
       "path": "scripts/check_mfa_env.py",
@@ -1275,11 +1279,15 @@
     },
     {
       "path": "tests/integration/test_service_guards.py",
-      "bytes": 770
+      "bytes": 6394
     },
     {
       "path": "tests/integration/test_supported_interfaces.py",
       "bytes": 3289
+    },
+    {
+      "path": "tests/unit/test_demo_ui_formatters.py",
+      "bytes": 4763
     },
     {
       "path": "tests/unit/test_m3_colab_helpers.py",
