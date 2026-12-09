@@ -150,5 +150,21 @@ def validate_output(result: dict[str, Any]) -> list[str]:
             problems.append(f"{where}: calibrated_confidence set without calibration")
         if not isinstance(pr["reason_codes"], list):
             problems.append(f"{where}: reason_codes must be a list")
+    _check_insertion_counts(result, problems)
     _walk_numbers(result, "$", problems)
     return problems
+
+
+def _check_insertion_counts(result: dict[str, Any], problems: list[str]) -> None:
+    summary = result.get("summary") or {}
+    if "n_insertion_candidates_detected" not in summary:
+        return  # written before the field existed
+    listed = len(result.get("insertion_candidates") or [])
+    if summary.get("n_insertion_candidates") != listed:
+        problems.append("summary.n_insertion_candidates must equal len(insertion_candidates)")
+    timed = summary.get("n_insertion_candidates_with_timestamp", 0)
+    untimed = summary.get("n_insertion_candidates_without_timestamp", 0)
+    if timed + untimed != summary["n_insertion_candidates_detected"]:
+        problems.append(
+            "summary insertion counts: with_timestamp + without_timestamp must equal detected"
+        )

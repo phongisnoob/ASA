@@ -390,6 +390,7 @@ def analyze_loaded(
                 )
             )
 
+    n_timed_insertions = sum(1 for item in insertions if item["has_timestamp"])
     calibrated = calibration is not None and assessment.usable
     status = (
         "insufficient_alignment_quality"
@@ -407,12 +408,13 @@ def analyze_loaded(
         "evaluated_fraction": (n_eval / len(phone_results)) if phone_results else None,
         "decision_counts": counts,
         "n_phones_with_error_candidate": sum(1 for p in phone_results if p["error_candidate"]),
-        "n_insertion_candidates": len(insertion_candidates),
-        "n_insertion_candidates_with_timestamp": sum(
-            1 for item in insertions if item.get("has_timestamp")
-        ),
-        "n_insertion_candidates_without_timestamp": len(insertion_candidates)
-        - sum(1 for item in insertions if item.get("has_timestamp")),
+        # Located candidates, i.e. the records in ``insertion_candidates`` (schema 1.0 meaning).
+        "n_insertion_candidates": len(insertions),
+        # All candidates found by sequence alignment, including those not emitted because the
+        # decoded sequence has no timing; with + without timestamp == detected.
+        "n_insertion_candidates_detected": len(insertion_candidates),
+        "n_insertion_candidates_with_timestamp": n_timed_insertions,
+        "n_insertion_candidates_without_timestamp": len(insertion_candidates) - n_timed_insertions,
         "sequence_evidence_available": ops is not None,
         "note": "No aggregate pronunciation score is reported: no validated scoring method exists.",
     }

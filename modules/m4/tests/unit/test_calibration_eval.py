@@ -581,3 +581,27 @@ def test_evaluator_without_phone_gold_is_an_error():
     )
     with pytest.raises(EvaluationError, match="no phone-level"):
         evaluate(preds, only_ins, EvaluationSettings())
+
+
+def test_insertion_event_counts_use_detected_total_not_located_count():
+    """Current outputs: n_insertion_candidates counts located records only."""
+    preds = {
+        "A": {
+            "analysis_status": "scored_calibrated",
+            "phone_results": [_pred(0, "TH", "correct", margin=2, p_err=0.1)],
+            "summary": {
+                "n_insertion_candidates": 1,
+                "n_insertion_candidates_detected": 3,
+                "n_insertion_candidates_with_timestamp": 1,
+                "n_insertion_candidates_without_timestamp": 2,
+            },
+            "insertion_candidates": [
+                {"after_phone_index": 0, "decoded_phone": "S", "has_timestamp": True,
+                 "start_time": 0.1, "end_time": 0.2}
+            ],
+        }
+    }
+    gold = GoldTable([_g("A", "T1", 0, "correct", "TH")], "sha", "gold.csv")
+    insertion = evaluate(preds, gold, EvaluationSettings(min_group_size=1))["insertion_candidates"]
+    assert insertion["n_candidates"] == 3
+    assert insertion["n_candidates_with_timestamp"] + insertion["n_candidates_without_timestamp"] == 3

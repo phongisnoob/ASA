@@ -199,6 +199,7 @@ def test_insertion_candidate_has_timing_word_and_neighbour(tmp_path, cfg):
     )
     assert c["decision"] == "uncertain" and Reason.INSERTION_NOT_CALIBRATED in c["reason_codes"]
     assert res["summary"]["n_insertion_candidates"] == 1
+    assert res["summary"]["n_insertion_candidates_detected"] == 1
     assert res["summary"]["n_insertion_candidates_with_timestamp"] == 1
     assert res["summary"]["n_insertion_candidates_without_timestamp"] == 0
     assert res["word_results"][0]["n_insertion_candidates"] == 1
@@ -219,6 +220,14 @@ def test_insertion_unavailable_without_decoded_timing(tmp_path, cfg):
     res = run(smp, tmp_path, cfg)
     assert res["insertion_candidates"] == []
     assert any(f["code"] == Reason.INSERTION_NO_TIMING for f in res["quality_flags"])
+    # Regression: the located count stays equal to the emitted records; the untimed
+    # candidate is reported separately instead of silently inflating it.
+    summary = res["summary"]
+    assert summary["n_insertion_candidates"] == len(res["insertion_candidates"]) == 0
+    assert summary["n_insertion_candidates_detected"] == 1
+    assert summary["n_insertion_candidates_with_timestamp"] == 0
+    assert summary["n_insertion_candidates_without_timestamp"] == 1
+    assert validate_output(res) == []
 
 
 def test_m3_supplied_decoded_sequence_takes_precedence(tmp_path, cfg):

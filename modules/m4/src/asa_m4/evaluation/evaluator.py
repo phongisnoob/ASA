@@ -374,7 +374,14 @@ def evaluate(
     def _insertion_counts(result: dict[str, Any]) -> tuple[int, int, int]:
         summary = result.get("summary") or {}
         candidates = result.get("insertion_candidates") or []
-        total = int(summary.get("n_insertion_candidates", len(candidates)))
+        # ``_detected`` includes candidates without timing; outputs written before it existed
+        # only carry ``n_insertion_candidates``.
+        total = int(
+            summary.get(
+                "n_insertion_candidates_detected",
+                summary.get("n_insertion_candidates", len(candidates)),
+            )
+        )
         with_timestamp = summary.get("n_insertion_candidates_with_timestamp")
         if with_timestamp is None:
             with_timestamp = sum(

@@ -12,10 +12,49 @@
     "m2_source": {"type": "object"},
     "m3_source": {"type": "object"},
     "phone_inventory": {"type": "object"},
-    "analysis_status": {"enum": ["scored_uncalibrated", "calibrated"]},
+    "analysis_status": {"enum": ["scored_uncalibrated", "scored_calibrated", "insufficient_alignment_quality"]},
     "phone_results": {"type": "array", "items": {"type": "object"}},
+    "insertion_candidates": {
+      "type": "array",
+      "description": "Located insertion candidates only; candidates without decoded timing are counted in summary, not listed.",
+      "items": {
+        "type": "object",
+        "properties": {
+          "has_timestamp": {"type": "boolean", "description": "true when start_time and end_time are both present"}
+        }
+      }
+    },
     "word_results": {"type": "array", "items": {"type": "object"}},
-    "summary": {"type": "object"},
+    "summary": {
+      "type": "object",
+      "properties": {
+        "n_insertion_candidates": {"type": "integer", "minimum": 0, "description": "Number of records in insertion_candidates (located candidates)."},
+        "n_insertion_candidates_detected": {"type": "integer", "minimum": 0, "description": "All insertion candidates found by sequence alignment, including those without decoded timing."},
+        "n_insertion_candidates_with_timestamp": {"type": "integer", "minimum": 0},
+        "n_insertion_candidates_without_timestamp": {"type": "integer", "minimum": 0, "description": "n_insertion_candidates_detected - n_insertion_candidates_with_timestamp."}
+      }
+    },
+    "calibration": {
+      "type": "object",
+      "properties": {
+        "applied": {"type": "boolean"},
+        "scope": {
+          "type": ["object", "null"],
+          "description": "M3 model the applied calibration was fitted on; null when no calibration was applied.",
+          "properties": {
+            "verified": {"type": "boolean"},
+            "status": {"enum": ["unscoped", "verified", "verified_in_sample_speaker"]},
+            "m3_checkpoint_sha256": {"type": ["string", "null"]},
+            "outer_fold_speaker": {"type": ["string", "null"]},
+            "outer_seed": {"type": ["integer", "null"]},
+            "m3_hidden_state_layer": {"type": ["integer", "null"]},
+            "m3_encoder_revision": {"type": ["string", "null"]},
+            "development_speakers": {"type": "array", "items": {"type": "string"}}
+          }
+        }
+      }
+    },
+    "quality_flags": {"type": "array", "items": {"type": "object"}},
     "warnings": {"type": "array"}
   },
   "additionalProperties": true
