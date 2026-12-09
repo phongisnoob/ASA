@@ -115,6 +115,43 @@ def test_threshold_optimizer_separable_midpoint_and_errors():
     assert forced[2:].sum() == 3  # all errors flagged with no correct-phone false reports
 
 
+def test_recall_at_frr_refuses_flag_nothing_when_cap_is_unreachable():
+    """Regression: an unmet FRR cap used to return a threshold above every score."""
+    # The highest-risk phone is correct, so flagging any error costs FRR >= 1/3 > 0.
+    risk = np.array([0.9, 0.8, 0.7, 0.2, 0.1])
+    labels = np.array([0, 1, 1, 0, 0])
+    with pytest.raises(CalibrationError, match="flags nothing") as error:
+        best_risk_threshold(risk, labels, "recall_at_frr", max_frr=0.0)
+    assert "FRR 0.3333" in str(error.value)
+
+
+def test_recall_at_frr_returns_a_threshold_that_flags_errors_when_feasible():
+    risk = np.array([0.9, 0.8, 0.7, 0.2, 0.1])
+    labels = np.array([0, 1, 1, 0, 0])
+    threshold = best_risk_threshold(risk, labels, "recall_at_frr", max_frr=0.34)
+    flagged = risk >= threshold
+    assert flagged[labels == 1].all()
+    assert flagged[labels == 0].sum() == 1
+
+
+def test_phone_specific_threshold_falls_back_to_global_when_phone_cap_is_unreachable():
+    from asa_m4.calibration.calibrator import _fit_method
+
+    rng = np.random.default_rng(0)
+    phones = ["AA"] * 40 + ["TH"] * 40
+    scores = np.r_[rng.normal(0, 1, 40), rng.normal(0, 1, 40)]
+    is_error = np.r_[(scores[:40] < -0.5).astype(int), np.zeros(40, dtype=int)]
+    is_error[40] = 1  # TH: one error, at a score some correct TH phones are below
+    scores[40] = 5.0
+    ex = CalibrationExamples(["S1"] * 40 + ["S2"] * 40, phones, scores, is_error)
+    settings = CalibrationSettings(
+        **{**RELAXED.__dict__, "method": "phone_specific_threshold", "objective": "recall_at_frr",
+           "max_frr": 0.0, "min_phone_class_instances": 1}
+    )
+    fitted = _fit_method("phone_specific_threshold", ex, settings)
+    assert "AA" in fitted.phone_models and "TH" not in fitted.phone_models
+
+
 # ------------------------------------------------------------------------------ calibrator
 @pytest.mark.parametrize(
     "method", ["global_threshold", "phone_specific_threshold", "platt", "isotonic"]
