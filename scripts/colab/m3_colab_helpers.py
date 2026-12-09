@@ -54,7 +54,6 @@ def assert_active_commit_matches_pin(mode: str, active_commit: str, pinned_commi
         )
 
 
-
 def _existing_parent(path: Path) -> Path:
     current = path.resolve()
     while not current.exists() and current.parent != current:
@@ -75,11 +74,13 @@ def inspect_environment(
     gpu_info: dict[str, Any] = {"available": cuda_available}
     if cuda_available:
         props = torch.cuda.get_device_properties(0)
-        gpu_info.update({
-            "name": torch.cuda.get_device_name(0),
-            "vram_gb": round(props.total_memory / (1024 ** 3), 2),
-            "torch_cuda_version": torch.version.cuda,
-        })
+        gpu_info.update(
+            {
+                "name": torch.cuda.get_device_name(0),
+                "vram_gb": round(props.total_memory / (1024**3), 2),
+                "torch_cuda_version": torch.version.cuda,
+            }
+        )
 
     local_usage = shutil.disk_usage(_existing_parent(work_dir))
     drive_mounted = drive_dir.exists()
@@ -90,9 +91,9 @@ def inspect_environment(
         "python_meets_m3_requirement": py_ok,
         "required_python": f">={min_python[0]}.{min_python[1]}",
         "gpu": gpu_info,
-        "work_disk_free_gb": round(local_usage.free / (1024 ** 3), 2),
+        "work_disk_free_gb": round(local_usage.free / (1024**3), 2),
         "drive_mounted": drive_mounted,
-        "drive_disk_free_gb": round(drive_usage.free / (1024 ** 3), 2) if drive_usage else None,
+        "drive_disk_free_gb": round(drive_usage.free / (1024**3), 2) if drive_usage else None,
     }
     if not py_ok:
         result["recommendation"] = (
@@ -136,7 +137,9 @@ def evaluate_torch_compatibility(
 ) -> dict[str, Any]:
     """Decide whether to keep Colab's torch+CUDA or install a CUDA-matched build."""
     reqs = parse_requirements(requirements_path)
-    pinned_torch = next((r for r in reqs if re.match(r"^torch\s*[=<>!~]", r, re.IGNORECASE)), "torch==2.11.0")
+    pinned_torch = next(
+        (r for r in reqs if re.match(r"^torch\s*[=<>!~]", r, re.IGNORECASE)), "torch==2.11.0"
+    )
     non_torch_reqs = [r for r in reqs if not re.match(r"^torch\s*([=<>!~]|$)", r, re.IGNORECASE)]
 
     current_ver = installed_torch if installed_torch is not None else torch.__version__
@@ -206,10 +209,15 @@ def inspect_l2arctic_drive(
     if not source_dir.is_dir():
         raise FileNotFoundError(f"Khong tim thay thu muc L2-ARCTIC tren Drive: {source_dir}")
 
-    expected_hashes = _load_sha256_manifest(sha256_manifest) if sha256_manifest and sha256_manifest.is_file() else {}
+    expected_hashes = (
+        _load_sha256_manifest(sha256_manifest)
+        if sha256_manifest and sha256_manifest.is_file()
+        else {}
+    )
     archives = sorted(source_dir.glob("*.zip"))
     extracted_dirs = sorted(
-        p for p in source_dir.iterdir()
+        p
+        for p in source_dir.iterdir()
         if p.is_dir() and (p / "wav").is_dir() and (p / "annotation").is_dir()
     )
 
@@ -242,16 +250,18 @@ def inspect_l2arctic_drive(
         total_wavs += wav_count
         total_annotations += ann_count
         total_seconds += dur
-        speaker_reports.append({
-            "speaker_id": speaker_id,
-            "source_type": "zip",
-            "path": str(archive),
-            "sha256": digest,
-            "checksum_verified": checksum_ok,
-            "wav_count": wav_count,
-            "manual_annotation_count": ann_count,
-            "duration_hours": round(dur / 3600.0, 4),
-        })
+        speaker_reports.append(
+            {
+                "speaker_id": speaker_id,
+                "source_type": "zip",
+                "path": str(archive),
+                "sha256": digest,
+                "checksum_verified": checksum_ok,
+                "wav_count": wav_count,
+                "manual_annotation_count": ann_count,
+                "duration_hours": round(dur / 3600.0, 4),
+            }
+        )
 
     found_speakers = {item["speaker_id"] for item in speaker_reports}
     missing_required = sorted(set(required_speakers) - found_speakers)
@@ -316,11 +326,11 @@ def estimate_feature_cache_bytes(
         "bytes_per_value": bytes_per_value,
         "safety_factor": safety_factor,
         "estimated_raw_cache_bytes": raw_bytes,
-        "estimated_raw_cache_mb": round(raw_bytes / (1024 ** 2), 2),
+        "estimated_raw_cache_mb": round(raw_bytes / (1024**2), 2),
         "required_bytes_with_margin": required_bytes,
-        "required_mb_with_margin": round(required_bytes / (1024 ** 2), 2),
+        "required_mb_with_margin": round(required_bytes / (1024**2), 2),
         "drive_free_bytes": free_bytes,
-        "drive_free_gb": round(free_bytes / (1024 ** 3), 2),
+        "drive_free_gb": round(free_bytes / (1024**3), 2),
         "sufficient": sufficient,
     }
 
@@ -373,7 +383,9 @@ def prepare_effective_colab_config(
             else:
                 cfg[section] = values
     output_config_path.parent.mkdir(parents=True, exist_ok=True)
-    output_config_path.write_text(yaml.safe_dump(cfg, sort_keys=False, allow_unicode=True), encoding="utf-8")
+    output_config_path.write_text(
+        yaml.safe_dump(cfg, sort_keys=False, allow_unicode=True), encoding="utf-8"
+    )
     return output_config_path
 
 
@@ -398,7 +410,11 @@ def write_fold_result_json(fold_root: Path, fold_number: int, seed: int) -> Path
     history_path = run_dir / "history.jsonl"
     history = []
     if history_path.is_file():
-        history = [json.loads(line) for line in history_path.read_text(encoding="utf-8").splitlines() if line.strip()]
+        history = [
+            json.loads(line)
+            for line in history_path.read_text(encoding="utf-8").splitlines()
+            if line.strip()
+        ]
     payload = {
         "fold": fold_number,
         "seed": seed,
@@ -421,7 +437,15 @@ def write_fold_result_json(fold_root: Path, fold_number: int, seed: int) -> Path
 def collected_package_versions() -> dict[str, str]:
     """Collect installed versions of M3 and core dependencies."""
     versions = {"python": platform.python_version(), "torch": torch.__version__}
-    for pkg in ("asa-m3", "transformers", "numpy", "scipy", "soundfile", "PyYAML", "huggingface_hub"):
+    for pkg in (
+        "asa-m3",
+        "transformers",
+        "numpy",
+        "scipy",
+        "soundfile",
+        "PyYAML",
+        "huggingface_hub",
+    ):
         try:
             versions[pkg] = importlib.metadata.version(pkg)
         except importlib.metadata.PackageNotFoundError:
@@ -473,7 +497,9 @@ def package_checkpoint_artifacts(
     output_dir.mkdir(parents=True, exist_ok=True)
     ckpt_sha = sha256_file(checkpoint_path)
     meta_sidecar = checkpoint_path.parent / "checkpoint_metadata.json"
-    ckpt_meta = json.loads(meta_sidecar.read_text(encoding="utf-8")) if meta_sidecar.is_file() else {}
+    ckpt_meta = (
+        json.loads(meta_sidecar.read_text(encoding="utf-8")) if meta_sidecar.is_file() else {}
+    )
     eval_summary = (
         json.loads(eval_report_path.read_text(encoding="utf-8"))
         if eval_report_path and eval_report_path.is_file()
@@ -635,13 +661,17 @@ def run_colab_smoke_test(
     t0 = time.perf_counter()
     canonical_manifest = smoke_reports / "smoke_canonical_manifest.csv"
     if not canonical_manifest.is_file():
-        prepare_canonical_manifest(Path(subset_info["subset_manifest"]), smoke_canonical_dir, canonical_manifest)
+        prepare_canonical_manifest(
+            Path(subset_info["subset_manifest"]), smoke_canonical_dir, canonical_manifest
+        )
     timings["canonical_audio"] = round(time.perf_counter() - t0, 3)
 
     # 3. Validate encoder (when using real XLS-R directory)
     t0 = time.perf_counter()
     if not skip_model_validation:
-        validate_local_xlsr(xlsr_dir, revision, inv, report_path=smoke_reports / "smoke_model_validation.json")
+        validate_local_xlsr(
+            xlsr_dir, revision, inv, report_path=smoke_reports / "smoke_model_validation.json"
+        )
     timings["validate_model"] = round(time.perf_counter() - t0, 3)
 
     # 4. Cache size check + extract features
@@ -795,7 +825,9 @@ def main(argv: list[str] | None = None) -> int:
 
     parser = argparse.ArgumentParser(description="ASA M3 Colab helper CLI")
     sub = parser.add_subparsers(dest="command", required=True)
-    smoke = sub.add_parser("smoke-test", help="Run small Colab smoke test (1-2 speakers, ~20 utterances)")
+    smoke = sub.add_parser(
+        "smoke-test", help="Run small Colab smoke test (1-2 speakers, ~20 utterances)"
+    )
     smoke.add_argument("--archive", type=Path, nargs="+", required=True)
     smoke.add_argument("--work-dir", type=Path, required=True)
     smoke.add_argument("--xlsr-dir", type=Path, required=True)

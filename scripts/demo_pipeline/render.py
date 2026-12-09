@@ -93,27 +93,19 @@ def render_evidence_table(
         tokens = m2_record.get("tokens") or []
         rendered: list[dict[str, Any]] = []
         for position, target in enumerate(canonical):
-            index = int(
-                target.get("index", target.get("canonical_phone_index", position))
-            )
+            index = int(target.get("index", target.get("canonical_phone_index", position)))
             scored = by_index.get(index)
             interval = interval_by_index.get(index, {})
             word_index = target.get("word_index")
             word_value = target.get("word") or target.get("token")
-            if (
-                not word_value
-                and isinstance(word_index, int)
-                and word_index < len(tokens)
-            ):
+            if not word_value and isinstance(word_index, int) and word_index < len(tokens):
                 token = tokens[word_index]
                 word_value = (
                     token.get("normalized_token") or token.get("token")
                     if isinstance(token, dict)
                     else token
                 )
-            target_phone = target.get("base_phone") or target.get(
-                "canonical_target_phone"
-            )
+            target_phone = target.get("base_phone") or target.get("canonical_target_phone")
             rendered.append(
                 {
                     **interval,
@@ -121,12 +113,8 @@ def render_evidence_table(
                     "canonical_phone_index": index,
                     "word": (scored or {}).get("word") or word_value,
                     "target_phone": (scored or {}).get("target_phone") or target_phone,
-                    "start_time": (scored or {}).get(
-                        "start_time", interval.get("start_time")
-                    ),
-                    "end_time": (scored or {}).get(
-                        "end_time", interval.get("end_time")
-                    ),
+                    "start_time": (scored or {}).get("start_time", interval.get("start_time")),
+                    "end_time": (scored or {}).get("end_time", interval.get("end_time")),
                     "decision": (scored or {}).get("decision") or "not_evaluated",
                 }
             )
@@ -142,9 +130,7 @@ def render_evidence_table(
     def append_row(values: list[str]) -> None:
         if synthetic_fixture:
             values.insert(0, "SYNTHETIC_FIXTURE_TEST_ONLY")
-        rows.append(
-            "| " + " | ".join(value.replace("|", "\\|") for value in values) + " |"
-        )
+        rows.append("| " + " | ".join(value.replace("|", "\\|") for value in values) + " |")
 
     for phone in phone_results:
         candidate = phone.get("error_candidate")

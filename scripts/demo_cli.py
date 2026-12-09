@@ -45,10 +45,26 @@ from scripts.demo_pipeline.render import (  # noqa: E402
 from scripts.demo_pipeline.stages import _run_pipeline  # noqa: E402
 
 __all__ = [
-    "M2_PHONE_TO_ID", "M2_ROOT", "M3_ROOT", "M4_ROOT", "PINNED_REVISION", "UNCALIBRATED_NOTE",
-    "AudioProbe", "Check", "Dependencies", "Preflight", "StageFailure", "analysis_header",
-    "build_parser", "canonical_phone_sequence", "l2arctic_per_check", "main", "preflight",
-    "render_evidence_table", "render_preflight", "run_demo",
+    "M2_PHONE_TO_ID",
+    "M2_ROOT",
+    "M3_ROOT",
+    "M4_ROOT",
+    "PINNED_REVISION",
+    "UNCALIBRATED_NOTE",
+    "AudioProbe",
+    "Check",
+    "Dependencies",
+    "Preflight",
+    "StageFailure",
+    "analysis_header",
+    "build_parser",
+    "canonical_phone_sequence",
+    "l2arctic_per_check",
+    "main",
+    "preflight",
+    "render_evidence_table",
+    "render_preflight",
+    "run_demo",
 ]
 
 
@@ -56,24 +72,16 @@ def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         description="Run M2 prepare/validate/legacy MFA, M3 predict, and M4 analyze locally."
     )
-    parser.add_argument(
-        "--audio", type=Path, help="input mono 16 kHz WAV, at most 30 seconds"
-    )
+    parser.add_argument("--audio", type=Path, help="input mono 16 kHz WAV, at most 30 seconds")
     script_group = parser.add_mutually_exclusive_group()
-    script_group.add_argument(
-        "--script", help="script text (1–2000 non-whitespace characters)"
-    )
-    script_group.add_argument(
-        "--script-file", type=Path, help="UTF-8 file containing the script"
-    )
+    script_group.add_argument("--script", help="script text (1–2000 non-whitespace characters)")
+    script_group.add_argument("--script-file", type=Path, help="UTF-8 file containing the script")
     parser.add_argument("--checkpoint", type=Path, help="M3 CTC checkpoint (.pt)")
     parser.add_argument("--xlsr-dir", type=Path, help="local pinned XLS-R directory")
     parser.add_argument(
         "--mfa-acoustic-model", help="installed MFA acoustic model name or local path"
     )
-    parser.add_argument(
-        "--calibration", type=Path, help="optional M4 calibration artifact JSON"
-    )
+    parser.add_argument("--calibration", type=Path, help="optional M4 calibration artifact JSON")
     parser.add_argument(
         "--expect-layer",
         type=int,
@@ -127,11 +135,7 @@ def run_demo(args: argparse.Namespace, deps: Dependencies | None = None) -> int:
         return 1
 
     m4_result = payload["m4_result"]
-    print(
-        analysis_header(
-            str(payload.get("analysis_status") or "unknown"), report.calibration
-        )
-    )
+    print(analysis_header(str(payload.get("analysis_status") or "unknown"), report.calibration))
     print("Preflight: PASS")
     print(render_preflight(report))
     checkpoint = payload["checkpoint"]

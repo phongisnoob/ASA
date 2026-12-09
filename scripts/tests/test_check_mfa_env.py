@@ -21,7 +21,9 @@ def fake_mfa(monkeypatch, *, version="3.4.3", installed=None, executable=True):
     def run(command, **kwargs):
         calls.append(command)
         if command[1:] == ["version"]:
-            return subprocess.CompletedProcess(command, 0, f"Montreal Forced Aligner v{version}\n", "")
+            return subprocess.CompletedProcess(
+                command, 0, f"Montreal Forced Aligner v{version}\n", ""
+            )
         if command[1:3] == ["model", "inspect"]:
             model_type, name = command[3:5]
             if (model_type, name) in installed:
@@ -134,7 +136,9 @@ def test_missing_root_dir_fails(monkeypatch, tmp_path, capsys):
     assert "chưa đặt" in output
 
 
-def test_download_flag_downloads_missing_model_only_after_network_check(monkeypatch, tmp_path, capsys):
+def test_download_flag_downloads_missing_model_only_after_network_check(
+    monkeypatch, tmp_path, capsys
+):
     prepare_root(monkeypatch, tmp_path)
     calls = fake_mfa(monkeypatch, installed=set())
     monkeypatch.setattr(check_mfa_env, "_network_available", lambda: True)

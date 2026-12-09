@@ -46,15 +46,22 @@ def _script_text(args: argparse.Namespace, checks: list[Check]) -> str | None:
             value = path.read_text(encoding="utf-8")
         except (OSError, UnicodeError) as exc:
             _record_check(
-                checks, "Kịch bản", CheckStatus.ERROR, f"cannot read UTF-8 script file {path}: {exc}"
+                checks,
+                "Kịch bản",
+                CheckStatus.ERROR,
+                f"cannot read UTF-8 script file {path}: {exc}",
             )
             return None
     else:
-        _record_check(checks, "Kịch bản", CheckStatus.MISSING, "pass --script TEXT or --script-file PATH")
+        _record_check(
+            checks, "Kịch bản", CheckStatus.MISSING, "pass --script TEXT or --script-file PATH"
+        )
         return None
 
     if not value.strip():
-        _record_check(checks, "Kịch bản", CheckStatus.ERROR, "script must contain non-whitespace text")
+        _record_check(
+            checks, "Kịch bản", CheckStatus.ERROR, "script must contain non-whitespace text"
+        )
         return None
     if len(value) > MAX_SCRIPT_CHARS:
         _record_check(
@@ -64,7 +71,9 @@ def _script_text(args: argparse.Namespace, checks: list[Check]) -> str | None:
             f"script has {len(value)} characters; maximum is {MAX_SCRIPT_CHARS}",
         )
         return None
-    _record_check(checks, "Kịch bản", CheckStatus.OK, f"{len(value.strip())} non-whitespace characters")
+    _record_check(
+        checks, "Kịch bản", CheckStatus.OK, f"{len(value.strip())} non-whitespace characters"
+    )
     return value.strip()
 
 
@@ -81,7 +90,9 @@ def _check_audio(
     try:
         info = probe(path)
     except Exception as exc:  # noqa: BLE001 -- preflight must convert any M2 probe failure to a table row.
-        _record_check(checks, "WAV", CheckStatus.ERROR, f"M2 probe_audio failed: {type(exc).__name__}: {exc}")
+        _record_check(
+            checks, "WAV", CheckStatus.ERROR, f"M2 probe_audio failed: {type(exc).__name__}: {exc}"
+        )
         return None
     data = {
         "path": str(path.resolve()),
@@ -94,9 +105,7 @@ def _check_audio(
     if data["format"].upper() != "WAV":
         problems.append(f"format is {data['format']}, expected WAV")
     if data["sample_rate_hz"] != 16000:
-        problems.append(
-            f"sample rate is {data['sample_rate_hz']} Hz, expected 16000 Hz"
-        )
+        problems.append(f"sample rate is {data['sample_rate_hz']} Hz, expected 16000 Hz")
     if data["channels"] != 1:
         problems.append(f"audio has {data['channels']} channels, expected mono")
     if not 0 < data["duration_seconds"] <= MAX_AUDIO_SECONDS:
@@ -125,7 +134,9 @@ def _check_xlsr(path_arg: Path | None, checks: list[Check]) -> dict[str, Any] | 
         return None
     manifest_path = root / "model_manifest.json"
     if not manifest_path.is_file():
-        _record_check(checks, "XLS-R", CheckStatus.MISSING, f"model manifest not found: {manifest_path}")
+        _record_check(
+            checks, "XLS-R", CheckStatus.MISSING, f"model manifest not found: {manifest_path}"
+        )
         return None
     try:
         manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
@@ -146,14 +157,10 @@ def _check_xlsr(path_arg: Path | None, checks: list[Check]) -> dict[str, Any] | 
     problems: list[str] = []
     invalid_manifest = False
     if repo_id != "facebook/wav2vec2-xls-r-300m":
-        problems.append(
-            f"repo_id is {repo_id!r}, expected 'facebook/wav2vec2-xls-r-300m'"
-        )
+        problems.append(f"repo_id is {repo_id!r}, expected 'facebook/wav2vec2-xls-r-300m'")
         invalid_manifest = True
     if revision != PINNED_REVISION:
-        problems.append(
-            f"resolved_revision is {revision!r}, expected {PINNED_REVISION}"
-        )
+        problems.append(f"resolved_revision is {revision!r}, expected {PINNED_REVISION}")
         invalid_manifest = True
     try:
         weight_path.relative_to(root)
@@ -166,10 +173,15 @@ def _check_xlsr(path_arg: Path | None, checks: list[Check]) -> dict[str, Any] | 
         problems.append(f"encoder weight file not found: {weight_path}")
     if problems:
         _record_check(
-            checks, "XLS-R", CheckStatus.ERROR if invalid_manifest else CheckStatus.MISSING, "; ".join(problems)
+            checks,
+            "XLS-R",
+            CheckStatus.ERROR if invalid_manifest else CheckStatus.MISSING,
+            "; ".join(problems),
         )
         return manifest
-    _record_check(checks, "XLS-R", CheckStatus.OK, f"revision={revision}; weights={weight_path.name}")
+    _record_check(
+        checks, "XLS-R", CheckStatus.OK, f"revision={revision}; weights={weight_path.name}"
+    )
     return manifest
 
 
@@ -234,11 +246,7 @@ def _check_mfa_model(
         )
         return None
     if result.returncode:
-        message = (
-            result.stderr.strip()
-            or result.stdout.strip()
-            or f"exit code {result.returncode}"
-        )
+        message = result.stderr.strip() or result.stdout.strip() or f"exit code {result.returncode}"
         _record_check(
             checks,
             "MFA acoustic model",
@@ -298,9 +306,7 @@ def _checkpoint_details(
         )
     revision = state.get("resolved_model_revision") or model_cfg.get("revision")
     if revision != PINNED_REVISION:
-        problems.append(
-            f"checkpoint encoder revision is {revision!r}, expected {PINNED_REVISION}"
-        )
+        problems.append(f"checkpoint encoder revision is {revision!r}, expected {PINNED_REVISION}")
     experiment_label = state.get("experiment_label")
     if layer is not None and experiment_label != "experimental":
         problems.append(
@@ -330,16 +336,12 @@ def _checkpoint_details(
         "fold_id": state.get("fold_id"),
         "seed": state.get("seed"),
         "held_out_speaker": state.get("held_out_speaker"),
-        "configured_encoder": str(configured_encoder)
-        if configured_encoder is not None
-        else None,
+        "configured_encoder": str(configured_encoder) if configured_encoder is not None else None,
     }
     return details, problems
 
 
-def _check_calibration(
-    path_arg: Path | None, checks: list[Check]
-) -> dict[str, Any] | None:
+def _check_calibration(path_arg: Path | None, checks: list[Check]) -> dict[str, Any] | None:
     if path_arg is None:
         _record_check(
             checks,
@@ -350,7 +352,9 @@ def _check_calibration(
         return None
     path = Path(path_arg).expanduser()
     if not path.is_file():
-        _record_check(checks, "M4 calibration", CheckStatus.MISSING, f"calibration file not found: {path}")
+        _record_check(
+            checks, "M4 calibration", CheckStatus.MISSING, f"calibration file not found: {path}"
+        )
         return None
     try:
         artifact = json.loads(path.read_text(encoding="utf-8"))
@@ -371,15 +375,9 @@ def _check_calibration(
         )
         return None
     development_data = artifact.get("development_data")
-    speakers = (
-        development_data.get("speaker_ids", [])
-        if isinstance(development_data, dict)
-        else []
-    )
+    speakers = development_data.get("speaker_ids", []) if isinstance(development_data, dict) else []
     info = {
-        "id": artifact.get("calibration_version")
-        or artifact.get("calibration_id")
-        or "unknown",
+        "id": artifact.get("calibration_version") or artifact.get("calibration_id") or "unknown",
         "development_speakers": speakers if isinstance(speakers, list) else [],
         "path": str(path.resolve()),
     }
@@ -418,7 +416,9 @@ def _check_checkpoint_and_device(
 ) -> None:
     """Read the M3 checkpoint summary; when it is usable, probe the device asa-m3 will use."""
     if args.checkpoint is None:
-        _record_check(report.checks, "M3 checkpoint", CheckStatus.MISSING, "pass --checkpoint file.pt")
+        _record_check(
+            report.checks, "M3 checkpoint", CheckStatus.MISSING, "pass --checkpoint file.pt"
+        )
     else:
         checkpoint_path = Path(args.checkpoint).expanduser()
         if not checkpoint_path.is_file():
@@ -435,9 +435,7 @@ def _check_checkpoint_and_device(
                     lambda path, py: _read_checkpoint(path, py, deps.runner)
                 )
                 state = reader(checkpoint_path, interpreter)
-                details, problems = _checkpoint_details(
-                    state, args.expect_layer, args.xlsr_dir
-                )
+                details, problems = _checkpoint_details(state, args.expect_layer, args.xlsr_dir)
                 report.checkpoint = details
                 detail = (
                     f"hidden_state_layer={details.get('hidden_state_layer')}; "
@@ -458,10 +456,10 @@ def _check_checkpoint_and_device(
                             lambda py: _probe_device(py, deps.runner)
                         )
                         report.m3_device = device_probe(interpreter)
-                        device_label = (
-                            "GPU (CUDA)" if report.m3_device == "cuda" else "CPU"
+                        device_label = "GPU (CUDA)" if report.m3_device == "cuda" else "CPU"
+                        _record_check(
+                            report.checks, "M3 runtime device", CheckStatus.OK, device_label
                         )
-                        _record_check(report.checks, "M3 runtime device", CheckStatus.OK, device_label)
                     except Exception as exc:  # noqa: BLE001 -- report runtime probing errors as preflight failures.
                         _record_check(
                             report.checks,

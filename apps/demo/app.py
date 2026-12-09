@@ -49,7 +49,10 @@ def validate_wav_file(path: str | Path | None) -> tuple[bool, str]:
     except Exception as exc:
         return False, f"The WAV file could not be read: {exc}"
     if info.format != "WAV" or info.channels < 1 or info.samplerate < 8000:
-        return False, "Use a readable PCM WAV with at least one audio channel and a sample rate of 8 kHz or higher."
+        return (
+            False,
+            "Use a readable PCM WAV with at least one audio channel and a sample rate of 8 kHz or higher.",
+        )
     if info.duration <= 0 or info.duration > MAX_AUDIO_SECONDS:
         return False, f"Recording duration must be at most {MAX_AUDIO_SECONDS:g} seconds."
     return True, f"WAV ready · {info.duration:.1f} seconds · {info.samplerate:,} Hz"
@@ -89,7 +92,9 @@ def _api_json(client: httpx.Client, url: str, **kwargs: Any) -> dict[str, Any]:
                 detail = response.json().get("detail", response.text)
             except Exception:
                 detail = response.text
-            raise RuntimeError(f"{url.rsplit('/', 1)[-1]} returned HTTP {response.status_code}: {detail}")
+            raise RuntimeError(
+                f"{url.rsplit('/', 1)[-1]} returned HTTP {response.status_code}: {detail}"
+            )
         value = response.json()
     except httpx.HTTPError as exc:
         raise RuntimeError(f"ASA service is unavailable at {url}: {exc}") from exc
@@ -133,8 +138,10 @@ def _render_confidence(frames: list[dict[str, Any]]) -> str:
 
 def _render_alignment(m2_record: dict[str, Any]) -> str:
     intervals = [
-        row for row in m2_record.get("phone_alignments", [])
-        if row.get("label_role") == "phone" and isinstance(row.get("start_time"), (int, float))
+        row
+        for row in m2_record.get("phone_alignments", [])
+        if row.get("label_role") == "phone"
+        and isinstance(row.get("start_time"), (int, float))
         and isinstance(row.get("end_time"), (int, float))
     ]
     if not intervals:
@@ -150,7 +157,9 @@ def _render_alignment(m2_record: dict[str, Any]) -> str:
         if end <= start:
             continue
         x, w = 12 + start / duration * (width - 24), max(2, (end - start) / duration * (width - 24))
-        label = html.escape(str(row.get("canonical_target_phone") or row.get("aligned_label") or "phone"))
+        label = html.escape(
+            str(row.get("canonical_target_phone") or row.get("aligned_label") or "phone")
+        )
         rects.append(
             f'<rect x="{x:.1f}" y="{lane_y}" width="{w:.1f}" height="{lane_h}" rx="4" fill="#dbeafe" stroke="#2563eb"/>'
             f'<text x="{x + 4:.1f}" y="{lane_y + 26}" class="phone-label">{label}</text>'
@@ -168,34 +177,53 @@ def _render_alignment(m2_record: dict[str, Any]) -> str:
 def _phone_rows(result: dict[str, Any]) -> list[list[Any]]:
     rows = []
     for phone in result.get("phone_results", []):
-        rows.append([
-            phone.get("word", ""), phone.get("target_phone", ""),
-            phone.get("predicted_phone_hypothesis", ""), phone.get("decision", ""),
-            round(float(phone["start_time"]), 3) if phone.get("start_time") is not None else None,
-            round(float(phone["end_time"]), 3) if phone.get("end_time") is not None else None,
-            phone.get("reason_codes", []),
-        ])
+        rows.append(
+            [
+                phone.get("word", ""),
+                phone.get("target_phone", ""),
+                phone.get("predicted_phone_hypothesis", ""),
+                phone.get("decision", ""),
+                round(float(phone["start_time"]), 3)
+                if phone.get("start_time") is not None
+                else None,
+                round(float(phone["end_time"]), 3) if phone.get("end_time") is not None else None,
+                phone.get("reason_codes", []),
+            ]
+        )
     return rows
 
 
 def _insertion_rows(result: dict[str, Any]) -> list[list[Any]]:
     rows = []
     for candidate in result.get("insertion_candidates", []):
-        rows.append([
-            candidate.get("word") or "—", candidate.get("decoded_phone") or "—",
-            round(float(candidate["start_time"]), 3) if candidate.get("start_time") is not None else None,
-            round(float(candidate["end_time"]), 3) if candidate.get("end_time") is not None else None,
-            ", ".join(candidate.get("reason_codes", [])) or "insertion_not_calibrated",
-        ])
+        rows.append(
+            [
+                candidate.get("word") or "—",
+                candidate.get("decoded_phone") or "—",
+                round(float(candidate["start_time"]), 3)
+                if candidate.get("start_time") is not None
+                else None,
+                round(float(candidate["end_time"]), 3)
+                if candidate.get("end_time") is not None
+                else None,
+                ", ".join(candidate.get("reason_codes", [])) or "insertion_not_calibrated",
+            ]
+        )
     return rows
 
 
 def _view_payload(
-    *, audio_path: str | None, m2_record: dict[str, Any], m3_data: dict[str, Any],
-    m4_result: dict[str, Any], provenance: dict[str, Any],
+    *,
+    audio_path: str | None,
+    m2_record: dict[str, Any],
+    m3_data: dict[str, Any],
+    m4_result: dict[str, Any],
+    provenance: dict[str, Any],
 ) -> tuple[str, str, list[list[Any]], str, dict[str, Any], str, list[list[Any]], dict[str, Any]]:
     decoded = m3_data.get("decoded_phones", [])
-    decoded_text = " · ".join(str(phone) for phone in decoded) if decoded else "No decoded sequence available."
+    decoded_text = (
+        " · ".join(str(phone) for phone in decoded) if decoded else "No decoded sequence available."
+    )
     package = {
         "schema_version": "1.0",
         "kind": "asa_demo_analysis_bundle",
@@ -209,8 +237,13 @@ def _view_payload(
         "notice": "M2 alignment is canonical-target timing; M3 posteriors are experimental and uncalibrated; M4 does not provide a validated aggregate score.",
     }
     return (
-        _render_alignment(m2_record), _render_confidence(_frame_points(m3_data)),
-        _phone_rows(m4_result), decoded_text, m4_result, _export(package), _insertion_rows(m4_result),
+        _render_alignment(m2_record),
+        _render_confidence(_frame_points(m3_data)),
+        _phone_rows(m4_result),
+        decoded_text,
+        m4_result,
+        _export(package),
+        _insertion_rows(m4_result),
         {
             "provenance": provenance,
             "m3_metadata": m3_data.get("metadata", {}),
@@ -220,9 +253,20 @@ def _view_payload(
     )
 
 
-def _error_outputs(message: str) -> tuple[str, str, list[list[Any]], str, dict[str, str], None, list[list[Any]], dict[str, Any]]:
+def _error_outputs(
+    message: str,
+) -> tuple[str, str, list[list[Any]], str, dict[str, str], None, list[list[Any]], dict[str, Any]]:
     details = {"status": "unavailable", "message": message}
-    return '<p class="empty-note">Run not completed.</p>', '<p class="empty-note">No M3 output.</p>', [], "", details, None, [], details
+    return (
+        '<p class="empty-note">Run not completed.</p>',
+        '<p class="empty-note">No M3 output.</p>',
+        [],
+        "",
+        details,
+        None,
+        [],
+        details,
+    )
 
 
 def validate_live_inputs(audio: str | None, transcript: str | None) -> list[Any]:
@@ -246,21 +290,36 @@ def run_live(audio: str | None, transcript: str | None) -> tuple[Any, ...]:
         with httpx.Client(timeout=timeout) as client:
             with Path(audio).open("rb") as audio_file:
                 m2_data = _api_json(
-                    client, f"{M2_API}/v1/align",
-                    data={"request_id": request_id, "transcript": transcript.strip(), "speaker_id": "DEMO_ANONYMOUS"},
+                    client,
+                    f"{M2_API}/v1/align",
+                    data={
+                        "request_id": request_id,
+                        "transcript": transcript.strip(),
+                        "speaker_id": "DEMO_ANONYMOUS",
+                    },
                     files={"audio": ("upload.wav", audio_file, "audio/wav")},
                 )
             m3_data = _api_json(
-                client, f"{M3_API}/v1/predict",
-                json={"request_id": request_id, "sample_id": m2_data["sample_id"], "speaker_id": m2_data["speaker_id"],
-                      "canonical_audio_path": m2_data["canonical_audio_path"],
-                      "m2_corpus_manifest_path": m2_data["m2_corpus_manifest_path"]},
+                client,
+                f"{M3_API}/v1/predict",
+                json={
+                    "request_id": request_id,
+                    "sample_id": m2_data["sample_id"],
+                    "speaker_id": m2_data["speaker_id"],
+                    "canonical_audio_path": m2_data["canonical_audio_path"],
+                    "m2_corpus_manifest_path": m2_data["m2_corpus_manifest_path"],
+                },
             )
             m4_data = _api_json(
-                client, f"{M4_API}/v1/analyze",
-                json={"request_id": request_id, "sample_id": m2_data["sample_id"],
-                      "m2_json_path": m2_data["m2_json_path"], "m3_json_path": m3_data["m3_json_path"],
-                      "m3_scores_path": m3_data["m3_scores_path"]},
+                client,
+                f"{M4_API}/v1/analyze",
+                json={
+                    "request_id": request_id,
+                    "sample_id": m2_data["sample_id"],
+                    "m2_json_path": m2_data["m2_json_path"],
+                    "m3_json_path": m3_data["m3_json_path"],
+                    "m3_scores_path": m3_data["m3_scores_path"],
+                },
             )
         provenance = {
             "sample_id": m2_data["sample_id"],
@@ -271,8 +330,11 @@ def run_live(audio: str | None, transcript: str | None) -> tuple[Any, ...]:
             "synthetic": False,
         }
         return _view_payload(
-            audio_path=audio, m2_record=m2_data["m2_record"], m3_data=m3_data,
-            m4_result=m4_data["result"], provenance=provenance,
+            audio_path=audio,
+            m2_record=m2_data["m2_record"],
+            m3_data=m3_data,
+            m4_result=m4_data["result"],
+            provenance=provenance,
         )
     except Exception as exc:
         return _error_outputs(str(exc))
@@ -289,7 +351,9 @@ def _inside_bundle(root: Path, relative: str) -> Path:
     try:
         path.relative_to(root.resolve())
     except ValueError as exc:
-        raise ValueError("example bundle paths must stay inside the configured bundle directory") from exc
+        raise ValueError(
+            "example bundle paths must stay inside the configured bundle directory"
+        ) from exc
     if not path.is_file():
         raise ValueError(f"example bundle file is missing: {Path(relative).name}")
     return path
@@ -297,7 +361,12 @@ def _inside_bundle(root: Path, relative: str) -> Path:
 
 def load_configured_example() -> tuple[Any, ...]:
     if not EXAMPLE_BUNDLE:
-        return (None, *_error_outputs("No permission-cleared example is configured. Set ASA_DEMO_EXAMPLE_BUNDLE to an external bundle.json after confirming its audio and artifacts may be shown publicly."))
+        return (
+            None,
+            *_error_outputs(
+                "No permission-cleared example is configured. Set ASA_DEMO_EXAMPLE_BUNDLE to an external bundle.json after confirming its audio and artifacts may be shown publicly."
+            ),
+        )
     try:
         bundle_path = Path(EXAMPLE_BUNDLE).expanduser().resolve()
         if not bundle_path.is_file():
@@ -305,11 +374,15 @@ def load_configured_example() -> tuple[Any, ...]:
         root = bundle_path.parent
         bundle = json.loads(bundle_path.read_text(encoding="utf-8"))
         if bundle.get("permission_status") != "cleared" or not bundle.get("permission_reference"):
-            raise ValueError("Example bundle must declare permission_status='cleared' and a permission_reference.")
+            raise ValueError(
+                "Example bundle must declare permission_status='cleared' and a permission_reference."
+            )
         audio_path = _inside_bundle(root, bundle["audio_file"])
         info = sf.info(str(audio_path))
         if info.format != "WAV" or info.duration <= 0 or info.duration > MAX_AUDIO_SECONDS:
-            raise ValueError("Configured example WAV must be readable and fit the demo duration limit.")
+            raise ValueError(
+                "Configured example WAV must be readable and fit the demo duration limit."
+            )
         m2_path = _inside_bundle(root, bundle["m2_json"])
         m3_path = _inside_bundle(root, bundle["m3_json"])
         scores_path = _inside_bundle(root, bundle["m3_scores"])
@@ -317,28 +390,65 @@ def load_configured_example() -> tuple[Any, ...]:
         m2_record = json.loads(m2_path.read_text(encoding="utf-8"))
         m3_metadata = json.loads(m3_path.read_text(encoding="utf-8"))
         m4_result = json.loads(m4_path.read_text(encoding="utf-8"))
-        if len({m2_record.get("sample_id"), m3_metadata.get("sample_id"), m4_result.get("sample_id")}) != 1:
+        if (
+            len(
+                {
+                    m2_record.get("sample_id"),
+                    m3_metadata.get("sample_id"),
+                    m4_result.get("sample_id"),
+                }
+            )
+            != 1
+        ):
             raise ValueError("Configured example artifact sample IDs do not match.")
         with np.load(scores_path, allow_pickle=False) as arrays:
             scores = np.asarray(arrays[m3_metadata["scores_key"]], dtype=np.float32)
             centers = np.asarray(arrays[m3_metadata["frame_timing_key"]], dtype=np.float64)
             decoded = arrays["decoded_phones"].astype(str).tolist()
-        if scores.ndim != 2 or scores.shape != (m3_metadata.get("num_frames"), 40) or len(centers) != len(scores):
+        if (
+            scores.ndim != 2
+            or scores.shape != (m3_metadata.get("num_frames"), 40)
+            or len(centers) != len(scores)
+        ):
             raise ValueError("Configured M3 scores do not match their declared [T,40] contract.")
         class_order = m3_metadata.get("class_order")
         step = max(1, math.ceil(len(scores) / 600))
-        frames = [{"time_seconds": round(float(centers[i]), 4),
-                   "phone": class_order[int(np.argmax(scores[i]))],
-                   "confidence": round(float(np.max(scores[i])), 6)} for i in range(0, len(scores), step)]
-        m3_data = {"metadata": m3_metadata, "decoded_phones": decoded, "frame_max_posteriors": frames}
-        if m2_record.get("sample_id") != m3_metadata.get("sample_id") or m3_metadata.get("kind") != "asa_m3_phone_posteriors":
+        frames = [
+            {
+                "time_seconds": round(float(centers[i]), 4),
+                "phone": class_order[int(np.argmax(scores[i]))],
+                "confidence": round(float(np.max(scores[i])), 6),
+            }
+            for i in range(0, len(scores), step)
+        ]
+        m3_data = {
+            "metadata": m3_metadata,
+            "decoded_phones": decoded,
+            "frame_max_posteriors": frames,
+        }
+        if (
+            m2_record.get("sample_id") != m3_metadata.get("sample_id")
+            or m3_metadata.get("kind") != "asa_m3_phone_posteriors"
+        ):
             raise ValueError("Configured example has unexpected M2/M3 schema identities.")
         if m4_result.get("kind") != "asa_m4_mdd_result":
             raise ValueError("Configured example lacks an M4 analysis result.")
-        provenance = {"sample_id": m2_record["sample_id"], "audio_sha256": m3_metadata.get("audio_sha256"),
-                      "permission_reference": bundle["permission_reference"], "synthetic": False}
-        return (str(audio_path), *_view_payload(audio_path=str(audio_path), m2_record=m2_record, m3_data=m3_data,
-                                                m4_result=m4_result, provenance=provenance))
+        provenance = {
+            "sample_id": m2_record["sample_id"],
+            "audio_sha256": m3_metadata.get("audio_sha256"),
+            "permission_reference": bundle["permission_reference"],
+            "synthetic": False,
+        }
+        return (
+            str(audio_path),
+            *_view_payload(
+                audio_path=str(audio_path),
+                m2_record=m2_record,
+                m3_data=m3_data,
+                m4_result=m4_result,
+                provenance=provenance,
+            ),
+        )
     except Exception as exc:
         return (None, *_error_outputs(f"Configured example could not be loaded: {exc}"))
 
@@ -412,20 +522,32 @@ with gr.Blocks(title="ASA Pronunciation Research Demo", delete_cache=(300, 300))
         '<h1>ASA — Pronunciation Analysis Demo</h1></div><div class="badge-row">'
         '<span class="system-badge">Pipeline · M2 → M3 → M4</span>'
         '<span class="system-badge">Sequential service calls</span></div></div>'
-        '<p>Explore expected phone timing alongside acoustic evidence. This prototype does not provide a validated overall pronunciation score.</p></header>'
+        "<p>Explore expected phone timing alongside acoustic evidence. This prototype does not provide a validated overall pronunciation score.</p></header>"
     )
     gr.Markdown(
         '<div class="notice"><strong>Research scope.</strong> M2 timing marks canonical targets, not what the speaker actually produced. '
-        'M3 posteriors are experimental and uncalibrated. M4 decisions are uncertain unless an applicable calibration artifact is used. '
-        'Uploaded audio is processed in a temporary workspace and removed after each request.</div>'
+        "M3 posteriors are experimental and uncalibrated. M4 decisions are uncertain unless an applicable calibration artifact is used. "
+        "Uploaded audio is processed in a temporary workspace and removed after each request.</div>"
     )
 
     with gr.Tabs():
         with gr.Tab("Live inference", id="live"):
             with gr.Column(elem_classes=["input-card"]):
-                audio_input = gr.Audio(label="Recording · WAV upload or microphone", type="filepath", sources=["upload", "microphone"], format="wav")
-                gr.Markdown(f'<p class="helper">WAV only · up to {MAX_UPLOAD_MB} MiB · up to {MAX_AUDIO_SECONDS:g} seconds</p>')
-                transcript_input = gr.Textbox(label="Transcript", placeholder="Enter the words spoken in this recording", lines=3, max_lines=5)
+                audio_input = gr.Audio(
+                    label="Recording · WAV upload or microphone",
+                    type="filepath",
+                    sources=["upload", "microphone"],
+                    format="wav",
+                )
+                gr.Markdown(
+                    f'<p class="helper">WAV only · up to {MAX_UPLOAD_MB} MiB · up to {MAX_AUDIO_SECONDS:g} seconds</p>'
+                )
+                transcript_input = gr.Textbox(
+                    label="Transcript",
+                    placeholder="Enter the words spoken in this recording",
+                    lines=3,
+                    max_lines=5,
+                )
                 gr.Markdown("**Try a sample sentence**")
                 with gr.Row(elem_classes=["quick-examples"]):
                     example_one = gr.Button("I think this is a good idea.", size="sm")
@@ -434,62 +556,116 @@ with gr.Blocks(title="ASA Pronunciation Research Demo", delete_cache=(300, 300))
                 with gr.Row():
                     run_button = gr.Button("Analyze pronunciation", variant="primary")
                     clear_button = gr.Button("Clear", variant="secondary")
-                live_status = gr.Markdown("Services are contacted sequentially; any unavailable service is shown in the result.")
+                live_status = gr.Markdown(
+                    "Services are contacted sequentially; any unavailable service is shown in the result."
+                )
             overview_output = gr.HTML(label="Pronunciation overview", value=render_overview(None))
             phone_filter = gr.Radio(
                 choices=["All phones", "Errors only", "Uncertain & candidates"],
-                value="All phones", label="Phone detail filter", interactive=True,
+                value="All phones",
+                label="Phone detail filter",
+                interactive=True,
             )
             phone_table_output = gr.HTML(label="Phone details", value=render_phone_table(None))
             with gr.Accordion("Technical details & raw JSON", open=False):
                 insertion_table = gr.Dataframe(
                     headers=["Word", "Candidate phone", "Start (s)", "End (s)", "Reason"],
-                    label="Insertion candidates · not calibrated", interactive=False, wrap=True,
+                    label="Insertion candidates · not calibrated",
+                    interactive=False,
+                    wrap=True,
                 )
                 alignment_output = gr.HTML(label="M2 canonical alignment timeline")
                 confidence_output = gr.HTML(label="M3 frame posterior")
-                sequence_output = gr.Textbox(label="M3 decoded sequence · uncalibrated", interactive=False, lines=2)
+                sequence_output = gr.Textbox(
+                    label="M3 decoded sequence · uncalibrated", interactive=False, lines=2
+                )
                 phone_table = gr.Dataframe(
-                    headers=["Word", "Expected phone", "Acoustic hypothesis", "Decision", "Start (s)", "End (s)", "Reason codes"],
+                    headers=[
+                        "Word",
+                        "Expected phone",
+                        "Acoustic hypothesis",
+                        "Decision",
+                        "Start (s)",
+                        "End (s)",
+                        "Reason codes",
+                    ],
                     label="Raw M4 phone rows",
                     interactive=False,
                     wrap=True,
                 )
                 with gr.Row():
                     m4_json = gr.JSON(label="M4 analysis JSON")
-                    json_export = gr.File(label="Download M2 + M3 + M4 JSON bundle", interactive=False)
-                run_metadata = gr.JSON(label="Run provenance, M3 model metadata, and calibration status")
+                    json_export = gr.File(
+                        label="Download M2 + M3 + M4 JSON bundle", interactive=False
+                    )
+                run_metadata = gr.JSON(
+                    label="Run provenance, M3 model metadata, and calibration status"
+                )
             run_event = run_button.click(
                 fn=run_live,
                 inputs=[audio_input, transcript_input],
-                outputs=[alignment_output, confidence_output, phone_table, sequence_output, m4_json, json_export,
-                         insertion_table, run_metadata],
+                outputs=[
+                    alignment_output,
+                    confidence_output,
+                    phone_table,
+                    sequence_output,
+                    m4_json,
+                    json_export,
+                    insertion_table,
+                    run_metadata,
+                ],
                 validator=validate_live_inputs,
                 concurrency_limit=1,
                 show_progress="full",
             )
             run_event.then(
                 fn=render_overview,
-                inputs=[m4_json], outputs=[overview_output],
+                inputs=[m4_json],
+                outputs=[overview_output],
             ).then(
                 fn=render_phone_table,
-                inputs=[m4_json, phone_filter], outputs=[phone_table_output],
+                inputs=[m4_json, phone_filter],
+                outputs=[phone_table_output],
             )
             phone_filter.change(
                 fn=render_phone_table,
-                inputs=[m4_json, phone_filter], outputs=[phone_table_output],
+                inputs=[m4_json, phone_filter],
+                outputs=[phone_table_output],
             )
             example_one.click(lambda: "I think this is a good idea.", outputs=[transcript_input])
             example_two.click(lambda: "The weather is nice today.", outputs=[transcript_input])
             example_three.click(lambda: "She sells fresh red roses.", outputs=[transcript_input])
             clear_button.click(
-                fn=lambda: (None, "", "All phones", [], "", None, None, [], None,
-                            '<p class="empty-note">No M2 output.</p>',
-                            '<p class="empty-note">No M3 output.</p>',
-                            render_overview(None), render_phone_table(None)),
-                outputs=[audio_input, transcript_input, phone_filter, phone_table, sequence_output,
-                         m4_json, json_export, insertion_table, run_metadata, alignment_output, confidence_output,
-                         overview_output, phone_table_output],
+                fn=lambda: (
+                    None,
+                    "",
+                    "All phones",
+                    [],
+                    "",
+                    None,
+                    None,
+                    [],
+                    None,
+                    '<p class="empty-note">No M2 output.</p>',
+                    '<p class="empty-note">No M3 output.</p>',
+                    render_overview(None),
+                    render_phone_table(None),
+                ),
+                outputs=[
+                    audio_input,
+                    transcript_input,
+                    phone_filter,
+                    phone_table,
+                    sequence_output,
+                    m4_json,
+                    json_export,
+                    insertion_table,
+                    run_metadata,
+                    alignment_output,
+                    confidence_output,
+                    overview_output,
+                    phone_table_output,
+                ],
             )
 
         with gr.Tab("Configured example", id="example"):
@@ -498,46 +674,78 @@ with gr.Blocks(title="ASA Pronunciation Research Demo", delete_cache=(300, 300))
                 "This mode never creates or substitutes model predictions."
             )
             example_button = gr.Button("Load configured example", variant="secondary")
-            example_audio = gr.Audio(label="Permission-cleared example audio", interactive=False, type="filepath")
+            example_audio = gr.Audio(
+                label="Permission-cleared example audio", interactive=False, type="filepath"
+            )
             example_overview = gr.HTML(label="Pronunciation overview", value=render_overview(None))
             example_filter = gr.Radio(
                 choices=["All phones", "Errors only", "Uncertain & candidates"],
-                value="All phones", label="Phone detail filter", interactive=True,
+                value="All phones",
+                label="Phone detail filter",
+                interactive=True,
             )
             example_phone_table = gr.HTML(label="Phone details", value=render_phone_table(None))
             with gr.Accordion("Technical details & raw JSON", open=False):
                 example_insertion_table = gr.Dataframe(
                     headers=["Word", "Candidate phone", "Start (s)", "End (s)", "Reason"],
-                    label="Insertion candidates · not calibrated", interactive=False, wrap=True,
+                    label="Insertion candidates · not calibrated",
+                    interactive=False,
+                    wrap=True,
                 )
-                example_sequence = gr.Textbox(label="Precomputed M3 sequence", interactive=False, lines=2)
+                example_sequence = gr.Textbox(
+                    label="Precomputed M3 sequence", interactive=False, lines=2
+                )
                 example_alignment = gr.HTML(label="M2 canonical alignment")
                 example_confidence = gr.HTML(label="M3 uncalibrated frame posterior")
                 example_table = gr.Dataframe(
-                    headers=["Word", "Expected phone", "Acoustic hypothesis", "Decision", "Start (s)", "End (s)", "Reason codes"],
-                    label="Precomputed M4 phone-level analysis", interactive=False, wrap=True,
+                    headers=[
+                        "Word",
+                        "Expected phone",
+                        "Acoustic hypothesis",
+                        "Decision",
+                        "Start (s)",
+                        "End (s)",
+                        "Reason codes",
+                    ],
+                    label="Precomputed M4 phone-level analysis",
+                    interactive=False,
+                    wrap=True,
                 )
                 with gr.Row():
                     example_json = gr.JSON(label="Precomputed M4 JSON")
                     example_export = gr.File(label="Download JSON bundle", interactive=False)
-                example_metadata = gr.JSON(label="Run provenance, M3 model metadata, and calibration status")
+                example_metadata = gr.JSON(
+                    label="Run provenance, M3 model metadata, and calibration status"
+                )
             example_event = example_button.click(
                 fn=load_configured_example,
                 inputs=[],
-                outputs=[example_audio, example_alignment, example_confidence, example_table,
-                         example_sequence, example_json, example_export, example_insertion_table, example_metadata],
+                outputs=[
+                    example_audio,
+                    example_alignment,
+                    example_confidence,
+                    example_table,
+                    example_sequence,
+                    example_json,
+                    example_export,
+                    example_insertion_table,
+                    example_metadata,
+                ],
                 concurrency_limit=1,
             )
             example_event.then(
                 fn=render_overview,
-                inputs=[example_json], outputs=[example_overview],
+                inputs=[example_json],
+                outputs=[example_overview],
             ).then(
                 fn=render_phone_table,
-                inputs=[example_json, example_filter], outputs=[example_phone_table],
+                inputs=[example_json, example_filter],
+                outputs=[example_phone_table],
             )
             example_filter.change(
                 fn=render_phone_table,
-                inputs=[example_json, example_filter], outputs=[example_phone_table],
+                inputs=[example_json, example_filter],
+                outputs=[example_phone_table],
             )
 
 

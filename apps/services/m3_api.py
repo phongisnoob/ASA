@@ -70,7 +70,12 @@ def readiness() -> list[str]:
     else:
         try:
             weight_path = XLSR_DIR / "pytorch_model.bin"
-            _cached_xlsr_validation(str(XLSR_DIR.resolve()), weight_path.stat().st_size, weight_path.stat().st_mtime_ns, PINNED_REVISION)
+            _cached_xlsr_validation(
+                str(XLSR_DIR.resolve()),
+                weight_path.stat().st_size,
+                weight_path.stat().st_mtime_ns,
+                PINNED_REVISION,
+            )
         except (OSError, ValueError, TypeError, json.JSONDecodeError) as exc:
             missing.append(f"local XLS-R manifest/revision/weight hash is invalid: {exc}")
     return missing
@@ -79,7 +84,13 @@ def readiness() -> list[str]:
 @app.get("/health")
 def health() -> dict:
     missing = readiness()
-    return {"service": "m3", "process": "ok", "ready": not missing, "missing": missing, "encoder_revision": PINNED_REVISION}
+    return {
+        "service": "m3",
+        "process": "ok",
+        "ready": not missing,
+        "missing": missing,
+        "encoder_revision": PINNED_REVISION,
+    }
 
 
 @app.post("/v1/predict")
@@ -93,12 +104,20 @@ def predict(request: PredictRequest) -> dict:
     output_dir = WORK_ROOT / request_id / "m3"
     output_dir.mkdir(parents=True, exist_ok=True)
     command = [
-        "asa-m3", "predict", "--audio", str(audio), "--m2-corpus-manifest", str(corpus_manifest),
-        "--sample-id", request.sample_id,
+        "asa-m3",
+        "predict",
+        "--audio",
+        str(audio),
+        "--m2-corpus-manifest",
+        str(corpus_manifest),
+        "--sample-id",
+        request.sample_id,
     ]
     if request.speaker_id:
         command.extend(["--speaker-id", request.speaker_id])
-    command.extend(["--checkpoint", str(CHECKPOINT), "--xlsr-dir", str(XLSR_DIR), "--output", str(output_dir)])
+    command.extend(
+        ["--checkpoint", str(CHECKPOINT), "--xlsr-dir", str(XLSR_DIR), "--output", str(output_dir)]
+    )
     run_cli(
         command,
         timeout=1800,
@@ -107,19 +126,26 @@ def predict(request: PredictRequest) -> dict:
     metadata_path = output_dir / f"{request.sample_id}.m3.json"
     scores_path = output_dir / f"{request.sample_id}.m3.npz"
     if not metadata_path.is_file() or not scores_path.is_file():
-        raise HTTPException(status_code=422, detail="M3 predict did not write its JSON+NPZ contract pair")
+        raise HTTPException(
+            status_code=422, detail="M3 predict did not write its JSON+NPZ contract pair"
+        )
     metadata = json.loads(metadata_path.read_text(encoding="utf-8"))
     with np.load(scores_path, allow_pickle=False) as arrays:
         scores = np.asarray(arrays[metadata["scores_key"]], dtype=np.float32)
         decoded = arrays["decoded_phones"].astype(str).tolist()
         centers = np.asarray(arrays["frame_centers_seconds"], dtype=np.float64)
     if scores.ndim != 2 or scores.shape != (metadata["num_frames"], 40):
-        raise HTTPException(status_code=422, detail="M3 posterior array does not match its declared [T,40] shape")
+        raise HTTPException(
+            status_code=422, detail="M3 posterior array does not match its declared [T,40] shape"
+        )
     class_order = metadata["class_order"]
     step = max(1, math.ceil(len(scores) / 600))
     frames = [
-        {"time_seconds": round(float(centers[i]), 4), "phone": class_order[int(np.argmax(scores[i]))],
-         "confidence": round(float(np.max(scores[i])), 6)}
+        {
+            "time_seconds": round(float(centers[i]), 4),
+            "phone": class_order[int(np.argmax(scores[i]))],
+            "confidence": round(float(np.max(scores[i])), 6),
+        }
         for i in range(0, len(scores), step)
     ]
     return {

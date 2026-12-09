@@ -15,9 +15,7 @@ from .core import (
 )
 
 
-def _probe_audio_with_m2(
-    path: Path, interpreter: str, runner: Callable[..., Any]
-) -> AudioProbe:
+def _probe_audio_with_m2(path: Path, interpreter: str, runner: Callable[..., Any]) -> AudioProbe:
     code = (
         "import json,sys; "
         "from asa_m2.audio.loader import probe_audio; "
@@ -80,9 +78,7 @@ def _python_for_console_script(command_path: str | None) -> str:
     return sys.executable
 
 
-def _read_checkpoint(
-    path: Path, interpreter: str, runner: Callable[..., Any]
-) -> dict[str, Any]:
+def _read_checkpoint(path: Path, interpreter: str, runner: Callable[..., Any]) -> dict[str, Any]:
     result = runner(
         [interpreter, "-c", _CHECKPOINT_READER, str(path.resolve())],
         text=True,
@@ -102,9 +98,7 @@ def _read_checkpoint(
     return state
 
 
-def _read_decoded_phones(
-    path: Path, interpreter: str, runner: Callable[..., Any]
-) -> list[str]:
+def _read_decoded_phones(path: Path, interpreter: str, runner: Callable[..., Any]) -> list[str]:
     result = runner(
         [interpreter, "-c", _DECODED_PHONES_READER, str(path.resolve())],
         text=True,
@@ -119,9 +113,7 @@ def _read_decoded_phones(
             or f"M3 decoded-phones reader exited {result.returncode}"
         )
     phones = json.loads(result.stdout)
-    if not isinstance(phones, list) or any(
-        not isinstance(phone, str) for phone in phones
-    ):
+    if not isinstance(phones, list) or any(not isinstance(phone, str) for phone in phones):
         raise TypeError("M3 decoded_phones must be a list of strings")
     return phones
 

@@ -88,9 +88,20 @@ def test_c2_ed_excludes_lexical_ed_words_and_keeps_regular_endings():
     for word, ending in expected_endings.items():
         pronunciations = lookup.lookup(word)
         assert "C2_ed" in groups(word, lookup, spelling_lists)
-        assert any(tuple(phone.upper() for phone in variant[-len(ending):]) == ending for variant in pronunciations)
+        assert any(
+            tuple(phone.upper() for phone in variant[-len(ending) :]) == ending
+            for variant in pronunciations
+        )
     assert group_codes(["C4_schwa"]) == ["C4"]
-    assert group_codes(groups("friend", lookup, spelling_lists)) == ["C2", "C3", "C4", "K1", "K2", "O1", "V2"]
+    assert group_codes(groups("friend", lookup, spelling_lists)) == [
+        "C2",
+        "C3",
+        "C4",
+        "K1",
+        "K2",
+        "O1",
+        "V2",
+    ]
 
 
 def test_group_evidence_reports_positions_and_occurrence_counts_for_target_words():
@@ -118,17 +129,27 @@ def test_researcher_spelling_lists_and_pending_additions_are_loaded_as_provided(
 def test_controls_prefer_homophones_and_enforce_zipf_lnr_and_dental_constraints():
     lookup, _, frequencies, _ = context()
     exact, rhyme = build_candidate_index(frequencies, lookup=lookup)
-    sign_candidates = find_control_candidates("sign", lookup.lookup("sign"), frequencies, exact, rhyme)
+    sign_candidates = find_control_candidates(
+        "sign", lookup.lookup("sign"), frequencies, exact, rhyme
+    )
     assert sign_candidates
     assert sign_candidates[0]["match_type"] == "homophone"
     assert any(item["candidate_word"] == "sine" for item in sign_candidates)
     assert all(item["zipf"] >= 4.0 for item in sign_candidates)
-    assert all(item["spelling_ease"] == "not_assessed_no_consistency_metric" for item in sign_candidates)
+    assert all(
+        item["spelling_ease"] == "not_assessed_no_consistency_metric" for item in sign_candidates
+    )
     assert all(item["candidate_word"] != "life" for item in sign_candidates)
 
-    through_candidates = find_control_candidates("through", lookup.lookup("through"), frequencies, exact, rhyme)
+    through_candidates = find_control_candidates(
+        "through", lookup.lookup("through"), frequencies, exact, rhyme
+    )
     for candidate in through_candidates:
-        candidate_phones = [phone_base(phone) for pronunciation in lookup.lookup(candidate["candidate_word"]) for phone in pronunciation]
+        candidate_phones = [
+            phone_base(phone)
+            for pronunciation in lookup.lookup(candidate["candidate_word"])
+            for phone in pronunciation
+        ]
         assert not ({"TH", "DH"} & set(candidate_phones))
 
 
@@ -136,7 +157,11 @@ def test_match_controls_summarizes_d1_budget_and_does_not_select_a_control():
     lookup, spelling_lists, frequencies, source = context()
     rows = load_passages(FIXTURES / "passages.synthetic.csv")
     report = analyze_controls(
-        rows, frequencies, frequency_source=source, lookup=lookup, spelling_lists=spelling_lists,
+        rows,
+        frequencies,
+        frequency_source=source,
+        lookup=lookup,
+        spelling_lists=spelling_lists,
         data_label="synthetic",
     )
     assert report["data_label"] == "synthetic"
@@ -148,8 +173,13 @@ def test_match_controls_summarizes_d1_budget_and_does_not_select_a_control():
     sign_row = next(item for item in report["candidate_table"] if item["d1_word"] == "sign")
     assert {"d1_word", "candidate_word", "reviewer_decision"} <= set(sign_row)
     assert sign_row["group_evidence"]
-    assert all("positions" in item and "occurrence_count" in item for item in sign_row["group_evidence"])
-    assert all("selected" not in candidate and "approved" not in candidate for candidate in report["candidate_table"])
+    assert all(
+        "positions" in item and "occurrence_count" in item for item in sign_row["group_evidence"]
+    )
+    assert all(
+        "selected" not in candidate and "approved" not in candidate
+        for candidate in report["candidate_table"]
+    )
 
 
 def test_special_d1_review_reasons_are_reported():

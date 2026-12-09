@@ -139,15 +139,19 @@ def _word_cards(result: dict[str, Any]) -> str:
             status = _phone_class(phone)
             chips.append(
                 f'<span class="phone-pill {status}" title="{_e(DECISION_LABELS.get(phone.get("decision"), phone.get("decision")))}">'
-                f'{_candidate(phone)}</span>'
+                f"{_candidate(phone)}</span>"
             )
         insertion_count = int(word.get("n_insertion_candidates") or 0)
         candidate_noun = "candidate" if insertion_count == 1 else "candidates"
-        insertion = f'<span class="word-insertion">+{insertion_count} insertion {candidate_noun}</span>' if insertion_count else ""
+        insertion = (
+            f'<span class="word-insertion">+{insertion_count} insertion {candidate_noun}</span>'
+            if insertion_count
+            else ""
+        )
         word_label = "(unassigned)" if index is None else word.get("word", "(unassigned)")
         cards.append(
             f'<article class="word-card {state}"><div class="word-heading">'
-            f'<strong>{_e(word_label)}</strong>'
+            f"<strong>{_e(word_label)}</strong>"
             f'<span class="decision-label">{_e(DECISION_LABELS.get(state, "Uncertain"))}</span></div>'
             f'<div class="phone-pills">{"".join(chips) or no_phone_detail}</div>{insertion}</article>'
         )
@@ -159,9 +163,15 @@ def _word_cards(result: dict[str, Any]) -> str:
 def _phone_table(result: dict[str, Any], view: str) -> str:
     phones = result.get("phone_results", [])
     if view == "Errors only":
-        phones = [p for p in phones if p.get("decision") in {"substitution", "deletion", "insertion"}]
+        phones = [
+            p for p in phones if p.get("decision") in {"substitution", "deletion", "insertion"}
+        ]
     elif view == "Uncertain & candidates":
-        phones = [p for p in phones if p.get("decision") in {"uncertain", "not_evaluated"} or p.get("error_candidate")]
+        phones = [
+            p
+            for p in phones
+            if p.get("decision") in {"uncertain", "not_evaluated"} or p.get("error_candidate")
+        ]
     if not phones:
         return '<p class="empty-note">No phone rows match this filter.</p>'
     rows = []
@@ -170,15 +180,17 @@ def _phone_table(result: dict[str, Any], view: str) -> str:
         timing = "—" if start is None or end is None else f"{_fmt(start)}–{_fmt(end)} s"
         decision = phone.get("decision", "not_evaluated")
         rows.append(
-            f'<tr><td>{_e(phone.get("word", "—"))}</td><td><strong>{_e(phone.get("target_phone", "—"))}</strong></td>'
+            f"<tr><td>{_e(phone.get('word', '—'))}</td><td><strong>{_e(phone.get('target_phone', '—'))}</strong></td>"
             f'<td>{_e(timing)}</td><td><span class="decision-tag {_e(decision)}">{_e(DECISION_LABELS.get(decision, decision))}</span></td>'
-            f'<td>{_candidate(phone)}</td><td>{_e(_fmt(phone.get("log_margin")))}</td>'
+            f"<td>{_candidate(phone)}</td><td>{_e(_fmt(phone.get('log_margin')))}</td>"
             f'<td><div class="reason-list">{_reason_text(phone.get("reason_codes"))}</div></td></tr>'
         )
     return (
         '<div class="table-scroll"><table class="phone-table"><thead><tr>'
-        '<th>Word</th><th>Target</th><th>Time (s)</th><th>Decision</th><th>Candidate / competitor</th>'
-        '<th>Log margin</th><th>Reason</th></tr></thead><tbody>' + "".join(rows) + '</tbody></table></div>'
+        "<th>Word</th><th>Target</th><th>Time (s)</th><th>Decision</th><th>Candidate / competitor</th>"
+        "<th>Log margin</th><th>Reason</th></tr></thead><tbody>"
+        + "".join(rows)
+        + "</tbody></table></div>"
     )
 
 
@@ -208,19 +220,22 @@ def render_overview(result: dict[str, Any] | None) -> str:
         ("Review", counts.get("uncertain", 0) + counts.get("not_evaluated", 0)),
         ("Insertion candidates", insertion_count),
     )
-    cards = "".join(f'<div class="kpi"><span>{_e(label)}</span><strong>{_e(value)}</strong></div>' for label, value in kpis)
+    cards = "".join(
+        f'<div class="kpi"><span>{_e(label)}</span><strong>{_e(value)}</strong></div>'
+        for label, value in kpis
+    )
     return (
         f'<section class="status-banner {_e(status)}"><div><strong>{_e(title)}</strong>'
-        f'<p>{_e(STATUS_COPY.get(status, "M4 did not provide a recognized analysis status."))}</p></div>'
-        f'<code>{_e(status or "missing")}</code></section>'
+        f"<p>{_e(STATUS_COPY.get(status, 'M4 did not provide a recognized analysis status.'))}</p></div>"
+        f"<code>{_e(status or 'missing')}</code></section>"
         f'<div class="kpi-grid">{cards}</div>'
         '<div class="section-heading"><div><h3>Word and phone feedback</h3>'
-        '<p>Phone candidates describe model evidence; they are not confirmed speech errors.</p></div></div>'
+        "<p>Phone candidates describe model evidence; they are not confirmed speech errors.</p></div></div>"
         '<div class="legend"><span class="legend-dot correct"></span> Correct '
         '<span class="legend-dot substitution"></span> Substitution '
         '<span class="legend-dot deletion"></span> Deletion '
         '<span class="legend-dot uncertain"></span> Uncertain / review</div>'
-        f'{_word_cards(result)}'
+        f"{_word_cards(result)}"
     )
 
 
@@ -230,8 +245,8 @@ def render_phone_table(result: dict[str, Any] | None, view: str = "All phones") 
         return ""
     return (
         '<div class="section-heading detail-heading"><div><h3>Phone details</h3>'
-        '<p>Log margin is an uncalibrated evidence score, not a probability.</p></div></div>'
-        f'{_phone_table(result, view)}'
+        "<p>Log margin is an uncalibrated evidence score, not a probability.</p></div></div>"
+        f"{_phone_table(result, view)}"
     )
 
 

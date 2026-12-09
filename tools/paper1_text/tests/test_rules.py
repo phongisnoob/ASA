@@ -49,8 +49,12 @@ def codes(report):
 def check(text: str, *, passage_id="A1", block="A", frequencies=None, target_word=None):
     rules, spelling_lists, default_frequencies, source, lookup = context()
     report = evaluate_passages(
-        [row(text, passage_id=passage_id, block=block, target_word=target_word)], frequencies or default_frequencies,
-        frequency_source=source, rules=rules, spelling_lists=spelling_lists, lookup=lookup,
+        [row(text, passage_id=passage_id, block=block, target_word=target_word)],
+        frequencies or default_frequencies,
+        frequency_source=source,
+        rules=rules,
+        spelling_lists=spelling_lists,
+        lookup=lookup,
         data_label="synthetic",
     )
     return report
@@ -87,7 +91,11 @@ def test_r3_contractions_are_separate_from_normal_forms():
 def test_r4_sentence_length_7_to_14_pass_and_fail():
     assert "R4" not in codes(check("The teacher reads the tiny book inside a quiet place."))
     assert "R4" in codes(check("The singer has a red hat."))
-    assert "R4" in codes(check("The teacher reads the tiny book inside a quiet place while the kind singer waits by the door."))
+    assert "R4" in codes(
+        check(
+            "The teacher reads the tiny book inside a quiet place while the kind singer waits by the door."
+        )
+    )
 
 
 def test_r5_same_place_boundary_pair_pass_and_fail():
@@ -95,23 +103,30 @@ def test_r5_same_place_boundary_pair_pass_and_fail():
     text = "The children take the bus stop every day after school."
     no_target_column = check(text, passage_id="C2", block="C")
     warning = next(
-        issue for issue in no_target_column["issues"]
+        issue
+        for issue in no_target_column["issues"]
         if issue["rule_id"] == "R5" and issue["word"] == "bus stop"
     )
     assert warning["severity"] == "warning"
-    assert not any(issue["rule_id"] == "R5" and issue["severity"] == "error" for issue in no_target_column["issues"])
+    assert not any(
+        issue["rule_id"] == "R5" and issue["severity"] == "error"
+        for issue in no_target_column["issues"]
+    )
     assert "every R5 finding is a warning" in no_target_column["r5_policy"]["note"]
 
     targeted = check(text, passage_id="C2", block="C", target_word="bus")
     issue = next(
-        issue for issue in targeted["issues"]
+        issue
+        for issue in targeted["issues"]
         if issue["rule_id"] == "R5" and issue["word"] == "bus stop"
     )
     assert issue["severity"] == "error"
     assert issue["details"]["pair_has_target_word"] is True
     assert {pair["place"] for pair in issue["details"]["boundary_phones"]} == {"alveolar"}
     assert any(
-        item["rule_id"] == "R5" and item["severity"] == "warning" and not item["details"]["pair_has_target_word"]
+        item["rule_id"] == "R5"
+        and item["severity"] == "warning"
+        and not item["details"]["pair_has_target_word"]
         for item in targeted["issues"]
     )
 
@@ -125,11 +140,17 @@ def test_r5_target_word_column_controls_severity_in_synthetic_passages():
     assert target_words_for_row({"target_word": "BUS | stop"}) == {"bus", "stop"}
 
     targeted = evaluate_passages(
-        [target_row], frequencies, frequency_source=source, rules=rules,
-        spelling_lists=spelling_lists, lookup=lookup, data_label="synthetic",
+        [target_row],
+        frequencies,
+        frequency_source=source,
+        rules=rules,
+        spelling_lists=spelling_lists,
+        lookup=lookup,
+        data_label="synthetic",
     )
     target_issue = next(
-        issue for issue in targeted["issues"]
+        issue
+        for issue in targeted["issues"]
         if issue["rule_id"] == "R5" and issue["word"] == "bus stop"
     )
     assert target_issue["severity"] == "error"
@@ -137,11 +158,17 @@ def test_r5_target_word_column_controls_severity_in_synthetic_passages():
     row_without_column = dict(target_row)
     row_without_column.pop("target_word")
     missing = evaluate_passages(
-        [row_without_column], frequencies, frequency_source=source, rules=rules,
-        spelling_lists=spelling_lists, lookup=lookup, data_label="synthetic",
+        [row_without_column],
+        frequencies,
+        frequency_source=source,
+        rules=rules,
+        spelling_lists=spelling_lists,
+        lookup=lookup,
+        data_label="synthetic",
     )
     missing_issue = next(
-        issue for issue in missing["issues"]
+        issue
+        for issue in missing["issues"]
         if issue["rule_id"] == "R5" and issue["word"] == "bus stop"
     )
     assert missing_issue["severity"] == "warning"
@@ -149,10 +176,16 @@ def test_r5_target_word_column_controls_severity_in_synthetic_passages():
 
 def test_r6_zipf_threshold_and_subtlwf_formula():
     rules, spelling_lists, frequencies, source, lookup = context()
-    assert "R6" not in codes(evaluate_passages(
-        [row("The teacher reads the tiny book inside a quiet place.")], frequencies,
-        frequency_source=source, rules=rules, spelling_lists=spelling_lists, lookup=lookup,
-    ))
+    assert "R6" not in codes(
+        evaluate_passages(
+            [row("The teacher reads the tiny book inside a quiet place.")],
+            frequencies,
+            frequency_source=source,
+            rules=rules,
+            spelling_lists=spelling_lists,
+            lookup=lookup,
+        )
+    )
     assert "R6" in codes(check("The xylophone made a bright sound in the room."))
     assert "log10(SUBTLWF) + 3" in source
     assert frequencies["teacher"] == 8.0
@@ -160,14 +193,22 @@ def test_r6_zipf_threshold_and_subtlwf_formula():
 
 
 def test_r7_block_b_uses_9_to_12_word_range():
-    assert "R7" not in codes(check("The teacher reads the tiny book inside a quiet place.", passage_id="B1", block="B"))
+    assert "R7" not in codes(
+        check("The teacher reads the tiny book inside a quiet place.", passage_id="B1", block="B")
+    )
     assert "R7" in codes(check("The singer has a red hat.", passage_id="B3", block="B"))
 
 
 def test_r8_d1_only_base_words_error_and_proposed_expansion_warning():
-    assert "R8" not in codes(check("The knife came through a quiet place today.", passage_id="D1", block="D1"))
-    outside = check("The teacher reads the knife book inside a quiet place.", passage_id="B1", block="B")
-    assert any(issue["rule_id"] == "R8" and issue["severity"] == "error" for issue in outside["issues"])
+    assert "R8" not in codes(
+        check("The knife came through a quiet place today.", passage_id="D1", block="D1")
+    )
+    outside = check(
+        "The teacher reads the knife book inside a quiet place.", passage_id="B1", block="B"
+    )
+    assert any(
+        issue["rule_id"] == "R8" and issue["severity"] == "error" for issue in outside["issues"]
+    )
     proposed = check("The night came after a long day in spring.", passage_id="F1", block="F")
     r8 = [issue for issue in proposed["issues"] if issue["rule_id"] == "R8"]
     assert r8 and all(issue["severity"] == "warning" for issue in r8)
@@ -177,11 +218,31 @@ def test_r8_d1_only_base_words_error_and_proposed_expansion_warning():
 def _balance_rows(targets: list[str]):
     rows = []
     for index, word in enumerate(targets):
-        rows.extend([
-            {"passage_id": "D1", "sentence_id": f"v{index}", "text": f"{word} apple", "block": "D1", "target_word": word},
-            {"passage_id": "D1", "sentence_id": f"c{index}", "text": f"{word} book", "block": "D1", "target_word": word},
-            {"passage_id": "D1", "sentence_id": f"p{index}", "text": word, "block": "D1", "target_word": word},
-        ])
+        rows.extend(
+            [
+                {
+                    "passage_id": "D1",
+                    "sentence_id": f"v{index}",
+                    "text": f"{word} apple",
+                    "block": "D1",
+                    "target_word": word,
+                },
+                {
+                    "passage_id": "D1",
+                    "sentence_id": f"c{index}",
+                    "text": f"{word} book",
+                    "block": "D1",
+                    "target_word": word,
+                },
+                {
+                    "passage_id": "D1",
+                    "sentence_id": f"p{index}",
+                    "text": word,
+                    "block": "D1",
+                    "target_word": word,
+                },
+            ]
+        )
     return rows
 
 

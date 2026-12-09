@@ -80,23 +80,17 @@ def _run_stage(
             or completed.stdout.strip()
             or f"exit code {completed.returncode}"
         )
-        raise StageFailure(
-            name, message, command=command, returncode=completed.returncode
-        )
+        raise StageFailure(name, message, command=command, returncode=completed.returncode)
     return completed
 
 
 def _write_json(path: Path, data: dict[str, Any], *, overwrite: bool) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     if path.exists() and not overwrite:
-        raise FileExistsError(
-            f"output already exists: {path}; pass --overwrite to replace it"
-        )
+        raise FileExistsError(f"output already exists: {path}; pass --overwrite to replace it")
     temp_path = path.with_name(f".{path.name}.{uuid.uuid4().hex}.tmp")
     try:
-        temp_path.write_text(
-            dump_json(data), encoding="utf-8"
-        )
+        temp_path.write_text(dump_json(data), encoding="utf-8")
         if path.exists() and overwrite:
             os.replace(temp_path, path)
         else:
@@ -227,16 +221,25 @@ def _run_m2(workspace: _Workspace, inputs: PipelineInputs) -> _M2Outputs:
     workspace.run(
         "prepare-corpus",
         [
-            m2, "prepare-corpus", "--manifest", str(workspace.manifest_path),
-            "--output", str(corpus_dir), "--text-field", "reference_text",
-            "--target-sample-rate", "16000",
+            m2,
+            "prepare-corpus",
+            "--manifest",
+            str(workspace.manifest_path),
+            "--output",
+            str(corpus_dir),
+            "--text-field",
+            "reference_text",
+            "--target-sample-rate",
+            "16000",
         ],
         M2_ROOT,
         3600,
     )
     validation = workspace.run(
-        "validate-corpus", [m2, "validate-corpus", "--corpus", str(corpus_dir), "--json"],
-        M2_ROOT, 3600,
+        "validate-corpus",
+        [m2, "validate-corpus", "--corpus", str(corpus_dir), "--json"],
+        M2_ROOT,
+        3600,
     )
     try:
         validation_data = json.loads(validation.stdout)
@@ -256,8 +259,16 @@ def _run_m2(workspace: _Workspace, inputs: PipelineInputs) -> _M2Outputs:
     workspace.run(
         "align-mfa",
         [
-            m2, "align-mfa", "--corpus", str(corpus_dir), "--output", str(aligned_dir),
-            "--mode", "legacy", "--acoustic-model", inputs.mfa_acoustic_model,
+            m2,
+            "align-mfa",
+            "--corpus",
+            str(corpus_dir),
+            "--output",
+            str(aligned_dir),
+            "--mode",
+            "legacy",
+            "--acoustic-model",
+            inputs.mfa_acoustic_model,
         ],
         M2_ROOT,
         3600,
@@ -266,7 +277,8 @@ def _run_m2(workspace: _Workspace, inputs: PipelineInputs) -> _M2Outputs:
     corpus_manifest_path = corpus_dir / "corpus_manifest.json"
     corpus_manifest = json.loads(corpus_manifest_path.read_text(encoding="utf-8"))
     rows = [
-        row for row in corpus_manifest.get("samples", [])
+        row
+        for row in corpus_manifest.get("samples", [])
         if row.get("sample_id") == workspace.sample_id
     ]
     if len(rows) != 1:
@@ -305,10 +317,20 @@ def _run_m3(
     workspace.run(
         "asa-m3 predict",
         [
-            inputs.m3_command, "predict", "--audio", str(m2.canonical_audio),
-            "--m2-corpus-manifest", str(m2.corpus_manifest_path),
-            "--sample-id", workspace.sample_id, "--speaker-id", workspace.speaker_id,
-            "--checkpoint", str(checkpoint_path), "--output", str(m3_dir),
+            inputs.m3_command,
+            "predict",
+            "--audio",
+            str(m2.canonical_audio),
+            "--m2-corpus-manifest",
+            str(m2.corpus_manifest_path),
+            "--sample-id",
+            workspace.sample_id,
+            "--speaker-id",
+            workspace.speaker_id,
+            "--checkpoint",
+            str(checkpoint_path),
+            "--output",
+            str(m3_dir),
         ],
         M3_ROOT,
         1800,
@@ -339,9 +361,19 @@ def _run_m4(
     m4_dir.mkdir(parents=True, exist_ok=True)
     json_path = m4_dir / f"{workspace.sample_id}.m4.json"
     command = [
-        inputs.m4_command, "analyze", "--phone-to-id", str(M2_PHONE_TO_ID),
-        "--m2-json", str(m2.json_path), "--m3-json", str(m3.json_path),
-        "--m3-scores", str(m3.scores_path), "--output", str(json_path), "--quiet",
+        inputs.m4_command,
+        "analyze",
+        "--phone-to-id",
+        str(M2_PHONE_TO_ID),
+        "--m2-json",
+        str(m2.json_path),
+        "--m3-json",
+        str(m3.json_path),
+        "--m3-scores",
+        str(m3.scores_path),
+        "--output",
+        str(json_path),
+        "--quiet",
     ]
     if calibration_path is not None:
         command.extend(["--calibration", str(calibration_path)])
@@ -402,9 +434,7 @@ def _run_pipeline(
             "canonical_phone_sequence": canonical_phone_sequence(m2.record),
             "free_decoded_phone_sequence": m3.decoded_phones,
             "per_check": per_check,
-            "timings_seconds": {
-                key: value["seconds"] for key, value in workspace.timings.items()
-            },
+            "timings_seconds": {key: value["seconds"] for key, value in workspace.timings.items()},
             "commands": workspace.timings,
             "m2_record": m2.record,
             "m3_metadata": m3.metadata,

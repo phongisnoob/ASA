@@ -21,7 +21,9 @@ def test_request_id_rejects_path_traversal() -> None:
     assert error.value.status_code == 422
 
 
-def test_work_path_rejects_files_outside_shared_volume(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+def test_work_path_rejects_files_outside_shared_volume(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
     work = tmp_path / "work"
     work.mkdir()
     outside = tmp_path / "outside.json"
@@ -42,7 +44,9 @@ def _wav_upload(sample_rate: int = 16_000) -> UploadFile:
     return UploadFile(filename="recording.wav", file=BytesIO(content.getvalue()))
 
 
-def test_m2_offloads_cli_and_cleans_failed_workspace(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+def test_m2_offloads_cli_and_cleans_failed_workspace(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
     work = tmp_path / "work"
     work.mkdir()
     request_id = "a" * 32
@@ -63,7 +67,9 @@ def test_m2_offloads_cli_and_cleans_failed_workspace(tmp_path: Path, monkeypatch
     monkeypatch.setattr(m2_api, "run_cli", fail_alignment)
 
     async def check_event_loop_health() -> bool:
-        task = asyncio.create_task(m2_api.align(request_id, "sample transcript", "speaker", _wav_upload()))
+        task = asyncio.create_task(
+            m2_api.align(request_id, "sample transcript", "speaker", _wav_upload())
+        )
         await asyncio.sleep(0.05)
         responsive = cli_started.is_set() and m2_api.health()["process"] == "ok" and not task.done()
         release_cli.set()
@@ -106,7 +112,9 @@ def test_m2_collision_returns_409_and_keeps_the_other_requests_workspace(
     monkeypatch.setattr(m2_api, "WORK_ROOT", work)
     monkeypatch.setattr(m2_api, "MFA_MODEL", "test-acoustic-model")
     monkeypatch.setattr(
-        m2_api, "run_cli", lambda *args, **kwargs: pytest.fail("a colliding request must not run M2")
+        m2_api,
+        "run_cli",
+        lambda *args, **kwargs: pytest.fail("a colliding request must not run M2"),
     )
 
     with pytest.raises(HTTPException) as error:
@@ -136,7 +144,9 @@ def test_m2_cancelled_request_cleans_its_own_workspace(
     monkeypatch.setattr(m2_api, "run_cli", slow_cli)
 
     async def cancel_mid_alignment() -> None:
-        task = asyncio.create_task(m2_api.align(request_id, "sample transcript", "speaker", _wav_upload()))
+        task = asyncio.create_task(
+            m2_api.align(request_id, "sample transcript", "speaker", _wav_upload())
+        )
         while not cli_started.is_set():
             await asyncio.sleep(0.01)
         task.cancel()
@@ -191,7 +201,9 @@ def _mock_m4_cli(
                 raise HTTPException(status_code=422, detail=inspection_error)
             return subprocess.CompletedProcess(args, 0, json.dumps(inspection or {}), "")
         output = Path(args[args.index("--output") + 1])
-        output.write_text(json.dumps({"sample_id": "sample", "kind": "asa_m4_mdd_result"}), encoding="utf-8")
+        output.write_text(
+            json.dumps({"sample_id": "sample", "kind": "asa_m4_mdd_result"}), encoding="utf-8"
+        )
         return subprocess.CompletedProcess(args, 0, "", "")
 
     monkeypatch.setattr(m4_api, "run_cli", fake_cli)
@@ -254,7 +266,9 @@ def test_m4_invalid_calibration_makes_health_not_ready(
     monkeypatch.setenv("ASA_M4_CALIBRATION_PATH", str(calibration))
     calls: list[list[str]] = []
     _mock_m4_cli(
-        monkeypatch, calls, inspection_error="ERROR [CalibrationError]: Not an M4 calibration artifact"
+        monkeypatch,
+        calls,
+        inspection_error="ERROR [CalibrationError]: Not an M4 calibration artifact",
     )
 
     status = m4_api.health()
@@ -294,4 +308,7 @@ def test_m4_missing_calibration_makes_health_not_ready(
 
     assert status["ready"] is False
     assert status["calibration_configured"] is False
-    assert any("ASA_M4_CALIBRATION_PATH" in detail and str(missing) in detail for detail in status["missing"])
+    assert any(
+        "ASA_M4_CALIBRATION_PATH" in detail and str(missing) in detail
+        for detail in status["missing"]
+    )

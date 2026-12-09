@@ -90,9 +90,7 @@ def l2arctic_per_check(audio_path: Path, decoded_phones: list[str]) -> dict[str,
             "substitutions": substitutions,
             "deletions": deletions,
             "insertions": insertions,
-            "per_percent": 100.0
-            * (substitutions + deletions + insertions)
-            / len(reference),
+            "per_percent": 100.0 * (substitutions + deletions + insertions) / len(reference),
             "synthetic": synthetic,
         }
     except (OSError, UnicodeError, ValueError, KeyError) as exc:

@@ -65,7 +65,9 @@ def _check_root_dir() -> Check:
         root.mkdir(parents=True, exist_ok=True)
         if not root.is_dir():
             raise NotADirectoryError(str(root))
-        with tempfile.NamedTemporaryFile(prefix=".asa-mfa-write-check-", dir=root, delete=False) as handle:
+        with tempfile.NamedTemporaryFile(
+            prefix=".asa-mfa-write-check-", dir=root, delete=False
+        ) as handle:
             probe = Path(handle.name)
             handle.write(b"write check")
         probe.unlink()
@@ -76,7 +78,11 @@ def _check_root_dir() -> Check:
                 probe.unlink(missing_ok=True)
             except OSError:
                 pass
-        return Check(CheckStatus.ERROR, "MFA_ROOT_DIR", f"không tạo/ghi được {root}: {exc}; chọn thư mục có quyền ghi")
+        return Check(
+            CheckStatus.ERROR,
+            "MFA_ROOT_DIR",
+            f"không tạo/ghi được {root}: {exc}; chọn thư mục có quyền ghi",
+        )
 
 
 def _run(command: list[str]) -> subprocess.CompletedProcess[str]:
@@ -101,11 +107,21 @@ def _probe_model(
     if path.is_file():
         return Check(CheckStatus.OK, label, f"file có sẵn: {path}"), False
     if _is_path_reference(model):
-        return Check(CheckStatus.MISSING, label, f"không thấy file {path}; đặt đường dẫn hợp lệ hoặc dùng tên model đã lưu"), False
+        return Check(
+            CheckStatus.MISSING,
+            label,
+            f"không thấy file {path}; đặt đường dẫn hợp lệ hoặc dùng tên model đã lưu",
+        ), False
     if executable is None:
-        return Check(CheckStatus.MISSING, label, "cần cài môi trường MFA trước khi kiểm tra model"), False
+        return Check(
+            CheckStatus.MISSING, label, "cần cài môi trường MFA trước khi kiểm tra model"
+        ), False
     if not version_ok:
-        return Check(CheckStatus.ERROR, label, f"bỏ qua kiểm tra model vì cần MFA {EXPECTED_VERSION} chính xác"), False
+        return Check(
+            CheckStatus.ERROR,
+            label,
+            f"bỏ qua kiểm tra model vì cần MFA {EXPECTED_VERSION} chính xác",
+        ), False
 
     try:
         result = _run([executable, "model", "inspect", model_type, model])
@@ -122,7 +138,11 @@ def _probe_model(
         return Check(CheckStatus.OK, label, f"đã cài: {model}"), False
     if not _is_missing_model(result):
         return (
-            Check(CheckStatus.ERROR, label, f"`mfa model inspect` lỗi: {_tail(result)}; kiểm tra MFA_ROOT_DIR và cài đặt MFA"),
+            Check(
+                CheckStatus.ERROR,
+                label,
+                f"`mfa model inspect` lỗi: {_tail(result)}; kiểm tra MFA_ROOT_DIR và cài đặt MFA",
+            ),
             False,
         )
     return (
@@ -175,7 +195,9 @@ def _download_missing(
             result = _run(command)
         except (OSError, subprocess.SubprocessError) as exc:
             checks[index] = Check(
-                CheckStatus.ERROR, checks[index].name, f"lệnh tải thất bại: {exc}; kiểm tra mạng và MFA_ROOT_DIR rồi chạy lại"
+                CheckStatus.ERROR,
+                checks[index].name,
+                f"lệnh tải thất bại: {exc}; kiểm tra mạng và MFA_ROOT_DIR rồi chạy lại",
             )
             continue
         if result.returncode != 0:
@@ -189,11 +211,15 @@ def _download_missing(
             inspected = _run([executable, "model", "inspect", model_type, model])
         except (OSError, subprocess.SubprocessError) as exc:
             checks[index] = Check(
-                CheckStatus.ERROR, checks[index].name, f"tải xong nhưng inspect lỗi: {exc}; kiểm tra MFA_ROOT_DIR và chạy inspect lại"
+                CheckStatus.ERROR,
+                checks[index].name,
+                f"tải xong nhưng inspect lỗi: {exc}; kiểm tra MFA_ROOT_DIR và chạy inspect lại",
             )
             continue
         if inspected.returncode == 0:
-            checks[index] = Check(CheckStatus.OK, checks[index].name, f"đã tải và xác nhận: {model}")
+            checks[index] = Check(
+                CheckStatus.OK, checks[index].name, f"đã tải và xác nhận: {model}"
+            )
         else:
             checks[index] = Check(
                 CheckStatus.ERROR,
@@ -244,14 +270,22 @@ def main(argv: Sequence[str] | None = None) -> int:
     checks.append(
         Check(CheckStatus.OK, "MFA CLI", f"tìm thấy: {executable}")
         if executable
-        else Check(CheckStatus.MISSING, "MFA CLI", "không tìm thấy `mfa`; tạo/activate environment-mfa.yml")
+        else Check(
+            CheckStatus.MISSING, "MFA CLI", "không tìm thấy `mfa`; tạo/activate environment-mfa.yml"
+        )
     )
     root_check = _check_root_dir()
     checks.append(root_check)
 
     version_ok = False
     if executable is None:
-        checks.append(Check(CheckStatus.MISSING, "MFA version", "không chạy được `mfa version`; cài/activate asa-mfa"))
+        checks.append(
+            Check(
+                CheckStatus.MISSING,
+                "MFA version",
+                "không chạy được `mfa version`; cài/activate asa-mfa",
+            )
+        )
     else:
         try:
             result = _run([executable, "version"])
@@ -276,7 +310,9 @@ def main(argv: Sequence[str] | None = None) -> int:
                 )
             )
 
-    acoustic_check, acoustic_missing = _probe_model("acoustic", acoustic_model, executable, version_ok)
+    acoustic_check, acoustic_missing = _probe_model(
+        "acoustic", acoustic_model, executable, version_ok
+    )
     checks.append(acoustic_check)
     pending: list[tuple[int, str, str]] = []
     if acoustic_missing:
@@ -284,10 +320,16 @@ def main(argv: Sequence[str] | None = None) -> int:
 
     if dictionary == GENERATED_DICTIONARY:
         checks.append(
-            Check(CheckStatus.OK, "Dictionary", "M2 tạo từ điển theo corpus trong prepare-corpus; không cần tải dictionary MFA")
+            Check(
+                CheckStatus.OK,
+                "Dictionary",
+                "M2 tạo từ điển theo corpus trong prepare-corpus; không cần tải dictionary MFA",
+            )
         )
     else:
-        dictionary_check, dictionary_missing = _probe_model("dictionary", dictionary, executable, version_ok)
+        dictionary_check, dictionary_missing = _probe_model(
+            "dictionary", dictionary, executable, version_ok
+        )
         checks.append(dictionary_check)
         if dictionary_missing:
             pending.append((len(checks) - 1, "dictionary", dictionary))

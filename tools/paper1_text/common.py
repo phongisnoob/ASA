@@ -13,9 +13,7 @@ from typing import Any
 from tools.module_roots import make_importable, module_root
 
 TOOL_DIR = Path(__file__).resolve().parent
-ALLOWED_PASSAGE_IDS = {
-    "A1", "A2", "B1", "B2", "B3", "C1", "C2", "D1", "E1", "E2", "F1", "F2"
-}
+ALLOWED_PASSAGE_IDS = {"A1", "A2", "B1", "B2", "B3", "C1", "C2", "D1", "E1", "E2", "F1", "F2"}
 TOKEN_RE = re.compile(r"\d+|[A-Za-z]+(?:['’][A-Za-z]+)*")
 DIGIT_RE = re.compile(r"\d")
 ABBREVIATION_RE = re.compile(
@@ -27,8 +25,19 @@ INITIALISM_RE = re.compile(r"\b(?:[A-Za-z]\.){2,}")
 ACRONYM_RE = re.compile(r"\b[A-Z]{2,}\b")
 CONTRACTION_RE = re.compile(r"(?:n['’]t|['’](?:re|ve|ll|d|m)\b|\by['’]all\b)", re.I)
 S_CONTRACTIONS = {
-    "it's", "he's", "she's", "that's", "there's", "here's", "what's", "who's",
-    "where's", "when's", "why's", "how's", "let's",
+    "it's",
+    "he's",
+    "she's",
+    "that's",
+    "there's",
+    "here's",
+    "what's",
+    "who's",
+    "where's",
+    "when's",
+    "why's",
+    "how's",
+    "let's",
 }
 BOUNDARY_PAUSE_RE = re.compile(r"[,;:!?—–]")
 
@@ -45,7 +54,9 @@ def load_yaml(path: Path) -> Any:
     try:
         import yaml
     except ImportError as exc:  # pragma: no cover - environment-specific
-        raise InputConfigurationError("PyYAML is required; install tools/paper1_text/requirements.txt") from exc
+        raise InputConfigurationError(
+            "PyYAML is required; install tools/paper1_text/requirements.txt"
+        ) from exc
     with path.open("r", encoding="utf-8") as handle:
         return yaml.safe_load(handle)
 
@@ -112,7 +123,9 @@ def load_spelling_lists(config: dict[str, Any], config_dir: Path) -> dict[str, A
         path = config_dir / path
     data = load_yaml(path)
     if not isinstance(data, dict):
-        raise InputConfigurationError(f"spelling list file must be a YAML mapping: {path.resolve()}")
+        raise InputConfigurationError(
+            f"spelling list file must be a YAML mapping: {path.resolve()}"
+        )
     return data
 
 
@@ -145,15 +158,24 @@ def load_passages(path: Path) -> list[dict[str, str]]:
     for index, row in enumerate(rows, 1):
         if not isinstance(row, dict):
             raise InputConfigurationError(f"passage row {index} is not a mapping")
-        current = {str(key).strip().casefold(): "" if value is None else str(value).strip() for key, value in row.items()}
+        current = {
+            str(key).strip().casefold(): "" if value is None else str(value).strip()
+            for key, value in row.items()
+        }
         missing = required - current.keys()
         if missing:
-            raise InputConfigurationError(f"passage row {index} is missing columns: {', '.join(sorted(missing))}")
+            raise InputConfigurationError(
+                f"passage row {index} is missing columns: {', '.join(sorted(missing))}"
+            )
         passage_id = current["passage_id"].upper()
         if passage_id not in ALLOWED_PASSAGE_IDS:
-            raise InputConfigurationError(f"passage row {index} has unsupported passage_id {passage_id!r}")
+            raise InputConfigurationError(
+                f"passage row {index} has unsupported passage_id {passage_id!r}"
+            )
         if not current["sentence_id"] or not current["text"] or not current["block"]:
-            raise InputConfigurationError(f"passage row {index} has an empty sentence_id, text, or block")
+            raise InputConfigurationError(
+                f"passage row {index} has an empty sentence_id, text, or block"
+            )
         current["passage_id"] = passage_id
         normalized.append(current)
     return normalized
@@ -249,8 +271,13 @@ def frequency_zipf_values(path: Path) -> tuple[dict[str, float], str]:
         reader = csv.DictReader(handle, dialect=dialect)
         if not reader.fieldnames:
             raise InputConfigurationError(f"frequency table has no header: {path}")
-        field_map = {field.strip().casefold().replace("_", "").replace(" ", ""): field for field in reader.fieldnames}
-        word_field = next((field_map[key] for key in ("word", "item", "term", "lexeme") if key in field_map), None)
+        field_map = {
+            field.strip().casefold().replace("_", "").replace(" ", ""): field
+            for field in reader.fieldnames
+        }
+        word_field = next(
+            (field_map[key] for key in ("word", "item", "term", "lexeme") if key in field_map), None
+        )
         zipf_field = field_map.get("zipf")
         subtlwf_field = field_map.get("subtlwf")
         if word_field is None:
@@ -272,7 +299,9 @@ def frequency_zipf_values(path: Path) -> tuple[dict[str, float], str]:
             elif number > 0:
                 zipf = math.log10(number) + 3
             else:
-                raise InputConfigurationError(f"SUBTLWF must be positive at row {row_number}: {path}")
+                raise InputConfigurationError(
+                    f"SUBTLWF must be positive at row {row_number}: {path}"
+                )
             values[word] = zipf
     source = f"{path} (Zipf column)" if zipf_field else f"{path} (Zipf = log10(SUBTLWF) + 3)"
     return values, source

@@ -5,7 +5,9 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-SPEC = importlib.util.spec_from_file_location("asa_ui_formatters", ROOT / "apps/demo/ui_formatters.py")
+SPEC = importlib.util.spec_from_file_location(
+    "asa_ui_formatters", ROOT / "apps/demo/ui_formatters.py"
+)
 assert SPEC and SPEC.loader
 formatters = importlib.util.module_from_spec(SPEC)
 sys.modules[SPEC.name] = formatters
@@ -18,12 +20,21 @@ def _result(status: str, decision: str = "uncertain") -> dict:
         "calibration": {"applied": status == "scored_calibrated"},
         "summary": {"decision_counts": {decision: 1}},
         "word_results": [{"word_index": 0, "word": "think", "n_insertion_candidates": 0}],
-        "phone_results": [{
-            "word_index": 0, "word": "think", "target_phone": "TH", "start_time": 0.1,
-            "end_time": 0.2, "decision": decision, "predicted_phone_hypothesis": "D",
-            "best_competing_phone": "D", "error_candidate": {"candidate_type": "substitution", "hypothesis_phone": "D"},
-            "log_margin": -0.2, "reason_codes": ["not_calibrated", "sequence_alignment_substitution"],
-        }],
+        "phone_results": [
+            {
+                "word_index": 0,
+                "word": "think",
+                "target_phone": "TH",
+                "start_time": 0.1,
+                "end_time": 0.2,
+                "decision": decision,
+                "predicted_phone_hypothesis": "D",
+                "best_competing_phone": "D",
+                "error_candidate": {"candidate_type": "substitution", "hypothesis_phone": "D"},
+                "log_margin": -0.2,
+                "reason_codes": ["not_calibrated", "sequence_alignment_substitution"],
+            }
+        ],
         "insertion_candidates": [],
     }
 
@@ -75,16 +86,18 @@ def test_deletion_without_hypothesis_renders_empty_target() -> None:
 
 def test_unassigned_phone_has_its_own_word_card() -> None:
     result = _result("scored_uncalibrated")
-    result["phone_results"].append({
-        **result["phone_results"][0],
-        "word_index": None,
-        "target_phone": "Q",
-    })
+    result["phone_results"].append(
+        {
+            **result["phone_results"][0],
+            "word_index": None,
+            "target_phone": "Q",
+        }
+    )
 
     rendered = formatters.render_overview(result)
 
-    assert '<strong>think</strong>' in rendered
-    assert '<strong>(unassigned)</strong>' in rendered
+    assert "<strong>think</strong>" in rendered
+    assert "<strong>(unassigned)</strong>" in rendered
     assert rendered.count('<span class="phone-pill ') == 2
 
 

@@ -95,7 +95,8 @@ class Preflight:
         ]
         if not self.ok or missing:
             raise StageFailure(
-                "preflight", "preflight did not record: " + ", ".join(missing or ["a passing result"])
+                "preflight",
+                "preflight did not record: " + ", ".join(missing or ["a passing result"]),
             )
         assert self.script_text is not None and self.audio_info is not None
         assert self.checkpoint is not None and self.m3_device is not None

@@ -89,9 +89,7 @@ def _make_inputs(tmp_path: Path, *, layer: int | None = 18):
     state = _valid_state(xlsr, layer)
     deps = demo_cli.Dependencies(
         which=lambda name: f"/synthetic/bin/{name}",
-        runner=lambda *a, **k: subprocess.CompletedProcess(
-            a[0], 0, "english_us_arpa\n", ""
-        ),
+        runner=lambda *a, **k: subprocess.CompletedProcess(a[0], 0, "english_us_arpa\n", ""),
         audio_probe=lambda path: _audio_info(),
         checkpoint_reader=lambda path, interpreter: state,
         device_probe=lambda interpreter: "cpu",
@@ -163,8 +161,7 @@ def test_preflight_reports_missing_calibration_file(tmp_path):
     assert report.exit_code == 2
     assert _check(report, "M4 calibration").status == CheckStatus.MISSING
     assert (
-        _check(report, "M4 calibration").detail
-        == f"calibration file not found: {args.calibration}"
+        _check(report, "M4 calibration").detail == f"calibration file not found: {args.calibration}"
     )
 
 
@@ -210,9 +207,7 @@ def test_preflight_resolves_relative_local_mfa_model_path(tmp_path, monkeypatch)
     assert report.mfa_acoustic_model == str(model_dir.resolve())
 
 
-def test_run_demo_stops_at_preflight_and_returns_nonzero_for_missing_inputs(
-    tmp_path, capsys
-):
+def test_run_demo_stops_at_preflight_and_returns_nonzero_for_missing_inputs(tmp_path, capsys):
     args = demo_cli.build_parser().parse_args([])
     args.output = tmp_path / "synthetic_preflight_result.json"
     deps = demo_cli.Dependencies(
@@ -289,10 +284,7 @@ def test_expect_layer_18_fails_when_checkpoint_does_not_record_a_layer(tmp_path)
     check = _check(report, "M3 checkpoint")
     assert report.exit_code == 2
     assert check.status == CheckStatus.ERROR
-    assert (
-        "hidden_state_layer=None; experiment_label=None; num_classes=40;"
-        in check.detail
-    )
+    assert "hidden_state_layer=None; experiment_label=None; num_classes=40;" in check.detail
     assert check.detail.endswith(
         "checkpoint does not record hidden_state_layer; --expect-layer 18 requires a layer-18 checkpoint"
     )
@@ -326,26 +318,17 @@ def test_preflight_rejects_audio_m2_would_otherwise_normalize(
 
 def test_m4_synthetic_fixture_renders_one_row_per_canonical_phone(tmp_path):
     fixture_source = (
-        REPO
-        / "modules"
-        / "m4"
-        / "examples"
-        / "example_outputs"
-        / "S001_mdd.uncalibrated.json"
+        REPO / "modules" / "m4" / "examples" / "example_outputs" / "S001_mdd.uncalibrated.json"
     )
     fixture = tmp_path / f"synthetic_{fixture_source.name}"
     fixture.write_bytes(fixture_source.read_bytes())
     result = json.loads(fixture.read_text(encoding="utf-8"))
-    m2_source = (
-        REPO / "modules" / "m4" / "examples" / "m3_output_contract" / "S001.json"
-    )
+    m2_source = REPO / "modules" / "m4" / "examples" / "m3_output_contract" / "S001.json"
     m2_fixture = tmp_path / "synthetic_S001_m2.json"
     m2_fixture.write_bytes(m2_source.read_bytes())
     m2_record = json.loads(m2_fixture.read_text(encoding="utf-8"))
     assert "synthetic" in fixture.name and "synthetic" in m2_fixture.name
-    table = demo_cli.render_evidence_table(
-        result, m2_record=m2_record, synthetic_fixture=True
-    )
+    table = demo_cli.render_evidence_table(result, m2_record=m2_record, synthetic_fixture=True)
     rows = table.splitlines()
     assert rows[0].startswith("| fixture | Từ | Âm chuẩn |")
     assert len(rows) == len(result["phone_results"]) + 2
@@ -370,10 +353,7 @@ def test_calibration_changes_first_analysis_line_and_names_speakers():
         "scored_calibrated",
         {"id": "cal-SYNTHETIC-DEMO-ONLY", "development_speakers": ["SYNTHETIC_DEV"]},
     )
-    assert (
-        uncalibrated
-        == f"analysis_status=scored_uncalibrated | {demo_cli.UNCALIBRATED_NOTE}"
-    )
+    assert uncalibrated == f"analysis_status=scored_uncalibrated | {demo_cli.UNCALIBRATED_NOTE}"
     assert (
         calibrated
         == "analysis_status=scored_calibrated | calibration_id=cal-SYNTHETIC-DEMO-ONLY | calibrated_on_speakers=SYNTHETIC_DEV"
@@ -461,9 +441,7 @@ def test_insertion_candidate_and_missing_canonical_phone_are_visible():
         ],
         "tokens": ["synthetic"],
     }
-    table = demo_cli.render_evidence_table(
-        result, m2_record=m2_record, synthetic_fixture=True
-    )
+    table = demo_cli.render_evidence_table(result, m2_record=m2_record, synthetic_fixture=True)
     rows = table.splitlines()
     assert len(rows) == 5
     assert "SYNTHETIC_FIXTURE_TEST_ONLY" in rows[2]
@@ -491,18 +469,14 @@ def test_asa_m3_predict_uses_saved_layer_18_with_fake_encoder(monkeypatch, tmp_p
                 _commit_hash=demo_cli.PINNED_REVISION,
             )
 
-        def forward(
-            self, input_values, attention_mask=None, output_hidden_states=False
-        ):
+        def forward(self, input_values, attention_mask=None, output_hidden_states=False):
             shape = (1, 2, 1024)
             embedded = torch.zeros(shape)
             hidden_layers = [-torch.ones(shape) for _ in range(18)]
             hidden_layers[17] = torch.ones(shape)
             return SimpleNamespace(
                 last_hidden_state=hidden_layers[-1],
-                hidden_states=(embedded, *hidden_layers)
-                if output_hidden_states
-                else None,
+                hidden_states=(embedded, *hidden_layers) if output_hidden_states else None,
             )
 
         def _get_feat_extract_output_lengths(self, lengths):
@@ -566,9 +540,7 @@ def test_asa_m3_predict_uses_saved_layer_18_with_fake_encoder(monkeypatch, tmp_p
         "verify_local_xlsr_snapshot",
         lambda *args, **kwargs: {"resolved_revision": demo_cli.PINNED_REVISION},
     )
-    monkeypatch.setattr(
-        inference, "validate_checkpoint_provenance", lambda *args, **kwargs: None
-    )
+    monkeypatch.setattr(inference, "validate_checkpoint_provenance", lambda *args, **kwargs: None)
     monkeypatch.setattr(
         inference,
         "verify_m2_audio",
@@ -664,9 +636,7 @@ def test_pipeline_runs_the_service_cli_chain_and_writes_a_synthetic_report(
     monkeypatch, tmp_path, capsys, keep
 ):
     args, deps, _, _, checkpoint, _ = _make_inputs(tmp_path)
-    calibration = (
-        REPO / "modules" / "m4" / "examples" / "synthetic_calibration_artifact.json"
-    )
+    calibration = REPO / "modules" / "m4" / "examples" / "synthetic_calibration_artifact.json"
     args.calibration = calibration
     args.output = tmp_path / f"synthetic_demo_result_keep_{keep}.json"
     args.keep = keep
@@ -676,9 +646,7 @@ def test_pipeline_runs_the_service_cli_chain_and_writes_a_synthetic_report(
     monkeypatch.setattr(stages, "MANIFEST_FILENAME", "synthetic_input_manifest.csv")
     m2_record = {
         "sample_id": "",
-        "canonical_phones": [
-            {"index": 0, "word_index": 0, "word": "hello", "base_phone": "HH"}
-        ],
+        "canonical_phones": [{"index": 0, "word_index": 0, "word": "hello", "base_phone": "HH"}],
         "alignment_metadata": {"status": "success"},
         "provenance": {"synthetic": True},
     }
@@ -749,9 +717,7 @@ def test_pipeline_runs_the_service_cli_chain_and_writes_a_synthetic_report(
             )
             return subprocess.CompletedProcess(command, 0, "", "")
         if command[0].endswith("asa-m2") and command[1] == "validate-corpus":
-            return subprocess.CompletedProcess(
-                command, 0, '{"ok": true, "issues": []}', ""
-            )
+            return subprocess.CompletedProcess(command, 0, '{"ok": true, "issues": []}', "")
         if command[0].endswith("asa-m2") and command[1] == "align-mfa":
             corpus_dir = Path(command[command.index("--corpus") + 1])
             align_dir = Path(command[command.index("--output") + 1])
@@ -776,15 +742,11 @@ def test_pipeline_runs_the_service_cli_chain_and_writes_a_synthetic_report(
                 m3_dir / f"{sample_id}.m3.npz",
                 decoded_phones=np.array(["HH", "AH"], dtype="U8"),
             )
-            assert command[command.index("--checkpoint") + 1] == str(
-                checkpoint.resolve()
-            )
+            assert command[command.index("--checkpoint") + 1] == str(checkpoint.resolve())
             return subprocess.CompletedProcess(command, 0, "", "")
         if command[0].endswith("asa-m4") and command[1] == "analyze":
             sample_id = json.loads(
-                Path(command[command.index("--m2-json") + 1]).read_text(
-                    encoding="utf-8"
-                )
+                Path(command[command.index("--m2-json") + 1]).read_text(encoding="utf-8")
             )["sample_id"]
             m4_result["sample_id"] = sample_id
             output = Path(command[command.index("--output") + 1])
@@ -792,11 +754,7 @@ def test_pipeline_runs_the_service_cli_chain_and_writes_a_synthetic_report(
             assert "--calibration" in command and command[
                 command.index("--calibration") + 1
             ] == str(calibration.resolve())
-            assert (
-                "--phone-to-id" in command
-                and "--m3-scores" in command
-                and "--quiet" in command
-            )
+            assert "--phone-to-id" in command and "--m3-scores" in command and "--quiet" in command
             return subprocess.CompletedProcess(command, 0, "", "")
         raise AssertionError(f"unexpected synthetic command: {command}")
 
@@ -832,9 +790,11 @@ def test_pipeline_runs_the_service_cli_chain_and_writes_a_synthetic_report(
         "asa-m4 analyze",
         "total",
     }
-    assert [
-        command[0][1] for command in seen_commands if command[0][0].endswith("asa-m2")
-    ] == ["prepare-corpus", "validate-corpus", "align-mfa"]
+    assert [command[0][1] for command in seen_commands if command[0][0].endswith("asa-m2")] == [
+        "prepare-corpus",
+        "validate-corpus",
+        "align-mfa",
+    ]
     workspaces = list((tmp_path / "synthetic_repo" / ".tmp").glob("demo-cli-*"))
     if keep:
         assert len(workspaces) == 1 and workspaces[0].is_dir()

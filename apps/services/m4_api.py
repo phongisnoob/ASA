@@ -13,7 +13,9 @@ from .common import WORK_ROOT, checked_run_id, run_cli, work_path
 
 app = FastAPI(title="ASA M4 service", docs_url=None, redoc_url=None)
 M4_ROOT = Path(__file__).resolve().parents[2] / "modules" / "m4"
-PHONE_TO_ID = Path(__file__).resolve().parents[2] / "modules/m2/src/asa_m2/resources/phone_to_id.json"
+PHONE_TO_ID = (
+    Path(__file__).resolve().parents[2] / "modules/m2/src/asa_m2/resources/phone_to_id.json"
+)
 
 
 def _calibration_path() -> Path | None:
@@ -38,8 +40,12 @@ def _inspect_calibration(path: Path) -> dict[str, Any]:
     try:
         completed = run_cli(
             [
-                "asa-m4", "inspect-calibration", "--phone-to-id", str(PHONE_TO_ID),
-                "--calibration", str(path),
+                "asa-m4",
+                "inspect-calibration",
+                "--phone-to-id",
+                str(PHONE_TO_ID),
+                "--calibration",
+                str(path),
             ],
             timeout=60,
             cwd=M4_ROOT,
@@ -119,8 +125,19 @@ def analyze(request: AnalyzeRequest) -> dict:
     output = WORK_ROOT / request_id / "m4" / f"{request.sample_id}.m4.json"
     output.parent.mkdir(parents=True, exist_ok=True)
     args = [
-        "asa-m4", "analyze", "--phone-to-id", str(PHONE_TO_ID), "--m2-json", str(m2_json),
-        "--m3-json", str(m3_json), "--m3-scores", str(m3_scores), "--output", str(output), "--quiet",
+        "asa-m4",
+        "analyze",
+        "--phone-to-id",
+        str(PHONE_TO_ID),
+        "--m2-json",
+        str(m2_json),
+        "--m3-json",
+        str(m3_json),
+        "--m3-scores",
+        str(m3_scores),
+        "--output",
+        str(output),
+        "--quiet",
     ]
     calibration_path = _calibration_path()
     if calibration_path is not None:
@@ -132,5 +149,13 @@ def analyze(request: AnalyzeRequest) -> dict:
     )
     result = json.loads(output.read_text(encoding="utf-8"))
     if result.get("sample_id") != request.sample_id or result.get("kind") != "asa_m4_mdd_result":
-        raise HTTPException(status_code=422, detail="M4 output identity or schema kind did not match the requested sample")
-    return {"request_id": request_id, "sample_id": request.sample_id, "m4_json_path": str(output), "result": result}
+        raise HTTPException(
+            status_code=422,
+            detail="M4 output identity or schema kind did not match the requested sample",
+        )
+    return {
+        "request_id": request_id,
+        "sample_id": request.sample_id,
+        "m4_json_path": str(output),
+        "result": result,
+    }

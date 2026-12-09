@@ -59,24 +59,38 @@ def validate_anchor_sentence(
         if word.isdigit():
             continue
         if not lookup_pronunciations(word, lookup):
-            failures.append({"rule_id": "R1", "word": word, "word_index": index, "reason": "not in CMUdict"})
+            failures.append(
+                {"rule_id": "R1", "word": word, "word_index": index, "reason": "not in CMUdict"}
+            )
         if any(char.isdigit() for char in word):
-            failures.append({"rule_id": "R2", "word": word, "word_index": index, "reason": "contains a digit"})
+            failures.append(
+                {"rule_id": "R2", "word": word, "word_index": index, "reason": "contains a digit"}
+            )
         if is_contraction(word):
-            failures.append({"rule_id": "R3", "word": word, "word_index": index, "reason": "contracted form"})
+            failures.append(
+                {"rule_id": "R3", "word": word, "word_index": index, "reason": "contracted form"}
+            )
     if any(char.isdigit() for char in sentence) or abbreviations_in(sentence):
-        failures.append({
-            "rule_id": "R2", "word": None, "word_index": None,
-            "reason": "sentence contains a digit, abbreviation, or initialism",
-        })
+        failures.append(
+            {
+                "rule_id": "R2",
+                "word": None,
+                "word_index": None,
+                "reason": "sentence contains a digit, abbreviation, or initialism",
+            }
+        )
     r4 = rules.get("R4", {}).get("threshold", {})
     minimum = int(r4.get("min_words", 7))
     maximum = int(r4.get("max_words", 14))
     if not minimum <= len(tokens) <= maximum:
-        failures.append({
-            "rule_id": "R4", "word": None, "word_index": None,
-            "reason": f"{len(tokens)} words; expected {minimum}-{maximum}",
-        })
+        failures.append(
+            {
+                "rule_id": "R4",
+                "word": None,
+                "word_index": None,
+                "reason": f"{len(tokens)} words; expected {minimum}-{maximum}",
+            }
+        )
     inventory = load_phone_inventory()
     spans = token_spans(sentence)
     for index in range(len(tokens) - 1):
@@ -93,20 +107,31 @@ def validate_anchor_sentence(
             )
             r5_rule = rules.get("R5", {})
             if pair_has_target:
-                severity = str(r5_rule.get("target_pair_severity", r5_rule.get("severity", "error")))
+                severity = str(
+                    r5_rule.get("target_pair_severity", r5_rule.get("severity", "error"))
+                )
             else:
                 severity = str(
                     r5_rule.get(
-                        "non_target_pair_severity" if target_words is not None else "missing_target_column_severity",
+                        "non_target_pair_severity"
+                        if target_words is not None
+                        else "missing_target_column_severity",
                         "warning",
                     )
                 )
-            failures.append({
-                "rule_id": "R5", "severity": severity,
-                "word": f"{tokens[index]} {tokens[index + 1]}", "word_index": index + 2,
-                "reason": "same place of articulation at adjacent word boundary",
-                "details": {"boundary_phones": matches, "pair_has_target_word": pair_has_target},
-            })
+            failures.append(
+                {
+                    "rule_id": "R5",
+                    "severity": severity,
+                    "word": f"{tokens[index]} {tokens[index + 1]}",
+                    "word_index": index + 2,
+                    "reason": "same place of articulation at adjacent word boundary",
+                    "details": {
+                        "boundary_phones": matches,
+                        "pair_has_target_word": pair_has_target,
+                    },
+                }
+            )
     return failures
 
 
@@ -147,18 +172,22 @@ def select_anchors(
         findings = validate_anchor_sentence(sentence, lookup=lookup, rules=rules)
         failures = [item for item in findings if item.get("severity", "error") == "error"]
         warnings = [item for item in findings if item.get("severity") == "warning"]
-        group_counts, target_word_evidence, phones = _candidate_coverage(sentence, lookup, spelling_lists)
-        entries.append({
-            "line_number": line_number,
-            "sentence": sentence,
-            "eligible": not failures,
-            "failures": failures,
-            "warnings": warnings,
-            "groups": sorted(group for group, count in group_counts.items() if count > 0),
-            "group_occurrence_counts": group_counts,
-            "target_word_evidence": target_word_evidence,
-            "phones": sorted(phones),
-        })
+        group_counts, target_word_evidence, phones = _candidate_coverage(
+            sentence, lookup, spelling_lists
+        )
+        entries.append(
+            {
+                "line_number": line_number,
+                "sentence": sentence,
+                "eligible": not failures,
+                "failures": failures,
+                "warnings": warnings,
+                "groups": sorted(group for group, count in group_counts.items() if count > 0),
+                "group_occurrence_counts": group_counts,
+                "target_word_evidence": target_word_evidence,
+                "phones": sorted(phones),
+            }
+        )
 
     remaining = [entry for entry in entries if entry["eligible"]]
     selected: list[dict[str, Any]] = []
@@ -171,7 +200,10 @@ def select_anchors(
             phones = set(entry["phones"])
             group_counts = entry["group_occurrence_counts"]
             toward_minimum = sum(
-                min(group_counts.get(group, 0), max(minimum_group_occurrences - selected_group_counts[group], 0))
+                min(
+                    group_counts.get(group, 0),
+                    max(minimum_group_occurrences - selected_group_counts[group], 0),
+                )
                 for group in TARGET_GROUP_CODES
             )
             score = (
@@ -200,16 +232,21 @@ def select_anchors(
     for entry in entries:
         if entry["line_number"] in selected_numbers:
             continue
-        rejected.append({
-            "line_number": entry["line_number"],
-            "sentence": entry["sentence"],
-            "reason": (
-                "; ".join(f"{failure['rule_id']}: {failure['reason']}" for failure in entry["failures"])
-                if entry["failures"]
-                else f"Eligible but outside the {requested_count}-sentence budget under the stated greedy criterion."
-            ),
-            "failures": entry["failures"],
-        })
+        rejected.append(
+            {
+                "line_number": entry["line_number"],
+                "sentence": entry["sentence"],
+                "reason": (
+                    "; ".join(
+                        f"{failure['rule_id']}: {failure['reason']}"
+                        for failure in entry["failures"]
+                    )
+                    if entry["failures"]
+                    else f"Eligible but outside the {requested_count}-sentence budget under the stated greedy criterion."
+                ),
+                "failures": entry["failures"],
+            }
+        )
 
     phone_inventory = sorted(load_phone_inventory())
     eligible_pool_counts: Counter[str] = Counter()
@@ -225,7 +262,9 @@ def select_anchors(
             "final": selected_group_positions[group]["final"],
             "whole_word": selected_group_positions[group]["whole_word"],
             "minimum": minimum_group_occurrences,
-            "status": "met" if selected_group_counts[group] >= minimum_group_occurrences else "below_minimum",
+            "status": "met"
+            if selected_group_counts[group] >= minimum_group_occurrences
+            else "below_minimum",
         }
         for group in TARGET_GROUP_CODES
     ]
@@ -234,7 +273,9 @@ def select_anchors(
         "report_version": "1.0",
         "data_label": data_label,
         "input": input_path,
-        "status": "selected_20" if len(selected) == requested_count else "fewer_than_requested_eligible",
+        "status": "selected_20"
+        if len(selected) == requested_count
+        else "fewer_than_requested_eligible",
         "requested_count": requested_count,
         "selected_count": len(selected),
         "algorithm": ANCHOR_ALGORITHM,
@@ -289,13 +330,15 @@ def render_markdown(report: dict[str, Any]) -> str:
             f"| {item['group']} | {item['occurrences']} | {item['initial']} | {item['medial']} | "
             f"{item['final']} | {item['whole_word']} | {item['minimum']} | {item['status']} |"
         )
-    lines.extend([
-        "",
-        "## Selected sentences",
-        "",
-        "| Original line | Sentence | Error groups | Target word: group, position, count | ARPAbet phones | Reason |",
-        "|---:|---|---|---|---|---|",
-    ])
+    lines.extend(
+        [
+            "",
+            "## Selected sentences",
+            "",
+            "| Original line | Sentence | Error groups | Target word: group, position, count | ARPAbet phones | Reason |",
+            "|---:|---|---|---|---|---|",
+        ]
+    )
     for item in report["selected"]:
         evidence = []
         for word_item in item["target_word_evidence"]:
@@ -307,27 +350,46 @@ def render_markdown(report: dict[str, Any]) -> str:
                     f"{word_item['word']}[{word_item['word_index']}] {group_item['group']} "
                     f"({positions}; n={group_item['occurrence_count']})"
                 )
-        lines.append("| " + " | ".join([
-            str(item["line_number"]), markdown_escape(item["sentence"]),
-            ", ".join(item["groups"]), markdown_escape("; ".join(evidence)),
-            ", ".join(item["phones"]), markdown_escape(item["selection_reason"]),
-        ]) + " |")
-    lines.extend([
-        "",
-        "## Excluded sentences and reasons",
-        "",
-        "| Original line | Sentence | Reason |",
-        "|---:|---|---|",
-    ])
+        lines.append(
+            "| "
+            + " | ".join(
+                [
+                    str(item["line_number"]),
+                    markdown_escape(item["sentence"]),
+                    ", ".join(item["groups"]),
+                    markdown_escape("; ".join(evidence)),
+                    ", ".join(item["phones"]),
+                    markdown_escape(item["selection_reason"]),
+                ]
+            )
+            + " |"
+        )
+    lines.extend(
+        [
+            "",
+            "## Excluded sentences and reasons",
+            "",
+            "| Original line | Sentence | Reason |",
+            "|---:|---|---|",
+        ]
+    )
     for item in report["rejected"]:
-        lines.append(f"| {item['line_number']} | {markdown_escape(item['sentence'])} | {markdown_escape(item['reason'])} |")
+        lines.append(
+            f"| {item['line_number']} | {markdown_escape(item['sentence'])} | {markdown_escape(item['reason'])} |"
+        )
     return "\n".join(lines)
 
 
 def build_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(description="Select 20 deterministic anchor sentences from shared-100 text.")
+    parser = argparse.ArgumentParser(
+        description="Select 20 deterministic anchor sentences from shared-100 text."
+    )
     parser.add_argument("--config", type=Path, default=default_config_path())
-    parser.add_argument("--sentences", type=Path, help="One sentence per line; overrides configured arctic_shared_100")
+    parser.add_argument(
+        "--sentences",
+        type=Path,
+        help="One sentence per line; overrides configured arctic_shared_100",
+    )
     parser.add_argument("--count", type=int, default=20)
     parser.add_argument("--minimum-group-occurrences", type=int, default=3)
     parser.add_argument("--json-out", type=Path, default=Path("paper1_anchor_selection.json"))
@@ -341,17 +403,30 @@ def main(argv: list[str] | None = None) -> int:
     try:
         config, config_dir = load_config(args.config)
         input_path = configured_path(
-            config, config_dir, "arctic_shared_100", args.sentences,
+            config,
+            config_dir,
+            "arctic_shared_100",
+            args.sentences,
             display_name="arctic_shared_100.txt",
         )
-        lines = [line.strip() for line in input_path.read_text(encoding="utf-8-sig").splitlines() if line.strip()]
+        lines = [
+            line.strip()
+            for line in input_path.read_text(encoding="utf-8-sig").splitlines()
+            if line.strip()
+        ]
         if len(lines) != 100:
-            raise InputConfigurationError(f"arctic_shared_100 must contain exactly 100 non-empty lines; found {len(lines)}: {input_path}")
+            raise InputConfigurationError(
+                f"arctic_shared_100 must contain exactly 100 non-empty lines; found {len(lines)}: {input_path}"
+            )
         report = select_anchors(
-            lines, lookup=load_cmudict_backend(), spelling_lists=load_spelling_lists(config, config_dir),
-            rules=load_rules(config, config_dir), requested_count=args.count,
+            lines,
+            lookup=load_cmudict_backend(),
+            spelling_lists=load_spelling_lists(config, config_dir),
+            rules=load_rules(config, config_dir),
+            requested_count=args.count,
             minimum_group_occurrences=args.minimum_group_occurrences,
-            input_path=str(input_path), data_label=args.data_label or config.get("data_label", "user-provided"),
+            input_path=str(input_path),
+            data_label=args.data_label or config.get("data_label", "user-provided"),
         )
         write_json(args.json_out, report)
         write_markdown(args.markdown_out, render_markdown(report))
