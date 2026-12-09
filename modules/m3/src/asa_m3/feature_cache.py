@@ -14,14 +14,7 @@ from transformers import AutoModel
 
 from .audio import AUDIO_PREPROCESSING_FINGERPRINT, load_canonical_audio
 from .timing import convolution_geometry, frame_intervals
-
-
-def _sha256(path: Path) -> str:
-    digest = hashlib.sha256()
-    with path.open("rb") as stream:
-        for chunk in iter(lambda: stream.read(1 << 20), b""):
-            digest.update(chunk)
-    return digest.hexdigest()
+from .artifacts import sha256_file as _sha256
 
 
 def encoder_checkpoint_fingerprint(checkpoint: Path) -> str:

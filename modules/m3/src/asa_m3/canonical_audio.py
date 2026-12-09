@@ -12,6 +12,7 @@ import soundfile as sf
 
 from .audio import preprocess_waveform
 from .module_paths import M2_ROOT, M4_ROOT
+from .artifacts import sha256_file as _sha256
 
 M2_CANONICAL_AUDIO_SPEC = {
     "downmix": "arithmetic mean across channels (M2 stereo_to_mono=mean)",
@@ -25,14 +26,6 @@ M2_CANONICAL_AUDIO_SPEC = {
 M2_CANONICAL_AUDIO_FINGERPRINT = hashlib.sha256(
     json.dumps(M2_CANONICAL_AUDIO_SPEC, sort_keys=True, separators=(",", ":")).encode()
 ).hexdigest()
-
-
-def _sha256(path: Path) -> str:
-    digest = hashlib.sha256()
-    with path.open("rb") as stream:
-        for chunk in iter(lambda: stream.read(1 << 20), b""):
-            digest.update(chunk)
-    return digest.hexdigest()
 
 
 def prepare_canonical_manifest(source_manifest: Path, output_dir: Path, destination: Path) -> int:
