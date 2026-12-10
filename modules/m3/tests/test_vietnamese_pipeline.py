@@ -477,3 +477,69 @@ def test_cached_training_starts_the_head_with_the_configured_blank_bias(tmp_path
     bias = torch.load(checkpoint, map_location="cpu", weights_only=False)["head"]["bias"]
     assert float(bias[inventory.blank_id]) == 3.0
     assert all(abs(float(b)) < 1.0 for i, b in enumerate(bias) if i != inventory.blank_id)
+
+
+def _tiny_config(inventory, **training):
+    return {
+        "model": {"checkpoint": "tiny-local", "revision": "tiny-revision", "encoder_frozen": True, "num_classes": inventory.num_classes, "blank_id": inventory.blank_id},
+        "audio": {"sample_rate": 16000},
+        "training": {"seed": 11, "learning_rate": 0.001, "weight_decay": 0.0, "max_epochs": 1, "early_stopping_patience": 5, "gradient_clip_norm": 1.0, "blank_bias_init": 3.0, **training},
+    }
+
+
+def test_cached_training_warm_starts_the_head_from_a_stage1_checkpoint(tmp_path, inventory):
+    from asa_m3.cached_training import _load_init_head
+    manifest, rows = create_verified_fixture(tmp_path, inventory)
+    make_vietnamese_loso(manifest, tmp_path / "folds.json", tmp_path / "summary.md", seed=4)
+    fold_csvs = materialize_loso_folds(manifest, tmp_path / "folds.json", tmp_path / "folds", inventory.fingerprint())
+    write_feature_cache(manifest, rows, tmp_path / "features")
+    kwargs = dict(split_policy="loso_with_utterance_level_validation", held_out_speaker="HQTV", model_factory=TinyCTC, fold_id=1)
+    stage1 = train_cached(_tiny_config(inventory), fold_csvs[0], tmp_path / "stage1", inventory, tmp_path / "features", **kwargs)
+    template = str(tmp_path / "stage1" / "best.pt")
+    warm = train_cached(_tiny_config(inventory, learning_rate=0.0, init_head_from=template), fold_csvs[0], tmp_path / "stage2", inventory, tmp_path / "features", **kwargs)
+    source = torch.load(stage1, map_location="cpu", weights_only=False)
+    target = torch.load(warm, map_location="cpu", weights_only=False)
+    for key, value in source["head"].items():
+        assert torch.equal(value, target["head"][key])
+    assert target["effective_config"]["init_head_sha256"] == digest(stage1)
+    other = _tiny_config(inventory)
+    other["model"]["hidden_state_layer"] = 18
+    with pytest.raises(ValueError, match="hidden_state_layer"):
+        _load_init_head(stage1, inventory, other, source["encoder_checkpoint_fingerprint"])
+    with pytest.raises(ValueError, match="encoder"):
+        _load_init_head(stage1, inventory, _tiny_config(inventory), "another-encoder")
+
+
+def test_multidataset_policies_train_across_caches_and_reject_leaks(tmp_path, inventory):
+    import shutil
+
+    from asa_m3.cached_training import validate_multidataset_rows
+    manifest, rows = create_verified_fixture(tmp_path, inventory)
+    make_vietnamese_loso(manifest, tmp_path / "folds.json", tmp_path / "summary.md", seed=4)
+    fold_csvs = materialize_loso_folds(manifest, tmp_path / "folds.json", tmp_path / "folds", inventory.fingerprint())
+    write_feature_cache(manifest, rows, tmp_path / "features")
+    shutil.copytree(tmp_path / "features", tmp_path / "features_b")
+    with fold_csvs[0].open(encoding="utf-8-sig", newline="") as stream:
+        fold_rows = list(csv.DictReader(stream))
+    for i, row in enumerate(fold_rows):
+        row["dataset"] = "l2arctic"
+        row["feature_cache_dir"] = str(tmp_path / ("features_b" if i % 2 else "features"))
+    stage1 = [{**r, "split": "validation" if r["speaker_id"] == "TLV" else "train"} for r in fold_rows if r["speaker_id"] != "HQTV"]
+    split = tmp_path / "stage1.csv"
+    with split.open("w", encoding="utf-8", newline="") as stream:
+        writer = csv.DictWriter(stream, fieldnames=list(stage1[0]))
+        writer.writeheader()
+        writer.writerows(stage1)
+    checkpoint = train_cached(_tiny_config(inventory), split, tmp_path / "run", inventory, tmp_path / "unused", split_policy="multidataset_speaker_disjoint", model_factory=TinyCTC)
+    assert torch.load(checkpoint, map_location="cpu", weights_only=False)["split_policy"] == "multidataset_speaker_disjoint"
+
+    validate_multidataset_rows(fold_rows, "joint_multidataset_loso", "HQTV")
+    first_tlv = next(r["sample_id"] for r in stage1 if r["speaker_id"] == "TLV")
+    leaked = [{**r, "split": "train"} if r["sample_id"] == first_tlv else r for r in stage1]
+    with pytest.raises(ValueError, match="speaker-disjoint"):
+        validate_multidataset_rows(leaked, "multidataset_speaker_disjoint", None)
+    with pytest.raises(ValueError, match="exclusive"):
+        validate_multidataset_rows(fold_rows, "joint_multidataset_loso", "PNV")
+    unverified = [{**r, "label_provenance": "speechocean762_expert_scores"} if r["split"] == "train" else r for r in fold_rows]
+    with pytest.raises(ValueError, match="Unverified"):
+        validate_multidataset_rows(unverified, "joint_multidataset_loso", "HQTV")

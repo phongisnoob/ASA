@@ -1,0 +1,163 @@
+"""Train and evaluate the multi-dataset M3 variants on cached layer-18 features.
+
+  stage1  multi-dataset head (L2-ARCTIC non-Vietnamese + EpaDB), one run per seed
+  stage2  Vietnamese LOSO folds, head warm-started from the Stage-1 run of the same seed
+  joint   ablation: fresh head on Stage-1 rows + each Vietnamese LOSO fold's training rows
+  eval    held-out PER of a fold root (stage2/joint), or of Stage-1 with --zero-shot
+
+Model and training settings come from modules/m3/configs/m3_vietnamese.yaml unchanged; only local
+paths and, for stage2, training.init_head_from are set here. Nothing is tuned on held-out speakers.
+"""
+
+from __future__ import annotations
+
+import argparse
+import copy
+import csv
+import json
+import statistics
+import sys
+from pathlib import Path
+
+import numpy as np
+import torch
+import torch.nn.functional as F
+import yaml
+
+REPO = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(REPO / "modules/m3/src"))
+from asa_m3.audio_dataset import sha256_file  # noqa: E402
+from asa_m3.cached_training import train_cached  # noqa: E402
+from asa_m3.ctc import greedy_decode  # noqa: E402
+from asa_m3.inventory import PhoneInventory  # noqa: E402
+from asa_m3.metrics import align_counts, align_sequence, phone_level_metrics  # noqa: E402
+
+SEEDS = (42, 52, 62)
+TRAINING = REPO / "data/manifests/multi_dataset/training"
+
+
+def inventory() -> PhoneInventory:
+    m2, m4 = REPO / "modules/m2/configs", REPO / "modules/m4/src/asa_m4/resources"
+    return PhoneInventory.load(m2 / "phone_to_id.json", m2 / "id_to_phone.json", m2 / "phoneme_inventory.json", m4 / "default_phone_inventory.json")
+
+
+def base_config(xlsr: Path) -> dict:
+    config = yaml.safe_load((REPO / "modules/m3/configs/m3_vietnamese.yaml").read_text(encoding="utf-8"))
+    config["model"]["checkpoint"] = str(xlsr)
+    assert config["model"]["hidden_state_layer"] == 18 and config["model"]["normalize_hidden_states"] is True
+    return config
+
+
+def run(config: dict, split: Path, run_dir: Path, inv, cache: Path, **kwargs) -> None:
+    if (run_dir / "checkpoint_metadata.json").is_file():
+        return
+    train_cached(config, split, run_dir, inv, cache, **kwargs)
+    md = json.loads((run_dir / "checkpoint_metadata.json").read_text(encoding="utf-8"))
+    print(json.dumps({"run": str(run_dir), "best_epoch": md["best_epoch"], "validation_per": md["best_validation_per"], "status": md["status"]}), flush=True)
+
+
+def fold_splits(folds_dir: Path) -> list[tuple[int, Path, dict]]:
+    out = []
+    for fold in range(1, 5):
+        split = folds_dir / f"fold_{fold}" / "split.csv"
+        out.append((fold, split, json.loads((split.parent / "fold_manifest.json").read_text(encoding="utf-8"))))
+    return out
+
+
+def evaluate(fold_root: Path, folds_dir: Path, vn_cache: Path, inv, checkpoint_for) -> dict:
+    cache_report = json.loads((vn_cache / "extraction_report.json").read_text(encoding="utf-8"))
+    runs, all_alignments = [], []
+    for fold, split, meta in fold_splits(folds_dir):
+        with split.open(encoding="utf-8-sig", newline="") as stream:
+            test = [r for r in csv.DictReader(stream) if r["split"] == "test"]
+        speaker = meta["test_speaker"]
+        assert {r["speaker_id"] for r in test} == {speaker} and sorted(r["sample_id"] for r in test) == sorted(meta["test_sample_ids"])
+        for seed in SEEDS:
+            checkpoint = checkpoint_for(fold, seed)
+            metadata = json.loads((checkpoint.parent / "checkpoint_metadata.json").read_text(encoding="utf-8"))
+            assert metadata["complete"] and metadata["seed"] == seed and sha256_file(checkpoint) == metadata["ctc_head_sha256"]
+            state = torch.load(checkpoint, map_location="cpu", weights_only=False)
+            assert state["encoder_checkpoint_fingerprint"] == cache_report["checkpoint_fingerprint"] and state["hidden_state_layer"] == 18
+            trained_on = set(state["train_sample_ids"]) | set(state["validation_sample_ids"])
+            assert not trained_on & {r["sample_id"] for r in test}, "held-out utterance seen in training"
+            assert speaker not in {s.split("_")[0] for s in trained_on}, "held-out speaker seen in training"
+            weight, bias = state["head"]["weight"].float(), state["head"]["bias"].float()
+            counts, alignments = [0, 0, 0, 0], []
+            for row in test:
+                assert row["verified_actual_phones"] == "true" and row["label_provenance"] == "l2arctic_manual_annotation"
+                feat_meta = json.loads((vn_cache / f"{row['sample_id']}.json").read_text(encoding="utf-8"))
+                feature_path = vn_cache / f"{row['sample_id']}.npz"
+                assert feat_meta["audio_sha256"] == row["audio_sha256"] and feat_meta["cache_file_sha256"] == sha256_file(feature_path)
+                with np.load(feature_path, allow_pickle=False) as values:
+                    x = torch.from_numpy(np.ascontiguousarray(values["features"], dtype=np.float32))
+                if state["config"]["model"].get("normalize_hidden_states"):
+                    x = F.layer_norm(x, x.shape[-1:])
+                probabilities = torch.softmax(F.linear(x, weight, bias), dim=-1).numpy()
+                hypothesis, _ = greedy_decode(probabilities, inv.blank_id)
+                reference = [int(i) for i in json.loads(row["phone_ids"])]
+                s, d, i = align_counts(reference, hypothesis)
+                counts = [counts[0] + s, counts[1] + d, counts[2] + i, counts[3] + len(reference)]
+                alignments.extend(align_sequence(reference, hypothesis))
+            runs.append({"fold": fold, "held_out_speaker": speaker, "seed": seed, "checkpoint_sha256": metadata["ctc_head_sha256"],
+                         "best_epoch": metadata["best_epoch"], "substitutions": counts[0], "deletions": counts[1], "insertions": counts[2],
+                         "reference_phones": counts[3], "per_percent": 100 * sum(counts[:3]) / counts[3]})
+            all_alignments.extend(alignments)
+    per_speaker = []
+    for speaker in sorted({r["held_out_speaker"] for r in runs}):
+        values = [r["per_percent"] for r in runs if r["held_out_speaker"] == speaker]
+        per_speaker.append({"held_out_speaker": speaker, "mean_per_percent": statistics.mean(values), "sd_across_seeds": statistics.pstdev(values)})
+    speaker_means = [s["mean_per_percent"] for s in per_speaker]
+    counts = [sum(r[k] for r in runs) for k in ("substitutions", "deletions", "insertions", "reference_phones")]
+    result = {"fold_root": str(fold_root), "completed_runs": len(runs), "run_results": runs, "per_speaker": per_speaker,
+              "mean_speaker_per": statistics.mean(speaker_means), "sd_speaker_per": statistics.pstdev(speaker_means),
+              "mean_fold_seed_per": statistics.mean(r["per_percent"] for r in runs), "sd_fold_seed_per": statistics.pstdev(r["per_percent"] for r in runs),
+              "corpus_micro_per": 100 * sum(counts[:3]) / counts[3], "micro_counts": counts,
+              "phone_metrics": phone_level_metrics(all_alignments, inv.id_to_phone)}
+    return result
+
+
+def main() -> None:
+    p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    p.add_argument("stage", choices=("stage1", "stage2", "joint", "eval"))
+    p.add_argument("--xlsr", type=Path, required=True, help="Pinned XLS-R snapshot (for the encoder fingerprint)")
+    p.add_argument("--out", type=Path, required=True, help="Experiment root; stage1/, stage2/ and joint/ are created inside")
+    p.add_argument("--vn-cache", type=Path, required=True, help="Layer-18 cache of the Vietnamese LOSO baseline")
+    p.add_argument("--vn-fold-root", type=Path, required=True, help="Baseline fold root with folds/ and verified_manifest_receipt.json")
+    p.add_argument("--target", choices=("stage1", "stage2", "joint"), default="stage2", help="What eval scores")
+    args = p.parse_args()
+    inv, config = inventory(), base_config(args.xlsr)
+    vn_folds = args.vn_fold_root / "folds"
+
+    if args.stage == "stage1":
+        for seed in SEEDS:
+            cfg = copy.deepcopy(config)
+            cfg["training"]["seed"] = seed
+            run(cfg, TRAINING / "stage1_split.csv", args.out / "stage1" / f"seed_{seed}", inv, args.vn_cache, split_policy="multidataset_speaker_disjoint")
+    elif args.stage == "stage2":
+        receipt = args.vn_fold_root / "verified_manifest_receipt.json"
+        for seed in SEEDS:
+            cfg = copy.deepcopy(config)
+            cfg["training"]["seed"] = seed
+            cfg["training"]["init_head_from"] = str(args.out / "stage1" / "seed_{seed}" / "best.pt")
+            for fold, split, meta in fold_splits(vn_folds):
+                run(cfg, split, args.out / "stage2" / f"fold_{fold}" / f"seed_{seed}", inv, args.vn_cache,
+                    split_policy="loso_with_utterance_level_validation", held_out_speaker=meta["test_speaker"], verified_receipt_path=receipt, fold_id=fold)
+    elif args.stage == "joint":
+        for seed in SEEDS:
+            cfg = copy.deepcopy(config)
+            cfg["training"]["seed"] = seed
+            for fold, split, meta in fold_splits(TRAINING / "joint" / "folds"):
+                run(cfg, split, args.out / "joint" / f"fold_{fold}" / f"seed_{seed}", inv, args.vn_cache,
+                    split_policy="joint_multidataset_loso", held_out_speaker=meta["test_speaker"], fold_id=fold)
+    else:
+        root = args.out / args.target
+        if args.target == "stage1":
+            result = evaluate(root, vn_folds, args.vn_cache, inv, lambda fold, seed: root / f"seed_{seed}" / "best.pt")
+        else:
+            result = evaluate(root, vn_folds, args.vn_cache, inv, lambda fold, seed: root / f"fold_{fold}" / f"seed_{seed}" / "best.pt")
+        (args.out / f"eval_{args.target}.json").write_text(json.dumps(result, indent=2), encoding="utf-8")
+        print(json.dumps({k: result[k] for k in ("completed_runs", "per_speaker", "mean_speaker_per", "sd_speaker_per", "mean_fold_seed_per", "corpus_micro_per")}, indent=2))
+
+
+if __name__ == "__main__":
+    main()

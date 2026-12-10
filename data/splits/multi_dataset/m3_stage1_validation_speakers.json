@@ -1,0 +1,14 @@
+{
+  "salt": "asa-m3-stage1-val-v1",
+  "validation_speakers": {
+    "l2arctic": [
+      "LXC",
+      "YDCK"
+    ],
+    "epadb": [
+      "spkr29",
+      "spkr32",
+      "spkr56"
+    ]
+  }
+}

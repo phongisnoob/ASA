@@ -88,6 +88,51 @@ def config_sample_rate(row: dict[str,str]) -> int:
     return int(row.get("sample_rate") or 16000)
 
 
+# Manual actual-phone sources accepted by the multi-dataset policies. Their rows come from the unified
+# manifest, which validate_manifest() checked (CMU-39 labels, 16 kHz audio, SHA-256); the audio hash is
+# checked again for every row when its cached features are loaded.
+MULTIDATASET_LABEL_PROVENANCE = frozenset({"l2arctic_manual_annotation", "epadb_annotator1_textgrid"})
+MULTIDATASET_POLICIES = ("multidataset_speaker_disjoint", "joint_multidataset_loso")
+
+
+def _speaker_key(row: dict[str, str]) -> str:
+    return f"{row.get('dataset', 'l2arctic')}:{row['speaker_id']}"
+
+
+def validate_multidataset_rows(rows: list[dict[str, str]], split_policy: str, held_out_speaker: str | None) -> None:
+    splits = {name: [r for r in rows if r.get("split") == name] for name in ("train", "validation", "test")}
+    if not splits["train"] or not splits["validation"]:
+        raise ValueError("Multi-dataset training requires non-empty train and validation splits")
+    if len({r["sample_id"] for r in rows}) != len(rows):
+        raise ValueError("Multi-dataset split has duplicate sample IDs")
+    if any(r.get("split") not in splits for r in rows):
+        raise ValueError("Multi-dataset split has rows outside train/validation/test")
+    speakers = {name: {_speaker_key(r) for r in rs} for name, rs in splits.items()}
+    if split_policy == "multidataset_speaker_disjoint":
+        if splits["test"] or speakers["train"] & speakers["validation"]:
+            raise ValueError("Stage-1 training needs speaker-disjoint train/validation and no test rows")
+    else:
+        if not held_out_speaker or speakers["test"] != {f"l2arctic:{held_out_speaker}"} or f"l2arctic:{held_out_speaker}" in speakers["train"] | speakers["validation"]:
+            raise ValueError("Held-out test speaker must be exclusive to the test split")
+        if any(r.get("label_provenance") != "l2arctic_manual_annotation" for r in splits["test"]):
+            raise ValueError("Joint LOSO test rows must be the Vietnamese L2-ARCTIC fold")
+    for row in rows:
+        if row.get("verified_actual_phones") != "true" or row.get("label_provenance") not in MULTIDATASET_LABEL_PROVENANCE:
+            raise ValueError(f"Unverified or unsupported actual-phone row: {row.get('sample_id')}")
+
+
+def _load_init_head(path: Path, inventory, config: dict, checkpoint_fingerprint: str) -> dict:
+    """Read a Stage-1 head for warm start after checking it describes the same representation."""
+    state = load_checkpoint_safely(path)
+    source_model = state.get("config", {}).get("model", {})
+    if state.get("inventory_fingerprint") != inventory.fingerprint() or state.get("encoder_checkpoint_fingerprint") != checkpoint_fingerprint:
+        raise ValueError("Warm-start head was trained with another inventory or encoder")
+    for key in ("hidden_state_layer", "normalize_hidden_states", "num_classes", "blank_id", "revision"):
+        if source_model.get(key) != config["model"].get(key):
+            raise ValueError(f"Warm-start head differs in model.{key}")
+    return state["head"]
+
+
 def train_cached(config: dict, split_manifest: Path, run_dir: Path, inventory, feature_cache_dir: Path, *, split_policy: str = "speaker_disjoint", held_out_speaker: str | None = None, verified_receipt_path: Path | None = None, model_factory=None, fold_id: int | str | None = None, resume_from: Path | None = None, max_epochs_this_invocation: int | None = None) -> Path:
     """Train a fresh CTC head; frozen XLS-R is used only to initialize provenance."""
     with split_manifest.open(encoding="utf-8-sig", newline="") as stream:
@@ -102,11 +147,13 @@ def train_cached(config: dict, split_manifest: Path, run_dir: Path, inventory, f
         speaker_sets = {name: {r["speaker_id"] for r in rows if r.get("split") == name} for name in ("train", "validation", "test")}
         if any(not speaker_sets[n] for n in speaker_sets) or any(speaker_sets[a] & speaker_sets[b] for a, b in (("train", "validation"), ("train", "test"), ("validation", "test"))):
             raise ValueError("Generic training requires pairwise speaker-disjoint train/validation/test splits")
+    elif split_policy in MULTIDATASET_POLICIES:
+        validate_multidataset_rows(rows, split_policy, held_out_speaker)
     else:
         raise ValueError(f"Unknown split policy: {split_policy}")
     if config["model"].get("encoder_frozen") is not True or config["model"].get("num_classes") != inventory.num_classes or config["model"].get("blank_id") != inventory.blank_id:
         raise ValueError("Training config must use the frozen encoder and exact shared 40-class inventory")
-    if not all(r.get("verified_actual_phones") == "true" and r.get("label_provenance") == "l2arctic_manual_annotation" for r in rows):
+    if split_policy not in MULTIDATASET_POLICIES and not all(r.get("verified_actual_phones") == "true" and r.get("label_provenance") == "l2arctic_manual_annotation" for r in rows):
         raise ValueError("Every split row must have verified manual actual-phone provenance")
 
     run_dir.mkdir(parents=True, exist_ok=True)
@@ -125,7 +172,7 @@ def train_cached(config: dict, split_manifest: Path, run_dir: Path, inventory, f
         split_hashes=receipt.get("fold_split_sha256",{})
         if not receipt.get("verified") or receipt.get("inventory_fingerprint")!=inventory.fingerprint() or receipt.get("canonical_manifest_sha256")!=fold_metadata.get("canonical_manifest_sha256") or split_hashes.get(split_manifest.parent.name)!=split_sha:
             raise ValueError("Verified source-provenance receipt does not match this LOSO fold")
-    else:
+    elif split_policy not in MULTIDATASET_POLICIES:
         for row in rows:
             verify_manifest_row(row, split_manifest.parent, inventory)
     if sha256_file(verified_path) != split_sha:
@@ -143,28 +190,44 @@ def train_cached(config: dict, split_manifest: Path, run_dir: Path, inventory, f
     if any(not p.requires_grad for p in model.head.parameters()):
         raise RuntimeError("Fresh CTC head must be trainable")
     head_params = sum(p.numel() for p in model.head.parameters())
-    if training_config.get("blank_bias_init") is not None:
+    init_head_from = training_config.get("init_head_from")
+    if training_config.get("blank_bias_init") is not None and not init_head_from:
         initialize_blank_bias(model.head, inventory.blank_id, float(training_config["blank_bias_init"]))
     if model.head.out_features != inventory.num_classes:
         raise RuntimeError("CTC head output dimension differs from inventory")
-    report = json.loads((feature_cache_dir / "extraction_report.json").read_text(encoding="utf-8"))
-    if report.get("selected_hidden_state_layer") != hidden_state_layer:
-        raise ValueError("Feature cache hidden layer differs from model config")
-    if hidden_state_layer is not None and report.get("experiment_label") != "experimental":
-        raise ValueError("Intermediate-layer feature cache must be labeled experimental")
-    checkpoint_fingerprint = report.get("checkpoint_fingerprint", "")
+    # Rows may name their own cache (one per dataset); every cache must describe the same representation.
+    row_cache = {r["sample_id"]: Path(r["feature_cache_dir"]) if r.get("feature_cache_dir") else feature_cache_dir for r in rows}
+    cache_dirs = sorted(set(row_cache.values()), key=str)
+    report_bytes = {d: (d / "extraction_report.json").read_bytes() for d in cache_dirs}
+    reports = {d: json.loads(b) for d, b in report_bytes.items()}
+    for report in reports.values():
+        if report.get("selected_hidden_state_layer") != hidden_state_layer:
+            raise ValueError("Feature cache hidden layer differs from model config")
+        if hidden_state_layer is not None and report.get("experiment_label") != "experimental":
+            raise ValueError("Intermediate-layer feature cache must be labeled experimental")
+    encoder_fingerprints = {r.get("checkpoint_fingerprint", "") for r in reports.values()}
+    if len(encoder_fingerprints) != 1:
+        raise ValueError("Feature caches were extracted with different encoder weights")
+    checkpoint_fingerprint = encoder_fingerprints.pop()
+    report = reports[cache_dirs[0]]
     revision = str(config["model"].get("revision") or "")
     checkpoint_path = Path(config["model"]["checkpoint"])
     if checkpoint_path.is_dir() and encoder_checkpoint_fingerprint(checkpoint_path) != checkpoint_fingerprint:
         raise ValueError("Feature cache encoder fingerprint differs from the current local checkpoint weights")
-    cache_fingerprint = hashlib.sha256((feature_cache_dir / "extraction_report.json").read_bytes()).hexdigest()
+    if len(cache_dirs) == 1:
+        cache_fingerprint = hashlib.sha256(report_bytes[cache_dirs[0]]).hexdigest()
+    else:
+        cache_fingerprint = hashlib.sha256(json.dumps(sorted(hashlib.sha256(b).hexdigest() for b in report_bytes.values())).encode()).hexdigest()
+    init_head_path = Path(str(init_head_from).format(seed=seed)) if init_head_from else None
+    if init_head_path is not None:
+        model.head.load_state_dict(_load_init_head(init_head_path, inventory, config, checkpoint_fingerprint))
     if split_policy == "loso_with_utterance_level_validation":
         fold_metadata=json.loads((split_manifest.parent/"fold_manifest.json").read_text(encoding="utf-8"))
         if fold_metadata.get("canonical_manifest_sha256")!=report.get("canonical_manifest_sha256") or fold_metadata.get("inventory_fingerprint")!=inventory.fingerprint():
             raise ValueError("Fold, cache and inventory fingerprints do not identify the same experiment")
     cached = {}
     for row in rows:
-        features, target = _load_cached(row, feature_cache_dir, revision=revision, checkpoint_fingerprint=checkpoint_fingerprint, hidden_size=int(model.encoder.config.hidden_size),model_config=model.encoder.config,hidden_state_layer=hidden_state_layer)
+        features, target = _load_cached(row, row_cache[row["sample_id"]], revision=revision, checkpoint_fingerprint=checkpoint_fingerprint, hidden_size=int(model.encoder.config.hidden_size),model_config=model.encoder.config,hidden_state_layer=hidden_state_layer)
         validate_target(target,blank_id=inventory.blank_id,num_classes=inventory.num_classes,input_frames=len(features))
         cached[row["sample_id"]] = (features,target)
 
@@ -179,6 +242,8 @@ def train_cached(config: dict, split_manifest: Path, run_dir: Path, inventory, f
     if hidden_state_layer is not None:
         effective.update({"experiment_label":"experimental","hidden_state_layer":hidden_state_layer,"feature_representation_fingerprint":report.get("feature_representation_fingerprint")})
     effective["fold_id"]=fold_id
+    if init_head_path is not None:
+        effective.update({"init_head_from":str(init_head_path),"init_head_sha256":sha256_file(init_head_path)})
     history_path = run_dir / "history.jsonl"
     effective_path=run_dir/"effective_config.json"
     if resume_from is None and (history_path.exists() or (run_dir/"last.pt").exists() or (run_dir/"best.pt").exists()):
