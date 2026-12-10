@@ -34,8 +34,15 @@ and the M4 demo calibration refer to the same model:
 | Checkpoint | `local-models/m3-layer18/fold_1/seed_42/best.pt` |
 | Fold / held-out speaker / seed | fold 1 / HQTV / 42 |
 | Hidden-state layer | 18 |
-| CTC head SHA-256 | `66ccdf09e3659c81a5a58b761d38bd03aa99d6e63e97982bc1f8845c5cfe2491` |
+| CTC head SHA-256 | `c1d42f62f960efd99676322fcfab781da7bfbf24c8993b026cb1f7a53f73cfea` |
+| Head input | per-frame LayerNorm (`normalize_hidden_states`), blank bias initialized to 3.0 |
 | XLS-R revision | `1a640f32ac3e39899438a2931f9924c02f080a54` |
+| M4 demo calibration | `local-models/m4/calibration.json`, OP2 `global_threshold`, fitted on PNV/THV/TLV for this checkpoint |
+
+Since 2026-12-10 the demo uses the checkpoint retrained with LayerNorm (see the
+[LOSO rerun](reports/m3_m4_loso_rerun_2026-12-10.md)). The earlier checkpoint
+(`66ccdf09…`) no longer matches the demo calibration; keep the two together if you
+switch back.
 
 This is a pinned demo choice, not a model selection: the 12 Layer 18 LOSO runs
 have not been compared for deployment and none is a production model. The
