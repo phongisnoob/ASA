@@ -1,8 +1,9 @@
 """Download the 40 Vietnamese GMU Speech Accent Archive samples (CC BY-NC-SA 4.0).
 
-Writes <out>/audio/vietnameseN.mp3 and <out>/samples.json (IPA transcription, speaker metadata and SHA-256 of
-the audio). The archive is a public website: requests are sequential with a delay.
+Writes <out>/audio/vietnameseN.mp3 and <out>/samples.json (IPA transcription, speaker metadata
+and SHA-256 of the audio). The archive is a public website: requests are sequential with a delay.
 """
+
 from __future__ import annotations
 
 import argparse
@@ -58,7 +59,14 @@ def main() -> None:
         page = _get(f"{BASE}/samples/{sid}/").decode("utf-8")
         parsed = parse_sample_page(page)
         if parsed["ipa"] is None:
-            samples.append({"speaker_id": sid, "source_url": f"{BASE}/samples/{sid}/", "status": "no_transcription", **parsed})
+            samples.append(
+                {
+                    "speaker_id": sid,
+                    "source_url": f"{BASE}/samples/{sid}/",
+                    "status": "no_transcription",
+                    **parsed,
+                }
+            )
             print(sid, "no transcription", flush=True)
             time.sleep(args.delay)
             continue
@@ -66,19 +74,23 @@ def main() -> None:
         if not audio_path.exists():
             audio_path.write_bytes(_get(f"{BASE}/audio/{sid}.mp3"))
             time.sleep(args.delay)
-        samples.append({
-            "speaker_id": sid,
-            "source_url": f"{BASE}/samples/{sid}/",
-            "audio_url": f"{BASE}/audio/{sid}.mp3",
-            "audio_file": f"audio/{sid}.mp3",
-            "audio_sha256": hashlib.sha256(audio_path.read_bytes()).hexdigest(),
-            "license": "CC BY-NC-SA 4.0",
-            "status": "ok",
-            **parsed,
-        })
+        samples.append(
+            {
+                "speaker_id": sid,
+                "source_url": f"{BASE}/samples/{sid}/",
+                "audio_url": f"{BASE}/audio/{sid}.mp3",
+                "audio_file": f"audio/{sid}.mp3",
+                "audio_sha256": hashlib.sha256(audio_path.read_bytes()).hexdigest(),
+                "license": "CC BY-NC-SA 4.0",
+                "status": "ok",
+                **parsed,
+            }
+        )
         print(sid, len(str(parsed["ipa"])), flush=True)
         time.sleep(args.delay)
-    (args.output / "samples.json").write_text(json.dumps(samples, ensure_ascii=False, indent=2), encoding="utf-8")
+    (args.output / "samples.json").write_text(
+        json.dumps(samples, ensure_ascii=False, indent=2), encoding="utf-8"
+    )
 
 
 if __name__ == "__main__":

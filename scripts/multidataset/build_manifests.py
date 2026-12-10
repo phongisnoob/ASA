@@ -1,8 +1,9 @@
 """Build the unified multi-dataset manifest, the exclusion log and the speaker-disjoint split files.
 
-Local outputs (git-ignored): <manifests>/unified_manifest.csv, exclusions.csv and 16 kHz WAVs under <audio>.
-Committed outputs: data/splits/multi_dataset/{split_assignment.json,dataset_counts.json} and a copy of the frozen
-Vietnamese LOSO folds at data/splits/vietnamese_loso_folds.json (sample IDs only, no audio).
+Local outputs (git-ignored): <manifests>/unified_manifest.csv, exclusions.csv and 16 kHz WAVs
+under <audio>. Committed outputs: data/splits/multi_dataset/{split_assignment.json,
+dataset_counts.json} and a copy of the frozen Vietnamese LOSO folds at
+data/splits/vietnamese_loso_folds.json (sample IDs only, no audio).
 """
 
 from __future__ import annotations
@@ -46,8 +47,19 @@ def main() -> None:
     p.add_argument("--manifests", type=Path, default=REPO / "data/manifests/multi_dataset")
     p.add_argument("--splits", type=Path, default=REPO / "data/splits")
     p.add_argument("--timit", type=Path, help="LDC93S1 root; TIMIT is skipped when absent")
-    p.add_argument("--l2arctic", nargs=2, action="append", metavar=("CANONICAL_MANIFEST", "M2_INPUT_MANIFEST"), required=True)
-    p.add_argument("--vn-folds", type=Path, required=True, help="Frozen vietnamese_loso_folds.json used by 7c19bf8")
+    p.add_argument(
+        "--l2arctic",
+        nargs=2,
+        action="append",
+        metavar=("CANONICAL_MANIFEST", "M2_INPUT_MANIFEST"),
+        required=True,
+    )
+    p.add_argument(
+        "--vn-folds",
+        type=Path,
+        required=True,
+        help="Frozen vietnamese_loso_folds.json used by 7c19bf8",
+    )
     args = p.parse_args()
 
     if sha256_file(args.vn_folds) != FROZEN_LOSO_FOLDS_SHA256:
@@ -59,7 +71,11 @@ def main() -> None:
         merged.rows += part.rows
         merged.exclusions += part.exclusions
     ext = args.external
-    results["epadb"] = adapt_epadb(ext / "epadb/original", {"train": ext / "epadb/train.parquet", "test": ext / "epadb/test.parquet"}, args.audio / "epadb")
+    results["epadb"] = adapt_epadb(
+        ext / "epadb/original",
+        {"train": ext / "epadb/train.parquet", "test": ext / "epadb/test.parquet"},
+        args.audio / "epadb",
+    )
     results["speechocean762"] = adapt_speechocean(ext / "speechocean762/speechocean762")
     results["gmu"] = adapt_gmu(ext / "gmu_vietnamese", args.audio / "gmu")
     if args.timit is not None and args.timit.is_dir():
@@ -76,16 +92,20 @@ def main() -> None:
     write_manifest(rows, manifest_path)
     exclusions = [e for r in results.values() for e in r.exclusions]
     with (args.manifests / "exclusions.csv").open("w", encoding="utf-8", newline="") as stream:
-        writer = csv.DictWriter(stream, fieldnames=["dataset", "utterance_id", "reason"], lineterminator="\n")
+        writer = csv.DictWriter(
+            stream, fieldnames=["dataset", "utterance_id", "reason"], lineterminator="\n"
+        )
         writer.writeheader()
         writer.writerows(exclusions)
 
     manifest_sha = sha256_file(manifest_path)
-    write_split_summary(split_summary(rows, manifest_sha), args.splits / "multi_dataset/split_assignment.json")
+    write_split_summary(
+        split_summary(rows, manifest_sha), args.splits / "multi_dataset/split_assignment.json"
+    )
     counts = {}
     for name, result in results.items():
         reasons = Counter(e["reason"].split(":")[0] for e in result.exclusions)
-        symbols = Counter()
+        symbols: Counter[str] = Counter()
         for e in result.exclusions:
             if e["reason"].startswith("quarantined:"):
                 symbols.update(eval_counts(e["reason"]))
@@ -95,13 +115,28 @@ def main() -> None:
             "excluded_utterances": len(result.exclusions),
             "excluded_by_reason": dict(sorted(reasons.items())),
             "quarantined_symbol_utterance_counts": dict(symbols.most_common()),
-            "verified_actual_phone_utterances": sum(r["actual_phones_verified"] == "true" for r in result.rows),
+            "verified_actual_phone_utterances": sum(
+                r["actual_phones_verified"] == "true" for r in result.rows
+            ),
         }
-    write_split_summary({"manifest_sha256": manifest_sha, "datasets": counts}, args.splits / "multi_dataset/dataset_counts.json")
+    write_split_summary(
+        {"manifest_sha256": manifest_sha, "datasets": counts},
+        args.splits / "multi_dataset/dataset_counts.json",
+    )
     target = args.splits / "vietnamese_loso_folds.json"
     if not target.exists():
         shutil.copyfile(args.vn_folds, target)
-    print(json.dumps({"manifest": str(manifest_path), "sha256": manifest_sha, "rows": len(rows), "datasets": counts}, indent=2))
+    print(
+        json.dumps(
+            {
+                "manifest": str(manifest_path),
+                "sha256": manifest_sha,
+                "rows": len(rows),
+                "datasets": counts,
+            },
+            indent=2,
+        )
+    )
 
 
 def eval_counts(reason: str) -> dict[str, int]:

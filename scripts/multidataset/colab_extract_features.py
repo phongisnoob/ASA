@@ -1,7 +1,10 @@
-"""Colab job: stage XLS-R + audio, then extract layer-18 frozen features for EpaDB/GMU/speechocean762.
+"""Colab job: stage XLS-R + audio, then extract layer-18 frozen features.
+
+Caches: EpaDB/GMU, speechocean762 and 20 Vietnamese utterances for the CPU/GPU parity check.
 
 Launched detached; progress goes to /content/extract.log.
 """
+
 import hashlib
 import json
 import subprocess
@@ -31,17 +34,25 @@ def sha(p):
 
 
 def main():
-    subprocess.run([sys.executable, "-m", "pip", "install", "-q", "transformers>=4.40,<5"], check=True)
+    subprocess.run(
+        [sys.executable, "-m", "pip", "install", "-q", "transformers>=4.40,<5"], check=True
+    )
     if not (IN / "m3").exists():
-        with tarfile.open(IN / "m3_code.tgz") as t:
-            t.extractall(IN)
+        with tarfile.open(IN / "m3_code.tgz") as code_tar:
+            code_tar.extractall(IN)
     sys.path.insert(0, str(IN / "m3" / "src"))
     import transformers
+
     log(f"transformers {transformers.__version__}")
 
     from huggingface_hub import snapshot_download
-    snapshot_download("facebook/wav2vec2-xls-r-300m", revision=REV, local_dir=CKPT,
-                      allow_patterns=["config.json", "preprocessor_config.json", "pytorch_model.bin"])
+
+    snapshot_download(
+        "facebook/wav2vec2-xls-r-300m",
+        revision=REV,
+        local_dir=CKPT,
+        allow_patterns=["config.json", "preprocessor_config.json", "pytorch_model.bin"],
+    )
     got = sha(CKPT / "pytorch_model.bin")
     assert got == BIN_SHA, got
     manifest = json.loads((IN / "model_manifest.json").read_text())
@@ -66,12 +77,22 @@ def main():
 
     from asa_m3.audio import AUDIO_PREPROCESSING_FINGERPRINT
     from asa_m3.feature_cache import extract_frozen_features
+
     for name in ("vnparity", "epadb_gmu", "so762"):
         t0 = time.time()
-        rep = extract_frozen_features(IN / f"{name}_extract.csv", CKPT, REV, OUT / name,
-                                      AUDIO_PREPROCESSING_FINGERPRINT, "cuda", hidden_state_layer=18)
-        log(f"{name}: {rep['status']} extracted={rep['extracted']} reused={rep['reused']} "
-            f"failed={len(rep['failed'])} {time.time() - t0:.0f}s {rep['failed'][:3]}")
+        rep = extract_frozen_features(
+            IN / f"{name}_extract.csv",
+            CKPT,
+            REV,
+            OUT / name,
+            AUDIO_PREPROCESSING_FINGERPRINT,
+            "cuda",
+            hidden_state_layer=18,
+        )
+        log(
+            f"{name}: {rep['status']} extracted={rep['extracted']} reused={rep['reused']} "
+            f"failed={len(rep['failed'])} {time.time() - t0:.0f}s {rep['failed'][:3]}"
+        )
     log("DONE")
 
 
