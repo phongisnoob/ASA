@@ -1,0 +1,9 @@
+stage1: M3 train+val speakers=50 overlap_dev=0 overlap_test=0
+joint_full: M3 train+val speakers=54 overlap_dev=0 overlap_test=0
+joint_fold1: M3 train+val speakers=53 overlap_dev=0 overlap_test=0
+joint_fold2: M3 train+val speakers=53 overlap_dev=0 overlap_test=0
+joint_fold3: M3 train+val speakers=53 overlap_dev=0 overlap_test=0
+joint_fold4: M3 train+val speakers=53 overlap_dev=0 overlap_test=0
+dev/test overlap: 0
+speakers in more than one role: 0
+{'m3_stage1_train': 50, 'm4_calibration_dev': 135, 'test_epadb': 10, 'test_gmu_vietnamese': 11, 'test_speechocean762': 125, 'vn_loso': 4}

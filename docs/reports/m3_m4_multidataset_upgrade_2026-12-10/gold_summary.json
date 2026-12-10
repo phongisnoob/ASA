@@ -1,0 +1,62 @@
+{
+  "exclusions": {
+    "epadb:no_m2_alignment": 19,
+    "speechocean762:no_m2_alignment": 39
+  },
+  "gold_counts": {
+    "m3_stage1_train": {
+      "correct": 9683,
+      "substitution": 1553,
+      "deletion": 192,
+      "insertion": 61
+    },
+    "test_epadb": {
+      "correct": 4719,
+      "substitution": 904,
+      "deletion": 75,
+      "insertion": 40
+    },
+    "m4_calibration_dev": {
+      "correct": 4332,
+      "substitution": 985,
+      "deletion": 109,
+      "insertion": 58
+    },
+    "m4_calibration_dev@2.0": {
+      "correct": 35697,
+      "error": 8257,
+      "excluded_deletion": 876,
+      "excluded_substitution": 2540,
+      "excluded_insertion": 200
+    },
+    "m4_calibration_dev@1.5": {
+      "correct": 40436,
+      "error": 3518,
+      "excluded_deletion": 876,
+      "excluded_substitution": 2540,
+      "excluded_insertion": 200
+    },
+    "test_speechocean762@2.0": {
+      "correct": 36458,
+      "error": 7838,
+      "excluded_substitution": 2594,
+      "excluded_deletion": 917,
+      "excluded_insertion": 163
+    },
+    "test_speechocean762@1.5": {
+      "correct": 41399,
+      "excluded_substitution": 2594,
+      "error": 2897,
+      "excluded_deletion": 917,
+      "excluded_insertion": 163
+    },
+    "test_gmu_vietnamese": {
+      "correct": 1765,
+      "substitution": 529,
+      "deletion": 142,
+      "insertion": 66
+    }
+  },
+  "dev_utterances": 2818,
+  "dev_phone_rows": 49380
+}

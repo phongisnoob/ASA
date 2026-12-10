@@ -1,0 +1,182 @@
+{
+ "completed_runs": 12,
+ "per_speaker": [
+  {
+   "held_out_speaker": "HQTV",
+   "mean_per_percent": 23.95386521780574,
+   "sd_across_seeds": 0.40192867490816947
+  },
+  {
+   "held_out_speaker": "PNV",
+   "mean_per_percent": 20.629667345553294,
+   "sd_across_seeds": 0.2806828820186909
+  },
+  {
+   "held_out_speaker": "THV",
+   "mean_per_percent": 23.862745098039216,
+   "sd_across_seeds": 0.21790304677345926
+  },
+  {
+   "held_out_speaker": "TLV",
+   "mean_per_percent": 23.37710719940393,
+   "sd_across_seeds": 0.37648100831531633
+  }
+ ],
+ "mean_speaker_per": 22.955846215200545,
+ "sd_speaker_per": 1.360797235415738,
+ "mean_fold_seed_per": 22.955846215200545,
+ "sd_fold_seed_per": 1.3996986899907684,
+ "corpus_micro_per": 22.88253262982505,
+ "micro_counts": [
+  6068,
+  2280,
+  1540,
+  43212
+ ],
+ "run_results": [
+  {
+   "fold": 1,
+   "held_out_speaker": "HQTV",
+   "seed": 42,
+   "checkpoint_sha256": "1e017e166e0f4650a2244b1d2ad86f9cea3d841e61d45619b24feda24ab20fe4",
+   "best_epoch": 13,
+   "substitutions": 531,
+   "deletions": 186,
+   "insertions": 133,
+   "reference_phones": 3497,
+   "per_percent": 24.306548470117242
+  },
+  {
+   "fold": 1,
+   "held_out_speaker": "HQTV",
+   "seed": 52,
+   "checkpoint_sha256": "dd533953723c6b5b0f1e402b250cefd469db3e8dd7ee6d9349c2d36c243b9098",
+   "best_epoch": 2,
+   "substitutions": 497,
+   "deletions": 252,
+   "insertions": 96,
+   "reference_phones": 3497,
+   "per_percent": 24.1635687732342
+  },
+  {
+   "fold": 1,
+   "held_out_speaker": "HQTV",
+   "seed": 62,
+   "checkpoint_sha256": "f6ab2f7506c70190a6405fd7d87c5cb27fc326ee5ec555c08bbb8f8acec1e259",
+   "best_epoch": 3,
+   "substitutions": 485,
+   "deletions": 210,
+   "insertions": 123,
+   "reference_phones": 3497,
+   "per_percent": 23.39147841006577
+  },
+  {
+   "fold": 2,
+   "held_out_speaker": "PNV",
+   "seed": 42,
+   "checkpoint_sha256": "d5ee7f9c2a0396a91ca10feef78bad4fbd493b49eeddddd5c97771b08a528480",
+   "best_epoch": 1,
+   "substitutions": 515,
+   "deletions": 145,
+   "insertions": 150,
+   "reference_phones": 3928,
+   "per_percent": 20.621181262729124
+  },
+  {
+   "fold": 2,
+   "held_out_speaker": "PNV",
+   "seed": 52,
+   "checkpoint_sha256": "66cd6ea4123288413061caa707f9cf977e5e86f86a8f949d443524bb0ee0e4a3",
+   "best_epoch": 6,
+   "substitutions": 479,
+   "deletions": 190,
+   "insertions": 128,
+   "reference_phones": 3928,
+   "per_percent": 20.290224032586558
+  },
+  {
+   "fold": 2,
+   "held_out_speaker": "PNV",
+   "seed": 62,
+   "checkpoint_sha256": "5f183a071bd83a9854c9bdde8fcb3107c4c50d3e779a88cba16458b915fa448a",
+   "best_epoch": 10,
+   "substitutions": 517,
+   "deletions": 156,
+   "insertions": 151,
+   "reference_phones": 3928,
+   "per_percent": 20.977596741344197
+  },
+  {
+   "fold": 3,
+   "held_out_speaker": "THV",
+   "seed": 42,
+   "checkpoint_sha256": "9990b4fe904b7d5b31c25dbaf99130a2b4eba4d93df8e1720121bfad07bf1589",
+   "best_epoch": 9,
+   "substitutions": 506,
+   "deletions": 173,
+   "insertions": 122,
+   "reference_phones": 3400,
+   "per_percent": 23.558823529411764
+  },
+  {
+   "fold": 3,
+   "held_out_speaker": "THV",
+   "seed": 52,
+   "checkpoint_sha256": "1cb1b2eb0bb78c08414552a39d64d0f034b9e7fecdc9b5c1dfebc605bf6642ca",
+   "best_epoch": 6,
+   "substitutions": 528,
+   "deletions": 170,
+   "insertions": 120,
+   "reference_phones": 3400,
+   "per_percent": 24.058823529411764
+  },
+  {
+   "fold": 3,
+   "held_out_speaker": "THV",
+   "seed": 62,
+   "checkpoint_sha256": "86ecd13c18cc0762a77bbb0ec4962897f58e77b95ab838d8e67b7226be6ed60a",
+   "best_epoch": 9,
+   "substitutions": 513,
+   "deletions": 205,
+   "insertions": 97,
+   "reference_phones": 3400,
+   "per_percent": 23.970588235294116
+  },
+  {
+   "fold": 4,
+   "held_out_speaker": "TLV",
+   "seed": 42,
+   "checkpoint_sha256": "7df7f45d94049827914e544df569ab4c77d221e398e49609d1fa1fb1c2809705",
+   "best_epoch": 1,
+   "substitutions": 513,
+   "deletions": 202,
+   "insertions": 138,
+   "reference_phones": 3579,
+   "per_percent": 23.83347303716122
+  },
+  {
+   "fold": 4,
+   "held_out_speaker": "TLV",
+   "seed": 52,
+   "checkpoint_sha256": "811c75498ee0abbd39b55def934ced3a5c69262ee57b015d625ea943a453a4a7",
+   "best_epoch": 6,
+   "substitutions": 486,
+   "deletions": 212,
+   "insertions": 139,
+   "reference_phones": 3579,
+   "per_percent": 23.386420787929588
+  },
+  {
+   "fold": 4,
+   "held_out_speaker": "TLV",
+   "seed": 62,
+   "checkpoint_sha256": "bc46951d849c58124487e91e8703e88a066404921d1cca70271e580ccbf8c6f1",
+   "best_epoch": 10,
+   "substitutions": 498,
+   "deletions": 179,
+   "insertions": 143,
+   "reference_phones": 3579,
+   "per_percent": 22.911427773120984
+  }
+ ]
+}
