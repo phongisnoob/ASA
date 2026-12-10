@@ -88,5 +88,5 @@ Các con số trên chỉ mô tả 4 speaker và tập câu đã lọc; không n
 ## Chưa làm
 
 - Artifact calibration của demo (`local-models/m4_loso_demo_calibration.json`) và checkpoint demo `local-models/m3-layer18/fold_1/seed_42/best.pt` chưa được thay; demo vẫn dùng cặp cũ, khớp nhau.
-- Chưa có dữ liệu ngoài 4 speaker trên máy. Cần tải thêm speaker L2-ARCTIC (phải đăng ký) hoặc một bộ dữ liệu có nhãn phone thực phát âm.
+- Kiểm chứng ngoài trên 20 speaker L2-ARCTIC không phải tiếng Việt: xem [báo cáo riêng](m3_m4_external_l2arctic_2026-12-10.md).
 - Như lần trước, audio, TextGrid, feature cache, checkpoint, posterior và manifest đầu vào không được commit.
