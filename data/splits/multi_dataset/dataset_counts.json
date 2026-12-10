@@ -1,0 +1,76 @@
+{
+  "datasets": {
+    "epadb": {
+      "excluded_by_reason": {
+        "duration_mismatch": 24,
+        "misplaced_textgrid": 17,
+        "original_textgrid_without_paired_audio": 24,
+        "quarantined": 1702
+      },
+      "excluded_utterances": 1767,
+      "kept_speakers": 50,
+      "kept_utterances": 1434,
+      "quarantined_symbol_utterance_counts": {
+        "0ii": 1,
+        "0z": 1,
+        "A": 502,
+        "ADX": 12,
+        "AR": 43,
+        "ARR": 1,
+        "ASH": 1,
+        "BE": 1,
+        "BH": 283,
+        "DE": 1,
+        "DX": 252,
+        "E": 263,
+        "EDX": 65,
+        "FF": 1,
+        "GH": 68,
+        "H": 1,
+        "I": 1,
+        "IR": 1,
+        "LL": 3,
+        "O": 613,
+        "ODX": 1,
+        "OR": 5,
+        "OSH": 119,
+        "RR": 46,
+        "TE": 3,
+        "UR": 20,
+        "UWDX": 3,
+        "X": 123,
+        "err": 9,
+        "k": 1,
+        "uncertain(*)": 142
+      },
+      "verified_actual_phone_utterances": 1434
+    },
+    "gmu": {
+      "excluded_by_reason": {
+        "no_transcription": 29
+      },
+      "excluded_utterances": 29,
+      "kept_speakers": 11,
+      "kept_utterances": 11,
+      "quarantined_symbol_utterance_counts": {},
+      "verified_actual_phone_utterances": 0
+    },
+    "l2arctic": {
+      "excluded_by_reason": {},
+      "excluded_utterances": 0,
+      "kept_speakers": 24,
+      "kept_utterances": 2421,
+      "quarantined_symbol_utterance_counts": {},
+      "verified_actual_phone_utterances": 2421
+    },
+    "speechocean762": {
+      "excluded_by_reason": {},
+      "excluded_utterances": 0,
+      "kept_speakers": 250,
+      "kept_utterances": 5000,
+      "quarantined_symbol_utterance_counts": {},
+      "verified_actual_phone_utterances": 374
+    }
+  },
+  "manifest_sha256": "14310c81f9b9989dd99ce3bc369fb61156d53e1ff40d662f1f6ecff249ad49e9"
+}
