@@ -91,7 +91,7 @@ def config_sample_rate(row: dict[str,str]) -> int:
 # Manual actual-phone sources accepted by the multi-dataset policies. Their rows come from the unified
 # manifest, which validate_manifest() checked (CMU-39 labels, 16 kHz audio, SHA-256); the audio hash is
 # checked again for every row when its cached features are loaded.
-MULTIDATASET_LABEL_PROVENANCE = frozenset({"l2arctic_manual_annotation", "epadb_annotator1_textgrid"})
+MULTIDATASET_LABEL_PROVENANCE = frozenset({"l2arctic_manual_annotation", "epadb_annotator1_textgrid", "buckeye_hand_corrected_phones"})
 MULTIDATASET_POLICIES = ("multidataset_speaker_disjoint", "joint_multidataset_loso")
 
 
@@ -119,6 +119,30 @@ def validate_multidataset_rows(rows: list[dict[str, str]], split_policy: str, he
     for row in rows:
         if row.get("verified_actual_phones") != "true" or row.get("label_provenance") not in MULTIDATASET_LABEL_PROVENANCE:
             raise ValueError(f"Unverified or unsupported actual-phone row: {row.get('sample_id')}")
+
+
+def sample_weight(row: dict[str, str], weights: dict[str, float] | None) -> float:
+    """Weight of a training row: product of its ``dataset:<name>`` and ``l1:<L1>`` entries (default 1)."""
+    if not weights:
+        return 1.0
+    return float(weights.get(f"dataset:{row.get('dataset', '')}", 1.0)) * float(weights.get(f"l1:{row.get('l1', '')}", 1.0))
+
+
+def weighted_epoch(rows: list[dict[str, str]], weights: dict[str, float] | None) -> list[dict[str, str]]:
+    """One epoch's rows: each appears floor(w) times plus once more with probability frac(w).
+
+    Weights act through sampling, not by scaling the loss: with one utterance per step, gradient
+    clipping and Adam both undo a constant loss factor, so a scaled loss barely changes training.
+    """
+    if not weights:
+        return list(rows)
+    out = []
+    for row in rows:
+        w = sample_weight(row, weights)
+        if w < 0:
+            raise ValueError(f"Negative sample weight for {row.get('sample_id')}")
+        out += [row] * int(w) + ([row] if random.random() < w - int(w) else [])
+    return out
 
 
 def _load_init_head(path: Path, inventory, config: dict, checkpoint_fingerprint: str) -> dict:
@@ -221,6 +245,12 @@ def train_cached(config: dict, split_manifest: Path, run_dir: Path, inventory, f
     init_head_path = Path(str(init_head_from).format(seed=seed)) if init_head_from else None
     if init_head_path is not None:
         model.head.load_state_dict(_load_init_head(init_head_path, inventory, config, checkpoint_fingerprint))
+    # L2-SP (Li et al., 2018): lambda * ||theta - theta_init||^2 keeps the head near its initial head.
+    l2sp_lambda = float(training_config.get("l2sp_lambda", 0.0))
+    if l2sp_lambda and init_head_path is None:
+        raise ValueError("training.l2sp_lambda needs training.init_head_from as its anchor")
+    anchor = {name: value.detach().clone() for name, value in model.head.named_parameters()} if l2sp_lambda else {}
+    weights = training_config.get("sample_weights")
     if split_policy == "loso_with_utterance_level_validation":
         fold_metadata=json.loads((split_manifest.parent/"fold_manifest.json").read_text(encoding="utf-8"))
         if fold_metadata.get("canonical_manifest_sha256")!=report.get("canonical_manifest_sha256") or fold_metadata.get("inventory_fingerprint")!=inventory.fingerprint():
@@ -289,7 +319,7 @@ def train_cached(config: dict, split_manifest: Path, run_dir: Path, inventory, f
     epoch_limit=min(int(training_config["max_epochs"]),start_epoch+max_epochs_this_invocation if max_epochs_this_invocation is not None else int(training_config["max_epochs"]))
     for epoch in range(start_epoch,epoch_limit):
         model.head.train(); train_losses=[]
-        order=list(by_split["train"]); random.shuffle(order)
+        order=weighted_epoch(by_split["train"],weights); random.shuffle(order)
         for row in order:
             features,target=cached[row["sample_id"]]
             validate_target(target,blank_id=inventory.blank_id,num_classes=inventory.num_classes,input_frames=len(features))
@@ -297,7 +327,10 @@ def train_cached(config: dict, split_manifest: Path, run_dir: Path, inventory, f
             logits=model.classify_hidden_states(hidden)
             loss=loss_fn(F.log_softmax(logits,dim=-1).transpose(0,1),torch.tensor(target,dtype=torch.long,device=device),torch.tensor([len(features)],device=device),torch.tensor([len(target)],device=device))
             if not torch.isfinite(loss): raise ValueError(f"Non-finite cached CTC loss for {row['sample_id']}")
-            optimizer.zero_grad(set_to_none=True);loss.backward();torch.nn.utils.clip_grad_norm_(model.head.parameters(),training_config["gradient_clip_norm"]);optimizer.step();train_losses.append(float(loss.detach()));global_step+=1
+            ctc_value=float(loss.detach())
+            if l2sp_lambda:
+                loss=loss+l2sp_lambda*sum(((value-anchor[name].to(value.device))**2).sum() for name,value in model.head.named_parameters())
+            optimizer.zero_grad(set_to_none=True);loss.backward();torch.nn.utils.clip_grad_norm_(model.head.parameters(),training_config["gradient_clip_norm"]);optimizer.step();train_losses.append(ctc_value);global_step+=1
         model.head.eval();val_losses=[];subs=dels=ins=refs=0
         with torch.no_grad():
             for row in by_split["validation"]:

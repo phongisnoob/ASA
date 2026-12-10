@@ -575,13 +575,15 @@ def loso(data: Data, out: Path, variant: str) -> list[dict]:
         test = [r for r in data.vn_gold.rows if r.speaker_id == speaker]
         test_ids = sorted({r.sample_id for r in test})
         for seed in SEEDS:
-            ckpt = roots[variant] / f"fold_{fold}" / f"seed_{seed}" / "best.pt"
+            # v2 candidates (A_<run folder>) are not pinned yet; their SHAs go into the artifacts.
+            root = roots.get(variant, data.args.m3_root / variant)
+            ckpt = root / f"fold_{fold}" / f"seed_{seed}" / "best.pt"
             run_out = out / f"A_{variant}" / speaker / f"seed_{seed}"
             fold_scope = {"outer_fold_speaker": speaker, "outer_seed": seed}
             artifacts, sha = calibrate(
                 ckpt, data, run_out, {f"l2arctic:{speaker}"}, seed, fold_scope
             )
-            assert sha == pins[variant][(speaker, seed)], ckpt
+            assert variant not in pins or sha == pins[variant][(speaker, seed)], ckpt
             records, _, _ = posteriors(
                 ckpt, test_ids, data, run_out / "m3_test", vn=True, scope=_m3_scope(fold_scope)
             )

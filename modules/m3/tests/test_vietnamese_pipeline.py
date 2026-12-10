@@ -543,3 +543,36 @@ def test_multidataset_policies_train_across_caches_and_reject_leaks(tmp_path, in
     unverified = [{**r, "label_provenance": "speechocean762_expert_scores"} if r["split"] == "train" else r for r in fold_rows]
     with pytest.raises(ValueError, match="Unverified"):
         validate_multidataset_rows(unverified, "joint_multidataset_loso", "HQTV")
+
+
+def test_cached_training_sample_weights_and_l2sp_anchor_the_stage1_head(tmp_path, inventory):
+    import random
+
+    from asa_m3.cached_training import sample_weight, weighted_epoch
+    random.seed(0)
+    rows = [{"sample_id": str(i), "dataset": "buckeye" if i % 2 else "epadb", "l1": "x"} for i in range(2000)]
+    epoch = weighted_epoch(rows, {"dataset:buckeye": 0.5, "dataset:epadb": 2.0})
+    assert sum(r["dataset"] == "epadb" for r in epoch) == 2000
+    assert 400 < sum(r["dataset"] == "buckeye" for r in epoch) < 600
+    assert weighted_epoch(rows, None) == rows
+    assert sample_weight({"dataset": "l2arctic", "l1": "Vietnamese"}, None) == 1.0
+    assert sample_weight({"dataset": "l2arctic", "l1": "Vietnamese"}, {"dataset:l2arctic": 2, "l1:Vietnamese": 3}) == 6.0
+    manifest, rows = create_verified_fixture(tmp_path, inventory)
+    make_vietnamese_loso(manifest, tmp_path / "folds.json", tmp_path / "summary.md", seed=4)
+    fold_csvs = materialize_loso_folds(manifest, tmp_path / "folds.json", tmp_path / "folds", inventory.fingerprint())
+    write_feature_cache(manifest, rows, tmp_path / "features")
+    kwargs = dict(split_policy="loso_with_utterance_level_validation", held_out_speaker="HQTV", model_factory=TinyCTC, fold_id=1)
+    stage1 = train_cached(_tiny_config(inventory), fold_csvs[0], tmp_path / "stage1", inventory, tmp_path / "features", **kwargs)
+    init = torch.load(stage1, map_location="cpu", weights_only=False)["head"]
+
+    def distance(run: str, **training) -> float:
+        ckpt = train_cached(_tiny_config(inventory, learning_rate=0.05, init_head_from=str(stage1), **training), fold_csvs[0],
+                            tmp_path / run, inventory, tmp_path / "features", **kwargs)
+        head = torch.load(ckpt, map_location="cpu", weights_only=False)["head"]
+        return float(sum(((head[k] - init[k]) ** 2).sum() for k in init))
+
+    assert distance("zero_weight", sample_weights={"l1:Vietnamese": 0.0}) == 0.0
+    free, anchored = distance("free"), distance("anchored", l2sp_lambda=100.0)
+    assert anchored < free
+    with pytest.raises(ValueError, match="l2sp_lambda"):
+        train_cached(_tiny_config(inventory, l2sp_lambda=1.0, blank_bias_init=None), fold_csvs[0], tmp_path / "bad", inventory, tmp_path / "features", **kwargs)

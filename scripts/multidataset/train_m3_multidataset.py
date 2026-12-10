@@ -9,6 +9,14 @@
 
 Model and training settings come from modules/m3/configs/m3_vietnamese.yaml unchanged; only local
 paths and, for stage2, training.init_head_from are set here. Nothing is tuned on held-out speakers.
+
+v2 options (defaults reproduce v1; --name picks the run folder under --out, default the stage):
+  stage1  --stage1-split CSV --native-share S: Buckeye rows make up share S of each epoch's samples,
+          the L2 rows (L2-ARCTIC non-Vietnamese + EpaDB) the rest (per-dataset sampling weights)
+  stage2  --stage1-name NAME --lr LR --l2sp-lambda L: warm start from <out>/NAME, anchored by L2-SP
+  joint   --vn-weight W: Vietnamese training rows are sampled W times per epoch
+Variants are chosen by validation PER (utterance-level, training speakers only), never by the
+held-out speaker.
 """
 
 from __future__ import annotations
@@ -58,6 +66,27 @@ def base_config(xlsr: Path) -> dict:
         and config["model"]["normalize_hidden_states"] is True
     )
     return config
+
+
+def native_share_weights(split: Path, share: float | None) -> dict[str, float] | None:
+    """Per-dataset sampling weights giving Buckeye ``share`` of each epoch (mean weight 1)."""
+    if share is None:
+        return None
+    with split.open(encoding="utf-8", newline="") as stream:
+        counts: dict[str, int] = {}
+        for r in csv.DictReader(stream):
+            if r["split"] == "train":
+                counts[r["dataset"]] = counts.get(r["dataset"], 0) + 1
+    native = counts.get("buckeye", 0)
+    if not native or not 0 < share < 1:
+        raise ValueError("--native-share needs Buckeye training rows and 0 < share < 1")
+    total = sum(counts.values())
+    return {
+        f"dataset:{d}": (share if d == "buckeye" else 1 - share)
+        * total
+        / (native if d == "buckeye" else total - native)
+        for d in counts
+    }
 
 
 def run(config: dict, split: Path, run_dir: Path, inv, cache: Path, **kwargs) -> None:
@@ -227,25 +256,40 @@ def main() -> None:
         "--target",
         choices=("stage1", "stage2", "joint", "baseline_7c19bf8"),
         default="stage2",
-        help="What eval scores",
+        help="What eval scores; --name picks a v2 run folder of that layout",
     )
     p.add_argument(
         "--baseline-runs",
         type=Path,
         help="7c19bf8 LOSO run root with fold_N/seed_S/best.pt (for --target baseline_7c19bf8)",
     )
+    p.add_argument(
+        "--name", help="Run folder under --out (default: the stage, or --target for eval)"
+    )
+    p.add_argument("--stage1-split", type=Path, default=TRAINING / "stage1_split.csv")
+    p.add_argument("--native-share", type=float, help="Share of Buckeye rows in each stage1 epoch")
+    p.add_argument("--stage1-name", default="stage1", help="Stage-1 run folder stage2 starts from")
+    p.add_argument("--lr", type=float, help="Stage-2 learning rate (default: the config's)")
+    p.add_argument("--l2sp-lambda", type=float, default=0.0, help="Stage-2 L2-SP strength")
+    p.add_argument(
+        "--vn-weight", type=float, default=1.0, help="Joint: Vietnamese row sampling weight"
+    )
     args = p.parse_args()
     inv, config = inventory(), base_config(args.xlsr)
     vn_folds = args.vn_fold_root / "folds"
 
+    name = args.name or args.stage
     if args.stage == "stage1":
+        weights = native_share_weights(args.stage1_split, args.native_share)
         for seed in SEEDS:
             cfg = copy.deepcopy(config)
             cfg["training"]["seed"] = seed
+            if weights:
+                cfg["training"]["sample_weights"] = weights
             run(
                 cfg,
-                TRAINING / "stage1_split.csv",
-                args.out / "stage1" / f"seed_{seed}",
+                args.stage1_split,
+                args.out / name / f"seed_{seed}",
                 inv,
                 args.vn_cache,
                 split_policy="multidataset_speaker_disjoint",
@@ -255,12 +299,18 @@ def main() -> None:
         for seed in SEEDS:
             cfg = copy.deepcopy(config)
             cfg["training"]["seed"] = seed
-            cfg["training"]["init_head_from"] = str(args.out / "stage1" / "seed_{seed}" / "best.pt")
+            cfg["training"]["init_head_from"] = str(
+                args.out / args.stage1_name / "seed_{seed}" / "best.pt"
+            )
+            if args.lr is not None:
+                cfg["training"]["learning_rate"] = args.lr
+            if args.l2sp_lambda:
+                cfg["training"]["l2sp_lambda"] = args.l2sp_lambda
             for fold, split, meta in fold_splits(vn_folds):
                 run(
                     cfg,
                     split,
-                    args.out / "stage2" / f"fold_{fold}" / f"seed_{seed}",
+                    args.out / name / f"fold_{fold}" / f"seed_{seed}",
                     inv,
                     args.vn_cache,
                     split_policy="loso_with_utterance_level_validation",
@@ -284,11 +334,13 @@ def main() -> None:
         for seed in SEEDS:
             cfg = copy.deepcopy(config)
             cfg["training"]["seed"] = seed
+            if args.vn_weight != 1.0:
+                cfg["training"]["sample_weights"] = {"l1:Vietnamese": args.vn_weight}
             for fold, split, meta in fold_splits(TRAINING / "joint" / "folds"):
                 run(
                     cfg,
                     split,
-                    args.out / "joint" / f"fold_{fold}" / f"seed_{seed}",
+                    args.out / name / f"fold_{fold}" / f"seed_{seed}",
                     inv,
                     args.vn_cache,
                     split_policy="joint_multidataset_loso",
@@ -296,12 +348,12 @@ def main() -> None:
                     fold_id=fold,
                 )
     else:
-        root = args.out / args.target
+        root = args.out / (args.name or args.target)
         if args.target == "baseline_7c19bf8":
             if args.baseline_runs is None:
                 p.error("--target baseline_7c19bf8 needs --baseline-runs")
             root = args.baseline_runs
-        if args.target == "stage1":
+        if args.target == "stage1":  # zero-shot: one run per seed
             result = evaluate(
                 root,
                 vn_folds,
@@ -318,7 +370,7 @@ def main() -> None:
                 lambda fold, seed: root / f"fold_{fold}" / f"seed_{seed}" / "best.pt",
             )
         args.out.mkdir(parents=True, exist_ok=True)
-        (args.out / f"eval_{args.target}.json").write_text(
+        (args.out / f"eval_{args.name or args.target}.json").write_text(
             json.dumps(result, indent=2), encoding="utf-8"
         )
         print(

@@ -1,6 +1,8 @@
 """Colab job: stage XLS-R + audio, then extract layer-18 frozen features.
 
-Caches: EpaDB/GMU, speechocean762 and 20 Vietnamese utterances for the CPU/GPU parity check.
+Caches: EpaDB/GMU, speechocean762 and 20 Vietnamese utterances for the CPU/GPU parity check (v1);
+v2 adds Buckeye. Pass the cache names to build as arguments (default: the v1 three); each needs
+/content/in/<name>_extract.csv, and its audio in /content/in/wav_*.tar.
 
 Launched detached; progress goes to /content/extract.log.
 """
@@ -33,7 +35,7 @@ def sha(p):
     return h.hexdigest()
 
 
-def main():
+def main(names):
     subprocess.run(
         [sys.executable, "-m", "pip", "install", "-q", "transformers>=4.40,<5"], check=True
     )
@@ -66,7 +68,7 @@ def main():
         with tarfile.open(t) as tf:
             tf.extractall(up)
     so = DATA / "so762"
-    if not (so / "WAVE").exists():
+    if "so762" in names and not (so / "WAVE").exists():
         tgz = DATA / "speechocean762.tar.gz"
         urllib.request.urlretrieve(SO762_URL, tgz)
         log(f"so762 tar sha {sha(tgz)}")
@@ -78,7 +80,7 @@ def main():
     from asa_m3.audio import AUDIO_PREPROCESSING_FINGERPRINT
     from asa_m3.feature_cache import extract_frozen_features
 
-    for name in ("vnparity", "epadb_gmu", "so762"):
+    for name in names:
         t0 = time.time()
         rep = extract_frozen_features(
             IN / f"{name}_extract.csv",
@@ -98,7 +100,7 @@ def main():
 
 if __name__ == "__main__":
     try:
-        main()
+        main(sys.argv[1:] or ["vnparity", "epadb_gmu", "so762"])
     except Exception as exc:
         log(f"FAILED {exc!r}")
         raise
