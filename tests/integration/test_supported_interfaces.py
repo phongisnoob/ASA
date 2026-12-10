@@ -27,16 +27,40 @@ def test_m2_prepare_and_validate_use_supported_cli(tmp_path: Path) -> None:
     assert fixture_audio.is_file()
     input_manifest = tmp_path / "manifest.csv"
     with input_manifest.open("w", encoding="utf-8", newline="") as stream:
-        writer = csv.DictWriter(stream, fieldnames=("sample_id", "audio_path", "reference_text", "speaker_id"))
+        writer = csv.DictWriter(
+            stream, fieldnames=("sample_id", "audio_path", "reference_text", "speaker_id")
+        )
         writer.writeheader()
-        writer.writerow({"sample_id": "SYNTHETIC_M2", "audio_path": str(fixture_audio),
-                         "reference_text": "hello world", "speaker_id": "SYNTHETIC"})
+        writer.writerow(
+            {
+                "sample_id": "SYNTHETIC_M2",
+                "audio_path": str(fixture_audio),
+                "reference_text": "hello world",
+                "speaker_id": "SYNTHETIC",
+            }
+        )
 
     corpus = tmp_path / "prepared"
     prepare = subprocess.run(
-        [sys.executable, "-m", "asa_m2.cli", "prepare-corpus", "--manifest", str(input_manifest),
-         "--output", str(corpus), "--text-field", "reference_text", "--target-sample-rate", "16000"],
-        cwd=ROOT, env=_env(M2), text=True, capture_output=True, check=False,
+        [
+            sys.executable,
+            "-m",
+            "asa_m2.cli",
+            "prepare-corpus",
+            "--manifest",
+            str(input_manifest),
+            "--output",
+            str(corpus),
+            "--text-field",
+            "reference_text",
+            "--target-sample-rate",
+            "16000",
+        ],
+        cwd=ROOT,
+        env=_env(M2),
+        text=True,
+        capture_output=True,
+        check=False,
     )
     assert prepare.returncode == 0, prepare.stderr
     data = json.loads((corpus / "corpus_manifest.json").read_text(encoding="utf-8"))
@@ -46,7 +70,11 @@ def test_m2_prepare_and_validate_use_supported_cli(tmp_path: Path) -> None:
 
     validate = subprocess.run(
         [sys.executable, "-m", "asa_m2.cli", "validate-corpus", "--corpus", str(corpus), "--json"],
-        cwd=ROOT, env=_env(M2), text=True, capture_output=True, check=False,
+        cwd=ROOT,
+        env=_env(M2),
+        text=True,
+        capture_output=True,
+        check=False,
     )
     assert validate.returncode == 0, validate.stderr
     assert json.loads(validate.stdout)["ok"] is True
@@ -54,8 +82,12 @@ def test_m2_prepare_and_validate_use_supported_cli(tmp_path: Path) -> None:
 
 def test_m3_cli_help_resolves_monorepo_modules() -> None:
     result = subprocess.run(
-        [sys.executable, "-m", "asa_m3.cli", "--help"], cwd=ROOT, env=_env(M3),
-        text=True, capture_output=True, check=False,
+        [sys.executable, "-m", "asa_m3.cli", "--help"],
+        cwd=ROOT,
+        env=_env(M3),
+        text=True,
+        capture_output=True,
+        check=False,
     )
     assert result.returncode == 0, result.stderr
     assert "predict" in result.stdout
@@ -65,11 +97,28 @@ def test_m4_analyze_cli_validates_synthetic_contract_fixture(tmp_path: Path) -> 
     fixture = M4 / "examples/m3_output_contract"
     output = tmp_path / "synthetic-result.json"
     result = subprocess.run(
-        [sys.executable, "-m", "asa_m4.cli", "analyze", "--phone-to-id",
-         str(M2 / "src/asa_m2/resources/phone_to_id.json"), "--m2-json", str(fixture / "S001.json"),
-         "--m3-json", str(fixture / "S001.m3.json"), "--m3-scores", str(fixture / "S001.m3.npz"),
-         "--output", str(output), "--quiet"],
-        cwd=ROOT, env=_env(M4), text=True, capture_output=True, check=False,
+        [
+            sys.executable,
+            "-m",
+            "asa_m4.cli",
+            "analyze",
+            "--phone-to-id",
+            str(M2 / "src/asa_m2/resources/phone_to_id.json"),
+            "--m2-json",
+            str(fixture / "S001.json"),
+            "--m3-json",
+            str(fixture / "S001.m3.json"),
+            "--m3-scores",
+            str(fixture / "S001.m3.npz"),
+            "--output",
+            str(output),
+            "--quiet",
+        ],
+        cwd=ROOT,
+        env=_env(M4),
+        text=True,
+        capture_output=True,
+        check=False,
     )
     assert result.returncode == 0, result.stderr
     data = json.loads(output.read_text(encoding="utf-8"))

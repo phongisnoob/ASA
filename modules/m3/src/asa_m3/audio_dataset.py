@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import csv
 import hashlib
 import json
 from pathlib import Path
@@ -11,20 +10,14 @@ from zipfile import ZipFile
 import torch
 from torch.utils.data import Dataset
 
-from .audio import load_audio
 from .annotations import parse_manual_phone_label
+from .artifacts import sha256_file
+from .audio import load_audio
 from .inventory import PhoneInventory
 from .textgrid import parse_textgrid
 
 _ARCHIVE_HASH_CACHE:dict[tuple[str,int,int],str]={}
 _MEMBER_HASH_CACHE:dict[tuple[str,int,int,str],str]={}
-
-
-def sha256_file(path: Path) -> str:
-    digest=hashlib.sha256()
-    with path.open("rb") as fh:
-        for chunk in iter(lambda:fh.read(1<<20),b""): digest.update(chunk)
-    return digest.hexdigest()
 
 
 def parse_actual_phone_ids(annotation_path: Path, inventory: PhoneInventory) -> tuple[list[str],list[int]]:

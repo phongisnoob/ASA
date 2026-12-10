@@ -7,12 +7,7 @@ import json
 import os
 from pathlib import Path
 
-
-def sha256_file(path: Path) -> str:
-    digest=hashlib.sha256()
-    with path.open("rb") as fh:
-        for chunk in iter(lambda:fh.read(1<<20),b""):digest.update(chunk)
-    return digest.hexdigest()
+from .artifacts import sha256_file
 
 
 def verify_m2_audio(corpus_manifest: Path, sample_id: str, supplied_audio: Path, speaker_id: str | None = None) -> tuple[Path,str,str,str | None]:

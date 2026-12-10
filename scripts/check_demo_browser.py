@@ -33,7 +33,9 @@ def main() -> int:
         if transcript.input_value() != "I think this is a good idea.":
             raise AssertionError("Quick example did not fill the transcript")
         page.get_by_role("button", name="Clear").click()
-        page.wait_for_function("() => document.querySelector('textarea')?.value === ''", timeout=5_000)
+        page.wait_for_function(
+            "() => document.querySelector('textarea')?.value === ''", timeout=5_000
+        )
         if transcript.input_value():
             raise AssertionError("Clear did not reset the transcript")
         page.set_viewport_size({"width": 375, "height": 812})
@@ -49,7 +51,9 @@ def main() -> int:
         if "No permission-cleared example is configured" not in body_text:
             raise AssertionError("Configured example mode did not show its missing-bundle message")
         print("Example mode shows the expected missing-bundle message.")
-        page.screenshot(path=str(ROOT / "docs/screenshots/asa-demo-example-state.png"), full_page=True)
+        page.screenshot(
+            path=str(ROOT / "docs/screenshots/asa-demo-example-state.png"), full_page=True
+        )
         if console_errors:
             raise AssertionError("Browser page errors: " + " | ".join(console_errors))
         browser.close()

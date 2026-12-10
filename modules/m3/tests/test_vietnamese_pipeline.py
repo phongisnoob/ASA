@@ -12,16 +12,21 @@ import soundfile as sf
 import torch
 from torch import nn
 
-from asa_m3.audio import AUDIO_PREPROCESSING_FINGERPRINT, load_audio, load_canonical_audio, preprocess_waveform
-from asa_m3.audio_dataset import sha256_file
-from asa_m3.evaluation import aggregate_loso_counts, _write_per_speaker_results
+from asa_m3 import loso_runner
+from asa_m3.audio import (
+    AUDIO_PREPROCESSING_FINGERPRINT,
+    load_audio,
+    load_canonical_audio,
+    preprocess_waveform,
+)
+from asa_m3.cached_training import _load_cached, train_cached
+from asa_m3.evaluation import _write_per_speaker_results, aggregate_loso_counts
 from asa_m3.feature_cache import extract_frozen_features
 from asa_m3.inventory import PhoneInventory
 from asa_m3.loso import make_vietnamese_loso, materialize_loso_folds, validate_loso_fold_rows
+from asa_m3.module_paths import M2_ROOT as M2
+from asa_m3.module_paths import M4_ROOT as M4
 from asa_m3.timing import convolution_geometry, convolution_output_length, frame_intervals
-from asa_m3.cached_training import train_cached, _load_cached
-from asa_m3 import loso_runner
-from asa_m3.module_paths import M2_ROOT as M2, M4_ROOT as M4
 
 PROJECT = Path(__file__).resolve().parents[1]
 
@@ -390,7 +395,7 @@ def test_shared_waveform_preprocessing_preserves_m2_canonical_bytes(tmp_path):
     import sys
     sys.path.insert(0,str(M2/"src"))
     from asa_m2.audio.loader import load_audio as m2_load_audio
-    from asa_m2.audio.resampler import prepare_audio,write_wav
+    from asa_m2.audio.resampler import prepare_audio, write_wav
     from asa_m2.config import AudioConfig
     source=tmp_path/"stereo_44k.wav";seconds=np.arange(4410,dtype=np.float64)/44100
     signal=np.stack([0.2*np.sin(2*np.pi*260*seconds),0.1*np.sin(2*np.pi*390*seconds)],axis=1)
@@ -454,3 +459,21 @@ def test_per_speaker_evaluation_csv_includes_completion_status(tmp_path):
         rows = list(csv.DictReader(stream))
     assert rows[0]["evaluation_status"] == "complete"
     assert json.loads(rows[0]["results_by_seed"]) == {"42": 60.0, "52": 61.0, "62": 62.0}
+
+
+def test_cached_training_starts_the_head_with_the_configured_blank_bias(tmp_path, inventory):
+    manifest, rows = create_verified_fixture(tmp_path, inventory)
+    assignments = tmp_path / "folds.json"
+    make_vietnamese_loso(manifest, assignments, tmp_path / "summary.md", seed=4)
+    fold_csvs = materialize_loso_folds(manifest, assignments, tmp_path / "folds", inventory.fingerprint())
+    write_feature_cache(manifest, rows, tmp_path / "features")
+    config = {
+        "model": {"checkpoint": "tiny-local", "revision": "tiny-revision", "encoder_frozen": True, "num_classes": inventory.num_classes, "blank_id": inventory.blank_id},
+        "audio": {"sample_rate": 16000},
+        # A zero learning rate leaves the head exactly as it was initialized.
+        "training": {"seed": 11, "learning_rate": 0.0, "weight_decay": 0.0, "max_epochs": 1, "early_stopping_patience": 5, "gradient_clip_norm": 1.0, "blank_bias_init": 3.0},
+    }
+    checkpoint = train_cached(config, fold_csvs[0], tmp_path / "run", inventory, tmp_path / "features", split_policy="loso_with_utterance_level_validation", held_out_speaker="HQTV", model_factory=TinyCTC, fold_id=1)
+    bias = torch.load(checkpoint, map_location="cpu", weights_only=False)["head"]["bias"]
+    assert float(bias[inventory.blank_id]) == 3.0
+    assert all(abs(float(b)) < 1.0 for i, b in enumerate(bias) if i != inventory.blank_id)

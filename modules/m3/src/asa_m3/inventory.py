@@ -2,8 +2,8 @@
 
 from __future__ import annotations
 
-import json
 import hashlib
+import json
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -30,7 +30,7 @@ class PhoneInventory:
         return hashlib.sha256(canonical).hexdigest()
 
     @classmethod
-    def load(cls, phone_to_id_path: Path, id_to_phone_path: Path, inventory_path: Path, m4_inventory_path: Path | None = None) -> "PhoneInventory":
+    def load(cls, phone_to_id_path: Path, id_to_phone_path: Path, inventory_path: Path, m4_inventory_path: Path | None = None) -> PhoneInventory:
         p2i, i2p, inv = (json.loads(p.read_text(encoding="utf-8")) for p in (phone_to_id_path, id_to_phone_path, inventory_path))
         metadata = (p2i.get("inventory_id"), p2i.get("inventory_version"))
         if metadata != ("asa-arpabet-cmu39", "1.0.0"):

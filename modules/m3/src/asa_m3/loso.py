@@ -11,7 +11,6 @@ import tempfile
 from collections import Counter
 from pathlib import Path
 
-
 SPEAKERS = ("HQTV", "PNV", "THV", "TLV")
 
 

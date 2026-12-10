@@ -2,6 +2,8 @@
 
 > Ngày chạy: 2026-12-08. Đây là kết quả nghiên cứu trên L2-ARCTIC (bốn speaker tiếng Việt), không phải kiểm định sản phẩm trên người học ASA. Báo cáo chỉ chứa số liệu tổng hợp và provenance; input thật, checkpoint, posterior, cache và dự đoán từng câu được giữ ngoài Git.
 
+> Số liệu trong báo cáo này đã được thay bằng [lần chạy lại ngày 10/12](m3_m4_loso_rerun_2026-12-10.md), sau commit `8a61050` và `9baf915`. Giao thức và dữ liệu bên dưới vẫn áp dụng.
+
 ## Tóm tắt
 
 - Đã chạy **12 lượt** (4 speaker giữ lại × 3 seed) và **120/120** evaluation (5 phương pháp × 2 operating point); mọi trạng thái đều `ok`.
@@ -91,6 +93,7 @@ Synthetic end-to-end mode: `asa-m4 evaluate-loso --smoke-test --output-dir <temp
 ## Giới hạn
 
 - Chỉ có bốn speaker test độc lập; mean ± SD mô tả các run này, không phải khoảng tin cậy đại diện người học.
+- 22,3% câu (134/600) bị loại vì nhãn không chắc chắn (159 `*`, 3 `err`); các câu này có thể là phần khó nhất, nên số liệu trên tập còn lại có thể lạc quan.
 - Nhãn transfer phụ thuộc M2 G2P và minimum-edit sequence alignment; cần adjudication nếu canonical khác nhau đáng kể.
 - Không có insertion gold nên chỉ báo candidate/timestamp, không có insertion precision/recall.
 - Không kiểm định trên người học ASA hoặc nhiều L1, thiết bị, mức năng lực và điều kiện thu âm; xem thêm [giới hạn M4](../../modules/m4/docs/limitations.md).

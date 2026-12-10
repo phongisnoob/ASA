@@ -53,8 +53,11 @@ def load_predictions(path: str | Path) -> tuple[dict[str, dict[str, Any]], str]:
         raw = f.read_bytes()
         try:
             d = json.loads(raw.decode("utf-8"))
-        except (UnicodeDecodeError, json.JSONDecodeError):
-            continue
+        except (UnicodeDecodeError, json.JSONDecodeError) as exc:
+            raise EvaluationError(
+                f"Prediction file {f.name} is not valid UTF-8 JSON ({exc}); fix or remove it "
+                "rather than letting its samples count as missing."
+            ) from exc
         if not isinstance(d, dict) or d.get("kind") != KIND:
             continue
         sid = d["sample_id"]
@@ -135,7 +138,7 @@ def _risk_coverage(
         return {"n_ranked": 0, "max_coverage_of_gold": 0.0, "aurc": None, "curve": []}
     ranked.sort(key=lambda item: item[0], reverse=True)
     n = len(ranked)
-    curve = [{"coverage": 0.0, "risk": 0.0}]
+    curve: list[dict[str, float]] = []
     errors = 0
     i = 0
     while i < n:
@@ -145,9 +148,11 @@ def _risk_coverage(
         errors += sum(item[1] for item in ranked[i : j + 1])
         curve.append({"coverage": (j + 1) / n, "risk": errors / (j + 1)})
         i = j + 1
+    # Mean selective risk over the n coverage levels (Geifman et al.): each tie group adds
+    # its size times the risk at the group's end.
     aurc = sum(
-        (right["coverage"] - left["coverage"]) * (right["risk"] + left["risk"]) / 2
-        for left, right in zip(curve, curve[1:])
+        (point["coverage"] - previous) * point["risk"]
+        for point, previous in zip(curve, [0.0] + [p["coverage"] for p in curve], strict=False)
     )
     return {
         "n_ranked": n,
@@ -245,7 +250,9 @@ def evaluate(
         **prf_from_counts(confusion_counts(strict_true, strict_pred)),
     }
     report["forced_decision"] = {
-        "note": "uncertain, not_evaluated and missing_prediction are mapped to correct (not flagged)",
+        "note": (
+            "uncertain, not_evaluated and missing_prediction are mapped to correct (not flagged)"
+        ),
         "counts": confusion_counts(strict_true, strict_pred),
         **prf_from_counts(confusion_counts(strict_true, strict_pred)),
     }
@@ -284,7 +291,8 @@ def evaluate(
     report["forced_decision"]["roc_auc"] = auc["log_margin"]["roc_auc"]
     report["forced_decision"]["auc_n_scorable"] = auc["log_margin"]["n"]
     report["forced_decision"]["auc_note"] = (
-        "Ranking AUC uses rows with a usable log_margin; forced threshold metrics include all gold rows."
+        "Ranking AUC uses rows with a usable log_margin; "
+        "forced threshold metrics include all gold rows."
     )
 
     # ---- diagnosis ------------------------------------------------------------------------
@@ -374,7 +382,14 @@ def evaluate(
     def _insertion_counts(result: dict[str, Any]) -> tuple[int, int, int]:
         summary = result.get("summary") or {}
         candidates = result.get("insertion_candidates") or []
-        total = int(summary.get("n_insertion_candidates", len(candidates)))
+        # ``_detected`` includes candidates without timing; outputs written before it existed
+        # only carry ``n_insertion_candidates``.
+        total = int(
+            summary.get(
+                "n_insertion_candidates_detected",
+                summary.get("n_insertion_candidates", len(candidates)),
+            )
+        )
         with_timestamp = summary.get("n_insertion_candidates_with_timestamp")
         if with_timestamp is None:
             with_timestamp = sum(
@@ -397,19 +412,23 @@ def evaluate(
         for sid, res in scoped_predictions.items()
         for c in res.get("insertion_candidates", [])
     }
-    counts = [_insertion_counts(res) for res in scoped_predictions.values()]
-    n_candidates = sum(item[0] for item in counts)
-    n_candidates_with_timestamp = sum(item[1] for item in counts)
-    n_candidates_without_timestamp = sum(item[2] for item in counts)
+    insertion_counts = [_insertion_counts(res) for res in scoped_predictions.values()]
+    n_candidates = sum(item[0] for item in insertion_counts)
+    n_candidates_with_timestamp = sum(item[1] for item in insertion_counts)
+    n_candidates_without_timestamp = sum(item[2] for item in insertion_counts)
     tp_i = len(ins_gold & ins_pred)
     report["insertion_candidates"] = {
-        "note": "candidate-level counts; insertion decisions are never calibrated in v1; precision/recall require insertion gold labels",
+        "note": (
+            "candidate-level counts; insertion decisions are never calibrated in v1; "
+            "precision/recall require insertion gold labels"
+        ),
         "n_gold": len(ins_gold),
         "n_candidates": n_candidates,
         "n_candidates_with_timestamp": n_candidates_with_timestamp,
         "n_candidates_without_timestamp": n_candidates_without_timestamp,
         "matched": tp_i,
-        "precision": (tp_i / n_candidates) if ins_gold and n_candidates else None,
+        # only emitted (timed) candidates can match gold, so they are the denominator
+        "precision": (tp_i / len(ins_pred)) if ins_gold and ins_pred else None,
         "recall": (tp_i / len(ins_gold)) if ins_gold else None,
     }
     n_ins_total = len(gold.insertion_rows)

@@ -12,6 +12,7 @@ from . import __version__
 from .acoustic.ctc_decoder import greedy_decode
 from .adapters.m2_adapter import load_m2
 from .adapters.m3_adapter import load_m3
+from .calibration.scope import check_calibration_scope
 from .config import M4Config, config_hash, config_to_dict
 from .detection.deletion_detector import find_deletion_candidates
 from .detection.insertion_detector import find_insertion_candidates
@@ -231,6 +232,11 @@ def analyze_loaded(
     *,
     extra_provenance: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
+    scope_block = (
+        check_calibration_scope(calibration, m3.meta.model_provenance, m2.speaker_id)
+        if calibration is not None
+        else None
+    )
     flags: list[dict[str, Any]] = []
     for w in validate_pair(m2, m3, cfg):
         flags.append(_flag(w, "warning", "M2/M3 identity field not comparable"))
@@ -341,7 +347,9 @@ def analyze_loaded(
 
     # ---- insertion candidates ----------------------------------------------------------
     insertions: list[dict[str, Any]] = []
-    insertion_candidates = find_insertion_candidates(ops) if assessment.usable and ops is not None else []
+    insertion_candidates = (
+        find_insertion_candidates(ops) if assessment.usable and ops is not None else []
+    )
     if assessment.usable and ops is not None:
         if decoded is not None and decoded.has_timing:
             for cand in insertion_candidates:
@@ -384,6 +392,7 @@ def analyze_loaded(
                 )
             )
 
+    n_timed_insertions = sum(1 for item in insertions if item["has_timestamp"])
     calibrated = calibration is not None and assessment.usable
     status = (
         "insufficient_alignment_quality"
@@ -401,12 +410,13 @@ def analyze_loaded(
         "evaluated_fraction": (n_eval / len(phone_results)) if phone_results else None,
         "decision_counts": counts,
         "n_phones_with_error_candidate": sum(1 for p in phone_results if p["error_candidate"]),
-        "n_insertion_candidates": len(insertion_candidates),
-        "n_insertion_candidates_with_timestamp": sum(
-            1 for item in insertions if item.get("has_timestamp")
-        ),
-        "n_insertion_candidates_without_timestamp": len(insertion_candidates)
-        - sum(1 for item in insertions if item.get("has_timestamp")),
+        # Located candidates, i.e. the records in ``insertion_candidates`` (schema 1.0 meaning).
+        "n_insertion_candidates": len(insertions),
+        # All candidates found by sequence alignment, including those not emitted because the
+        # decoded sequence has no timing; with + without timestamp == detected.
+        "n_insertion_candidates_detected": len(insertion_candidates),
+        "n_insertion_candidates_with_timestamp": n_timed_insertions,
+        "n_insertion_candidates_without_timestamp": len(insertion_candidates) - n_timed_insertions,
         "sequence_evidence_available": ops is not None,
         "note": "No aggregate pronunciation score is reported: no validated scoring method exists.",
     }
@@ -426,7 +436,17 @@ def analyze_loaded(
         "development_speakers": calibration.development_data.get("n_speakers")
         if calibrated and calibration
         else None,
+        "scope": scope_block if calibrated else None,
     }
+    in_sample = scope_block is not None and scope_block["status"] == "verified_in_sample_speaker"
+    if calibrated and in_sample:
+        flags.append(
+            _flag(
+                Reason.CALIBRATION_SPEAKER_IN_DEVELOPMENT,
+                "warning",
+                "This speaker was in the calibration development set; decisions are in-sample.",
+            )
+        )
     prov: dict[str, Any] = {
         "asa_m4_version": __version__,
         "python": platform.python_version(),
@@ -444,6 +464,7 @@ def analyze_loaded(
             "m3_scores_sha256": m3.scores_file_sha256,
         },
         "m3_processing": m3.processing,
+        "m3_model_provenance": m3.meta.model_provenance,
         "frame_timing_type": m3.timing.kind,
         "decoded_sequence": None
         if decoded is None

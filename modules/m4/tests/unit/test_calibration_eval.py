@@ -13,7 +13,7 @@ from asa_m4.calibration.calibrator import CalibrationExamples, fit_calibration
 from asa_m4.calibration.threshold_optimizer import best_risk_threshold
 from asa_m4.config import CalibrationSettings, EvaluationSettings
 from asa_m4.evaluation import metrics as M
-from asa_m4.evaluation.evaluator import evaluate
+from asa_m4.evaluation.evaluator import _risk_coverage, evaluate, load_predictions
 from asa_m4.evaluation.gold import GoldRow, GoldTable, load_gold
 from asa_m4.evaluation.splits import assert_speaker_disjoint, speaker_independent_split
 from asa_m4.exceptions import (
@@ -113,6 +113,43 @@ def test_threshold_optimizer_separable_midpoint_and_errors():
     forced = np.array([0.1, 0.2, 0.3, 0.8, 0.9]) >= low_false_report
     assert forced[:2].sum() == 0  # FRR is zero: no correct phone is falsely flagged
     assert forced[2:].sum() == 3  # all errors flagged with no correct-phone false reports
+
+
+def test_recall_at_frr_refuses_flag_nothing_when_cap_is_unreachable():
+    """Regression: an unmet FRR cap used to return a threshold above every score."""
+    # The highest-risk phone is correct, so flagging any error costs FRR >= 1/3 > 0.
+    risk = np.array([0.9, 0.8, 0.7, 0.2, 0.1])
+    labels = np.array([0, 1, 1, 0, 0])
+    with pytest.raises(CalibrationError, match="flags nothing") as error:
+        best_risk_threshold(risk, labels, "recall_at_frr", max_frr=0.0)
+    assert "FRR 0.3333" in str(error.value)
+
+
+def test_recall_at_frr_returns_a_threshold_that_flags_errors_when_feasible():
+    risk = np.array([0.9, 0.8, 0.7, 0.2, 0.1])
+    labels = np.array([0, 1, 1, 0, 0])
+    threshold = best_risk_threshold(risk, labels, "recall_at_frr", max_frr=0.34)
+    flagged = risk >= threshold
+    assert flagged[labels == 1].all()
+    assert flagged[labels == 0].sum() == 1
+
+
+def test_phone_specific_threshold_falls_back_to_global_when_phone_cap_is_unreachable():
+    from asa_m4.calibration.calibrator import _fit_method
+
+    rng = np.random.default_rng(0)
+    phones = ["AA"] * 40 + ["TH"] * 40
+    scores = np.r_[rng.normal(0, 1, 40), rng.normal(0, 1, 40)]
+    is_error = np.r_[(scores[:40] < -0.5).astype(int), np.zeros(40, dtype=int)]
+    is_error[40] = 1  # TH: one error, at a score some correct TH phones are below
+    scores[40] = 5.0
+    ex = CalibrationExamples(["S1"] * 40 + ["S2"] * 40, phones, scores, is_error)
+    settings = CalibrationSettings(
+        **{**RELAXED.__dict__, "method": "phone_specific_threshold", "objective": "recall_at_frr",
+           "max_frr": 0.0, "min_phone_class_instances": 1}
+    )
+    fitted = _fit_method("phone_specific_threshold", ex, settings)
+    assert "AA" in fitted.phone_models and "TH" not in fitted.phone_models
 
 
 # ------------------------------------------------------------------------------ calibrator
@@ -430,8 +467,9 @@ def test_evaluator_matches_hand_computed_values():
 
 
 def test_all_correct_selective_metrics_keep_undefined_values_null():
+    rows = [_pred(i, "TH", "correct", margin=2, p_err=0.1) for i in range(2)]
     preds = {"A": {"analysis_status": "scored_calibrated", "insertion_candidates": [],
-                   "phone_results": [_pred(i, "TH", "correct", margin=2, p_err=0.1) for i in range(2)]}}
+                   "phone_results": rows}}
     gold = GoldTable([_g("A", "T1", i, "correct", "TH") for i in range(2)], "sha", "gold.csv")
     report = evaluate(preds, gold, EvaluationSettings(min_group_size=1))
     assert report["detection_overall"]["coverage"] == 1.0
@@ -544,3 +582,76 @@ def test_evaluator_without_phone_gold_is_an_error():
     )
     with pytest.raises(EvaluationError, match="no phone-level"):
         evaluate(preds, only_ins, EvaluationSettings())
+
+
+def test_insertion_event_counts_use_detected_total_not_located_count():
+    """Current outputs: n_insertion_candidates counts located records only."""
+    preds = {
+        "A": {
+            "analysis_status": "scored_calibrated",
+            "phone_results": [_pred(0, "TH", "correct", margin=2, p_err=0.1)],
+            "summary": {
+                "n_insertion_candidates": 1,
+                "n_insertion_candidates_detected": 3,
+                "n_insertion_candidates_with_timestamp": 1,
+                "n_insertion_candidates_without_timestamp": 2,
+            },
+            "insertion_candidates": [
+                {"after_phone_index": 0, "decoded_phone": "S", "has_timestamp": True,
+                 "start_time": 0.1, "end_time": 0.2}
+            ],
+        }
+    }
+    gold = GoldTable([_g("A", "T1", 0, "correct", "TH")], "sha", "gold.csv")
+    insertion = evaluate(preds, gold, EvaluationSettings(min_group_size=1))["insertion_candidates"]
+    assert insertion["n_candidates"] == 3
+    timed = insertion["n_candidates_with_timestamp"]
+    assert timed + insertion["n_candidates_without_timestamp"] == 3
+
+
+def test_insertion_precision_counts_only_emitted_candidates():
+    preds = {
+        "A": {
+            "analysis_status": "scored_calibrated",
+            "phone_results": [_pred(0, "TH", "correct", margin=2, p_err=0.1)],
+            # five detected, but only two carry timing and are emitted for matching
+            "summary": {"n_insertion_candidates_detected": 5},
+            "insertion_candidates": [
+                {"after_phone_index": 0, "decoded_phone": "S", "has_timestamp": True},
+                {"after_phone_index": 1, "decoded_phone": "T", "has_timestamp": True},
+            ],
+        }
+    }
+    gold = GoldTable(
+        [
+            _g("A", "T1", 0, "correct", "TH"),
+            GoldRow("A", "T1", "insertion", None, None, "S", 0, "ARA", "test"),
+        ],
+        "sha",
+        "gold.csv",
+    )
+    insertion = evaluate(preds, gold, EvaluationSettings(min_group_size=1))["insertion_candidates"]
+    assert insertion["n_candidates"] == 5
+    assert insertion["precision"] == pytest.approx(0.5) and insertion["recall"] == 1.0
+
+
+def test_aurc_is_the_mean_selective_risk():
+    def pred(score):
+        return {"evidence": {"threshold_used": 0.0, "score_value": score}, "reason_codes": []}
+
+    joined = [
+        (_g("A", "T1", 0, "correct", "TH"), "x", pred(-5.0)),  # most confident, and wrong
+        (_g("A", "T1", 1, "correct", "S"), "x", pred(1.0)),  # less confident, right
+    ]
+    rc = _risk_coverage(joined, "global_threshold")
+    assert rc["aurc"] == pytest.approx((1.0 + 0.5) / 2)
+    assert rc["curve"][0] == {"coverage": 0.5, "risk": 1.0}
+
+
+def test_unreadable_prediction_file_is_an_error(tmp_path):
+    (tmp_path / "ok.json").write_text(
+        '{"kind": "asa_m4_mdd_result", "sample_id": "A"}', encoding="utf-8"
+    )
+    (tmp_path / "broken.json").write_text('{"kind": "asa_m4_mdd', encoding="utf-8")
+    with pytest.raises(EvaluationError, match="broken.json"):
+        load_predictions(tmp_path)

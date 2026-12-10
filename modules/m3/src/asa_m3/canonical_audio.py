@@ -10,6 +10,7 @@ from pathlib import Path
 
 import soundfile as sf
 
+from .artifacts import sha256_file as _sha256
 from .audio import preprocess_waveform
 from .module_paths import M2_ROOT, M4_ROOT
 
@@ -27,14 +28,6 @@ M2_CANONICAL_AUDIO_FINGERPRINT = hashlib.sha256(
 ).hexdigest()
 
 
-def _sha256(path: Path) -> str:
-    digest = hashlib.sha256()
-    with path.open("rb") as stream:
-        for chunk in iter(lambda: stream.read(1 << 20), b""):
-            digest.update(chunk)
-    return digest.hexdigest()
-
-
 def prepare_canonical_manifest(source_manifest: Path, output_dir: Path, destination: Path) -> int:
     """Generate non-overwriting PCM16 mono/16 kHz WAVs and a hash-bound CSV."""
     m2_src = M2_ROOT / "src"
@@ -43,6 +36,7 @@ def prepare_canonical_manifest(source_manifest: Path, output_dir: Path, destinat
     sys.path.insert(0, str(m2_src))
     from asa_m2.audio.loader import load_audio
     from asa_m2.config import AudioConfig
+
     from .audio_dataset import verify_manifest_row
     from .inventory import PhoneInventory
 

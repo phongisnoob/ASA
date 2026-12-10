@@ -38,9 +38,11 @@ def main() -> None:
     m2, m3_json, m3_npz = sample.write(OUT)
     (OUT / "README.txt").write_text(
         SYNTHETIC_BANNER + "\n\n"
-        "S001.json       synthetic M2-shaped alignment (contract from the task prompt, NOT real M2)\n"
+        "S001.json       synthetic M2-shaped alignment "
+        "(contract from the task prompt, NOT real M2)\n"
         "S001.m3.json    M3 metadata in the proposed adapter contract v1.0 (synthetic)\n"
-        "S001.m3.npz     arrays: scores [T,40] probabilities, frame_start_seconds, frame_end_seconds\n"
+        "S001.m3.npz     arrays: scores [T,40] probabilities, "
+        "frame_start_seconds, frame_end_seconds\n"
         "                (synthetic, hand-constructed; 20 ms frames)\n",
         encoding="utf-8",
     )
@@ -65,7 +67,8 @@ def main() -> None:
                 "settings": {},
                 "notes": [
                     SYNTHETIC_BANNER,
-                    "HAND-WRITTEN threshold 0.0 (error iff a competitor is better supported). It was "
+                    "HAND-WRITTEN threshold 0.0 (error iff a competitor is better supported). "
+                    "It was "
                     "NOT fitted on any annotated data and has no scientific validity. Use only to "
                     "see the output format of calibrated mode.",
                 ],

@@ -18,9 +18,10 @@ import torch.nn.functional as F
 from torch.utils.data import DataLoader
 
 from .audio import AUDIO_PREPROCESSING_FINGERPRINT, AUDIO_PREPROCESSING_SPEC
+from .checkpoint_io import load_checkpoint_safely
 from .ctc import greedy_decode, validate_target
 from .metrics import align_counts
-from .model import FrozenXLSRCTC
+from .model import FrozenXLSRCTC, initialize_blank_bias, model_options
 
 SPLIT_REQUIRED_FIELDS = (
     "sample_id", "speaker_id", "l1", "audio_path", "source_audio_path",
@@ -129,6 +130,7 @@ def validate_checkpoint_provenance(state: dict, inventory, config: dict, model: 
             raise ValueError("Experimental hidden-layer checkpoint provenance mismatch")
     if model is not None:
         if getattr(model,"hidden_state_layer",None)!=hidden_state_layer:raise ValueError("Loaded model hidden layer differs from checkpoint config")
+        if bool(getattr(model,"normalize_hidden_states",False))!=bool(config["model"].get("normalize_hidden_states")):raise ValueError("Loaded model hidden-state normalization differs from checkpoint config")
         if int(model.encoder.config.hidden_size)!=state.get("hidden_size"):raise ValueError("Checkpoint hidden size differs from loaded XLS-R encoder")
         resolved=getattr(model.encoder.config,"_commit_hash",None)
         checkpoint_path=Path(encoder_path or config["model"]["checkpoint"])
@@ -174,14 +176,15 @@ def train(config: dict, split_manifest: Path, run_dir: Path, inventory, resume: 
     random.seed(tcfg["seed"]);np.random.seed(tcfg["seed"]);torch.manual_seed(tcfg["seed"])
     if torch.cuda.is_available():torch.cuda.manual_seed_all(tcfg["seed"])
     device=torch.device("cuda" if torch.cuda.is_available() else "cpu")
-    layer=config["model"].get("hidden_state_layer")
-    model=(FrozenXLSRCTC(config["model"]["checkpoint"],config["model"].get("revision"),inventory.num_classes,hidden_state_layer=layer) if layer is not None else FrozenXLSRCTC(config["model"]["checkpoint"],config["model"].get("revision"),inventory.num_classes)).to(device)
+    model=FrozenXLSRCTC(config["model"]["checkpoint"],config["model"].get("revision"),inventory.num_classes,**model_options(config["model"])).to(device)
     if any(p.requires_grad for p in model.encoder.parameters()):raise RuntimeError("XLS-R encoder is not frozen")
     if any(not p.requires_grad for p in model.head.parameters()):raise RuntimeError("CTC head contains frozen parameters")
+    if tcfg.get("blank_bias_init") is not None:
+        initialize_blank_bias(model.head, inventory.blank_id, float(tcfg["blank_bias_init"]))
     optimizer=torch.optim.AdamW(model.head.parameters(),lr=tcfg["learning_rate"],weight_decay=tcfg["weight_decay"])
     start_epoch=0;best_per=float("inf");best_val_loss=float("inf");patience=0;resume_rng=None
     if resume:
-        state=torch.load(resume,map_location=device,weights_only=False)
+        state=load_checkpoint_safely(resume,map_location=device)
         start_epoch,best_per,best_val_loss,patience,resume_rng=restore_training_state(state,model,optimizer,inventory,config,hashlib.sha256(split_manifest.read_bytes()).hexdigest())
     run_dir.mkdir(parents=True,exist_ok=True)
     effective={"config":config,"training_config_fingerprint":_sha256_json(config),"split_manifest":str(split_manifest),"split_manifest_sha256":hashlib.sha256(split_manifest.read_bytes()).hexdigest(),"device":str(device),"python_version":platform.python_version(),"torch_version":torch.__version__,"speaker_counts":{n:len(speaker_sets[n]) for n in splits}}

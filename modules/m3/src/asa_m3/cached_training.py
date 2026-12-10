@@ -5,28 +5,33 @@ from __future__ import annotations
 import csv
 import hashlib
 import json
+import os
 import random
 import shutil
-import os
 import tempfile
 import time
 from pathlib import Path
 
 import numpy as np
+import soundfile as sf
 import torch
 import torch.nn.functional as F
 
 from .audio import AUDIO_PREPROCESSING_FINGERPRINT
 from .audio_dataset import sha256_file, verify_manifest_row
+from .checkpoint_io import load_checkpoint_safely
 from .ctc import greedy_decode, validate_target
+from .feature_cache import encoder_checkpoint_fingerprint
 from .loso import validate_loso_fold_rows
 from .metrics import align_counts
-from .model import FrozenXLSRCTC
-from .training import checkpoint_provenance, validate_checkpoint_provenance
+from .model import FrozenXLSRCTC, initialize_blank_bias, model_options
 from .timing import convolution_output_length, frame_intervals
-from .feature_cache import encoder_checkpoint_fingerprint
-import soundfile as sf
-from .training import restore_rng_state, rng_state
+from .training import (
+    checkpoint_provenance,
+    restore_rng_state,
+    rng_state,
+    validate_checkpoint_provenance,
+)
 
 
 def _atomic_torch_save(value, destination: Path) -> None:
@@ -132,12 +137,14 @@ def train_cached(config: dict, split_manifest: Path, run_dir: Path, inventory, f
     if torch.cuda.is_available(): torch.cuda.manual_seed_all(seed)
     hidden_state_layer=config["model"].get("hidden_state_layer")
     model_class=model_factory or FrozenXLSRCTC
-    model=(model_class(config["model"]["checkpoint"],config["model"].get("revision"),inventory.num_classes,hidden_state_layer=hidden_state_layer) if hidden_state_layer is not None else model_class(config["model"]["checkpoint"],config["model"].get("revision"),inventory.num_classes))
+    model=model_class(config["model"]["checkpoint"],config["model"].get("revision"),inventory.num_classes,**model_options(config["model"]))
     if any(p.requires_grad for p in model.encoder.parameters()):
         raise RuntimeError("XLS-R encoder parameters must remain frozen")
     if any(not p.requires_grad for p in model.head.parameters()):
         raise RuntimeError("Fresh CTC head must be trainable")
     head_params = sum(p.numel() for p in model.head.parameters())
+    if training_config.get("blank_bias_init") is not None:
+        initialize_blank_bias(model.head, inventory.blank_id, float(training_config["blank_bias_init"]))
     if model.head.out_features != inventory.num_classes:
         raise RuntimeError("CTC head output dimension differs from inventory")
     report = json.loads((feature_cache_dir / "extraction_report.json").read_text(encoding="utf-8"))
@@ -186,7 +193,7 @@ def train_cached(config: dict, split_manifest: Path, run_dir: Path, inventory, f
         pass
     else:
         resume_from=Path(resume_from)
-        state=torch.load(resume_from,map_location="cpu",weights_only=False)
+        state=load_checkpoint_safely(resume_from)
         validate_checkpoint_provenance(state,inventory,config,model)
         if state.get("split_manifest_sha256")!=split_sha or state.get("seed")!=seed or state.get("fold_id")!=fold_id:
             raise ValueError("Resume checkpoint split, seed, or fold identity mismatch")

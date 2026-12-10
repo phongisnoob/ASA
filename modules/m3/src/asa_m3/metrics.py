@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+
 def align_sequence(reference: list[int], hypothesis: list[int]) -> list[tuple[int | None, int | None]]:
     rows, cols = len(reference), len(hypothesis)
     dp = [[0 for _ in range(cols + 1)] for _ in range(rows + 1)]
@@ -47,7 +48,7 @@ def phone_level_metrics(alignments: list[tuple[int | None, int | None]], phones:
 
 def phone_metrics(references: list[list[int]], hypotheses: list[list[int]], class_ids: list[int]) -> dict[str, object]:
     s = d = ins = 0
-    for ref, hyp in zip(references, hypotheses):
+    for ref, hyp in zip(references, hypotheses, strict=True):
         cs, cd, ci = align_counts(ref, hyp)
         s += cs; d += cd; ins += ci
     n = sum(map(len, references))

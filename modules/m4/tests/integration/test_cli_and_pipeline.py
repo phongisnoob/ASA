@@ -329,6 +329,76 @@ def _make_corpus(root: Path, n_speakers=48, seed=7):
     return m2d, m3d, speakers, gold
 
 
+def _set_m3_provenance(m3d: Path, **overrides) -> None:
+    for f in m3d.glob("*.m3.json"):
+        meta = json.loads(f.read_text(encoding="utf-8"))
+        meta["model_provenance"] = {
+            "checkpoint_sha256": "a" * 64,
+            "checkpoint_fold": 1,
+            "checkpoint_seed": 42,
+            "held_out_speaker": "HQTV",
+            "hidden_state_layer": 18,
+            "resolved_model_revision": "rev-1",
+            **overrides,
+        }
+        f.write_text(json.dumps(meta), encoding="utf-8")
+
+
+def test_cli_calibration_is_scoped_to_the_m3_checkpoint(tmp_path, capsys):
+    m2d, m3d, _speakers, gold = _make_corpus(tmp_path, n_speakers=24)
+    _set_m3_provenance(m3d)
+    gold_csv = tmp_path / "gold.csv"
+    with open(gold_csv, "w", newline="", encoding="utf-8") as fh:
+        w = csv.writer(fh)
+        header = ["sample_id", "speaker_id", "phone_index", "label", "target_phone"]
+        w.writerow([*header, "realized_phone", "split"])
+        for sid, spk, pi, label, tgt, real, _l1 in gold:
+            w.writerow([sid, spk, pi, label, tgt, real, "dev"])
+    cal_cfg = tmp_path / "calibration.yaml"
+    cal_cfg.write_text(
+        yaml.safe_dump(
+            {
+                "min_total_instances": 50,
+                "min_class_instances": 10,
+                "min_phone_instances": 10,
+                "min_phone_class_instances": 3,
+                "cv_folds": 3,
+                "min_isotonic_instances": 100,
+            }
+        )
+    )
+    preds = tmp_path / "pred"
+    analyze = ["analyze-dir", "--m2-dir", str(m2d), "--m3-dir", str(m3d)]
+    assert main([*analyze, "--output-dir", str(preds)]) == 0
+    calibrate = ["calibrate", "--predictions", str(preds), "--annotations", str(gold_csv),
+                 "--calibration-config", str(cal_cfg)]  # fmt: skip
+    artifact = tmp_path / "calibration.json"
+    assert main([*calibrate, "--output", str(artifact)]) == 0
+    dev = read(artifact)["development_data"]
+    assert dev["m3_checkpoint_sha256"] == "a" * 64
+    assert (dev["outer_fold_speaker"], dev["outer_seed"]) == ("HQTV", 42)
+    assert (dev["m3_hidden_state_layer"], dev["m3_encoder_revision"]) == (18, "rev-1")
+
+    # the artifact is refused for scores from another checkpoint
+    _set_m3_provenance(m3d, checkpoint_sha256="b" * 64)
+    out = tmp_path / "other"
+    assert main([*analyze, "--output-dir", str(out), "--calibration", str(artifact)]) != 0
+    errors = {e.get("error_type") for e in read(out / "batch_report.json")["entries"]}
+    assert errors == {"CalibrationScopeError"}
+    assert not any(
+        read(f).get("analysis_status") == "scored_calibrated" for f in out.glob("*_mdd.json")
+    )
+
+    # predictions from two checkpoints cannot be calibrated together
+    first = preds / "U000_mdd.json"
+    mixed = read(first)
+    mixed["provenance"]["m3_model_provenance"]["checkpoint_sha256"] = "c" * 64
+    first.write_text(json.dumps(mixed), encoding="utf-8")
+    capsys.readouterr()
+    assert main([*calibrate, "--output", str(tmp_path / "mixed.json")]) == 2
+    assert "more than one M3 checkpoint" in capsys.readouterr().err
+
+
 def test_full_synthetic_study_split_calibrate_evaluate_with_leakage_guards(tmp_path, capsys):
     m2d, m3d, speakers, gold = _make_corpus(tmp_path)
 

@@ -16,7 +16,21 @@ from tools.paper1_text.common import (
 
 STOP_PHONES = {"P", "B", "T", "D", "K", "G"}
 VOWEL_PHONES = {
-    "AA", "AE", "AH", "AO", "AW", "AY", "EH", "ER", "EY", "IH", "IY", "OW", "OY", "UH", "UW"
+    "AA",
+    "AE",
+    "AH",
+    "AO",
+    "AW",
+    "AY",
+    "EH",
+    "ER",
+    "EY",
+    "IH",
+    "IY",
+    "OW",
+    "OY",
+    "UH",
+    "UW",
 }
 LNRZ_PHONES = {"L", "N", "R", "Z"}
 K3_PHONES = {"V", "W", "S", "SH", "Z", "ZH"}
@@ -53,8 +67,8 @@ def _regular_past_stems(word: str) -> set[str]:
         stem = normalized[:-1]
         # A final-e base normally takes just -d (live -> lived). The short "nee"
         # spelling is excluded so the lexical base "need" is not mistaken for an inflection.
-        plausible_final_e = stem.endswith("e") and len(stem) >= 3 and not (
-            stem.endswith("ee") and len(stem) < 4
+        plausible_final_e = (
+            stem.endswith("e") and len(stem) >= 3 and not (stem.endswith("ee") and len(stem) < 4)
         )
         if plausible_final_e:
             stems.add(stem)
@@ -64,8 +78,7 @@ def _regular_past_stems(word: str) -> set[str]:
 def _has_regular_past_ending(pronunciation: Iterable[str]) -> bool:
     phones = [str(phone).upper() for phone in pronunciation]
     return bool(phones) and (
-        phones[-1] in {"T", "D"}
-        or (len(phones) >= 2 and phones[-2:] == ["IH0", "D"])
+        phones[-1] in {"T", "D"} or (len(phones) >= 2 and phones[-2:] == ["IH0", "D"])
     )
 
 
@@ -99,7 +112,7 @@ def labels_for_word(
     ):
         labels.add("C2_ed")
 
-    for raw_phones, phones in zip(pronunciations, variants):
+    for raw_phones, phones in zip(pronunciations, variants, strict=True):
         if not phones:
             continue
         if phones[-1] in {"S", "Z"}:
@@ -111,7 +124,9 @@ def labels_for_word(
         if sum(phone not in VOWEL_PHONES for phone in phones[last_vowel + 1 :]) >= 2:
             labels.add("C3_final_cluster")
 
-        first_vowel = next((i for i, phone in enumerate(phones) if phone in VOWEL_PHONES), len(phones))
+        first_vowel = next(
+            (i for i, phone in enumerate(phones) if phone in VOWEL_PHONES), len(phones)
+        )
         if phones[0] in {"P", "B"}:
             labels.add("K1_p_b")
         if sum(phone not in VOWEL_PHONES for phone in phones[:first_vowel]) >= 2:
@@ -192,7 +207,7 @@ def group_evidence_for_word(
     spelling_lists: dict[str, Any],
     lookup: Any | None = None,
 ) -> list[dict[str, Any]]:
-    """Report group positions/counts for one word token, unioning variants without double counting."""
+    """Group positions and counts for one word token; variants are unioned, not double-counted."""
     backend = lookup or load_cmudict_backend()
     labels = labels_for_word(word, pronunciations, spelling_lists, backend)
     if not labels:
@@ -204,7 +219,9 @@ def group_evidence_for_word(
         phones = base_sequence(raw_variant)
         if not phones:
             continue
-        first_vowel = next((i for i, phone in enumerate(phones) if phone in VOWEL_PHONES), len(phones))
+        first_vowel = next(
+            (i for i, phone in enumerate(phones) if phone in VOWEL_PHONES), len(phones)
+        )
         last_vowel = max((i for i, phone in enumerate(phones) if phone in VOWEL_PHONES), default=-1)
         trailing = [i for i in range(last_vowel + 1, len(phones)) if phones[i] not in VOWEL_PHONES]
 
@@ -246,19 +263,27 @@ def group_evidence_for_word(
         per_group["O1"]["whole_word"] = 1
 
     output: list[dict[str, Any]] = []
-    label_groups = {group: [] for group in group_codes(labels)}
+    label_groups: dict[str, list[str]] = {group: [] for group in group_codes(labels)}
     for label in labels:
         for group in label_groups:
-            if (group == "C4" and label == "C4_schwa") or (group != "C4" and label.startswith(group)):
+            if (group == "C4" and label == "C4_schwa") or (
+                group != "C4" and label.startswith(group)
+            ):
                 label_groups[group].append(label)
     for group in group_codes(labels):
-        positions = {name: per_group[group][name] for name in (*POSITIONS, "whole_word") if per_group[group][name]}
-        output.append({
-            "group": group,
-            "labels": sorted(label_groups.get(group, [])),
-            "positions": positions,
-            "occurrence_count": sum(positions.values()),
-        })
+        positions = {
+            name: per_group[group][name]
+            for name in (*POSITIONS, "whole_word")
+            if per_group[group][name]
+        }
+        output.append(
+            {
+                "group": group,
+                "labels": sorted(label_groups.get(group, [])),
+                "positions": positions,
+                "occurrence_count": sum(positions.values()),
+            }
+        )
     return output
 
 

@@ -51,6 +51,10 @@ class CalibrationError(M4Error):
     """Calibration could not be fitted or the artifact is invalid."""
 
 
+class CalibrationScopeError(CalibrationError):
+    """A calibration artifact was fitted on scores from a different M3 model than the input's."""
+
+
 class SpeakerLeakageError(M4Error):
     """The same speaker appears in sets that must be speaker-disjoint."""
 

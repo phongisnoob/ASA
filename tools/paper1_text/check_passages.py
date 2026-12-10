@@ -33,11 +33,13 @@ from tools.paper1_text.common import (  # noqa: E402
     phone_base,
     spelling_word_sets,
     target_words_for_row,
-    tokenize,
     token_spans,
+    tokenize,
     write_json,
     write_markdown,
 )
+
+FOLLOWING_CONDITIONS = ("vowel", "consonant", "pause")
 
 
 def _block_code(row: dict[str, str]) -> str:
@@ -103,7 +105,10 @@ def _boundary_matches(
             first_place = first_info.get("articulatory", {}).get("place")
             if first_place == last_place:
                 matches.add((last, first, str(last_place)))
-    return [{"left_phone": left, "right_phone": right, "place": place} for left, right, place in sorted(matches)]
+    return [
+        {"left_phone": left, "right_phone": right, "place": place}
+        for left, right, place in sorted(matches)
+    ]
 
 
 def post_target_balance(
@@ -124,17 +129,23 @@ def post_target_balance(
             normalized = normalize_word(word)
             if selected is not None and normalized not in selected:
                 continue
-            if index == len(words) - 1 or has_boundary_pause(row["text"], spans[index][2], spans[index + 1][1]):
-                conditions = {"pause"}
+            if index == len(words) - 1 or has_boundary_pause(
+                row["text"], spans[index][2], spans[index + 1][1]
+            ):
+                conditions: set[str] = {"pause"}
             else:
                 next_prons = lookup_pronunciations(words[index + 1], lookup)
                 if not next_prons:
-                    unclassified.append({
-                        "passage_id": row["passage_id"], "sentence_id": row["sentence_id"],
-                        "target_word": word, "following_word": words[index + 1],
-                    })
+                    unclassified.append(
+                        {
+                            "passage_id": row["passage_id"],
+                            "sentence_id": row["sentence_id"],
+                            "target_word": word,
+                            "following_word": words[index + 1],
+                        }
+                    )
                     continue
-                conditions: set[str] = set()
+                conditions = set()
                 for pronunciation in next_prons:
                     if not pronunciation:
                         continue
@@ -150,27 +161,35 @@ def post_target_balance(
                 cells[(block, condition)].add(normalized)
 
     blocks = sorted({row.get("block", "").strip() or row["passage_id"] for row in rows})
-    conditions = ["vowel", "consonant", "pause"]
     report: list[dict[str, Any]] = []
     warnings: list[dict[str, Any]] = []
     for block in blocks:
-        for condition in conditions:
+        for condition in FOLLOWING_CONDITIONS:
             count = len(cells.get((block, condition), set()))
-            cell = {"block": block, "following_condition": condition, "distinct_target_words": count}
+            cell = {
+                "block": block,
+                "following_condition": condition,
+                "distinct_target_words": count,
+            }
             report.append(cell)
             if count < minimum_distinct_words:
-                warnings.append({
-                    "rule_id": "R9",
-                    "severity": "warning",
-                    "passage_id": None,
-                    "sentence_id": None,
-                    "block": block,
-                    "word": None,
-                    "word_index": None,
-                    "text": None,
-                    "message": f"R9 cell has {count} distinct target words; minimum is {minimum_distinct_words}.",
-                    "details": cell,
-                })
+                warnings.append(
+                    {
+                        "rule_id": "R9",
+                        "severity": "warning",
+                        "passage_id": None,
+                        "sentence_id": None,
+                        "block": block,
+                        "word": None,
+                        "word_index": None,
+                        "text": None,
+                        "message": (
+                            f"R9 cell has {count} distinct target words; minimum is "
+                            f"{minimum_distinct_words}."
+                        ),
+                        "details": cell,
+                    }
+                )
     return report, warnings, unclassified
 
 
@@ -208,37 +227,63 @@ def evaluate_passages(
         pronunciations_by_word = [lookup_pronunciations(word, backend) for word in tokens]
         block_code = _block_code(row)
 
-        for index, (word, pronunciations) in enumerate(zip(tokens, pronunciations_by_word), 1):
+        for index, (word, pronunciations) in enumerate(
+            zip(tokens, pronunciations_by_word, strict=True), 1
+        ):
             normalized = normalize_word(word)
             is_lexical_word = not DIGIT_RE.search(word)
             if is_lexical_word:
                 r1_word_count += 1
                 if not pronunciations:
                     r1_oov_count += 1
-                    issues.append(_make_issue(
-                        row, "R1", _severity(rules, "R1"), "Word is absent from CMUdict.",
-                        word=word, word_index=index,
-                    ))
+                    issues.append(
+                        _make_issue(
+                            row,
+                            "R1",
+                            _severity(rules, "R1"),
+                            "Word is absent from CMUdict.",
+                            word=word,
+                            word_index=index,
+                        )
+                    )
 
             zipf = frequencies.get(normalized) if is_lexical_word else None
             if is_lexical_word and zipf is None:
-                issues.append(_make_issue(
-                    row, "R6", _severity(rules, "R6"), "No Zipf value is available for this word.",
-                    word=word, word_index=index,
-                    details={"minimum_zipf": r6_minimum, "zipf": None},
-                ))
-            elif is_lexical_word and zipf < r6_minimum:
-                issues.append(_make_issue(
-                    row, "R6", _severity(rules, "R6"), f"Zipf {zipf:.3f} is below {r6_minimum:.1f}.",
-                    word=word, word_index=index,
-                    details={"minimum_zipf": r6_minimum, "zipf": zipf},
-                ))
+                issues.append(
+                    _make_issue(
+                        row,
+                        "R6",
+                        _severity(rules, "R6"),
+                        "No Zipf value is available for this word.",
+                        word=word,
+                        word_index=index,
+                        details={"minimum_zipf": r6_minimum, "zipf": None},
+                    )
+                )
+            elif is_lexical_word and zipf is not None and zipf < r6_minimum:
+                issues.append(
+                    _make_issue(
+                        row,
+                        "R6",
+                        _severity(rules, "R6"),
+                        f"Zipf {zipf:.3f} is below {r6_minimum:.1f}.",
+                        word=word,
+                        word_index=index,
+                        details={"minimum_zipf": r6_minimum, "zipf": zipf},
+                    )
+                )
 
             if is_contraction(word):
-                issues.append(_make_issue(
-                    row, "R3", _severity(rules, "R3"), "Contracted form is not allowed.",
-                    word=word, word_index=index,
-                ))
+                issues.append(
+                    _make_issue(
+                        row,
+                        "R3",
+                        _severity(rules, "R3"),
+                        "Contracted form is not allowed.",
+                        word=word,
+                        word_index=index,
+                    )
+                )
 
             if block_code != "D" and normalized in base_spellings:
                 sources = []
@@ -246,40 +291,77 @@ def evaluate_passages(
                     sources.append("SILENT_LETTER")
                 if normalized in hard_words:
                     sources.append("HARD_SPELLING")
-                issues.append(_make_issue(
-                    row, "R8", _severity(rules, "R8"), "Listed spelling-challenge word appears outside D1.",
-                    word=word, word_index=index, details={"list_status": "provided_for_researcher_review", "lists": sources},
-                ))
+                issues.append(
+                    _make_issue(
+                        row,
+                        "R8",
+                        _severity(rules, "R8"),
+                        "Listed spelling-challenge word appears outside D1.",
+                        word=word,
+                        word_index=index,
+                        details={"list_status": "provided_for_researcher_review", "lists": sources},
+                    )
+                )
             elif block_code != "D" and normalized in proposed_words:
-                issues.append(_make_issue(
-                    row, "R8", "warning", "Proposed spelling-list addition appears outside D1; pending review.",
-                    word=word, word_index=index, details={"list_status": "đề xuất, chờ duyệt"},
-                ))
+                issues.append(
+                    _make_issue(
+                        row,
+                        "R8",
+                        "warning",
+                        "Proposed spelling-list addition appears outside D1; pending review.",
+                        word=word,
+                        word_index=index,
+                        details={"list_status": "đề xuất, chờ duyệt"},
+                    )
+                )
 
         if DIGIT_RE.search(text):
             for match in DIGIT_RE.finditer(text):
                 digits = match.group(0)
-                issues.append(_make_issue(
-                    row, "R2", _severity(rules, "R2"), "Digit is not allowed.", word=digits,
-                    word_index=None, details={"character_offset": match.start()},
-                ))
+                issues.append(
+                    _make_issue(
+                        row,
+                        "R2",
+                        _severity(rules, "R2"),
+                        "Digit is not allowed.",
+                        word=digits,
+                        word_index=None,
+                        details={"character_offset": match.start()},
+                    )
+                )
         for abbreviation in abbreviations_in(text):
-            issues.append(_make_issue(
-                row, "R2", _severity(rules, "R2"), "Abbreviation or initialism is not allowed.",
-                word=abbreviation, details={"abbreviation": abbreviation},
-            ))
+            issues.append(
+                _make_issue(
+                    row,
+                    "R2",
+                    _severity(rules, "R2"),
+                    "Abbreviation or initialism is not allowed.",
+                    word=abbreviation,
+                    details={"abbreviation": abbreviation},
+                )
+            )
 
         count = len(tokens)
         if count < r4_min or count > r4_max:
-            issues.append(_make_issue(
-                row, "R4", _severity(rules, "R4"), f"Sentence has {count} words; allowed range is {r4_min}-{r4_max}.",
-                details={"word_count": count, "minimum": r4_min, "maximum": r4_max},
-            ))
+            issues.append(
+                _make_issue(
+                    row,
+                    "R4",
+                    _severity(rules, "R4"),
+                    f"Sentence has {count} words; allowed range is {r4_min}-{r4_max}.",
+                    details={"word_count": count, "minimum": r4_min, "maximum": r4_max},
+                )
+            )
         if block_code == "B" and (count < r7_min or count > r7_max):
-            issues.append(_make_issue(
-                row, "R7", _severity(rules, "R7"), f"Block B sentence has {count} words; allowed range is {r7_min}-{r7_max}.",
-                details={"word_count": count, "minimum": r7_min, "maximum": r7_max},
-            ))
+            issues.append(
+                _make_issue(
+                    row,
+                    "R7",
+                    _severity(rules, "R7"),
+                    f"Block B sentence has {count} words; allowed range is {r7_min}-{r7_max}.",
+                    details={"word_count": count, "minimum": r7_min, "maximum": r7_max},
+                )
+            )
 
         spans = token_spans(text)
         target_words = target_words_for_row(row)
@@ -293,7 +375,8 @@ def evaluate_passages(
             matches = _boundary_matches(left_prons, right_prons, phone_inventory)
             if matches:
                 pair_has_target = target_column_present and bool(
-                    {normalize_word(tokens[index]), normalize_word(tokens[index + 1])} & target_words
+                    {normalize_word(tokens[index]), normalize_word(tokens[index + 1])}
+                    & target_words
                 )
                 if pair_has_target:
                     r5_severity = r5_target_severity
@@ -301,24 +384,37 @@ def evaluate_passages(
                     r5_severity = r5_non_target_severity
                 else:
                     r5_severity = r5_no_target_column_severity
-                issues.append(_make_issue(
-                    row, "R5", r5_severity, "Adjacent word-boundary consonants share place of articulation.",
-                    word=f"{tokens[index]} {tokens[index + 1]}", word_index=index + 2,
-                    details={
-                        "boundary_phones": matches,
-                        "pair_has_target_word": pair_has_target,
-                        "target_word_column_present": target_column_present,
-                        "target_words": sorted(target_words),
-                    },
-                ))
+                issues.append(
+                    _make_issue(
+                        row,
+                        "R5",
+                        r5_severity,
+                        "Adjacent word-boundary consonants share place of articulation.",
+                        word=f"{tokens[index]} {tokens[index + 1]}",
+                        word_index=index + 2,
+                        details={
+                            "boundary_phones": matches,
+                            "pair_has_target_word": pair_has_target,
+                            "target_word_column_present": target_column_present,
+                            "target_words": sorted(target_words),
+                        },
+                    )
+                )
 
     r9_minimum = int(_threshold(rules, "R9", "minimum_distinct_words", 8))
-    balance, r9_issues, unclassified = post_target_balance(rows, backend, minimum_distinct_words=r9_minimum)
+    balance, r9_issues, unclassified = post_target_balance(
+        rows, backend, minimum_distinct_words=r9_minimum
+    )
     issues.extend(r9_issues)
-    issues.sort(key=lambda item: (
-        item.get("passage_id") or "", item.get("sentence_id") or "", item["rule_id"],
-        item.get("word_index") or 0, item.get("word") or "",
-    ))
+    issues.sort(
+        key=lambda item: (
+            item.get("passage_id") or "",
+            item.get("sentence_id") or "",
+            item["rule_id"],
+            item.get("word_index") or 0,
+            item.get("word") or "",
+        )
+    )
     errors = sum(issue["severity"] == "error" for issue in issues)
     warnings = sum(issue["severity"] == "warning" for issue in issues)
     manual_review = [
@@ -327,7 +423,10 @@ def evaluate_passages(
             "sentence_id": row["sentence_id"],
             "block": row["block"],
             "text": row["text"],
-            "reason": "Instructor review required for idioms and overly familiar sentences; no automatic detector is used.",
+            "reason": (
+                "Instructor review required for idioms and overly familiar sentences; no "
+                "automatic detector is used."
+            ),
         }
         for row in rows
     ]
@@ -348,7 +447,9 @@ def evaluate_passages(
             ),
         },
         "spelling_consistency_metric": None,
-        "spelling_consistency_note": "No researcher-supplied metric; spelling ease is not scored or inferred.",
+        "spelling_consistency_note": (
+            "No researcher-supplied metric; spelling ease is not scored or inferred."
+        ),
         "summary": {
             "passage_count": len(rows),
             "lexical_word_count": r1_word_count,
@@ -371,8 +472,10 @@ def render_markdown(report: dict[str, Any]) -> str:
         f"- Data label: **{markdown_escape(report['data_label'])}**",
         f"- Status: **{report['status']}**",
         f"- Passages: {report['summary']['passage_count']}",
-        f"- CMUdict OOV rate: {report['summary']['oov_rate_percent']:.3f}% ({report['summary']['oov_word_count']} / {report['summary']['lexical_word_count']})",
-        f"- Errors: {report['summary']['error_count']} · warnings: {report['summary']['warning_count']}",
+        f"- CMUdict OOV rate: {report['summary']['oov_rate_percent']:.3f}% "
+        f"({report['summary']['oov_word_count']} / {report['summary']['lexical_word_count']})",
+        f"- Errors: {report['summary']['error_count']} · warnings: "
+        f"{report['summary']['warning_count']}",
         f"- Frequency source: `{markdown_escape(report['frequency_source'])}`",
         f"- R5 policy: {markdown_escape(report['r5_policy']['note'])}",
         "- Spelling consistency metric: not supplied; no score was fabricated.",
@@ -387,33 +490,49 @@ def render_markdown(report: dict[str, Any]) -> str:
             detail = issue["message"]
             if issue.get("details"):
                 detail += " " + json.dumps(issue["details"], ensure_ascii=False, sort_keys=True)
-            lines.append("| " + " | ".join(markdown_escape(issue.get(key)) for key in (
-                "passage_id", "sentence_id", "block", "rule_id", "severity", "word"
-            )) + f" | {markdown_escape(detail)} |")
+            lines.append(
+                "| "
+                + " | ".join(
+                    markdown_escape(issue.get(key))
+                    for key in ("passage_id", "sentence_id", "block", "rule_id", "severity", "word")
+                )
+                + f" | {markdown_escape(detail)} |"
+            )
     else:
         lines.append("| — | — | — | — | — | — | No violations. |")
-    lines.extend([
-        "",
-        "## R9 distinct target-word counts",
-        "",
-        "| Block | Following condition | Distinct words |",
-        "|---|---|---:|",
-    ])
+    lines.extend(
+        [
+            "",
+            "## R9 distinct target-word counts",
+            "",
+            "| Block | Following condition | Distinct words |",
+            "|---|---|---:|",
+        ]
+    )
     for cell in report["r9_balance_cells"]:
-        lines.append(f"| {cell['block']} | {cell['following_condition']} | {cell['distinct_target_words']} |")
-    lines.extend([
-        "",
-        "## Instructor manual review",
-        "",
-        "Every sentence is listed because idioms and overly familiar sentences require human judgment.",
-        "",
-        "| Passage | Sentence | Block | Text |",
-        "|---|---|---|---|",
-    ])
+        lines.append(
+            f"| {cell['block']} | {cell['following_condition']} | {cell['distinct_target_words']} |"
+        )
+    lines.extend(
+        [
+            "",
+            "## Instructor manual review",
+            "",
+            "Every sentence is listed because idioms and overly familiar sentences require human "
+            "judgment.",
+            "",
+            "| Passage | Sentence | Block | Text |",
+            "|---|---|---|---|",
+        ]
+    )
     for row in report["manual_review_sentences"]:
-        lines.append("| " + " | ".join(markdown_escape(row[key]) for key in (
-            "passage_id", "sentence_id", "block", "text"
-        )) + " |")
+        lines.append(
+            "| "
+            + " | ".join(
+                markdown_escape(row[key]) for key in ("passage_id", "sentence_id", "block", "text")
+            )
+            + " |"
+        )
     return "\n".join(lines)
 
 
@@ -421,7 +540,9 @@ def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description="Check Paper #1 reading passages against R1-R9.")
     parser.add_argument("--config", type=Path, default=default_config_path())
     parser.add_argument("--passages", type=Path, help="CSV/YAML input override")
-    parser.add_argument("--frequency", type=Path, help="SUBTLEX-US table (Zipf or SUBTLWF) override")
+    parser.add_argument(
+        "--frequency", type=Path, help="SUBTLEX-US table (Zipf or SUBTLWF) override"
+    )
     parser.add_argument("--json-out", type=Path, default=Path("paper1_text_report.json"))
     parser.add_argument("--markdown-out", type=Path, default=Path("paper1_text_report.md"))
     parser.add_argument("--data-label", help="For example: synthetic")
@@ -432,14 +553,22 @@ def main(argv: list[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
     try:
         config, config_dir = load_config(args.config)
-        passages_path = configured_path(config, config_dir, "passages", args.passages, display_name="passages CSV/YAML")
-        frequency_path = configured_path(config, config_dir, "subtlex", args.frequency, display_name="SUBTLEX-US frequency table")
+        passages_path = configured_path(
+            config, config_dir, "passages", args.passages, display_name="passages CSV/YAML"
+        )
+        frequency_path = configured_path(
+            config, config_dir, "subtlex", args.frequency, display_name="SUBTLEX-US frequency table"
+        )
         rows = load_passages(passages_path)
         frequencies, source = frequency_zipf_values(frequency_path)
         rules = load_rules(config, config_dir)
         spelling_lists = load_spelling_lists(config, config_dir)
         report = evaluate_passages(
-            rows, frequencies, frequency_source=source, rules=rules, spelling_lists=spelling_lists,
+            rows,
+            frequencies,
+            frequency_source=source,
+            rules=rules,
+            spelling_lists=spelling_lists,
             data_label=args.data_label or config.get("data_label", "user-provided"),
             input_paths={"passages": str(passages_path), "subtlex": str(frequency_path)},
         )
@@ -447,7 +576,10 @@ def main(argv: list[str] | None = None) -> int:
         write_markdown(args.markdown_out, render_markdown(report))
         print(f"JSON report: {args.json_out.resolve()}")
         print(f"Markdown report: {args.markdown_out.resolve()}")
-        print(f"{report['summary']['error_count']} errors; {report['summary']['warning_count']} warnings")
+        print(
+            f"{report['summary']['error_count']} errors; {report['summary']['warning_count']} "
+            "warnings"
+        )
         return 1 if report["summary"]["error_count"] else 0
     except (InputConfigurationError, ValueError, OSError) as exc:
         print(f"paper1-text-check: {exc}", file=sys.stderr)

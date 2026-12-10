@@ -5,6 +5,12 @@ canonical phone timing, M3's decoded phone sequence and uncalibrated frame
 posteriors, and M4's phone-level evidence and uncertainty. It does not show an
 aggregate pronunciation score.
 
+Live mode takes a WAV upload or a microphone recording (saved as WAV), a
+transcript that the sample-sentence buttons can fill, and a **Clear** button
+that resets the inputs and results. The phone detail table can be filtered to
+All phones, Errors only, or Uncertain & candidates. These change input and
+display only, not M2/M3/M4 processing.
+
 The live and configured-example views share the same deterministic result
 presentation: calibration status and decision counts, color-coded word/phone
 cards, and a filterable phone detail table. Alignment, insertion candidates,

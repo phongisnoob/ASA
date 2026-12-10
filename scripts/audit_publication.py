@@ -79,10 +79,14 @@ def audit(root: Path) -> dict:
                 continue
             for pattern in SECRET_PATTERNS:
                 if pattern.search(content):
-                    findings.append({"kind": "possible_secret", "path": rel, "pattern": pattern.pattern})
+                    findings.append(
+                        {"kind": "possible_secret", "path": rel, "pattern": pattern.pattern}
+                    )
             for pattern in PERSONAL_PATH_PATTERNS:
                 if pattern.search(content):
-                    findings.append({"kind": "absolute_personal_path", "path": rel, "pattern": pattern.pattern})
+                    findings.append(
+                        {"kind": "absolute_personal_path", "path": rel, "pattern": pattern.pattern}
+                    )
     return {
         "status": "pass" if not findings else "fail",
         "root": ".",
@@ -91,18 +95,31 @@ def audit(root: Path) -> dict:
         "findings": findings,
         "files": sorted(included, key=lambda row: row["path"]),
         "allowed_synthetic_fixtures": sorted(ALLOWED_SYNTHETIC),
-        "note": "Audits tracked and unignored untracked Git candidates; standard-ignored local assets are excluded unless force-added to the index.",
+        "note": (
+            "Audits tracked and unignored untracked Git candidates; standard-ignored local assets "
+            "are excluded unless force-added to the index."
+        ),
     }
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Audit the ASA monorepo for files that must stay outside Git.")
+    parser = argparse.ArgumentParser(
+        description="Audit the ASA monorepo for files that must stay outside Git."
+    )
     parser.add_argument("--output", type=Path, default=ROOT / "docs/reports/GITHUB_AUDIT.json")
     args = parser.parse_args()
     result = audit(ROOT)
     args.output.parent.mkdir(parents=True, exist_ok=True)
-    args.output.write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    print(json.dumps({k: result[k] for k in ("status", "files_scanned", "total_bytes", "findings")}, ensure_ascii=False, indent=2))
+    args.output.write_text(
+        json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+    )
+    print(
+        json.dumps(
+            {k: result[k] for k in ("status", "files_scanned", "total_bytes", "findings")},
+            ensure_ascii=False,
+            indent=2,
+        )
+    )
     return 0 if result["status"] == "pass" else 1
 
 

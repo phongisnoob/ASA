@@ -33,7 +33,7 @@ def preprocess_waveform(samples: np.ndarray, source_rate: int, target_rate: int=
 
 
 def load_audio(path: Path, sample_rate: int = 16000) -> tuple[np.ndarray, int]:
-    try: import soundfile as sf
+    try: import soundfile as sf  # noqa: I001 - optional dependency, imported lazily
     except ImportError as exc: raise RuntimeError("Install soundfile to read WAV inputs") from exc
     audio, sr = sf.read(str(path), dtype="float32", always_2d=True)
     try:processed=preprocess_waveform(audio,sr,sample_rate)
@@ -43,7 +43,7 @@ def load_audio(path: Path, sample_rate: int = 16000) -> tuple[np.ndarray, int]:
 
 def load_canonical_audio(path: Path, sample_rate: int = 16000) -> tuple[np.ndarray,int]:
     """Load a canonical M2 WAV; reject format drift before shared normalization."""
-    try:import soundfile as sf
+    try:import soundfile as sf  # noqa: I001 - optional dependency, imported lazily
     except ImportError as exc:raise RuntimeError("Install soundfile to read WAV inputs") from exc
     info=sf.info(str(path))
     if info.samplerate!=sample_rate or info.channels!=1 or info.format!="WAV":

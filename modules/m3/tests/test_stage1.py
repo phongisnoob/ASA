@@ -1,7 +1,7 @@
 from __future__ import annotations
 
-import json
 import csv
+import json
 import shutil
 import subprocess
 import wave
@@ -13,17 +13,24 @@ import torch
 from torch import nn
 
 from asa_m3.annotations import parse_manual_phone_label
-from asa_m3.ctc import greedy_decode, minimum_ctc_frames, validate_target
-from asa_m3.inventory import PhoneInventory
-from asa_m3.metrics import align_counts, align_sequence, phone_level_metrics
-from asa_m3.model import FrozenXLSRCTC
-from asa_m3.training import make_speaker_split,checkpoint_provenance,validate_checkpoint_provenance,restore_training_state,rng_state
-from asa_m3.export import export_m4
-from asa_m3.audio import preprocess_waveform,AUDIO_PREPROCESSING_FINGERPRINT
+from asa_m3.audio import AUDIO_PREPROCESSING_FINGERPRINT, preprocess_waveform
 from asa_m3.audio_dataset import verify_manifest_row
-from asa_m3.dataset import audit_archive,prepare_archive
+from asa_m3.ctc import greedy_decode, minimum_ctc_frames, validate_target
+from asa_m3.dataset import audit_archive, prepare_archive
+from asa_m3.export import export_m4
+from asa_m3.inventory import PhoneInventory
 from asa_m3.m2_audio import verify_m2_audio
-from asa_m3.module_paths import M2_ROOT as M2, M4_ROOT as M4
+from asa_m3.metrics import align_counts, align_sequence, phone_level_metrics
+from asa_m3.model import FrozenXLSRCTC, model_options
+from asa_m3.module_paths import M2_ROOT as M2
+from asa_m3.module_paths import M4_ROOT as M4
+from asa_m3.training import (
+    checkpoint_provenance,
+    make_speaker_split,
+    restore_training_state,
+    rng_state,
+    validate_checkpoint_provenance,
+)
 
 PROJECT = Path(__file__).resolve().parents[1]
 
@@ -117,7 +124,7 @@ def test_encoder_is_frozen_and_head_updates():
     head_before = model.head.weight.detach().clone()
     logits = model(torch.randn(1, 5)); loss = logits.sum(); loss.backward()
     torch.optim.SGD(model.head.parameters(), lr=.01).step()
-    assert all(p.grad is None and torch.equal(p, old) for p, old in zip(model.encoder.parameters(), before))
+    assert all(p.grad is None and torch.equal(p, old) for p, old in zip(model.encoder.parameters(), before, strict=True))
     assert not torch.equal(head_before, model.head.weight)
     assert model(torch.randn(1, 5)).shape == (1,5,40)
     assert not model.encoder.training
@@ -342,3 +349,19 @@ def test_actual_m2_canonical_wav_passes_m4_and_different_wav_is_rejected(tmp_pat
     bad_code=(common+f"p=Path({str(wrong_dir)!r});m2=load_m2({str(m2dir/'S001.json')!r});inv=load_inventory({str(M2/'src/asa_m2/resources/phone_to_id.json')!r});cfg=load_config();m3=load_m3(p/'S001.m3.json',p/'S001.m3.npz',cfg,inv);validate_pair(m2,m3,cfg)")
     bad=subprocess.run([str(m4_python),"-c",bad_code],cwd=M4,text=True,capture_output=True)
     assert bad.returncode!=0 and "audio_sha256 differs" in bad.stderr
+
+
+def test_normalized_head_ignores_each_frames_feature_scale():
+    model = FrozenXLSRCTC(encoder=TinyEncoder(), num_classes=5, normalize_hidden_states=True)
+    hidden = torch.randn(1, 6, 8)
+    scaled = hidden * torch.linspace(1.0, 50.0, 6).view(1, 6, 1) + 7.0
+    assert torch.allclose(model.classify_hidden_states(hidden), model.classify_hidden_states(scaled), atol=1e-3)
+    plain = FrozenXLSRCTC(encoder=TinyEncoder(), num_classes=5)
+    plain.head.load_state_dict(model.head.state_dict())
+    assert not torch.allclose(plain.classify_hidden_states(hidden), plain.classify_hidden_states(scaled), atol=1e-4)
+
+
+def test_model_options_keep_old_configs_on_the_historical_model():
+    assert model_options({"checkpoint": "x"}) == {}
+    assert model_options({"hidden_state_layer": 18, "normalize_hidden_states": True}) == {"hidden_state_layer": 18, "normalize_hidden_states": True}
+    assert model_options({"normalize_hidden_states": False}) == {}

@@ -2,6 +2,7 @@
 
 import copy
 import json
+from pathlib import Path
 
 import numpy as np
 import pytest
@@ -66,6 +67,36 @@ def test_validator_structural_errors(good_cal):
         bad = copy.deepcopy(good_cal)
         mutate(bad)
         assert any(needle in p for p in validate_output(bad)), needle
+
+
+def test_validator_enforces_insertion_count_invariants(good):
+    bad = copy.deepcopy(good)
+    bad["summary"]["n_insertion_candidates"] = len(bad["insertion_candidates"]) + 1
+    assert any("must equal len(insertion_candidates)" in p for p in validate_output(bad))
+    bad = copy.deepcopy(good)
+    bad["summary"]["n_insertion_candidates_detected"] += 1
+    assert any("must equal detected" in p for p in validate_output(bad))
+
+
+CONTRACT = Path(__file__).resolve().parents[4] / "contracts" / "m4" / "m4-output.schema.json"
+
+
+@pytest.mark.skipif(not CONTRACT.is_file(), reason="monorepo contracts/ not present")
+def test_published_contract_matches_validator(good, good_cal):
+    """Regression: the contract listed 'calibrated', which M4 never emits."""
+    from asa_m4.schemas.m4_output import ANALYSIS_STATUSES, KIND, SCHEMA_VERSION
+
+    schema = json.loads(CONTRACT.read_text(encoding="utf-8"))
+    props = schema["properties"]
+    assert set(props["analysis_status"]["enum"]) == set(ANALYSIS_STATUSES)
+    assert props["kind"]["const"] == KIND and props["schema_version"]["const"] == SCHEMA_VERSION
+    for result in (good, good_cal):
+        assert set(schema["required"]) <= set(result)
+        assert result["analysis_status"] in props["analysis_status"]["enum"]
+        assert set(props["summary"]["properties"]) <= set(result["summary"])
+    scope_status = props["calibration"]["properties"]["scope"]["properties"]["status"]["enum"]
+    assert good_cal["calibration"]["scope"]["status"] in scope_status
+    assert good["calibration"]["scope"] is None
 
 
 def test_json_export_is_stable_and_strict():

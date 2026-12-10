@@ -13,6 +13,9 @@ The original M2, M3, and M4 directories were not edited.
 | `modules/m2/tests/unit/test_pipeline.py` | Replace an anonymized Unix home path in the redaction fixture with a generic temporary path. | Preserve the absolute-path redaction test while avoiding a false positive in the personal-path publication scan. |
 | `modules/m2/.gitignore` | Re-include the three pure-tone example WAVs. | Keep the reviewed synthetic fixtures visible to the monorepo's explicit fixture allowlist. |
 | `modules/m3/docs/**`, `modules/m3/tests/test_stage1.py`, `modules/m4/docs/data_contract.md`, `modules/m4/docs/final_report.md`, `modules/m4/src/asa_m4/cli.py` | Remove extra blank lines at end of file. | Keep the initial Git snapshot clean under `git diff --check`. |
+| `modules/m3/src/asa_m3/{m2_audio,audio_dataset,canonical_audio,feature_cache,model_download}.py` | Import `sha256_file` from `asa_m3.artifacts` instead of five local copies. | Remove duplicated file hashing; same digest. |
+| `modules/m3/pyproject.toml`, `modules/m3/src/asa_m3/{ctc,metrics,migration,timing,evaluation,feature_cache,audio}.py`, `modules/m3/tests/test_stage1.py` | Add a ruff configuration that keeps the compact source layout; explicit `zip(strict=...)`, module-level `torch` import in `evaluation.py`, exception chaining in the CPU fallback, import order. | Lint gate for M3. `strict=True` only where both sequences are built one-to-one or are required to match; `ctc.py` pairs a list with its own tail and stays `strict=False`. |
+| `modules/m2/scripts/import_l2arctic_samples.py`, `modules/m2/tests/unit/test_textgrid.py` | Import order; byte literal instead of `.encode("utf-8")`. | Clear the two existing ruff findings. |
 
 No model architecture, CTC inventory, annotation semantics, or research
 experiment definition was changed.

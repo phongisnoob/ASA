@@ -23,3 +23,14 @@ testpaths = ["tests"]
 pythonpath = ["src"]
 addopts = "-q"
 markers = ["integration: requires external module, dataset, model, or artifact inputs; skipped when those inputs are absent"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "W"]
+# The copied M3 source keeps its original compact layout (one-line statements and
+# semicolons); reformatting it would rewrite the vendored code without changing behaviour.
+ignore = ["E501", "E701", "E702"]

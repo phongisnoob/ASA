@@ -4,6 +4,8 @@ model:
   encoder_frozen: true
   num_classes: 40
   blank_id: 0
+  hidden_state_layer: 18
+  normalize_hidden_states: true
 audio:
   sample_rate: 16000
   mono: true
@@ -15,9 +17,10 @@ training:
   gradient_accumulation_steps: 1
   learning_rate: 0.001
   weight_decay: 0.0001
-  max_epochs: 30
+  max_epochs: 100
   early_stopping_patience: 5
   gradient_clip_norm: 1.0
+  blank_bias_init: 3.0
   mixed_precision: false
   num_workers: 0
 data:

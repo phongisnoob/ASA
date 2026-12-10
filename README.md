@@ -29,7 +29,9 @@ M2 supplies expected canonical phones and approximate alignment times. Its
 forced-alignment labels are not actual-phone ground truth. M3 predicts acoustic
 phone posteriors from audio. M4 compares the two inputs, reports uncertainty,
 and emits structured JSON. No LLM feedback layer is used. M4 outputs are
-uncalibrated unless a separately validated calibration artifact is provided.
+uncalibrated unless a calibration artifact fitted on the same M3 checkpoint is
+provided; M4 refuses an artifact scoped to a different checkpoint (see
+[M4 calibration](#m4-calibration-and-loso-evaluation)).
 
 ## Components
 
@@ -75,14 +77,17 @@ Model and MFA files live outside Git. For the current local demo, provision:
 local-models/
 ├── mfa/                                  # MFA acoustic model directory
 ├── m3/models/xls-r-300m/                 # pinned XLS-R snapshot
-└── m3-layer18/fold_1/seed_42/
-    ├── best.pt
-    └── checkpoint_metadata.json
+├── m3-layer18/fold_1/seed_42/
+│   ├── best.pt
+│   └── checkpoint_metadata.json
+└── m4/calibration.json                   # optional; must match the M3 checkpoint
 ```
 
-This workstation's technical demo uses the completed fold 1 / seed 42 CTC
-checkpoint with hidden layer 18. That explicit demo choice is not a selection
-of a production model. The XLS-R snapshot uses revision
+The technical demo uses the completed Layer 18 CTC checkpoint for fold 1
+(HQTV held out) / seed 42. That pinned demo choice is not a selection of a
+production model; [M3 local deployment](docs/m3_local_deployment.md#demo-default-not-a-production-model)
+records its SHA-256 and why it differs from the earlier last-layer package in
+`local-models/m3/checkpoints/`. The XLS-R snapshot uses revision
 `1a640f32ac3e39899438a2931f9924c02f080a54`.
 
 Create `.env` from the template if needed, then set these values (the `.env`
@@ -95,6 +100,9 @@ ASA_XLSR_HOST_DIR=./local-models/m3/models/xls-r-300m
 ASA_CTC_HOST_DIR=./local-models/m3-layer18
 ASA_M3_CTC_CHECKPOINT=/models/ctc/fold_1/seed_42/best.pt
 ASA_M3_MODEL_REVISION=1a640f32ac3e39899438a2931f9924c02f080a54
+# Optional: calibrated M4 decisions (omit both for score-only output)
+ASA_M4_CALIBRATION_HOST_DIR=./local-models/m4
+ASA_M4_CALIBRATION_PATH=/models/m4/calibration.json
 ```
 
 On Windows PowerShell:
@@ -123,6 +131,44 @@ outside Git, configured with `ASA_DEMO_EXAMPLE_BUNDLE`. No speech bundle is
 included. The synthetic M4 contract fixture is for software tests only and is
 not a spoken example.
 
+The **Live inference** tab accepts an uploaded WAV or a microphone recording,
+offers a few sample sentences to fill the transcript, and has a **Clear** button
+and a phone-detail filter (All phones, Errors only, Uncertain & candidates). These are input
+and display conveniences; they do not change M2/M3/M4 processing.
+
+For a terminal run of the same M2 → M3 → M4 pipeline without Docker, see
+[`scripts/demo_cli.py`](scripts/README.md): it checks every input and model
+dependency before running, then runs one WAV and script and writes a JSON report.
+`scripts/check_mfa_env.py` checks the MFA Conda environment described in
+[docs/mfa_setup.md](docs/mfa_setup.md).
+
+## M4 calibration and LOSO evaluation
+
+`asa-m4 evaluate-loso` runs the 4-fold × 3-seed leave-one-speaker-out protocol on
+the 466 eligible L2-ARCTIC utterances: for each held-out speaker and seed it fits
+calibration on the three development speakers only (nested speaker-grouped CV),
+then evaluates on the held-out speaker. `asa-m4 evaluate-loso --smoke-test
+--output-dir <dir>` exercises the runner on synthetic inputs and is not evidence.
+Results, checkpoint hashes and the exact command are in the
+[M4 LOSO protocol report](docs/reports/m4_loso_protocol_2026-12-08.md).
+
+Two operating points are reported. OP1 maximises error-class F1. OP2 maximises
+error recall subject to a development false-rejection rate (FRR, correct phones
+flagged as errors) of at most 5%. The cap holds on development data only: the
+test FRR of OP2 `auto` across the 12 runs is 8.16% ± 2.66%. If no threshold can
+flag any error within the cap, fitting fails explicitly rather than returning a
+threshold that flags nothing.
+
+A calibration artifact applies only to scores from the M3 checkpoint it was
+fitted on. To use one in the demo, copy it to `local-models/m4/calibration.json`
+and set `ASA_M4_CALIBRATION_HOST_DIR` and `ASA_M4_CALIBRATION_PATH` as above.
+`asa-m4 inspect-calibration --calibration <file>` prints the checkpoint, fold,
+seed and layer it is scoped to. The m4-api `/health` reports that scope and is
+not ready if the file is missing or invalid; `asa-m4 analyze` refuses an
+artifact whose scope differs from the M3 output's `model_provenance`. The
+demo LOSO artifact is scoped to the Layer 18 fold 1 / seed 42 default above and
+must not be used with any other checkpoint.
+
 ## Data, models, and licensing
 
 No L2-ARCTIC audio, full annotations, feature cache, XLS-R weights, training
@@ -150,8 +196,13 @@ and these results have not been validated for student assessment.
   does not identify what the speaker actually produced.
 - M3 frame posteriors and decoded phones are experimental outputs, not
   calibrated probabilities of correctness.
-- M4 currently reports score-only/uncalibrated decisions without validated
-  human-labelled MDD evaluation.
+- M4 has been evaluated with 4-fold LOSO on 466 human-annotated L2-ARCTIC
+  utterances from four Vietnamese L1 speakers (see the
+  [protocol report](docs/reports/m4_loso_protocol_2026-12-08.md) and
+  [M4 limitations](modules/m4/docs/limitations.md)). Four test speakers from
+  one L1 group do not establish performance for other speakers, L1 groups or
+  recording conditions. Without a matching calibration artifact, M4 reports
+  score-only `scored_uncalibrated` decisions.
 - The included M2 audio and M4 contract fixture are synthetic software fixtures.
   They are not speech and are never presented as model predictions.
 - Historical M3 research outputs remain in their original source tree and were

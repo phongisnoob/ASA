@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import argparse
 import csv
+import json
 import logging
 import sys
 from pathlib import Path
@@ -27,7 +28,8 @@ from .config import (
 from .evaluation.confusion_matrix import to_csv
 from .evaluation.evaluator import evaluate, feature_from_result, load_predictions
 from .evaluation.gold import load_gold
-from .evaluation.loso_runner import run_loso, run_loso_smoke
+from .evaluation.loso_runner import DemoArtifactSpec, run_loso
+from .evaluation.loso_smoke import run_loso_smoke
 from .evaluation.sensitivity import boundary_sensitivity
 from .evaluation.splits import assert_speaker_disjoint, speaker_independent_split
 from .exceptions import EvaluationError, M3InputMissingError, M4Error
@@ -149,6 +151,29 @@ def cmd_audit_m2(args: argparse.Namespace) -> int:
     return 0 if rep["ok"] else 1
 
 
+# ------------------------------------------------------------------------------ inspect
+def cmd_inspect_calibration(args: argparse.Namespace) -> int:
+    """Load and validate a calibration artifact; print its identity and M3 scope as JSON."""
+    _, inv = _setup(args)
+    art = load_calibration(args.calibration, inv)
+    if art is None:  # pragma: no cover - argparse requires --calibration
+        raise M4Error("--calibration is required")
+    sys.stdout.write(
+        dumps(
+            {
+                "calibration_version": art.calibration_version,
+                "method": art.method,
+                "feature": art.feature,
+                "objective": art.objective,
+                "scoped": art.scope.is_scoped,
+                "scope": art.scope.to_dict(),
+            },
+            2,
+        )
+    )
+    return 0
+
+
 # ------------------------------------------------------------------------------ analyze
 def _run_one(
     m2_json: Path,
@@ -230,6 +255,48 @@ def cmd_analyze_dir(args: argparse.Namespace) -> int:
 
 
 # ------------------------------------------------------------------------------ calibrate
+# M3 model_provenance field -> calibration development_data scope field
+_M3_PROVENANCE_TO_SCOPE = (
+    ("checkpoint_sha256", "m3_checkpoint_sha256"),
+    ("held_out_speaker", "outer_fold_speaker"),
+    ("checkpoint_seed", "outer_seed"),
+    ("hidden_state_layer", "m3_hidden_state_layer"),
+    ("resolved_model_revision", "m3_encoder_revision"),
+)
+
+
+def _calibration_scope_from_predictions(preds: dict[str, dict[str, Any]]) -> dict[str, Any]:
+    """Scope fields shared by every prediction's M3 model, so the artifact is checkpoint-bound.
+
+    Predictions without recorded M3 provenance leave the artifact unscoped (as before), with
+    a warning; predictions from different M3 models are refused.
+    """
+    seen = {
+        json.dumps(
+            {
+                scope_key: ((r.get("provenance") or {}).get("m3_model_provenance") or {}).get(key)
+                for key, scope_key in _M3_PROVENANCE_TO_SCOPE
+            },
+            sort_keys=True,
+        )
+        for r in preds.values()
+    }
+    scopes = [json.loads(s) for s in seen]
+    if len(scopes) > 1:
+        raise EvaluationError(
+            "Calibration predictions come from more than one M3 checkpoint or model setting: "
+            + "; ".join(sorted(seen))
+        )
+    scope = scopes[0]
+    if scope["m3_checkpoint_sha256"] is None:
+        log.warning(
+            "Predictions record no M3 checkpoint; the calibration artifact will be unscoped "
+            "and M4 cannot refuse it for scores from another checkpoint."
+        )
+        return {}
+    return scope
+
+
 def cmd_calibrate(args: argparse.Namespace) -> int:
     cfg, inv = _setup(args)
     settings = load_calibration_settings(args.calibration_config)
@@ -246,6 +313,7 @@ def cmd_calibrate(args: argparse.Namespace) -> int:
         assert_speaker_disjoint(
             gold.speakers, forbidden, ("calibration (dev) speakers", "forbidden (test) speakers")
         )
+    scope_info = _calibration_scope_from_predictions(preds)
     pidx = {
         (sid, p["phone_index"]): p
         for sid, r in preds.items()
@@ -279,6 +347,7 @@ def cmd_calibrate(args: argparse.Namespace) -> int:
             "split_column": settings.split_column,
             "n_gold_phone_rows": len(gold.phone_rows),
             "n_gold_rows_without_usable_score": n_missing,
+            **scope_info,
         },
         created_at=args.created_at,
     )
@@ -347,8 +416,11 @@ def cmd_evaluate_loso(args: argparse.Namespace) -> int:
                 "Demo artifact packaging requires --demo-artifact-speaker, --demo-artifact-seed, "
                 "--demo-artifact-op and --demo-artifact-output together"
             )
-        demo_artifact = (
-            args.demo_artifact_speaker, args.demo_artifact_seed, args.demo_artifact_op
+        demo_artifact = DemoArtifactSpec(
+            args.demo_artifact_speaker,
+            args.demo_artifact_seed,
+            args.demo_artifact_op,
+            Path(args.demo_artifact_output),
         )
     elif args.demo_artifact_output:
         raise EvaluationError("--demo-artifact-output requires an explicit fold, seed and OP")
@@ -359,7 +431,6 @@ def cmd_evaluate_loso(args: argparse.Namespace) -> int:
         cfg,
         inv,
         demo_artifact=demo_artifact,
-        demo_artifact_path=args.demo_artifact_output,
     )
     print(
         f"real LOSO: {len(report['per_run_metrics'])} evaluations; "
@@ -440,6 +511,14 @@ def build_parser() -> argparse.ArgumentParser:
     p.set_defaults(func=cmd_analyze)
 
     p = sub.add_parser(
+        "inspect-calibration",
+        help="validate a calibration artifact and print the M3 model it is scoped to",
+    )
+    _common(p)
+    p.add_argument("--calibration", required=True, help="calibration artifact JSON")
+    p.set_defaults(func=cmd_inspect_calibration)
+
+    p = sub.add_parser(
         "analyze-dir", help="analyse every <id>.json in --m2-dir with <id>.m3.json in --m3-dir"
     )
     _common(p)
@@ -481,9 +560,15 @@ def build_parser() -> argparse.ArgumentParser:
     )
     _common(p)
     p.add_argument("--manifest", help="JSON manifest containing all 12 checkpoint-bound M2/M3 runs")
-    p.add_argument("--gold", help="audited normalized phone-level gold CSV for the 466 eligible samples")
+    p.add_argument(
+        "--gold", help="audited normalized phone-level gold CSV for the 466 eligible samples"
+    )
     p.add_argument("--output-dir", required=True)
-    p.add_argument("--smoke-test", action="store_true", help="run the complete protocol on synthetic fixtures")
+    p.add_argument(
+        "--smoke-test",
+        action="store_true",
+        help="run the complete protocol on synthetic fixtures",
+    )
     p.add_argument("--demo-artifact-speaker", choices=("HQTV", "PNV", "THV", "TLV"))
     p.add_argument("--demo-artifact-seed", type=int, choices=(42, 52, 62))
     p.add_argument("--demo-artifact-op", choices=("OP1", "OP2"))

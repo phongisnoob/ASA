@@ -1,0 +1,12 @@
+# Lint settings for code outside modules/m2 and modules/m4, which carry their own
+# [tool.ruff] in pyproject.toml (ruff uses the nearest configuration file).
+# The rule set and line length match those module configurations.
+line-length = 100
+target-version = "py312"
+extend-exclude = ["notebooks"]  # Colab notebooks: reviewed as notebooks, not linted as modules
+
+[lint]
+select = ["E", "F", "I", "B", "UP", "W"]
+
+[lint.isort]
+known-first-party = ["apps", "scripts", "tools", "asa_m2", "asa_m3", "asa_m4"]

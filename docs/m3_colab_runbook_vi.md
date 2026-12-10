@@ -11,10 +11,12 @@ Tài liệu hướng dẫn chạy notebook [`notebooks/m3_finetune_colab.ipynb`]
 
 ## 1. Mở notebook trên Google Colab
 
+Ô 1 clone nhánh `REPO_BRANCH`, mặc định `demo` (nhánh tích hợp chứa notebook này cùng mã M2/M3/M4 mà nó chạy). Nếu mở notebook từ nhánh khác, đặt `REPO_BRANCH = "<tên nhánh>"` trong Ô 3 và chạy Ô 3 trước Ô 1, để mã được clone khớp với notebook đang mở.
+
 Khi `MODE = "smoke"` và `PINNED_COMMIT` để trống, notebook lấy commit HEAD hiện tại của nhánh, in hash và ghi vào `logs/session_log.jsonl`. Hãy dán hash đó vào `PINNED_COMMIT` nếu muốn dùng lại đúng commit trong phiên sau. `MODE = "full"` bắt buộc có commit hash tường minh; notebook dừng trước khi clone/fetch nếu thiếu. Khi chạy full, hãy cấu hình và chạy Ô 3 trước Ô 1 để Ô 1 kiểm tra đúng mode.
 
 Có 2 cách:
-1. **Mở trực tiếp từ GitHub:** Truy cập <https://colab.research.google.com/> → chọn tab **GitHub** → nhập `https://github.com/phongisnoob/ASA`, chọn nhánh chứa notebook → mở `notebooks/m3_finetune_colab.ipynb`.
+1. **Mở trực tiếp từ GitHub:** Truy cập <https://colab.research.google.com/> → chọn tab **GitHub** → nhập `https://github.com/phongisnoob/ASA`, chọn nhánh `demo` → mở `notebooks/m3_finetune_colab.ipynb`.
 2. **Tải lên Google Drive:** Tải file `notebooks/m3_finetune_colab.ipynb` từ máy lên Drive rồi nhấp đúp để mở bằng **Google Colaboratory**.
 
 ## 2. Chọn GPU phù hợp

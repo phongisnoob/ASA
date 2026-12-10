@@ -6,7 +6,6 @@ import csv
 import hashlib
 import importlib.metadata
 import json
-import os
 import platform
 import random
 import re
@@ -25,6 +24,8 @@ import torch
 import torch.nn.functional as F
 import yaml
 
+from asa_m3.artifacts import sha256_file  # re-exported for callers of this module
+from scripts.jsonio import write_json
 
 BYTES_PER_FLOAT32 = 4
 XLSR_HIDDEN_SIZE = 1024
@@ -51,15 +52,6 @@ def assert_active_commit_matches_pin(mode: str, active_commit: str, pinned_commi
         )
 
 
-def sha256_file(path: Path) -> str:
-    """Compute SHA-256 hex digest of a file in 1 MiB chunks."""
-    digest = hashlib.sha256()
-    with path.open("rb") as stream:
-        for chunk in iter(lambda: stream.read(1 << 20), b""):
-            digest.update(chunk)
-    return digest.hexdigest()
-
-
 def _existing_parent(path: Path) -> Path:
     current = path.resolve()
     while not current.exists() and current.parent != current:
@@ -80,11 +72,13 @@ def inspect_environment(
     gpu_info: dict[str, Any] = {"available": cuda_available}
     if cuda_available:
         props = torch.cuda.get_device_properties(0)
-        gpu_info.update({
-            "name": torch.cuda.get_device_name(0),
-            "vram_gb": round(props.total_memory / (1024 ** 3), 2),
-            "torch_cuda_version": torch.version.cuda,
-        })
+        gpu_info.update(
+            {
+                "name": torch.cuda.get_device_name(0),
+                "vram_gb": round(props.total_memory / (1024**3), 2),
+                "torch_cuda_version": torch.version.cuda,
+            }
+        )
 
     local_usage = shutil.disk_usage(_existing_parent(work_dir))
     drive_mounted = drive_dir.exists()
@@ -95,16 +89,17 @@ def inspect_environment(
         "python_meets_m3_requirement": py_ok,
         "required_python": f">={min_python[0]}.{min_python[1]}",
         "gpu": gpu_info,
-        "work_disk_free_gb": round(local_usage.free / (1024 ** 3), 2),
+        "work_disk_free_gb": round(local_usage.free / (1024**3), 2),
         "drive_mounted": drive_mounted,
-        "drive_disk_free_gb": round(drive_usage.free / (1024 ** 3), 2) if drive_usage else None,
+        "drive_disk_free_gb": round(drive_usage.free / (1024**3), 2) if drive_usage else None,
     }
     if not py_ok:
         result["recommendation"] = (
             "Python hien tai thap hon >=3.12 trong modules/m3/pyproject.toml. "
             "Khong ha yeu cau pyproject.toml; hay tao moi truong Python 3.12 rieng bang uv "
             "(vi du: `uv venv --python 3.12 /content/venv-m3`) va cai goi vao do. "
-            "Rui ro: moi truong /content bi xoa khi mat phien Colab, can cai lai khi khoi dong lai, "
+            "Rui ro: moi truong /content bi xoa khi mat phien Colab, can cai lai khi khoi dong "
+            "lai, "
             "va phai chon dung torch khop CUDA."
         )
     return result
@@ -141,7 +136,9 @@ def evaluate_torch_compatibility(
 ) -> dict[str, Any]:
     """Decide whether to keep Colab's torch+CUDA or install a CUDA-matched build."""
     reqs = parse_requirements(requirements_path)
-    pinned_torch = next((r for r in reqs if re.match(r"^torch\s*[=<>!~]", r, re.IGNORECASE)), "torch==2.11.0")
+    pinned_torch = next(
+        (r for r in reqs if re.match(r"^torch\s*[=<>!~]", r, re.IGNORECASE)), "torch==2.11.0"
+    )
     non_torch_reqs = [r for r in reqs if not re.match(r"^torch\s*([=<>!~]|$)", r, re.IGNORECASE)]
 
     current_ver = installed_torch if installed_torch is not None else torch.__version__
@@ -211,10 +208,15 @@ def inspect_l2arctic_drive(
     if not source_dir.is_dir():
         raise FileNotFoundError(f"Khong tim thay thu muc L2-ARCTIC tren Drive: {source_dir}")
 
-    expected_hashes = _load_sha256_manifest(sha256_manifest) if sha256_manifest and sha256_manifest.is_file() else {}
+    expected_hashes = (
+        _load_sha256_manifest(sha256_manifest)
+        if sha256_manifest and sha256_manifest.is_file()
+        else {}
+    )
     archives = sorted(source_dir.glob("*.zip"))
     extracted_dirs = sorted(
-        p for p in source_dir.iterdir()
+        p
+        for p in source_dir.iterdir()
         if p.is_dir() and (p / "wav").is_dir() and (p / "annotation").is_dir()
     )
 
@@ -247,16 +249,18 @@ def inspect_l2arctic_drive(
         total_wavs += wav_count
         total_annotations += ann_count
         total_seconds += dur
-        speaker_reports.append({
-            "speaker_id": speaker_id,
-            "source_type": "zip",
-            "path": str(archive),
-            "sha256": digest,
-            "checksum_verified": checksum_ok,
-            "wav_count": wav_count,
-            "manual_annotation_count": ann_count,
-            "duration_hours": round(dur / 3600.0, 4),
-        })
+        speaker_reports.append(
+            {
+                "speaker_id": speaker_id,
+                "source_type": "zip",
+                "path": str(archive),
+                "sha256": digest,
+                "checksum_verified": checksum_ok,
+                "wav_count": wav_count,
+                "manual_annotation_count": ann_count,
+                "duration_hours": round(dur / 3600.0, 4),
+            }
+        )
 
     found_speakers = {item["speaker_id"] for item in speaker_reports}
     missing_required = sorted(set(required_speakers) - found_speakers)
@@ -321,11 +325,11 @@ def estimate_feature_cache_bytes(
         "bytes_per_value": bytes_per_value,
         "safety_factor": safety_factor,
         "estimated_raw_cache_bytes": raw_bytes,
-        "estimated_raw_cache_mb": round(raw_bytes / (1024 ** 2), 2),
+        "estimated_raw_cache_mb": round(raw_bytes / (1024**2), 2),
         "required_bytes_with_margin": required_bytes,
-        "required_mb_with_margin": round(required_bytes / (1024 ** 2), 2),
+        "required_mb_with_margin": round(required_bytes / (1024**2), 2),
         "drive_free_bytes": free_bytes,
-        "drive_free_gb": round(free_bytes / (1024 ** 3), 2),
+        "drive_free_gb": round(free_bytes / (1024**3), 2),
         "sufficient": sufficient,
     }
 
@@ -378,7 +382,9 @@ def prepare_effective_colab_config(
             else:
                 cfg[section] = values
     output_config_path.parent.mkdir(parents=True, exist_ok=True)
-    output_config_path.write_text(yaml.safe_dump(cfg, sort_keys=False, allow_unicode=True), encoding="utf-8")
+    output_config_path.write_text(
+        yaml.safe_dump(cfg, sort_keys=False, allow_unicode=True), encoding="utf-8"
+    )
     return output_config_path
 
 
@@ -403,7 +409,11 @@ def write_fold_result_json(fold_root: Path, fold_number: int, seed: int) -> Path
     history_path = run_dir / "history.jsonl"
     history = []
     if history_path.is_file():
-        history = [json.loads(line) for line in history_path.read_text(encoding="utf-8").splitlines() if line.strip()]
+        history = [
+            json.loads(line)
+            for line in history_path.read_text(encoding="utf-8").splitlines()
+            if line.strip()
+        ]
     payload = {
         "fold": fold_number,
         "seed": seed,
@@ -419,14 +429,22 @@ def write_fold_result_json(fold_root: Path, fold_number: int, seed: int) -> Path
         "history": history,
     }
     out_path = run_dir / "fold_result.json"
-    out_path.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
+    write_json(out_path, payload)
     return out_path
 
 
 def collected_package_versions() -> dict[str, str]:
     """Collect installed versions of M3 and core dependencies."""
     versions = {"python": platform.python_version(), "torch": torch.__version__}
-    for pkg in ("asa-m3", "transformers", "numpy", "scipy", "soundfile", "PyYAML", "huggingface_hub"):
+    for pkg in (
+        "asa-m3",
+        "transformers",
+        "numpy",
+        "scipy",
+        "soundfile",
+        "PyYAML",
+        "huggingface_hub",
+    ):
         try:
             versions[pkg] = importlib.metadata.version(pkg)
         except importlib.metadata.PackageNotFoundError:
@@ -459,7 +477,7 @@ def write_evaluation_provenance(
         "speaker_variability": eval_report.get("speaker_variability"),
     }
     output_path.parent.mkdir(parents=True, exist_ok=True)
-    output_path.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
+    write_json(output_path, payload)
     return output_path
 
 
@@ -478,7 +496,9 @@ def package_checkpoint_artifacts(
     output_dir.mkdir(parents=True, exist_ok=True)
     ckpt_sha = sha256_file(checkpoint_path)
     meta_sidecar = checkpoint_path.parent / "checkpoint_metadata.json"
-    ckpt_meta = json.loads(meta_sidecar.read_text(encoding="utf-8")) if meta_sidecar.is_file() else {}
+    ckpt_meta = (
+        json.loads(meta_sidecar.read_text(encoding="utf-8")) if meta_sidecar.is_file() else {}
+    )
     eval_summary = (
         json.loads(eval_report_path.read_text(encoding="utf-8"))
         if eval_report_path and eval_report_path.is_file()
@@ -509,7 +529,7 @@ def package_checkpoint_artifacts(
         "evaluation_present": eval_summary is not None,
     }
     meta_out = output_dir / "checkpoint_package_metadata.json"
-    meta_out.write_text(json.dumps(package_meta, ensure_ascii=False, indent=2), encoding="utf-8")
+    write_json(meta_out, package_meta)
 
     if eval_summary and "all_12_fold_seed_runs" in eval_summary:
         runs_info = eval_summary["all_12_fold_seed_runs"]
@@ -524,10 +544,12 @@ def package_checkpoint_artifacts(
     card_lines = [
         "# ASA M3 CTC Head — Draft Model Card",
         "",
-        "> Ban nhap tu dong. Khong commit trong so `.pt` len Git. Cap nhat `docs/model.md` sau khi chon checkpoint cuoi cung.",
+        "> Ban nhap tu dong. Khong commit trong so `.pt` len Git. Cap nhat `docs/model.md` sau "
+        "khi chon checkpoint cuoi cung.",
         "",
         "## Model Provenance",
-        f"- Encoder: `{package_meta['encoder_model_id']}` @ `{package_meta['encoder_revision']}` (frozen)",
+        f"- Encoder: `{package_meta['encoder_model_id']}` @ `{package_meta['encoder_revision']}` "
+        "(frozen)",
         f"- Encoder weight SHA-256: `{package_meta['encoder_checkpoint_sha256']}`",
         "- CTC Head: 40-class linear head (blank ID 0 + 39 CMUdict ARPAbet phones)",
         f"- CTC Checkpoint SHA-256: `{ckpt_sha}`",
@@ -538,7 +560,8 @@ def package_checkpoint_artifacts(
         "",
         "## Limitations",
         "- Output posteriors are uncalibrated unless separately calibrated in M4.",
-        "- Trained/evaluated only on verified manual L2-ARCTIC annotations; Vietnamese student read-aloud validation is separate.",
+        "- Trained/evaluated only on verified manual L2-ARCTIC annotations; Vietnamese student "
+        "read-aloud validation is separate.",
     ]
     card_out = output_dir / "MODEL_CARD_DRAFT.md"
     card_out.write_text("\n".join(card_lines) + "\n", encoding="utf-8")
@@ -597,6 +620,7 @@ def run_colab_smoke_test(
     from asa_m3.audio import AUDIO_PREPROCESSING_FINGERPRINT, load_audio
     from asa_m3.cached_training import train_cached
     from asa_m3.canonical_audio import prepare_canonical_manifest
+    from asa_m3.checkpoint_io import load_checkpoint_safely
     from asa_m3.cli import inventory as load_inventory
     from asa_m3.ctc import greedy_decode
     from asa_m3.dataset import audit_archives, prepare_archives
@@ -623,7 +647,7 @@ def run_colab_smoke_test(
     # 1. Audit + prepare raw manifests (reusing existing prepared data if idempotent)
     t0 = time.perf_counter()
     audit_report = audit_archives(selected_archives, inv)
-    (smoke_reports / "smoke_dataset_audit.json").write_text(json.dumps(audit_report, indent=2), encoding="utf-8")
+    write_json(smoke_reports / "smoke_dataset_audit.json", audit_report)
     raw_manifest = smoke_data / "actual_phone_manifest.csv"
     if not raw_manifest.is_file():
         prepare_archives(selected_archives, smoke_data, inv)
@@ -640,13 +664,17 @@ def run_colab_smoke_test(
     t0 = time.perf_counter()
     canonical_manifest = smoke_reports / "smoke_canonical_manifest.csv"
     if not canonical_manifest.is_file():
-        prepare_canonical_manifest(Path(subset_info["subset_manifest"]), smoke_canonical_dir, canonical_manifest)
+        prepare_canonical_manifest(
+            Path(subset_info["subset_manifest"]), smoke_canonical_dir, canonical_manifest
+        )
     timings["canonical_audio"] = round(time.perf_counter() - t0, 3)
 
     # 3. Validate encoder (when using real XLS-R directory)
     t0 = time.perf_counter()
     if not skip_model_validation:
-        validate_local_xlsr(xlsr_dir, revision, inv, report_path=smoke_reports / "smoke_model_validation.json")
+        validate_local_xlsr(
+            xlsr_dir, revision, inv, report_path=smoke_reports / "smoke_model_validation.json"
+        )
     timings["validate_model"] = round(time.perf_counter() - t0, 3)
 
     # 4. Cache size check + extract features
@@ -705,7 +733,7 @@ def run_colab_smoke_test(
             "canonical_manifest_sha256": sha256_file(canonical_manifest),
             "inventory_fingerprint": inv.fingerprint(),
         }
-        (fold_dir / "fold_manifest.json").write_text(json.dumps(fold_meta, indent=2), encoding="utf-8")
+        write_json(fold_dir / "fold_manifest.json", fold_meta)
         last_pt = smoke_run_dir / "last.pt"
         best_pt = train_cached(
             cfg,
@@ -723,7 +751,7 @@ def run_colab_smoke_test(
         timings["train"] = round(time.perf_counter() - t0, 3)
 
         t0 = time.perf_counter()
-        state = torch.load(best_pt, map_location="cpu", weights_only=False)
+        state = load_checkpoint_safely(best_pt)
         factory = model_factory or FrozenXLSRCTC
         model = factory(str(xlsr_dir), revision, inv.num_classes)
         model.head.load_state_dict(state["head"])
@@ -777,7 +805,10 @@ def run_colab_smoke_test(
             "mode": "single_speaker_forward_backward_only",
             "speaker": speakers[0],
             "single_step_ctc_loss": round(float(loss.detach().cpu()), 4),
-            "note": "Chi co 1 nguoi noi; khong vuot rao split nhieu nguoi noi cua M3. Can >=2 (smoke LOSO) hoac 4 nguoi noi (full LOSO).",
+            "note": (
+                "Chi co 1 nguoi noi; khong vuot rao split nhieu nguoi noi cua M3. Can >=2 (smoke "
+                "LOSO) hoac 4 nguoi noi (full LOSO)."
+            ),
         }
 
     report = {
@@ -790,7 +821,7 @@ def run_colab_smoke_test(
         "step_timings_seconds": timings,
         "evaluation": eval_result,
     }
-    (smoke_reports / "smoke_test_report.json").write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
+    write_json(smoke_reports / "smoke_test_report.json", report)
     return report
 
 
@@ -800,7 +831,9 @@ def main(argv: list[str] | None = None) -> int:
 
     parser = argparse.ArgumentParser(description="ASA M3 Colab helper CLI")
     sub = parser.add_subparsers(dest="command", required=True)
-    smoke = sub.add_parser("smoke-test", help="Run small Colab smoke test (1-2 speakers, ~20 utterances)")
+    smoke = sub.add_parser(
+        "smoke-test", help="Run small Colab smoke test (1-2 speakers, ~20 utterances)"
+    )
     smoke.add_argument("--archive", type=Path, nargs="+", required=True)
     smoke.add_argument("--work-dir", type=Path, required=True)
     smoke.add_argument("--xlsr-dir", type=Path, required=True)

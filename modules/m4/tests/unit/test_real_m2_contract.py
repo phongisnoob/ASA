@@ -380,6 +380,22 @@ def test_word_text_is_taken_from_word_alignment_labels():
     assert parse_m2(C.fresh()).word_texts == {0: "there", 1: "was", 2: "a", 3: "change", 4: "now"}
 
 
+def test_word_text_reads_m2_token_records_over_aligner_labels():
+    d = C.fresh()
+    d["tokens"] = [
+        {
+            "word_index": t["index"],
+            "original_token": t["token"].upper(),
+            "normalized_token": t["token"],
+        }
+        for t in d["tokens"]
+    ]  # the TokenRecord shape asa_m2 writes
+    d["word_alignments"][0]["label"] = "<unk>"  # MFA's out-of-vocabulary label
+    rec = parse_m2(d)
+    assert rec.word_texts[0] == "there"
+    assert "word_text_sources_disagree:word_index=0" in rec.parse_warnings
+
+
 def test_word_text_fallbacks_and_disagreement_are_reported():
     d = C.fresh()
     for w in d["word_alignments"]:
@@ -395,7 +411,7 @@ def test_word_text_fallbacks_and_disagreement_are_reported():
     d["word_alignments"][2]["label"] = "an"  # disagrees with tokens / canonical_phones
     rec = parse_m2(d)
     assert (
-        rec.word_texts[2] == "an"
+        rec.word_texts[2] == "a"  # the transcript token wins over the aligner's label
         and "word_text_sources_disagree:word_index=2" in rec.parse_warnings
     )
     d = C.fresh()

@@ -2,7 +2,6 @@ from __future__ import annotations
 
 import ast
 import csv
-import hashlib
 import io
 import json
 import re
@@ -59,7 +58,8 @@ def _synthetic_textgrid(phone: str = "AA", duration_s: float = 0.2) -> bytes:
     text = (
         'File type = "ooTextFile"\nObject class = "TextGrid"\n\n'
         'item [1]:\n    class = "IntervalTier"\n    name = "phones"\n'
-        f'    intervals [1]:\n        xmin = 0\n        xmax = {duration_s}\n        text = "{phone}"\n'
+        f"    intervals [1]:\n        xmin = 0\n        xmax = {duration_s}\n        text = "
+        f'"{phone}"\n'
     )
     return text.encode("utf-8")
 
@@ -83,7 +83,12 @@ class _SyntheticConvEncoder(nn.Module):
         self.config = type(
             "Cfg",
             (),
-            {"hidden_size": 8, "conv_kernel": [4], "conv_stride": [2], "_commit_hash": "synthetic-rev"},
+            {
+                "hidden_size": 8,
+                "conv_kernel": [4],
+                "conv_stride": [2],
+                "_commit_hash": "synthetic-rev",
+            },
         )()
         self.proj = nn.Linear(4, 8, bias=False)
 
@@ -97,8 +102,9 @@ class _SyntheticConvEncoder(nn.Module):
 
 
 class _SyntheticTinyCTC(nn.Module):
-    def __init__(self, checkpoint, revision, num_classes):
+    def __init__(self, checkpoint, revision, num_classes, normalize_hidden_states=False):
         super().__init__()
+        self.normalize_hidden_states = normalize_hidden_states
         self.encoder = _SyntheticConvEncoder()
         self.head = nn.Linear(8, num_classes)
         for p in self.encoder.parameters():
@@ -111,11 +117,15 @@ class _SyntheticTinyCTC(nn.Module):
         return self.classify_hidden_states(enc)
 
     def classify_hidden_states(self, hidden_states):
+        if self.normalize_hidden_states:
+            hidden_states = nn.functional.layer_norm(hidden_states, hidden_states.shape[-1:])
         return self.head(hidden_states)
 
 
 def test_inspect_environment_reports_python_requirement(tmp_path):
-    env = inspect_environment(min_python=(99, 0), work_dir=tmp_path, drive_dir=tmp_path / "missing_drive")
+    env = inspect_environment(
+        min_python=(99, 0), work_dir=tmp_path, drive_dir=tmp_path / "missing_drive"
+    )
     assert env["python_meets_m3_requirement"] is False
     assert env["drive_mounted"] is False
     assert "uv" in env["recommendation"]
@@ -123,12 +133,16 @@ def test_inspect_environment_reports_python_requirement(tmp_path):
 
 def test_evaluate_torch_compatibility_keeps_cuda_torch_and_flags_cpu_only():
     req = ROOT / "modules/m3/requirements-ci.txt"
-    keep = evaluate_torch_compatibility(req, installed_torch="2.5.1+cu124", installed_cuda="12.4", cuda_available=True)
+    keep = evaluate_torch_compatibility(
+        req, installed_torch="2.5.1+cu124", installed_cuda="12.4", cuda_available=True
+    )
     assert keep["action"] == "keep_colab_torch"
     assert keep["torch_install_spec"] is None
     assert all(not r.startswith("torch") for r in keep["non_torch_requirements"])
 
-    reinstall = evaluate_torch_compatibility(req, installed_torch="2.5.1", installed_cuda=None, cuda_available=False)
+    reinstall = evaluate_torch_compatibility(
+        req, installed_torch="2.5.1", installed_cuda=None, cuda_available=False
+    )
     assert reinstall["action"] == "install_cuda_torch"
     assert reinstall["torch_install_spec"] == "torch==2.11.0"
 
@@ -137,7 +151,9 @@ def test_inspect_l2arctic_drive_counts_and_verifies_checksums(tmp_path):
     z1 = _make_synthetic_speaker_zip(tmp_path, "HQTV", count=3)
     z2 = _make_synthetic_speaker_zip(tmp_path, "PNV", count=2)
     sha_file = tmp_path / "checksums.txt"
-    sha_file.write_text(f"{sha256_file(z1)}  HQTV.zip\n{sha256_file(z2)}  PNV.zip\n", encoding="utf-8")
+    sha_file.write_text(
+        f"{sha256_file(z1)}  HQTV.zip\n{sha256_file(z2)}  PNV.zip\n", encoding="utf-8"
+    )
 
     report = inspect_l2arctic_drive(tmp_path, sha256_manifest=sha_file)
     assert report["speaker_count"] == 2
@@ -147,7 +163,7 @@ def test_inspect_l2arctic_drive_counts_and_verifies_checksums(tmp_path):
     assert report["checksum_failures"] == []
     assert report["total_duration_seconds"] == pytest.approx(1.25, abs=0.01)
 
-    sha_file.write_text(f"{'0'*64}  HQTV.zip\n", encoding="utf-8")
+    sha_file.write_text(f"{'0' * 64}  HQTV.zip\n", encoding="utf-8")
     bad = inspect_l2arctic_drive(tmp_path, sha256_manifest=sha_file)
     assert bad["checksum_failures"] == ["HQTV.zip"]
 
@@ -161,7 +177,9 @@ def test_estimate_feature_cache_bytes_formula_and_insufficient_disk_stop(tmp_pat
         writer.writerow({"sample_id": "synthetic_1", "duration_seconds": "1800"})
         writer.writerow({"sample_id": "synthetic_2", "duration_seconds": "1800"})
 
-    est = estimate_feature_cache_bytes(manifest, tmp_path / "cache", free_bytes_override=1_000_000_000)
+    est = estimate_feature_cache_bytes(
+        manifest, tmp_path / "cache", free_bytes_override=1_000_000_000
+    )
     assert est["estimated_raw_cache_bytes"] == 3600 * 50 * 1024 * 4
     assert est["sufficient"] is True
 
@@ -214,20 +232,43 @@ def test_fold_completion_and_packaging_helpers(tmp_path):
     enc_dir = tmp_path / "xlsr"
     enc_dir.mkdir()
     (enc_dir / "model_manifest.json").write_text(
-        json.dumps({"repo_id": "facebook/wav2vec2-xls-r-300m", "resolved_revision": "rev123", "checkpoint_file": "pytorch_model.bin", "checkpoint_sha256": "abc"}),
+        json.dumps(
+            {
+                "repo_id": "facebook/wav2vec2-xls-r-300m",
+                "resolved_revision": "rev123",
+                "checkpoint_file": "pytorch_model.bin",
+                "checkpoint_sha256": "abc",
+            }
+        ),
         encoding="utf-8",
     )
     cfg_path = ROOT / "modules/m3/configs/m3_vietnamese_smoke_colab.yaml"
     eval_path = tmp_path / "evaluation_report.json"
     eval_path.write_text(
-        json.dumps({"seeds": [42], "speaker_variability": {"per_speaker": []}, "all_12_fold_seed_runs": {"completed": 1, "required": 12, "corpus_micro_per": 50.0, "mean_fold_seed_per": 50.0}}),
+        json.dumps(
+            {
+                "seeds": [42],
+                "speaker_variability": {"per_speaker": []},
+                "all_12_fold_seed_runs": {
+                    "completed": 1,
+                    "required": 12,
+                    "corpus_micro_per": 50.0,
+                    "mean_fold_seed_per": 50.0,
+                },
+            }
+        ),
         encoding="utf-8",
     )
     prov = write_evaluation_provenance(eval_path, cfg_path, "deadbeef" * 5, tmp_path / "prov.json")
     assert json.loads(prov.read_text(encoding="utf-8"))["git_commit_hash"] == "deadbeef" * 5
 
     packaged = package_checkpoint_artifacts(
-        best_pt, enc_dir, eval_path, tmp_path / "pkg", commit_hash="deadbeef" * 5, config_path=cfg_path
+        best_pt,
+        enc_dir,
+        eval_path,
+        tmp_path / "pkg",
+        commit_hash="deadbeef" * 5,
+        config_path=cfg_path,
     )
     pkg_meta = json.loads(packaged["metadata_json"].read_text(encoding="utf-8"))
     assert pkg_meta["checkpoint_sha256"] == sha256_file(best_pt)
@@ -238,7 +279,11 @@ def test_smoke_test_two_speakers_end_to_end_synthetic(tmp_path, monkeypatch):
     monkeypatch.setenv("ASA_M2_ROOT", str((ROOT / "modules/m2").resolve()))
     monkeypatch.setenv("ASA_M4_ROOT", str((ROOT / "modules/m4").resolve()))
 
-    z1 = _make_synthetic_speaker_zip(tmp_path / "raw", "HQTV", count=12) if (tmp_path / "raw").mkdir() or True else None
+    z1 = (
+        _make_synthetic_speaker_zip(tmp_path / "raw", "HQTV", count=12)
+        if (tmp_path / "raw").mkdir() or True
+        else None
+    )
     z2 = _make_synthetic_speaker_zip(tmp_path / "raw", "PNV", count=12)
     xlsr_dir = tmp_path / "xlsr"
     xlsr_dir.mkdir()
@@ -278,19 +323,28 @@ def test_colab_notebook_structure_and_cells_valid():
     assert nb["nbformat"] == 4
     md_cells = [c for c in nb["cells"] if c["cell_type"] == "markdown"]
     assert len(code_cells) == 10  # Cells 0 through 9
-    assert len(md_cells) >= 11    # Intro + 10 per-cell Vietnamese descriptions
+    assert len(md_cells) >= 11  # Intro + 10 per-cell Vietnamese descriptions
     for idx, cell in enumerate(code_cells):
         compile("".join(cell["source"]), f"<notebook-code-cell-{idx}>", "exec")
     markdown = "\n".join("".join(c["source"]) for c in md_cells)
     joined = json.dumps(nb, ensure_ascii=False)
     assert "Ô làm gì:" in joined
     assert "Mất khoảng bao lâu:" not in markdown
-    assert re.search(r"(?:~\s*)?\d+\s*(?:[-–]\s*\d+\s*)?(?:giây|phút|giờ|seconds?|minutes?|hours?)\b", markdown, re.IGNORECASE) is None
+    assert (
+        re.search(
+            r"(?:~\s*)?\d+\s*(?:[-–]\s*\d+\s*)?(?:giây|phút|giờ|seconds?|minutes?|hours?)\b",
+            markdown,
+            re.IGNORECASE,
+        )
+        is None
+    )
     assert "Ghi gì lên Drive:" in joined
     assert "Thời lượng" in markdown and "session_log.jsonl" in markdown
     assert ("m3_finetune_colab_" + "cuda_fixed.ipynb") not in joined
     assert 'MODE = str(globals().get("MODE", "smoke"))' in "".join(code_cells[3]["source"])
-    assert 'PINNED_COMMIT = str(globals().get("PINNED_COMMIT", ""))' in "".join(code_cells[3]["source"])
+    assert 'PINNED_COMMIT = str(globals().get("PINNED_COMMIT", ""))' in "".join(
+        code_cells[3]["source"]
+    )
     assert "session_log.jsonl" in joined
     assert "1a640f32ac3e39899438a2931f9924c02f080a54" in joined
     assert re.search(r"\bhf_[A-Za-z0-9]{25,}\b", joined) is None
@@ -300,11 +354,14 @@ def test_colab_checkout_ref_rejects_unpinned_full_mode():
     _, code_cells = _notebook_cells()
     tree = ast.parse("".join(code_cells[1]["source"]))
     function = next(
-        node for node in tree.body
+        node
+        for node in tree.body
         if isinstance(node, ast.FunctionDef) and node.name == "_resolve_colab_checkout_ref"
     )
     namespace = {"re": re}
-    exec(compile(ast.Module(body=[function], type_ignores=[]), "<checkout-cell>", "exec"), namespace)
+    exec(
+        compile(ast.Module(body=[function], type_ignores=[]), "<checkout-cell>", "exec"), namespace
+    )
     resolve = namespace["_resolve_colab_checkout_ref"]
 
     with pytest.raises(RuntimeError, match="PINNED_COMMIT"):
@@ -348,8 +405,7 @@ def test_colab_session_logger_records_measured_duration_to_drive(tmp_path):
     tree = ast.parse("".join(code_cells[0]["source"]))
     names = {"append_session_log", "start_step_timer", "finish_step_timer"}
     functions = [
-        node for node in tree.body
-        if isinstance(node, ast.FunctionDef) and node.name in names
+        node for node in tree.body if isinstance(node, ast.FunctionDef) and node.name in names
     ]
     assert {node.name for node in functions} == names
     log_dir = tmp_path / "logs"
@@ -367,7 +423,10 @@ def test_colab_session_logger_records_measured_duration_to_drive(tmp_path):
     elapsed = namespace["finish_step_timer"]("synthetic_test_step", started, status="completed")
 
     assert elapsed >= 0
-    records = [json.loads(line) for line in (log_dir / "session_log.jsonl").read_text(encoding="utf-8").splitlines()]
+    records = [
+        json.loads(line)
+        for line in (log_dir / "session_log.jsonl").read_text(encoding="utf-8").splitlines()
+    ]
     assert records[0]["event"] == "step_timing"
     assert records[0]["step"] == "synthetic_test_step"
     assert records[0]["duration_seconds"] >= 0

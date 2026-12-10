@@ -122,7 +122,7 @@ def _parse_flags(raw_flags: Any, warnings: list[str]) -> list[M2Flag]:
     return flags
 
 
-_TOKEN_TEXT_KEYS = ("token", "text", "word", "normalized", "label")
+_TOKEN_TEXT_KEYS = ("normalized_token", "token", "text", "word", "normalized", "label")
 
 
 def _token_text(item: Any) -> str | None:
@@ -138,7 +138,9 @@ def _is_int(v: Any) -> TypeGuard[int]:
 
 
 def _parse_word_texts(data: dict[str, Any], warnings: list[str]) -> dict[int, str]:
-    """Word text by ``word_index``.  Priority: word_alignments > tokens > canonical_phones.
+    """Word text by ``word_index``.  Priority: tokens > word_alignments > canonical_phones.
+
+    Transcript tokens win because aligner labels can be ``<unk>`` or a dictionary spelling.
 
     Sources that name the same word differently (case-insensitively) are reported, never
     silently merged.
@@ -173,7 +175,7 @@ def _parse_word_texts(data: dict[str, Any], warnings: list[str]) -> dict[int, st
             if isinstance(wi, int) and not isinstance(wi, bool) and isinstance(text, str):
                 from_cp.setdefault(wi, text)
 
-    out = {**from_cp, **from_tok, **from_wa}
+    out = {**from_cp, **from_wa, **from_tok}
     for idx in sorted(out):
         seen = {src[idx].casefold() for src in (from_wa, from_tok, from_cp) if idx in src}
         if len(seen) > 1:

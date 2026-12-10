@@ -8,6 +8,26 @@ permissions:
   contents: read
 
 jobs:
+  lint-and-types:
+    # ruff and mypy: modules/m2 and modules/m4 use their pyproject.toml settings,
+    # everything else uses the root ruff.toml and mypy.ini.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: modules/m2/requirements-dev.txt
+      - run: python -m pip install -r modules/m2/requirements-dev.txt types-PyYAML
+      - run: python -m pip install -e modules/m2 -e modules/m4 --no-deps
+      - run: ruff check .
+      - run: mypy src
+        working-directory: modules/m2
+      - run: mypy src
+        working-directory: modules/m4
+      - run: mypy
+
   m2:
     runs-on: ubuntu-latest
     steps:
@@ -52,6 +72,23 @@ jobs:
       - run: python -m pip install -e modules/m3 --no-deps
       - run: python -m pytest tests/unit/test_m3_colab_helpers.py -q
       - run: python -m pytest modules/m3/tests -q
+
+  scripts-and-tools:
+    # scripts/demo_cli.py drives the M2/M3/M4 CLIs and one test runs M3 inference with a
+    # fake encoder, so this job installs the M3 CI environment and all three modules.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: modules/m3/requirements-ci.txt
+      - run: python -m pip install -r modules/m3/requirements-ci.txt
+      - run: python -m pip install -e modules/m2 --no-deps
+      - run: python -m pip install -e modules/m4 --no-deps
+      - run: python -m pip install -e modules/m3 --no-deps
+      - run: python -m pytest scripts/tests tools/tests -q
 
   m4:
     runs-on: ubuntu-latest

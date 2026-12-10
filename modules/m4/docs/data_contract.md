@@ -170,12 +170,29 @@ calibrated_error_probability, evidence, reason_codes`. Giá trị không tính �
 ### 3.2. Bản ghi chèn (`insertion_candidates[]`)
 
 `decoded_phone, decoded_phone_id, start_time, end_time, decoded_confidence, after_phone_index, after_canonical_phone_index, before_phone_index,
-word_index, word, candidate_type="insertion", decision="uncertain", error_type=null, calibrated_confidence=null, reason_codes, evidence`.
+word_index, word, candidate_type="insertion", decision="uncertain", has_timestamp, error_type=null, calibrated_confidence=null, reason_codes, evidence`.
+Danh sách chỉ gồm ứng viên định vị được trong audio (chuỗi giải mã có mốc thời gian).
+
+Các số đếm trong `summary`:
+
+* `n_insertion_candidates` = số bản ghi trong `insertion_candidates[]` (nghĩa schema 1.0, không đổi);
+* `n_insertion_candidates_detected` = mọi ứng viên chèn do căn chỉnh chuỗi tìm ra, kể cả ứng viên không được liệt kê
+  vì chuỗi giải mã không có mốc thời gian;
+* `n_insertion_candidates_with_timestamp + n_insertion_candidates_without_timestamp = n_insertion_candidates_detected`.
+
+`validate_output()` kiểm tra hai bất biến này khi có `n_insertion_candidates_detected`.
 
 ### 3.3. Bản ghi từ (`word_results[]`)
 
 `word_index, word, n_expected_phones, n_analyzed_phones, n_correct, n_error_decisions, n_error_candidates, n_uncertain, n_not_evaluated, n_insertion_candidates, status`
 với `status ∈ {not_evaluated, scored_uncalibrated, contains_error, uncertain, partially_evaluated, all_correct}`. **Không có điểm phát âm số** (chưa có phương pháp đã kiểm chứng).
+
+### 3.4a. Khối `calibration`
+
+`applied, method, calibration_version, feature, uncertain_band_width, development_speakers, scope`. `scope` là `null` khi
+không áp dụng hiệu chỉnh; khi có, gồm `m3_checkpoint_sha256, outer_fold_speaker, outer_seed, m3_hidden_state_layer,
+m3_encoder_revision, development_speakers, verified, status` với `status ∈ {unscoped, verified, verified_in_sample_speaker}`
+(quy tắc so khớp ở [`calibration.md`](calibration.md#phạm-vi-m3-của-artifact-scope)).
 
 ### 3.4. Khối `phone_inventory` và `provenance.audio`
 

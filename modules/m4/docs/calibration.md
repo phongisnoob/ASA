@@ -68,6 +68,10 @@ Dải không chắc `uncertain_band_width` (mặc định 0) là chính sách c�
 * **OP2:** tối đa recall lỗi với **dev FRR ≤ 5%**. Theo định nghĩa M4, FRR = FP/(FP+TN), tức tỷ lệ
   đúng bị gắn cờ sai; vì thế đây là ràng buộc giảm báo lỗi oan. Đề bài ban đầu gọi nhầm chỉ số này là FAR;
   FAR trong M4 là FN/(TP+FN), tức lỗi bị bỏ sót. Ràng buộc chỉ áp dụng trên dev, không đảm bảo FRR trên test.
+* Nếu không có ngưỡng nào gắn cờ được ít nhất một lỗi mà vẫn giữ dev FRR ≤ `max_frr`, `recall_at_frr` báo
+  `CalibrationError` thay vì trả về ngưỡng "không gắn cờ gì" (recall 0 luôn thỏa mọi giới hạn FRR nên trước
+  đây trông như một điểm vận hành hợp lệ). `phone_specific_threshold` khi đó dùng ngưỡng toàn cục cho phone ấy;
+  nếu chính ngưỡng toàn cục không khả thi, phương pháp bị đánh dấu không dùng được trong CV hoặc việc khớp thất bại.
 
 Kết quả thực nghiệm 4-fold nằm trong [`m4_loso_protocol_2026-12-08.md`](../../../docs/reports/m4_loso_protocol_2026-12-08.md).
 
@@ -77,6 +81,24 @@ Phương pháp đã chọn, ngưỡng/tham số, **băm tệp chú thích dev**,
 (`cal-<băm>`), ngày tạo, cấu hình hiệu chỉnh, số đếm lớp và theo phone, chỉ số:
 `in_sample` (**lạc quan, không được báo cáo như hiệu năng test**) và `cross_validation` (theo người nói, chỉ trên dev).
 Lưu ý: `phone_counts` cho thấy phone nào quá ít dữ liệu.
+
+### Phạm vi M3 của artifact (`scope`)
+
+Artifact do `evaluate-loso` tạo ghi trong `development_data` checkpoint M3 đã sinh điểm dev:
+`m3_checkpoint_sha256`, `outer_fold_speaker`, `outer_seed`, `m3_hidden_state_layer`, `m3_encoder_revision`.
+Điểm của một checkpoint khác có thang khác, nên khi `analyze` nạp artifact có ghi phạm vi, M4 so từng trường với
+`model_provenance` trong metadata M3 (`checkpoint_sha256`, `held_out_speaker`, `checkpoint_seed`,
+`hidden_state_layer`, `resolved_model_revision`):
+
+* khớp ⇒ áp dụng, `calibration.scope.verified = true`, `status = verified`;
+* speaker của mẫu nằm trong `development_data.speaker_ids` ⇒ `status = verified_in_sample_speaker` và cờ chất
+  lượng `calibration_speaker_in_development_set` (kết quả in-sample);
+* khác bất kỳ trường nào, hoặc M3 thiếu `model_provenance` ⇒ `CalibrationScopeError` (CLI thoát mã 2), không ghi đầu ra;
+* `asa-m4 calibrate` lấy scope từ `provenance.m3_model_provenance` của các prediction: tất cả phải cùng một checkpoint/seed/layer/revision M3, nếu lẫn nhiều checkpoint thì từ chối.
+* artifact không ghi checkpoint (prediction cũ không có `m3_model_provenance`) ⇒ vẫn áp dụng, `verified = false`, `status = unscoped`.
+
+`asa-m4 inspect-calibration --calibration <file>` kiểm tra artifact (kind, schema, kho phone) và in phạm vi này ra JSON;
+m4-api dùng lệnh này cho `/health`.
 
 ## 6. Chống rò rỉ
 
