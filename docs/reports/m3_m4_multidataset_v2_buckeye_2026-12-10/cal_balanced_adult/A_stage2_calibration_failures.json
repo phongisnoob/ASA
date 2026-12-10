@@ -1,0 +1,29 @@
+[
+  {
+    "checkpoint_sha256": "dd533953723c6b5b0f1e402b250cefd469db3e8dd7ee6d9349c2d36c243b9098",
+    "seed": 52,
+    "outer_fold_speaker": "HQTV",
+    "outer_seed": 52,
+    "operating_point": "OP2",
+    "status": "calibration_failed",
+    "error": "No calibration method met the development FRR constraint in grouped CV."
+  },
+  {
+    "checkpoint_sha256": "f6ab2f7506c70190a6405fd7d87c5cb27fc326ee5ec555c08bbb8f8acec1e259",
+    "seed": 62,
+    "outer_fold_speaker": "HQTV",
+    "outer_seed": 62,
+    "operating_point": "OP2",
+    "status": "calibration_failed",
+    "error": "No calibration method met the development FRR constraint in grouped CV."
+  },
+  {
+    "checkpoint_sha256": "5f183a071bd83a9854c9bdde8fcb3107c4c50d3e779a88cba16458b915fa448a",
+    "seed": 62,
+    "outer_fold_speaker": "PNV",
+    "outer_seed": 62,
+    "operating_point": "OP2",
+    "status": "calibration_failed",
+    "error": "No calibration method met the development FRR constraint in grouped CV."
+  }
+]

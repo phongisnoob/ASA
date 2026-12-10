@@ -1,0 +1,9 @@
+[
+  {
+    "checkpoint_sha256": "fde9e09086c0313a5331dacef8874d5a3e4c381d77827744b4c9147b45fb8338",
+    "seed": 62,
+    "operating_point": "OP2",
+    "status": "calibration_failed",
+    "error": "No calibration method met the development FRR constraint in grouped CV."
+  }
+]

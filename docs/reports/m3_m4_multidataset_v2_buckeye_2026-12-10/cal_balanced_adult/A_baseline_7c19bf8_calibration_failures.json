@@ -1,0 +1,11 @@
+[
+  {
+    "checkpoint_sha256": "41b5c1dcaff41a959942cd2c718e8c6f863a0393756f3964022157fa33101d70",
+    "seed": 62,
+    "outer_fold_speaker": "THV",
+    "outer_seed": 62,
+    "operating_point": "OP2",
+    "status": "calibration_failed",
+    "error": "No calibration method met the development FRR constraint in grouped CV."
+  }
+]

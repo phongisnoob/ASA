@@ -116,6 +116,42 @@ JOINT_FULL_CHECKPOINT_SHA256 = {
     52: "1bb7c3d816a617909728df268aa106d7b53e3ec342e622941131c7f8b7ae0cfa",
     62: "fde9e09086c0313a5331dacef8874d5a3e4c381d77827744b4c9147b45fb8338",
 }
+# v2 Stage-1-Native: Buckeye (32 native speakers) + Stage-1 L2 data, native share 0.4.
+STAGE1_NATIVE_CHECKPOINT_SHA256 = {
+    42: "56b292b7883ef05c70e669244b00a12b887a21bda2a93e0851226e386b96af1a",
+    52: "bb9323ec565b7d3725cffa16905bab6e3ff7d26419a2f2c9a51d62f50bf75030",
+    62: "ccf93f20f80f4bf3af79f8fb5da0e9e6819f54d8cd0686527b4f7972d6c0f72c",
+}
+# v2 Stage-2 from Stage-1-Native, lr 2e-4, L2-SP 0 (selected by validation PER; not promoted).
+V2_STAGE2_ANCHORED_CHECKPOINT_SHA256 = {
+    ("HQTV", 42): "670e68b13a3f028760882d59a4110992c9fd1b05002ce6fd8e69ae4134a9d0a8",
+    ("HQTV", 52): "95993b640b20405d84d74af8401aba2247d771668920a97a04db3416efe2052a",
+    ("HQTV", 62): "ab440b53e334308e0b0e1f29ef508b3afa52d558b708a0b1ecda76211941df7c",
+    ("PNV", 42): "f344d1bab6979ddb07d99d78b9221d7d2f482efd3d5b1e8bcbcab30265291b8b",
+    ("PNV", 52): "053b121b9cc78644d44a207cc4a20ba025220b7e34b07257cb6b443c5f9dc39d",
+    ("PNV", 62): "a2f7ae3d096c0a9ca6682507593ec481a114d4814d7a977929a34a469ed1623e",
+    ("THV", 42): "2ea51f783e8c8ddf4975915f347855f68201752b05cabc98878b4e8c37025566",
+    ("THV", 52): "58ed92795bd5f6bc68272e4afda39988c4e3346eac2ce28a92dea7bce78347ba",
+    ("THV", 62): "3fccf7b94542c122ea7a809ad00902b91947b7f11c96ba1fdead3c935569efac",
+    ("TLV", 42): "d84d9d66b456fbe8af9724bf6d7a7c754635da07e335b4e94c632455f8f3f60b",
+    ("TLV", 52): "40412c3fd8d99d721b3b42fb8e8323b147fc4c50fa071a8b37b6d7a7165a5238",
+    ("TLV", 62): "fe24da69983939de242f798e7e033eadad74c73847669462b46c93c9a5f79937",
+}
+# v2 Joint-weighted, Vietnamese weight 3 (selected by validation PER; not promoted).
+V2_JOINT_W3_CHECKPOINT_SHA256 = {
+    ("HQTV", 42): "43de7a473da8afc6322fe24af5db399c4aee89e3e8584a1fc05e88ad0c597d4f",
+    ("HQTV", 52): "7f2e882e6225f4f04a1952dc9ef527f06a2df8af8fc37adddd9d71ba51ac12e8",
+    ("HQTV", 62): "0e31f8874eacdaef99480e5a0cf180946abb4acf21b2a650e9581df5d0c277aa",
+    ("PNV", 42): "1e95c4272a7ca34495e2db26d0a7f3394cb87fe09739f57c6c6b72a514d17970",
+    ("PNV", 52): "918fed1318874ca03a9cf5094821445a6d95bbb148a894dbaa5b1206f9320224",
+    ("PNV", 62): "4922a9a764ac932b7ad0a87e4792d543fad761ec7d1255ac6c7d8acebf2bfaad",
+    ("THV", 42): "dcac7f47f35e7258e2f0e19867404a564349bab406442e0573e754a5f46df1da",
+    ("THV", 52): "b020249fdacc9204704916b690ebc74b40ae629fa7f0ba8f9fcc8f9db154c7e4",
+    ("THV", 62): "3dca5267ae6bc5559abd1ae2a4d9a3dfc4b28f82930e866f4cb580e12fe1afde",
+    ("TLV", 42): "1673b77eb3d9a988e2d5f2ab70de77feaa33c145de66e5ce43096fbac409f81c",
+    ("TLV", 52): "2a06f13a94694ca5686760b839d5ee35ec3ea02b5b86bacd3a40dbb949e2e265",
+    ("TLV", 62): "88e2fa11ae6e52c1c37e5b5c1f64229079dec3d1913fef2e55edaa902f01beb3",
+}
 METHODS = (
     "global_threshold",
     "phone_specific_threshold",

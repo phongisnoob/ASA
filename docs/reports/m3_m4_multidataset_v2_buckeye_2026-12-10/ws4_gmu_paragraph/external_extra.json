@@ -1,0 +1,47 @@
+[
+  {
+    "run": "joint_full",
+    "seed": 42,
+    "checkpoint_sha256": "5fdca068d8244997cd306fc55938e46b2018867bc3b032dbdf06982f2d08fef7",
+    "C_correlation_adult": {
+      "n": 0
+    },
+    "C_correlation_child": {
+      "n": 0
+    },
+    "C_correlation_all": {
+      "n": 0
+    },
+    "B_gmu_m3_per": 32.79661016949152
+  },
+  {
+    "run": "joint_full",
+    "seed": 52,
+    "checkpoint_sha256": "1bb7c3d816a617909728df268aa106d7b53e3ec342e622941131c7f8b7ae0cfa",
+    "C_correlation_adult": {
+      "n": 0
+    },
+    "C_correlation_child": {
+      "n": 0
+    },
+    "C_correlation_all": {
+      "n": 0
+    },
+    "B_gmu_m3_per": 34.66101694915254
+  },
+  {
+    "run": "joint_full",
+    "seed": 62,
+    "checkpoint_sha256": "fde9e09086c0313a5331dacef8874d5a3e4c381d77827744b4c9147b45fb8338",
+    "C_correlation_adult": {
+      "n": 0
+    },
+    "C_correlation_child": {
+      "n": 0
+    },
+    "C_correlation_all": {
+      "n": 0
+    },
+    "B_gmu_m3_per": 33.00847457627118
+  }
+]

@@ -1,0 +1,5 @@
+Buckeye speaker split (map 1.1.0, tq policy quarantine; salts asa-buckeye-test-v1 / asa-m3-stage1-val-v1)
+train  32 speakers, 3102 utterances: s01 s02 s03 s05 s06 s07 s08 s10 s12 s13 s14 s15 s16 s18 s19 s20 s22 s23 s24 s26 s27 s28 s29 s30 s31 s32 s33 s35 s36 s37 s38 s39
+val    4 speakers, 368 utterances: s04 s09 s21 s25
+test   4 speakers, 402 utterances: s11 s17 s34 s40
+overlap train&val=0 train&test=0 val&test=0

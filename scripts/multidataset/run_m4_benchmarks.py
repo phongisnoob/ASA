@@ -54,6 +54,8 @@ from asa_m4.evaluation.loso_runner import (  # noqa: E402
     JOINT_CHECKPOINT_SHA256,
     JOINT_FULL_CHECKPOINT_SHA256,
     STAGE2_CHECKPOINT_SHA256,
+    V2_JOINT_W3_CHECKPOINT_SHA256,
+    V2_STAGE2_ANCHORED_CHECKPOINT_SHA256,
     _flatten_result,
     _score_exclusions,
 )
@@ -572,12 +574,14 @@ def loso(data: Data, out: Path, variant: str) -> list[dict]:
         "joint": JOINT_CHECKPOINT_SHA256,
         "stage2": STAGE2_CHECKPOINT_SHA256,
         "baseline_7c19bf8": CHECKPOINT_SHA256,
+        "s2a_lr2e-4_l0": V2_STAGE2_ANCHORED_CHECKPOINT_SHA256,
+        "joint_w3": V2_JOINT_W3_CHECKPOINT_SHA256,
     }
     for fold, speaker in FOLD_SPEAKER.items():
         test = [r for r in data.vn_gold.rows if r.speaker_id == speaker]
         test_ids = sorted({r.sample_id for r in test})
         for seed in SEEDS:
-            # v2 candidates (A_<run folder>) are not pinned yet; their SHAs go into the artifacts.
+            # Other v2 runs (A_<run folder>) are not pinned; their SHAs go into the artifacts.
             root = roots.get(variant, data.args.m3_root / variant)
             ckpt = root / f"fold_{fold}" / f"seed_{seed}" / "best.pt"
             run_out = out / f"A_{variant}" / speaker / f"seed_{seed}"
