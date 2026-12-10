@@ -12,7 +12,7 @@ import unicodedata
 from collections import Counter
 from dataclasses import dataclass, field
 
-MAP_VERSION = "1.0.0"
+MAP_VERSION = "1.1.0"  # 1.1.0: Buckeye
 
 CMU39: frozenset[str] = frozenset(
     "AA AE AH AO AW AY B CH D DH EH ER EY F G HH IH IY JH K L M N NG OW OY P R S SH T TH UH UW V W Y Z ZH".split()
@@ -208,3 +208,38 @@ def tokenize_gmu_word(word: str) -> tuple[list[tuple[str, str | None]], MappedPh
             result.quarantined[f"unmapped U+{ord(ch):04X} {ch}"] += 1
         i += 1
     return segments, result
+
+
+# ---------------------------------------------------------------- Buckeye (native English, lower-case ARPAbet)
+# Nasalised vowels fold to their oral vowel; syllabic consonants, the flap and /h/ variants fold as in TIMIT.
+BUCKEYE_FOLDS: dict[str, str] = {
+    **{f"{v}n": v.upper() for v in "aa ae ah ao aw ay eh er ey ih iy ow oy uh uw".split()},
+    "el": "L", "em": "M", "en": "N", "nx": "N", "eng": "NG", "hv": "HH", "h": "HH", "dx": "T",
+}
+# Pauses: they separate utterances and are dropped (counted) when they fall inside one.
+BUCKEYE_BOUNDARIES = frozenset({"SIL", "VOCNOISE"})
+# Transcript start/end marks: an utterance never spans them.
+BUCKEYE_BREAKS = frozenset({"{B_TRANS}", "{E_TRANS}"})
+# Glottalised /t/: mapping it to T would teach M3 that a glottal stop is a correct /t/, the very
+# substitution M4 should flag in Vietnamese learners' codas, so by default it quarantines the utterance.
+BUCKEYE_TQ_POLICIES = ("quarantine", "map_t")
+
+
+def classify_buckeye_label(label: str, tq_policy: str = "quarantine") -> tuple[str, str]:
+    """Return ("phone", CMU-39 phone), ("boundary", label), ("break", label) or ("reject", reason).
+
+    Interviewer speech, laughter, noise, excluded names and any unmapped symbol are rejects: an
+    utterance containing one is not used.
+    """
+    if tq_policy not in BUCKEYE_TQ_POLICIES:
+        raise ValueError(f"Unknown tq policy {tq_policy!r}")
+    if label in BUCKEYE_BOUNDARIES:
+        return "boundary", label
+    if label in BUCKEYE_BREAKS:
+        return "break", label
+    if label == "tq":
+        return ("phone", "T") if tq_policy == "map_t" else ("reject", "tq")
+    symbol = BUCKEYE_FOLDS.get(label, label.upper() if label.islower() else label)
+    if symbol in CMU39:
+        return "phone", symbol
+    return "reject", label

@@ -1,26 +1,41 @@
 from __future__ import annotations
 
 import json
+from collections import Counter
 from pathlib import Path
 
 import numpy as np
 import pytest
 import soundfile as sf
 
-from asa_m3.datasets.adapters import adapt_speechocean, adapt_timit
+from asa_m3.datasets.adapters import (
+    BuckeyeSegment,
+    adapt_buckeye,
+    adapt_speechocean,
+    adapt_timit,
+    buckeye_word_rejects,
+    read_xlabel,
+    segment_buckeye,
+)
 from asa_m3.datasets.manifest import make_row, validate_manifest, validate_row
 from asa_m3.datasets.phoneme_maps import (
     CMU39,
     TIMIT_61_TO_CMU39,
     TIMIT_CLOSURE_RELEASES,
     TIMIT_DROPPED,
+    classify_buckeye_label,
     map_epadb,
     map_speechocean,
     map_timit,
     parse_speechocean_expert_phones,
     tokenize_gmu_word,
 )
-from asa_m3.datasets.splits import assign_roles, check_invariants, epadb_dev_speakers
+from asa_m3.datasets.splits import (
+    assign_roles,
+    buckeye_test_speakers,
+    check_invariants,
+    epadb_dev_speakers,
+)
 
 TIMIT_61 = (
     "aa ae ah ao aw ax ax-h axr ay b bcl ch d dcl dh dx eh el em en eng epi er ey f g gcl h# hh hv ih ix iy jh k "
@@ -253,3 +268,132 @@ def test_speechocean_adapter_marks_only_unanimously_correct_utterances_verified(
     assert json.loads(by_id["so762_u2"]["actual_phones"]) == ["B", "EH", "R"]
     assert json.loads(by_id["so762_u1"]["meta_json"])["age_group"] == "child"
     assert json.loads(by_id["so762_u1"]["phone_scores_json"])[1]["expert_scores"] == [1] * 5
+
+
+# ---------------------------------------------------------------- Buckeye
+BUCKEYE_INVENTORY = (
+    "aa ae ah ao aw ay b ch d dh dx eh el em en eng er ey f g h hh hv ih iy jh k l m n ng nx ow oy p r s sh t "
+    "th uh uw v w y z zh aan aen ahn aon awn ayn ehn ern eyn ihn iyn own oyn uhn uwn"
+).split()
+
+
+def test_every_buckeye_phone_symbol_maps_into_cmu39():
+    for label in BUCKEYE_INVENTORY:
+        kind, phone = classify_buckeye_label(label)
+        assert kind == "phone" and phone in CMU39, label
+    assert classify_buckeye_label("ihn") == ("phone", "IH")
+    assert classify_buckeye_label("nx") == ("phone", "N") and classify_buckeye_label("dx") == ("phone", "T")
+
+
+@pytest.mark.parametrize("label", ["IVER", "LAUGH", "NOISE", "UNKNOWN", "<EXCLUDE-name>", "ih+1", "ah n", "x", "q"])
+def test_buckeye_non_speech_and_unknown_symbols_are_rejected(label):
+    assert classify_buckeye_label(label)[0] == "reject"
+
+
+def test_buckeye_glottal_t_follows_the_policy():
+    assert classify_buckeye_label("tq") == ("reject", "tq")
+    assert classify_buckeye_label("tq", "map_t") == ("phone", "T")
+    with pytest.raises(ValueError):
+        classify_buckeye_label("tq", "drop")
+
+
+def _xlabel(spec: list[tuple[float, str]]) -> list[tuple[float, float, str]]:
+    """Build intervals from (duration, label) pairs."""
+    out, t = [], 0.0
+    for duration, label in spec:
+        out.append((t, t + duration, label))
+        t += duration
+    return out
+
+
+def _phones(n: int, seconds: float, label: str = "ah") -> list[tuple[float, str]]:
+    return [(seconds / n, label)] * n
+
+
+def test_buckeye_segmenter_joins_short_pause_bounded_runs():
+    spec = [(0.5, "SIL"), *_phones(10, 1.5), (0.3, "VOCNOISE"), *_phones(10, 1.5, "s"), (0.6, "SIL")]
+    segments, rejected = segment_buckeye(_xlabel(spec))
+    assert rejected == [] and len(segments) == 1
+    seg = segments[0]
+    assert seg.phones == ["AH"] * 10 + ["S"] * 10
+    assert seg.start == pytest.approx(0.45) and seg.end == pytest.approx(0.5 + 3.3 + 0.05)
+    assert seg.dropped == {"inner pause VOCNOISE": 1}
+
+
+def test_buckeye_segmenter_never_joins_across_long_pauses_or_rejects():
+    spec = [
+        (0.5, "SIL"), *_phones(10, 1.5), (1.5, "SIL"), *_phones(10, 1.5), (0.3, "SIL"),
+        *_phones(5, 3.0), (0.2, "IVER"), (0.3, "SIL"), *_phones(10, 3.0), (0.4, "SIL"),
+    ]
+    segments, rejected = segment_buckeye(_xlabel(spec))
+    reasons = [reason for _, reason in rejected]
+    assert reasons == ["too_short", "too_short", "quarantined:{'IVER': 1}"]
+    assert len(segments) == 1 and len(segments[0].phones) == 10
+
+
+def test_buckeye_segmenter_splits_utterances_over_ten_seconds_and_respects_transcript_breaks():
+    spec = [(0.5, "SIL")]
+    for _ in range(4):
+        spec += [*_phones(10, 3.0), (0.3, "SIL")]
+    spec += [*_phones(10, 3.0), (0.3, "SIL"), (0.0, "{E_TRANS}"), *_phones(10, 3.0), (0.3, "SIL")]
+    segments, rejected = segment_buckeye(_xlabel(spec))
+    assert all(seg.end - seg.start <= 10.0 + 0.1 for seg in segments)
+    assert [len(seg.phones) for seg in segments] == [30, 20]
+    assert [reason for _, reason in rejected] == ["not_pause_bounded"]
+
+
+def test_read_xlabel_skips_the_header():
+    text = "signal s0101\nnfields 1\n#\n    0.5 121 SIL\n    0.8 121 k; *\n"
+    assert read_xlabel(text) == [(0.0, 0.5, "SIL"), (0.5, 0.8, "k")]
+
+
+def test_adapt_buckeye_reads_zips_and_caps_each_speaker(tmp_path):
+    import io
+    import zipfile
+
+    rate = 16000
+    spec = [(0.5, "SIL")]
+    for _ in range(3):
+        spec += [*_phones(10, 3.0, "ihn"), (1.5, "SIL")]
+    intervals = _xlabel(spec)
+    phones = "header\n#\n" + "".join(f"  {end:.4f} 121 {label}\n" for _, end, label in intervals)
+    words = "header\n#\n" + "".join(f"  {end:.4f} 122 hello; h; h; NN\n" for _, end, label in intervals)
+    wav = io.BytesIO()
+    sf.write(wav, np.zeros(int(intervals[-1][1] * rate) + 10), rate, subtype="PCM_16", format="WAV")
+    inner = io.BytesIO()
+    with zipfile.ZipFile(inner, "w") as z:
+        z.writestr("s0101a.wav", wav.getvalue())
+        z.writestr("s0101a.phones", phones)
+        z.writestr("s0101a.words", words)
+    root = tmp_path / "buckeye"
+    root.mkdir()
+    with zipfile.ZipFile(root / "s01.zip", "w") as z:
+        z.writestr("s01/s0101a.zip", inner.getvalue())
+    before = sorted(p.name for p in root.iterdir())
+    result = adapt_buckeye(root, tmp_path / "wav", max_per_speaker=2)
+    assert sorted(p.name for p in root.iterdir()) == before
+    assert len(result.rows) == 2 and [e["reason"] for e in result.exclusions] == ["over_speaker_cap"]
+    row = result.rows[0]
+    assert row["dataset"] == "buckeye" and row["speaker_id"] == "s01" and json.loads(row["actual_phones"]) == ["IH"] * 10
+    validate_row(row)
+    assert 3.0 <= float(row["duration_sec"]) <= 3.2
+
+
+def test_buckeye_words_tier_marks_reject_the_utterance_but_pauses_and_edges_do_not():
+    seg = BuckeyeSegment(1.0, 5.0, ["AH"] * 5, Counter())
+    words = [(0.0, 1.03, "<IVER>"), (1.03, 2.0, "hello"), (2.0, 2.3, "<VOCNOISE>"), (2.3, 4.97, "world"),
+             (4.97, 6.0, "<LAUGH>")]
+    assert buckeye_word_rejects(words, seg) == []
+    words[3] = (2.3, 4.0, "<EXCLUDE-one_two_three>")
+    words.insert(4, (4.0, 4.97, "<CUTOFF-wor=world>"))
+    assert buckeye_word_rejects(words, seg) == ["EXCLUDE", "CUTOFF"]
+
+
+def test_buckeye_test_speakers_are_fixed_and_disjoint_from_training():
+    speakers = {f"s{i:02d}" for i in range(1, 41)}
+    held = buckeye_test_speakers(speakers)
+    assert len(held) == 4 and held == buckeye_test_speakers(set(sorted(speakers, reverse=True)))
+    rows = [{"dataset": "buckeye", "speaker_id": s, "meta_json": "{}", "l1": "English"} for s in sorted(speakers)]
+    roles = {r["speaker_id"]: r["split_role"] for r in assign_roles(rows)}
+    assert {s for s, role in roles.items() if role == "test_buckeye_native"} == held
+    assert {role for s, role in roles.items() if s not in held} == {"m3_stage1_train"}

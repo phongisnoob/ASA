@@ -6,9 +6,11 @@ Adapters never assign split roles (see ``splits.py``) and never drop an utteranc
 from __future__ import annotations
 
 import csv
+import hashlib
 import io
 import json
 import re
+import zipfile
 from collections import Counter, defaultdict
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -22,6 +24,7 @@ from ..textgrid import parse_textgrid
 from .manifest import make_row
 from .phoneme_maps import (
     MAP_VERSION,
+    classify_buckeye_label,
     map_epadb,
     map_speechocean,
     map_timit,
@@ -279,5 +282,194 @@ def adapt_l2arctic(canonical_manifest: Path, m2_input_manifest: Path) -> Adapter
                 canonical_phones=[], actual_phones=json.loads(r["phone_labels"]), actual_phones_verified=True,
                 phone_scores_json="null", audio_sha256=sha, source=f"L2-ARCTIC:{r['source_annotation_member']}",
                 meta_json={"annotation_sha256": r["annotation_sha256"], "label_provenance": r["label_provenance"]},
+            ))
+    return out
+
+
+# ---------------------------------------------------------------- Buckeye (native American English)
+BUCKEYE_MIN_SECONDS = 2.5
+BUCKEYE_MAX_SECONDS = 10.0
+BUCKEYE_MAX_INNER_PAUSE = 1.0  # longer pauses always end an utterance
+BUCKEYE_MIN_PHONES = 4
+BUCKEYE_EDGE_PAD = 0.05  # seconds of the bounding pause kept on each side
+BUCKEYE_CAP_SALT = "asa-buckeye-cap-v1"
+
+
+@dataclass
+class BuckeyeSegment:
+    start: float
+    end: float
+    phones: list[str]
+    dropped: Counter[str]
+
+
+def read_xlabel(text: str) -> list[tuple[float, float, str]]:
+    """Parse a Buckeye .phones/.words file (xlabel: header, ``#``, then ``end color label[; ...]``)."""
+    lines = text.splitlines()
+    body = lines[lines.index("#") + 1 :]
+    out, previous = [], 0.0
+    for line in body:
+        parts = line.split(None, 2)
+        if len(parts) < 3:
+            continue
+        end = float(parts[0])
+        out.append((previous, end, parts[2].split(";")[0].strip()))
+        previous = end
+    return out
+
+
+def segment_buckeye(
+    intervals: list[tuple[float, float, str]], tq_policy: str = "quarantine"
+) -> tuple[list[BuckeyeSegment], list[tuple[float, str]]]:
+    """Cut one session into utterances made of whole pause-bounded phone runs.
+
+    A run is a maximal stretch between pauses (SIL/VOCNOISE). A run holding a reject (interviewer,
+    laughter, noise, unmapped symbol) or not bounded by pauses on both sides is unusable. Neighbouring
+    usable runs separated by a pause of at most BUCKEYE_MAX_INNER_PAUSE are joined while the utterance
+    stays within BUCKEYE_MAX_SECONDS; utterances shorter than BUCKEYE_MIN_SECONDS or with fewer than
+    BUCKEYE_MIN_PHONES phones are rejected. Returns the utterances and (start time, reason) rejections.
+    """
+    items: list[list] = []  # ["run", start, end, phones, rejects] | ["pause", start, end, labels] | ["break"]
+    for start, end, label in intervals:
+        kind, value = classify_buckeye_label(label, tq_policy)
+        if kind == "break":
+            items.append(["break"])
+        elif kind == "boundary":
+            if items and items[-1][0] == "pause":
+                items[-1][2] = end
+                items[-1][3].append(value)
+            else:
+                items.append(["pause", start, end, [value]])
+        else:
+            if not items or items[-1][0] != "run":
+                items.append(["run", start, end, [], []])
+            items[-1][2] = end
+            items[-1][3 if kind == "phone" else 4].append(value)
+
+    segments: list[BuckeyeSegment] = []
+    rejected: list[tuple[float, str]] = []
+    current: list[int] = []  # indices of the usable runs in the utterance being built
+
+    def flush() -> None:
+        if not current:
+            return
+        first, last = items[current[0]], items[current[-1]]
+        phones = [p for i in current for p in items[i][3]]
+        if last[2] - first[1] < BUCKEYE_MIN_SECONDS:
+            rejected.append((first[1], "too_short"))
+        elif len(phones) < BUCKEYE_MIN_PHONES:
+            rejected.append((first[1], "too_few_phones"))
+        else:
+            dropped: Counter[str] = Counter()
+            for i in range(current[0] + 1, current[-1]):
+                if items[i][0] == "pause":
+                    dropped.update(f"inner pause {label}" for label in items[i][3])
+            before, after = items[current[0] - 1], items[current[-1] + 1]
+            start = first[1] - min(BUCKEYE_EDGE_PAD, before[2] - before[1])
+            end = last[2] + min(BUCKEYE_EDGE_PAD, after[2] - after[1])
+            segments.append(BuckeyeSegment(start, end, phones, dropped))
+        current.clear()
+
+    for k, item in enumerate(items):
+        if item[0] != "run":
+            if item[0] == "break" or item[2] - item[1] > BUCKEYE_MAX_INNER_PAUSE:
+                flush()
+            continue
+        bounded = 0 < k < len(items) - 1 and items[k - 1][0] == items[k + 1][0] == "pause"
+        if item[4]:
+            flush()
+            rejected.append((item[1], f"quarantined:{dict(Counter(item[4]))}"))
+            continue
+        if not bounded:
+            flush()
+            rejected.append((item[1], "not_pause_bounded"))
+            continue
+        if item[2] - item[1] > BUCKEYE_MAX_SECONDS:
+            flush()
+            rejected.append((item[1], "too_long"))
+            continue
+        if current and item[2] - items[current[0]][1] > BUCKEYE_MAX_SECONDS:
+            flush()
+        current.append(k)
+    flush()
+    return segments, rejected
+
+
+BUCKEYE_WORD_PAUSES = frozenset({"<SIL>", "<VOCNOISE>"})
+
+
+def buckeye_word_rejects(words: list[tuple[float, float, str]], seg: BuckeyeSegment) -> list[str]:
+    """Special words-tier labels (excluded speech, cut-off words, hesitations, laughter, ...) inside ``seg``.
+
+    The phones tier can carry phones under them (an <EXCLUDE-...> stretch still has phones), so an
+    utterance overlapping one is not used. Only the padding at its edges may touch them.
+    """
+    inner_start, inner_end = seg.start + BUCKEYE_EDGE_PAD + 0.01, seg.end - BUCKEYE_EDGE_PAD - 0.01
+    return [
+        word.split(">")[0].lstrip("<{").split("-")[0].split("=")[0]
+        for start, end, word in words
+        if end > inner_start and start < inner_end and word[:1] in "<{" and word not in BUCKEYE_WORD_PAUSES
+    ]
+
+
+def _buckeye_speakers(root: Path):
+    """Yield (speaker, [(session, wav bytes, phones text, words text)]) straight from the zips."""
+    for speaker_zip in sorted(root.glob("s[0-9][0-9].zip")):
+        sessions = []
+        with zipfile.ZipFile(speaker_zip) as outer:
+            for inner_name in sorted(n for n in outer.namelist() if n.endswith(".zip")):
+                session = Path(inner_name).stem
+                with zipfile.ZipFile(io.BytesIO(outer.read(inner_name))) as inner:
+                    # Most session zips hold the files at the top; a few nest them in a folder.
+                    by_name = {Path(n).name: n for n in inner.namelist() if not n.endswith("/")}
+                    files = [inner.read(by_name[f"{session}.{ext}"]) for ext in ("wav", "phones", "words")]
+                sessions.append((session, files[0], files[1].decode("latin-1"), files[2].decode("latin-1")))
+        yield speaker_zip.stem, sessions
+
+
+def adapt_buckeye(root: Path, audio_out: Path, *, tq_policy: str = "quarantine", max_per_speaker: int = 125) -> AdapterResult:
+    """Native-English anchor rows from the Buckeye speaker zips under ``root``, which is only read.
+
+    Each speaker keeps at most ``max_per_speaker`` utterances in a fixed hash order; the rest are
+    logged as ``over_speaker_cap``. Buckeye phone labels are hand-corrected, so rows are verified.
+    """
+    out = AdapterResult()
+    for speaker, sessions in _buckeye_speakers(root):
+        candidates = []
+        for session, _wav, phones_text, words_text in sessions:
+            segments, rejected = segment_buckeye(read_xlabel(phones_text), tq_policy)
+            for start, reason in rejected:
+                out.exclude("buckeye", f"buckeye_{session}_{round(start * 1000):07d}", reason)
+            words = read_xlabel(words_text)
+            for seg in segments:
+                uid = f"buckeye_{session}_{round(seg.start * 1000):07d}"
+                if rejects := buckeye_word_rejects(words, seg):
+                    out.exclude("buckeye", uid, f"quarantined:{dict(Counter(f'words:{r}' for r in rejects))}")
+                    continue
+                text = " ".join(w for s, e, w in words if e > seg.start and s < seg.end and w[:1] not in "<{")
+                if not text:
+                    out.exclude("buckeye", uid, "no_words_tier_text")
+                    continue
+                candidates.append((uid, session, seg, text))
+        candidates.sort(key=lambda c: hashlib.sha256(f"{BUCKEYE_CAP_SALT}:{c[0]}".encode()).hexdigest())
+        for uid, *_ in candidates[max_per_speaker:]:
+            out.exclude("buckeye", uid, "over_speaker_cap")
+        audio = {session: sf.read(io.BytesIO(wav), dtype="float64") for session, wav, _, _ in sessions}
+        for uid, session, seg, text in sorted(candidates[:max_per_speaker], key=lambda c: c[0]):
+            samples, rate = audio[session]
+            if seg.end * rate > len(samples):
+                # A few sessions' labels run past the end of a truncated recording.
+                out.exclude("buckeye", uid, "segment_past_audio_end")
+                continue
+            piece = samples[round(seg.start * rate) : round(seg.end * rate)]
+            sha, seconds = write_canonical_wav(piece, rate, audio_out / f"{uid}.wav")
+            out.rows.append(make_row(
+                utterance_id=uid, dataset="buckeye", speaker_id=speaker, l1="English",
+                audio_path=str((audio_out / f"{uid}.wav").resolve()), duration_sec=seconds, text=text,
+                canonical_phones=[], actual_phones=seg.phones, actual_phones_verified=True,
+                phone_scores_json="null", audio_sha256=sha,
+                source=f"Buckeye:{session}:{seg.start:.3f}-{seg.end:.3f}",
+                meta_json={"session": session, "start": seg.start, "end": seg.end, "map_version": MAP_VERSION,
+                           "tq_policy": tq_policy, "dropped": dict(seg.dropped)},
             ))
     return out

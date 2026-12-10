@@ -18,9 +18,11 @@ from pathlib import Path
 
 M3_TRAIN_ROLES = frozenset({"m3_stage1_train", "vn_loso"})
 DEV_ROLES = frozenset({"m4_calibration_dev"})
-TEST_ROLES = frozenset({"test_epadb", "test_speechocean762", "test_gmu_vietnamese"})
+TEST_ROLES = frozenset({"test_epadb", "test_speechocean762", "test_gmu_vietnamese", "test_buckeye_native"})
 EPADB_DEV_SALT = "asa-epadb-m4dev-v1"
 EPADB_DEV_SPEAKERS = 10
+BUCKEYE_TEST_SALT = "asa-buckeye-test-v1"
+BUCKEYE_TEST_SPEAKERS = 4
 SPLIT_VERSION = "1.0.0"
 
 
@@ -38,7 +40,13 @@ def epadb_dev_speakers(official_test_speakers: set[str]) -> set[str]:
     return set(ranked[:EPADB_DEV_SPEAKERS])
 
 
-def role_for(row: dict[str, str], epadb_dev: set[str]) -> str:
+def buckeye_test_speakers(speakers: set[str]) -> set[str]:
+    """Deterministic Buckeye speakers held out as the native-English test set."""
+    ranked = sorted(speakers, key=lambda s: hashlib.sha256(f"{BUCKEYE_TEST_SALT}:{s}".encode()).hexdigest())
+    return set(ranked[:BUCKEYE_TEST_SPEAKERS])
+
+
+def role_for(row: dict[str, str], epadb_dev: set[str], buckeye_test: frozenset[str] = frozenset()) -> str:
     dataset, split = row["dataset"], _source_split(row)
     if dataset == "l2arctic":
         return "vn_loso" if row["l1"] == "Vietnamese" else "m3_stage1_train"
@@ -52,13 +60,16 @@ def role_for(row: dict[str, str], epadb_dev: set[str]) -> str:
         return "test_gmu_vietnamese"
     if dataset == "timit":
         return "m3_stage1_train" if split == "train" else "unused"
+    if dataset == "buckeye":
+        return "test_buckeye_native" if row["speaker_id"] in buckeye_test else "m3_stage1_train"
     raise ValueError(f"No split rule for dataset {dataset!r}")
 
 
 def assign_roles(rows: list[dict[str, str]]) -> list[dict[str, str]]:
     epadb_test = {r["speaker_id"] for r in rows if r["dataset"] == "epadb" and _source_split(r) == "test"}
     dev = epadb_dev_speakers(epadb_test)
-    return [{**row, "split_role": role_for(row, dev)} for row in rows]
+    buckeye = frozenset(buckeye_test_speakers({r["speaker_id"] for r in rows if r["dataset"] == "buckeye"}))
+    return [{**row, "split_role": role_for(row, dev, buckeye)} for row in rows]
 
 
 def speakers_by_role(rows: list[dict[str, str]]) -> dict[str, set[str]]:

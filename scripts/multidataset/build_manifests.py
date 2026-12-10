@@ -23,6 +23,7 @@ sys.path.insert(0, str(REPO / "modules/m3/src"))
 from asa_m3.artifacts import sha256_file  # noqa: E402
 from asa_m3.datasets.adapters import (  # noqa: E402
     AdapterResult,
+    adapt_buckeye,
     adapt_epadb,
     adapt_gmu,
     adapt_l2arctic,
@@ -47,6 +48,18 @@ def main() -> None:
     p.add_argument("--manifests", type=Path, default=REPO / "data/manifests/multi_dataset")
     p.add_argument("--splits", type=Path, default=REPO / "data/splits")
     p.add_argument("--timit", type=Path, help="LDC93S1 root; TIMIT is skipped when absent")
+    p.add_argument(
+        "--buckeye",
+        type=Path,
+        help="Folder of Buckeye s01.zip..s40.zip (read only); skipped when absent",
+    )
+    p.add_argument("--buckeye-tq", choices=("quarantine", "map_t"), default="quarantine")
+    p.add_argument(
+        "--buckeye-audio",
+        type=Path,
+        default=REPO / ".tmp/multidataset/buckeye/wav",
+        help="Buckeye segments are written here; the research license forbids redistributing them",
+    )
     p.add_argument(
         "--l2arctic",
         nargs=2,
@@ -82,6 +95,10 @@ def main() -> None:
         results["timit"] = adapt_timit(args.timit, args.audio / "timit")
     else:
         print("TIMIT: not staged; skipped (stage LDC93S1 and pass --timit)", flush=True)
+    if args.buckeye is not None:
+        results["buckeye"] = adapt_buckeye(
+            args.buckeye, args.buckeye_audio, tq_policy=args.buckeye_tq
+        )
 
     rows = assign_roles([row for r in results.values() for row in r.rows])
     validate_manifest(rows)

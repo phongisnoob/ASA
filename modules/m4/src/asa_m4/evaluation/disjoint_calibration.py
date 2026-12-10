@@ -15,6 +15,7 @@ from pathlib import Path
 from typing import Any
 
 from ..calibration.calibrator import fit_calibration
+from ..exceptions import CalibrationError
 from ..schemas.calibration import CalibrationArtifact
 from .gold import GoldRow
 from .loso_runner import OPERATING_POINTS, _calibration_examples, _calibration_settings
@@ -31,8 +32,14 @@ def fit_disjoint_calibration(
     dev_info: dict[str, Any],
     seed: int,
     artifact_dir: Path | None = None,
+    failures: dict[str, str] | None = None,
 ) -> dict[str, CalibrationArtifact]:
-    """Fit the `auto` method at OP1 and OP2; speaker IDs must be unique across datasets."""
+    """Fit the `auto` method at OP1 and OP2; speaker IDs must be unique across datasets.
+
+    With ``failures`` given, an operating point that cannot be fitted (for example when no method
+    meets the FRR cap in grouped CV) is recorded there with its reason and left out of the result,
+    as the LOSO runner records ``calibration_failed``; otherwise the CalibrationError propagates.
+    """
     dev_speakers = sorted({row.speaker_id for row in dev_rows})
     assert_speaker_disjoint(dev_speakers, m3_training_speakers, ("calibration dev", "M3 training"))
     assert_speaker_disjoint(dev_speakers, test_speakers, ("calibration dev", "test"))
@@ -40,18 +47,24 @@ def fit_disjoint_calibration(
     settings = _calibration_settings({}, smoke=False)
     artifacts = {}
     for operating_point, (objective, _description) in OPERATING_POINTS.items():
-        artifact = fit_calibration(
-            examples,
-            replace(settings, method="auto", objective=objective, seed=seed),
-            inventory_info=inventory_info,
-            dev_info={
-                **dev_info,
-                **detail,
-                "n_gold_phone_rows": len(dev_rows),
-                "cv_protocol": "grouped_dev_speaker_cv",
-                "calibration_scope": "m3_unseen_speakers",
-            },
-        )
+        try:
+            artifact = fit_calibration(
+                examples,
+                replace(settings, method="auto", objective=objective, seed=seed),
+                inventory_info=inventory_info,
+                dev_info={
+                    **dev_info,
+                    **detail,
+                    "n_gold_phone_rows": len(dev_rows),
+                    "cv_protocol": "grouped_dev_speaker_cv",
+                    "calibration_scope": "m3_unseen_speakers",
+                },
+            )
+        except CalibrationError as exc:
+            if failures is None:
+                raise
+            failures[operating_point] = str(exc)
+            continue
         if artifact_dir is not None:
             artifact.save(artifact_dir / f"{operating_point}_auto.json")
         artifacts[operating_point] = artifact

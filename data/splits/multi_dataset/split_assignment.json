@@ -1,11 +1,47 @@
 {
   "epadb_dev_rule": "sha256('asa-epadb-m4dev-v1:<speaker>') ascending, first 10 official test speakers",
-  "manifest_sha256": "faa0537c1904005d1807b7257c4ecdf729d6140a8cba84a0e28b03b1216de20c",
+  "manifest_sha256": "d53a6ada7eff1f2c87e68d5fb956a23561b0c6b6cb78ca4d36157a36a13e19a2",
   "roles": {
     "m3_stage1_train": {
-      "n_speakers": 50,
-      "n_utterances": 2691,
+      "n_speakers": 86,
+      "n_utterances": 6161,
       "speakers": [
+        "buckeye:s01",
+        "buckeye:s02",
+        "buckeye:s03",
+        "buckeye:s04",
+        "buckeye:s05",
+        "buckeye:s06",
+        "buckeye:s07",
+        "buckeye:s08",
+        "buckeye:s09",
+        "buckeye:s10",
+        "buckeye:s12",
+        "buckeye:s13",
+        "buckeye:s14",
+        "buckeye:s15",
+        "buckeye:s16",
+        "buckeye:s18",
+        "buckeye:s19",
+        "buckeye:s20",
+        "buckeye:s21",
+        "buckeye:s22",
+        "buckeye:s23",
+        "buckeye:s24",
+        "buckeye:s25",
+        "buckeye:s26",
+        "buckeye:s27",
+        "buckeye:s28",
+        "buckeye:s29",
+        "buckeye:s30",
+        "buckeye:s31",
+        "buckeye:s32",
+        "buckeye:s33",
+        "buckeye:s35",
+        "buckeye:s36",
+        "buckeye:s37",
+        "buckeye:s38",
+        "buckeye:s39",
         "epadb:spkr109",
         "epadb:spkr110",
         "epadb:spkr112",
@@ -197,6 +233,16 @@
         "speechocean762:9645",
         "speechocean762:9646",
         "speechocean762:9649"
+      ]
+    },
+    "test_buckeye_native": {
+      "n_speakers": 4,
+      "n_utterances": 402,
+      "speakers": [
+        "buckeye:s11",
+        "buckeye:s17",
+        "buckeye:s34",
+        "buckeye:s40"
       ]
     },
     "test_epadb": {

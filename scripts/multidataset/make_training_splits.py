@@ -20,8 +20,12 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
 STAGE1_VALIDATION_SALT = "asa-m3-stage1-val-v1"
-STAGE1_VALIDATION_SPEAKERS = {"l2arctic": 2, "epadb": 3}
-PROVENANCE = {"l2arctic": "l2arctic_manual_annotation", "epadb": "epadb_annotator1_textgrid"}
+STAGE1_VALIDATION_SPEAKERS = {"l2arctic": 2, "epadb": 3, "buckeye": 4}
+PROVENANCE = {
+    "l2arctic": "l2arctic_manual_annotation",
+    "epadb": "epadb_annotator1_textgrid",
+    "buckeye": "buckeye_hand_corrected_phones",
+}
 COLUMNS = [
     "sample_id",
     "dataset",
@@ -58,6 +62,8 @@ def stage1_rows(
         rows = [r for r in csv.DictReader(stream) if r["split_role"] == "m3_stage1_train"]
     if {r["dataset"] for r in rows} - set(PROVENANCE):
         raise ValueError("Stage-1 contains a dataset without a manual-label provenance")
+    if missing := {r["dataset"] for r in rows} - set(caches):
+        raise ValueError(f"No feature cache given for {sorted(missing)}")
     if any(r["actual_phones_verified"] != "true" for r in rows):
         raise ValueError("Stage-1 rows must have verified actual phones")
     held = validation_speakers(rows)
@@ -105,6 +111,7 @@ def main() -> None:
         help="Layer-18 cache of the 20 non-Vietnamese speakers",
     )
     p.add_argument("--epadb-cache", type=Path, required=True)
+    p.add_argument("--buckeye-cache", type=Path, help="Layer-18 cache of the Buckeye utterances")
     p.add_argument(
         "--vn-cache",
         type=Path,
@@ -124,9 +131,10 @@ def main() -> None:
         (REPO / "modules/m2/configs/phone_to_id.json").read_text(encoding="utf-8")
     )
     phone_to_id = phone_to_id.get("phone_to_id", phone_to_id)
-    stage1, held = stage1_rows(
-        args.unified, phone_to_id, {"l2arctic": args.l2arctic_cache, "epadb": args.epadb_cache}
-    )
+    caches = {"l2arctic": args.l2arctic_cache, "epadb": args.epadb_cache}
+    if args.buckeye_cache is not None:
+        caches["buckeye"] = args.buckeye_cache
+    stage1, held = stage1_rows(args.unified, phone_to_id, caches)
     write(args.out / "stage1_split.csv", stage1)
     summary = {
         "salt": STAGE1_VALIDATION_SALT,

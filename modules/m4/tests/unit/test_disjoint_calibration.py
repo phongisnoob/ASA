@@ -57,3 +57,26 @@ def test_disjoint_calibration_refuses_overlapping_speakers(field):
         fit_disjoint_calibration(
             rows, predictions, inventory_info={}, dev_info={}, seed=42, **speakers
         )
+
+
+def test_disjoint_calibration_records_an_operating_point_that_cannot_be_fitted(monkeypatch):
+    import asa_m4.evaluation.disjoint_calibration as module
+    from asa_m4.exceptions import CalibrationError
+
+    real_fit = module.fit_calibration
+
+    def fit_or_fail(examples, settings, **kwargs):
+        if settings.objective == "recall_at_frr":
+            raise CalibrationError("No calibration method met the development FRR constraint.")
+        return real_fit(examples, settings, **kwargs)
+
+    monkeypatch.setattr(module, "fit_calibration", fit_or_fail)
+    rows, predictions = _dev_set()
+    common = dict(
+        m3_training_speakers=set(), test_speakers=set(), inventory_info={}, dev_info={}, seed=42
+    )
+    failures: dict[str, str] = {}
+    artifacts = fit_disjoint_calibration(rows, predictions, failures=failures, **common)
+    assert set(artifacts) == {"OP1"} and "FRR" in failures["OP2"]
+    with pytest.raises(CalibrationError):
+        fit_disjoint_calibration(rows, predictions, **common)

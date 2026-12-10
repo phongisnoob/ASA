@@ -22,6 +22,7 @@ from __future__ import annotations
 
 import argparse
 import csv
+import hashlib
 import json
 import statistics as st
 import sys
@@ -60,6 +61,7 @@ from asa_m4.pipeline import analyze_loaded, resolve_inventory  # noqa: E402
 from asa_m4.schemas.calibration import CalibrationArtifact  # noqa: E402
 
 SEEDS = (42, 52, 62)
+BALANCE_SALT = "asa-m4-balanced-dev-v1"
 FOLD_SPEAKER = {1: "HQTV", 2: "PNV", 3: "THV", 4: "TLV"}
 REVISION = "1a640f32ac3e39899438a2931f9924c02f080a54"
 KEYS = (
@@ -242,9 +244,8 @@ class Data:
                     self.gold[key] += speechocean_gold(
                         sid, spk, m2, entries, cutoff, self.gold_counts[key], self.so_scores
                     )
-        self.dev_rows = (
-            self.gold["m4_calibration_dev"] + self.gold[f"m4_calibration_dev@{args.cal_cutoff}"]
-        )
+        self.dev_rows, self.dev_sets = self.calibration_dev(args.cal_profile, args.cal_cutoff)
+        self.calibration_failures: list[dict] = []
         self.dev_ids = sorted({r.sample_id for r in self.dev_rows})
         # Vietnamese LOSO gold and M2 records exactly as the 7c19bf8 M4 run used them.
         self.vn_gold = load_gold(
@@ -258,6 +259,40 @@ class Data:
         with (args.vn_canonical).open(encoding="utf-8-sig") as stream:
             for r in csv.DictReader(stream):
                 self.vn_audio[r["sample_id"]] = r
+
+    def calibration_dev(self, profile: str, cutoff: float) -> tuple[list[GoldRow], list[str]]:
+        """Development rows of one calibration profile; all of them are M3-unseen speakers.
+
+        The balanced profiles give speechocean762 as many phone rows as EpaDB dev by taking whole
+        utterances in a fixed hash order, instead of weighting 43,954 phones against 5,426.
+        """
+        epadb = self.gold["m4_calibration_dev"]
+        so762 = self.gold[f"m4_calibration_dev@{cutoff}"]
+        so_set = f"speechocean762:train@mean_score<{cutoff}"
+        if profile == "mixed":
+            return epadb + so762, ["epadb:m4_calibration_dev", so_set]
+        if profile == "epadb_only":
+            return list(epadb), ["epadb:m4_calibration_dev"]
+        if profile == "so762_only":
+            return list(so762), [so_set]
+        adult_only = profile == "balanced_adult"
+        by_utt: defaultdict[str, list[GoldRow]] = defaultdict(list)
+        for row in so762:
+            age = json.loads(self.rows[row.sample_id]["meta_json"]).get("age_group")
+            if not adult_only or age == "adult":
+                by_utt[row.sample_id].append(row)
+        order = sorted(
+            by_utt, key=lambda u: hashlib.sha256(f"{BALANCE_SALT}:{u}".encode()).hexdigest()
+        )
+        chosen: list[GoldRow] = []
+        for utt in order:
+            if len(chosen) >= len(epadb):
+                break
+            chosen += by_utt[utt]
+        label = (
+            f"{so_set}{'@adult' if adult_only else ''}@first_{len(chosen)}_phones_by_{BALANCE_SALT}"
+        )
+        return epadb + chosen, ["epadb:m4_calibration_dev", label]
 
     def training_speakers(self, state: dict) -> set[str]:
         ids = set(state["train_sample_ids"]) | set(state["validation_sample_ids"])
@@ -354,6 +389,7 @@ def calibrate(
         ckpt, data.dev_ids, data, out / "m3_dev", scope=_m3_scope(fold_scope)
     )
     raw = {sid: analyze_loaded(data.m2[sid], records[sid], CFG, INVENTORY) for sid in data.dev_ids}
+    failures: dict[str, str] = {}
     artifacts = fit_disjoint_calibration(
         data.dev_rows,
         raw,
@@ -366,13 +402,23 @@ def calibrate(
             "m3_checkpoint_sha256": sha,
             "m3_hidden_state_layer": 18,
             "m3_encoder_revision": REVISION,
-            "dev_sets": [
-                "epadb:m4_calibration_dev",
-                f"speechocean762:train@mean_score<{data.args.cal_cutoff}",
-            ],
+            "calibration_profile": data.args.cal_profile,
+            "dev_sets": data.dev_sets,
             **(fold_scope or {}),
         },
+        failures=failures,
     )
+    for op, error in failures.items():
+        data.calibration_failures.append(
+            {
+                "checkpoint_sha256": sha,
+                "seed": seed,
+                **(fold_scope or {}),
+                "operating_point": op,
+                "status": "calibration_failed",
+                "error": error,
+            }
+        )
     return artifacts, sha
 
 
@@ -594,6 +640,13 @@ def main() -> None:
     p.add_argument("--out", type=Path, required=True)
     p.add_argument("--cal-cutoff", type=float, default=2.0, choices=(2.0, 1.5))
     p.add_argument(
+        "--cal-profile",
+        default="mixed",
+        choices=("mixed", "epadb_only", "balanced", "balanced_adult", "so762_only"),
+        help="Calibration dev set: mixed = EpaDB dev + all speechocean762 train (v1); "
+        "balanced* give speechocean762 as many phones as EpaDB dev",
+    )
+    p.add_argument(
         "--benchmarks",
         default="external,A_joint",
         help="Comma list of external, external_baseline_7c19bf8, A_joint, A_stage2, "
@@ -612,10 +665,13 @@ def main() -> None:
         "gold_counts": {k: dict(v) for k, v in data.gold_counts.items()},
         "dev_utterances": len(data.dev_ids),
         "dev_phone_rows": len(data.dev_rows),
+        "calibration_profile": args.cal_profile,
+        "dev_sets": data.dev_sets,
     }
     (args.out / "gold_summary.json").write_text(json.dumps(gold_info, indent=2), encoding="utf-8")
     print(json.dumps(gold_info), flush=True)
     for bench in args.benchmarks.split(","):
+        data.calibration_failures.clear()
         if bench.startswith("external"):
             rows = external(
                 data,
@@ -633,6 +689,10 @@ def main() -> None:
             json.dumps(summary, indent=2), encoding="utf-8"
         )
         print(json.dumps(summary, indent=1), flush=True)
+        # Operating points whose calibration could not be fitted have no metrics row; list them.
+        (args.out / f"{bench}_calibration_failures.json").write_text(
+            json.dumps(data.calibration_failures, indent=2), encoding="utf-8"
+        )
 
 
 if __name__ == "__main__":
