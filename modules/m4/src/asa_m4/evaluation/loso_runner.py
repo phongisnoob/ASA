@@ -95,6 +95,21 @@ JOINT_CHECKPOINT_SHA256 = {
     ("TLV", 52): "7cfe3f885c18ea846e7d3a27cd0efb40aec8b4e03c718f2a34ef7a0aee55005a",
     ("TLV", 62): "ed479e4923b65e1e04cb943559783fe4f8b8e7869a90e746edc684589f2c82f3",
 }
+# Stage-2: Stage-1 head warm-started on the fold's Vietnamese training rows only.
+STAGE2_CHECKPOINT_SHA256 = {
+    ("HQTV", 42): "1e017e166e0f4650a2244b1d2ad86f9cea3d841e61d45619b24feda24ab20fe4",
+    ("HQTV", 52): "dd533953723c6b5b0f1e402b250cefd469db3e8dd7ee6d9349c2d36c243b9098",
+    ("HQTV", 62): "f6ab2f7506c70190a6405fd7d87c5cb27fc326ee5ec555c08bbb8f8acec1e259",
+    ("PNV", 42): "d5ee7f9c2a0396a91ca10feef78bad4fbd493b49eeddddd5c97771b08a528480",
+    ("PNV", 52): "66cd6ea4123288413061caa707f9cf977e5e86f86a8f949d443524bb0ee0e4a3",
+    ("PNV", 62): "5f183a071bd83a9854c9bdde8fcb3107c4c50d3e779a88cba16458b915fa448a",
+    ("THV", 42): "9990b4fe904b7d5b31c25dbaf99130a2b4eba4d93df8e1720121bfad07bf1589",
+    ("THV", 52): "1cb1b2eb0bb78c08414552a39d64d0f034b9e7fecdc9b5c1dfebc605bf6642ca",
+    ("THV", 62): "86ecd13c18cc0762a77bbb0ec4962897f58e77b95ab838d8e67b7226be6ed60a",
+    ("TLV", 42): "7df7f45d94049827914e544df569ab4c77d221e398e49609d1fa1fb1c2809705",
+    ("TLV", 52): "811c75498ee0abbd39b55def934ced3a5c69262ee57b015d625ea943a453a4a7",
+    ("TLV", 62): "bc46951d849c58124487e91e8703e88a066404921d1cca70271e580ccbf8c6f1",
+}
 # Joint-full: Stage-1 data + all four Vietnamese speakers; used on the external benchmarks only.
 JOINT_FULL_CHECKPOINT_SHA256 = {
     42: "5fdca068d8244997cd306fc55938e46b2018867bc3b032dbdf06982f2d08fef7",

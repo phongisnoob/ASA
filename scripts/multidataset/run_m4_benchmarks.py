@@ -5,8 +5,8 @@ gold, error = mean phone score < --cal-cutoff). Each M3 checkpoint gets its own 
 fitted with asa_m4.evaluation.disjoint_calibration, which refuses any dev speaker the checkpoint trained
 on or that appears in a test set.
 
-  A  Vietnamese L2-ARCTIC LOSO: the 12 joint fold checkpoints (and, with --baseline-ablation, the 12
-     7c19bf8 checkpoints) on their held-out speaker, gold as in the 7c19bf8 LOSO run.
+  A  Vietnamese L2-ARCTIC LOSO: the 12 joint or Stage-2 fold checkpoints (A_joint, A_stage2), or the 12
+     7c19bf8 checkpoints (A_baseline_7c19bf8) on their held-out speaker, gold as in the 7c19bf8 LOSO run.
   B  GMU Vietnamese paragraphs, C  speechocean762 test (cutoffs 2.0 and 1.5, PCC/Spearman, adults vs
      children), D  EpaDB test speakers: the 3 joint-full checkpoints.
 
@@ -50,6 +50,7 @@ from asa_m4.evaluation.loso_runner import (  # noqa: E402
     CHECKPOINT_SHA256,
     JOINT_CHECKPOINT_SHA256,
     JOINT_FULL_CHECKPOINT_SHA256,
+    STAGE2_CHECKPOINT_SHA256,
     _flatten_result,
     _score_exclusions,
 )
@@ -305,8 +306,8 @@ def external(data: Data, out: Path, variant: str = "joint_full") -> list[dict]:
 
 def loso(data: Data, out: Path, variant: str) -> list[dict]:
     rows = []
-    roots = {"joint": data.args.m3_root / "joint", "baseline_7c19bf8": data.args.baseline_runs}
-    pins = {"joint": JOINT_CHECKPOINT_SHA256, "baseline_7c19bf8": CHECKPOINT_SHA256}
+    roots = {"joint": data.args.m3_root / "joint", "stage2": data.args.m3_root / "stage2", "baseline_7c19bf8": data.args.baseline_runs}
+    pins = {"joint": JOINT_CHECKPOINT_SHA256, "stage2": STAGE2_CHECKPOINT_SHA256, "baseline_7c19bf8": CHECKPOINT_SHA256}
     for fold, speaker in FOLD_SPEAKER.items():
         test = [r for r in data.vn_gold.rows if r.speaker_id == speaker]
         test_ids = sorted({r.sample_id for r in test})
@@ -350,7 +351,7 @@ def main() -> None:
     p.add_argument("--m3-root", type=Path, required=True)
     p.add_argument("--out", type=Path, required=True)
     p.add_argument("--cal-cutoff", type=float, default=2.0, choices=(2.0, 1.5))
-    p.add_argument("--benchmarks", default="external,A_joint", help="Comma list of external, external_baseline_7c19bf8, A_joint, A_baseline_7c19bf8")
+    p.add_argument("--benchmarks", default="external,A_joint", help="Comma list of external, external_baseline_7c19bf8, A_joint, A_stage2, A_baseline_7c19bf8")
     args = p.parse_args()
     data = Data(args)
     args.out.mkdir(parents=True, exist_ok=True)
