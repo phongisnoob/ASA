@@ -102,8 +102,9 @@ class _SyntheticConvEncoder(nn.Module):
 
 
 class _SyntheticTinyCTC(nn.Module):
-    def __init__(self, checkpoint, revision, num_classes):
+    def __init__(self, checkpoint, revision, num_classes, normalize_hidden_states=False):
         super().__init__()
+        self.normalize_hidden_states = normalize_hidden_states
         self.encoder = _SyntheticConvEncoder()
         self.head = nn.Linear(8, num_classes)
         for p in self.encoder.parameters():
@@ -116,6 +117,8 @@ class _SyntheticTinyCTC(nn.Module):
         return self.classify_hidden_states(enc)
 
     def classify_hidden_states(self, hidden_states):
+        if self.normalize_hidden_states:
+            hidden_states = nn.functional.layer_norm(hidden_states, hidden_states.shape[-1:])
         return self.head(hidden_states)
 
 

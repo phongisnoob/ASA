@@ -14,7 +14,7 @@ from .audio import load_canonical_audio
 from .checkpoint_io import load_checkpoint_safely
 from .export import export_m4
 from .m2_audio import verify_m2_audio
-from .model import FrozenXLSRCTC
+from .model import FrozenXLSRCTC, model_options
 from .model_validation import verify_local_xlsr_snapshot
 from .module_paths import configured_xlsr_dir, resolve_m3_local_path
 from .timing import frame_intervals
@@ -87,10 +87,8 @@ def predict(
     canonical_audio, canonical_hash, manifest_hash, resolved_speaker_id = verify_m2_audio(
         m2_corpus_manifest, sample_id, audio_path, speaker_id
     )
-    layer = config["model"].get("hidden_state_layer")
-    layer_args = {} if layer is None else {"hidden_state_layer": layer}
     model = FrozenXLSRCTC(
-        str(runtime_xlsr_dir), runtime_revision, inventory.num_classes, **layer_args
+        str(runtime_xlsr_dir), runtime_revision, inventory.num_classes, **model_options(config["model"])
     )
     validate_checkpoint_provenance(state, inventory, config, model, encoder_path=runtime_xlsr_dir)
     load_ctc_head(state, model, inventory)

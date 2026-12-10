@@ -24,7 +24,7 @@ from .ctc import greedy_decode, validate_target
 from .feature_cache import encoder_checkpoint_fingerprint
 from .loso import validate_loso_fold_rows
 from .metrics import align_counts
-from .model import FrozenXLSRCTC
+from .model import FrozenXLSRCTC, initialize_blank_bias, model_options
 from .timing import convolution_output_length, frame_intervals
 from .training import (
     checkpoint_provenance,
@@ -137,12 +137,14 @@ def train_cached(config: dict, split_manifest: Path, run_dir: Path, inventory, f
     if torch.cuda.is_available(): torch.cuda.manual_seed_all(seed)
     hidden_state_layer=config["model"].get("hidden_state_layer")
     model_class=model_factory or FrozenXLSRCTC
-    model=(model_class(config["model"]["checkpoint"],config["model"].get("revision"),inventory.num_classes,hidden_state_layer=hidden_state_layer) if hidden_state_layer is not None else model_class(config["model"]["checkpoint"],config["model"].get("revision"),inventory.num_classes))
+    model=model_class(config["model"]["checkpoint"],config["model"].get("revision"),inventory.num_classes,**model_options(config["model"]))
     if any(p.requires_grad for p in model.encoder.parameters()):
         raise RuntimeError("XLS-R encoder parameters must remain frozen")
     if any(not p.requires_grad for p in model.head.parameters()):
         raise RuntimeError("Fresh CTC head must be trainable")
     head_params = sum(p.numel() for p in model.head.parameters())
+    if training_config.get("blank_bias_init") is not None:
+        initialize_blank_bias(model.head, inventory.blank_id, float(training_config["blank_bias_init"]))
     if model.head.out_features != inventory.num_classes:
         raise RuntimeError("CTC head output dimension differs from inventory")
     report = json.loads((feature_cache_dir / "extraction_report.json").read_text(encoding="utf-8"))

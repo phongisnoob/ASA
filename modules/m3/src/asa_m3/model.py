@@ -6,10 +6,33 @@ from pathlib import Path
 
 import torch
 from torch import nn
+from torch.nn import functional as F
+
+
+def model_options(model_config: dict) -> dict[str, object]:
+    """Constructor options a model config asks for; absent keys keep the historical model."""
+    options: dict[str, object] = {}
+    if model_config.get("hidden_state_layer") is not None:
+        options["hidden_state_layer"] = model_config["hidden_state_layer"]
+    if model_config.get("normalize_hidden_states"):
+        options["normalize_hidden_states"] = True
+    return options
+
+
+def initialize_blank_bias(head: nn.Linear, blank_id: int, value: float) -> None:
+    """Start a fresh CTC head with blank favoured.
+
+    From the default zero bias the head can drift into a blank-free solution
+    that emits a phone on every frame; its validation PER then stays near 80%
+    for the whole run. A positive blank bias starts it on the blank-dominant
+    side, where CTC training normally converges.
+    """
+    with torch.no_grad():
+        head.bias[blank_id] = value
 
 
 class FrozenXLSRCTC(nn.Module):
-    def __init__(self, checkpoint: str = "facebook/wav2vec2-xls-r-300m", revision: str | None = None, num_classes: int = 40, encoder: nn.Module | None = None, hidden_state_layer: int | None = None):
+    def __init__(self, checkpoint: str = "facebook/wav2vec2-xls-r-300m", revision: str | None = None, num_classes: int = 40, encoder: nn.Module | None = None, hidden_state_layer: int | None = None, normalize_hidden_states: bool = False):
         super().__init__()
         if encoder is None:
             try:
@@ -32,6 +55,10 @@ class FrozenXLSRCTC(nn.Module):
             if layer_count is not None and hidden_state_layer > int(layer_count):
                 raise ValueError(f"hidden_state_layer must be between 1 and {int(layer_count)}")
         self.hidden_state_layer = hidden_state_layer
+        # Parameter-free LayerNorm over each frame's features: XLS-R layer scales
+        # vary widely, and an unnormalized input lets the linear head drift into
+        # poor solutions on some data orders.
+        self.normalize_hidden_states = bool(normalize_hidden_states)
         self.head = nn.Linear(hidden, num_classes)
         for param in self.encoder.parameters():
             param.requires_grad_(False)
@@ -59,6 +86,8 @@ class FrozenXLSRCTC(nn.Module):
         """Apply the trainable CTC head without executing the frozen encoder."""
         if hidden_states.ndim != 3 or hidden_states.shape[-1] != int(self.encoder.config.hidden_size):
             raise ValueError("Hidden states must have shape [batch, frames, encoder_hidden_size]")
+        if self.normalize_hidden_states:
+            hidden_states = F.layer_norm(hidden_states, hidden_states.shape[-1:])
         return self.head(hidden_states)
 
     def output_lengths(self, input_lengths: torch.Tensor) -> torch.Tensor:

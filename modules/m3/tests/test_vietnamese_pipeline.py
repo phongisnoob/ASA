@@ -459,3 +459,21 @@ def test_per_speaker_evaluation_csv_includes_completion_status(tmp_path):
         rows = list(csv.DictReader(stream))
     assert rows[0]["evaluation_status"] == "complete"
     assert json.loads(rows[0]["results_by_seed"]) == {"42": 60.0, "52": 61.0, "62": 62.0}
+
+
+def test_cached_training_starts_the_head_with_the_configured_blank_bias(tmp_path, inventory):
+    manifest, rows = create_verified_fixture(tmp_path, inventory)
+    assignments = tmp_path / "folds.json"
+    make_vietnamese_loso(manifest, assignments, tmp_path / "summary.md", seed=4)
+    fold_csvs = materialize_loso_folds(manifest, assignments, tmp_path / "folds", inventory.fingerprint())
+    write_feature_cache(manifest, rows, tmp_path / "features")
+    config = {
+        "model": {"checkpoint": "tiny-local", "revision": "tiny-revision", "encoder_frozen": True, "num_classes": inventory.num_classes, "blank_id": inventory.blank_id},
+        "audio": {"sample_rate": 16000},
+        # A zero learning rate leaves the head exactly as it was initialized.
+        "training": {"seed": 11, "learning_rate": 0.0, "weight_decay": 0.0, "max_epochs": 1, "early_stopping_patience": 5, "gradient_clip_norm": 1.0, "blank_bias_init": 3.0},
+    }
+    checkpoint = train_cached(config, fold_csvs[0], tmp_path / "run", inventory, tmp_path / "features", split_policy="loso_with_utterance_level_validation", held_out_speaker="HQTV", model_factory=TinyCTC, fold_id=1)
+    bias = torch.load(checkpoint, map_location="cpu", weights_only=False)["head"]["bias"]
+    assert float(bias[inventory.blank_id]) == 3.0
+    assert all(abs(float(b)) < 1.0 for i, b in enumerate(bias) if i != inventory.blank_id)

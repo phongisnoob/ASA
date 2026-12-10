@@ -17,7 +17,7 @@ from .checkpoint_io import load_checkpoint_safely
 from .ctc import greedy_decode
 from .feature_cache import encoder_checkpoint_fingerprint
 from .metrics import align_counts, align_sequence, phone_level_metrics
-from .model import FrozenXLSRCTC
+from .model import FrozenXLSRCTC, model_options
 from .module_paths import configured_xlsr_dir
 from .timing import frame_intervals
 from .training import validate_checkpoint_provenance
@@ -137,8 +137,8 @@ def evaluate_loso(fold_root: Path, inventory, report_dir: Path | None = None) ->
                 raise ValueError(f"Fold {fold_number}, seed {seed} checkpoint provenance does not match its split")
             if state.get("split_manifest_sha256")!=sha256_file(split_path):raise ValueError(f"Fold {fold_number}, seed {seed} checkpoint was trained against another split")
             validate_checkpoint_provenance(state,inventory,config)
-            layer=config["model"].get("hidden_state_layer");encoder_dir=str(resolve_training_encoder(config["model"],state))
-            model=(FrozenXLSRCTC(encoder_dir,state.get("resolved_model_revision"),inventory.num_classes,hidden_state_layer=layer) if layer is not None else FrozenXLSRCTC(encoder_dir,state.get("resolved_model_revision"),inventory.num_classes))
+            encoder_dir=str(resolve_training_encoder(config["model"],state))
+            model=FrozenXLSRCTC(encoder_dir,state.get("resolved_model_revision"),inventory.num_classes,**model_options(config["model"]))
             validate_checkpoint_provenance(state,inventory,config,model);model.head.load_state_dict(state["head"]);model.to(device).eval()
             counts=[0,0,0,0];alignment=[];sample_rows=[]
             pred_dir=fold_root/"predictions"/f"fold_{fold_number}"/f"seed_{seed}";pred_dir.mkdir(parents=True,exist_ok=True)

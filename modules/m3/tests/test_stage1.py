@@ -21,7 +21,7 @@ from asa_m3.export import export_m4
 from asa_m3.inventory import PhoneInventory
 from asa_m3.m2_audio import verify_m2_audio
 from asa_m3.metrics import align_counts, align_sequence, phone_level_metrics
-from asa_m3.model import FrozenXLSRCTC
+from asa_m3.model import FrozenXLSRCTC, model_options
 from asa_m3.module_paths import M2_ROOT as M2
 from asa_m3.module_paths import M4_ROOT as M4
 from asa_m3.training import (
@@ -349,3 +349,19 @@ def test_actual_m2_canonical_wav_passes_m4_and_different_wav_is_rejected(tmp_pat
     bad_code=(common+f"p=Path({str(wrong_dir)!r});m2=load_m2({str(m2dir/'S001.json')!r});inv=load_inventory({str(M2/'src/asa_m2/resources/phone_to_id.json')!r});cfg=load_config();m3=load_m3(p/'S001.m3.json',p/'S001.m3.npz',cfg,inv);validate_pair(m2,m3,cfg)")
     bad=subprocess.run([str(m4_python),"-c",bad_code],cwd=M4,text=True,capture_output=True)
     assert bad.returncode!=0 and "audio_sha256 differs" in bad.stderr
+
+
+def test_normalized_head_ignores_each_frames_feature_scale():
+    model = FrozenXLSRCTC(encoder=TinyEncoder(), num_classes=5, normalize_hidden_states=True)
+    hidden = torch.randn(1, 6, 8)
+    scaled = hidden * torch.linspace(1.0, 50.0, 6).view(1, 6, 1) + 7.0
+    assert torch.allclose(model.classify_hidden_states(hidden), model.classify_hidden_states(scaled), atol=1e-3)
+    plain = FrozenXLSRCTC(encoder=TinyEncoder(), num_classes=5)
+    plain.head.load_state_dict(model.head.state_dict())
+    assert not torch.allclose(plain.classify_hidden_states(hidden), plain.classify_hidden_states(scaled), atol=1e-4)
+
+
+def test_model_options_keep_old_configs_on_the_historical_model():
+    assert model_options({"checkpoint": "x"}) == {}
+    assert model_options({"hidden_state_layer": 18, "normalize_hidden_states": True}) == {"hidden_state_layer": 18, "normalize_hidden_states": True}
+    assert model_options({"normalize_hidden_states": False}) == {}
