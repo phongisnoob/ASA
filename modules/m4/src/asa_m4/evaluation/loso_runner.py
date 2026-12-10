@@ -79,6 +79,28 @@ CHECKPOINT_SHA256 = {
     ("TLV", 52): "84d974a95c427f91400ed33a0da3cbd29f43a0664c48f62a89411cd82fd01761",
     ("TLV", 62): "658a3376e3c092fa8c4754d67e8359400573113c77c75e418109680efd94eceb",
 }
+# Multi-dataset M3 heads (scripts/multidataset). CHECKPOINT_SHA256 above stays the 7c19bf8 profile.
+# Joint: Stage-1 data + the fold's Vietnamese training rows, scored on the held-out speaker.
+JOINT_CHECKPOINT_SHA256 = {
+    ("HQTV", 42): "42470a3c62a3d2307685306be7d7f39d234318fc50b5ecb207464981137a969d",
+    ("HQTV", 52): "da0958c5f3a58247d3641348552d682f43db25de64a1096a1b079d8b4060354e",
+    ("HQTV", 62): "beecc8452e6f501a7a6e078fb8379851f5a2fbb3c51386cdd5650a8962550030",
+    ("PNV", 42): "e0f891a79e440ef2ed64ea306f1c7ecd96f74c45476f516fd6f6c82c0fd90ae6",
+    ("PNV", 52): "6f2aca06ad0fd5981662083175ae4d4a054fd595ac252358ae22fa5026f1bf41",
+    ("PNV", 62): "8c3b9c620ebcc831823a56e6d7e1c40ac989c4e55314fdefeaf390f534c6b01c",
+    ("THV", 42): "4a508a11e4d4f3cbccf9511d01203a89e2ab68d86e2245ec72857300709c3a44",
+    ("THV", 52): "43e10c7f29f4c6f955efe771332fbef2ae7d2ce1074230f432845a2f04c7949e",
+    ("THV", 62): "8e0ce84dad3b0e333c24ba1cff67685ff173ba0f284c586b951195b7ffe628a5",
+    ("TLV", 42): "2aac5b45b870dc47323debc405ba312c1146eb0256e1e74a8d4e4f4f0a862009",
+    ("TLV", 52): "7cfe3f885c18ea846e7d3a27cd0efb40aec8b4e03c718f2a34ef7a0aee55005a",
+    ("TLV", 62): "ed479e4923b65e1e04cb943559783fe4f8b8e7869a90e746edc684589f2c82f3",
+}
+# Joint-full: Stage-1 data + all four Vietnamese speakers; used on the external benchmarks only.
+JOINT_FULL_CHECKPOINT_SHA256 = {
+    42: "5fdca068d8244997cd306fc55938e46b2018867bc3b032dbdf06982f2d08fef7",
+    52: "1bb7c3d816a617909728df268aa106d7b53e3ec342e622941131c7f8b7ae0cfa",
+    62: "fde9e09086c0313a5331dacef8874d5a3e4c381d77827744b4c9147b45fb8338",
+}
 METHODS = (
     "global_threshold",
     "phone_specific_threshold",

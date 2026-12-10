@@ -3,6 +3,7 @@
   stage1  multi-dataset head (L2-ARCTIC non-Vietnamese + EpaDB), one run per seed
   stage2  Vietnamese LOSO folds, head warm-started from the Stage-1 run of the same seed
   joint   ablation: fresh head on Stage-1 rows + each Vietnamese LOSO fold's training rows
+  joint_full  fresh head on Stage-1 rows + all Vietnamese rows (for the external benchmarks)
   eval    held-out PER of a fold root (stage2/joint), or of Stage-1 with --zero-shot
 
 Model and training settings come from modules/m3/configs/m3_vietnamese.yaml unchanged; only local
@@ -118,7 +119,7 @@ def evaluate(fold_root: Path, folds_dir: Path, vn_cache: Path, inv, checkpoint_f
 
 def main() -> None:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("stage", choices=("stage1", "stage2", "joint", "eval"))
+    p.add_argument("stage", choices=("stage1", "stage2", "joint", "joint_full", "eval"))
     p.add_argument("--xlsr", type=Path, required=True, help="Pinned XLS-R snapshot (for the encoder fingerprint)")
     p.add_argument("--out", type=Path, required=True, help="Experiment root; stage1/, stage2/ and joint/ are created inside")
     p.add_argument("--vn-cache", type=Path, required=True, help="Layer-18 cache of the Vietnamese LOSO baseline")
@@ -142,6 +143,11 @@ def main() -> None:
             for fold, split, meta in fold_splits(vn_folds):
                 run(cfg, split, args.out / "stage2" / f"fold_{fold}" / f"seed_{seed}", inv, args.vn_cache,
                     split_policy="loso_with_utterance_level_validation", held_out_speaker=meta["test_speaker"], verified_receipt_path=receipt, fold_id=fold)
+    elif args.stage == "joint_full":
+        for seed in SEEDS:
+            cfg = copy.deepcopy(config)
+            cfg["training"]["seed"] = seed
+            run(cfg, TRAINING / "joint_full_split.csv", args.out / "joint_full" / f"seed_{seed}", inv, args.vn_cache, split_policy="multidataset_speaker_disjoint")
     elif args.stage == "joint":
         for seed in SEEDS:
             cfg = copy.deepcopy(config)

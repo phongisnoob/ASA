@@ -59,6 +59,11 @@ def _existing_wav(path: Path) -> tuple[str, float]:
     return sha256_file(path), sf.info(str(path)).duration
 
 
+# Silence markers of the EpaDB words tier, which the Hugging Face text keeps as words; "_" also joins two
+# words into one interval ("hot_tea"), so it becomes a space in the reference text.
+EPADB_SILENCE_WORDS = frozenset({"sil", "sp"})
+
+
 def _norm_text(text: str) -> str:
     return " ".join(re.sub(r"[^a-z' ]", " ", text.lower()).split())
 
@@ -148,7 +153,9 @@ def adapt_epadb(original: Path, parquet_files: dict[str, Path], audio_out: Path)
             out.rows.append(make_row(
                 utterance_id=uid, dataset="epadb", speaker_id=speaker, l1="Spanish",
                 audio_path=str((audio_out / f"{uid}.wav").resolve()), duration_sec=seconds,
-                text=" ".join(record["text"].split()), canonical_phones=[], actual_phones=mapped.phones,
+                text=" ".join(w for w in record["text"].replace("_", " ").split() if w not in EPADB_SILENCE_WORDS),
+                canonical_phones=[],
+                actual_phones=mapped.phones,
                 actual_phones_verified=True, phone_scores_json="null", audio_sha256=sha,
                 source=f"EpaDB:{split}/{speaker}/annotations_1/{grid.name}",
                 meta_json={"source_split": split, "textgrid_sha256": sha256_file(grid), "map_version": MAP_VERSION, **_audit(mapped)},

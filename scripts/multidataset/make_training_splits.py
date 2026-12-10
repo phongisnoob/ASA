@@ -1,8 +1,10 @@
-"""Write the M3 training split CSVs: Stage-1 (multi-dataset) and the joint-ablation LOSO folds.
+"""Write the M3 training split CSVs: Stage-1, the joint-ablation LOSO folds and joint-full.
 
 Stage-1 holds out whole speakers for validation (chosen by a salted hash, per dataset). The joint
 ablation puts every Stage-1 row in train next to an unchanged Vietnamese LOSO fold, whose own
-utterance-level validation and held-out speaker are kept as they are.
+utterance-level validation and held-out speaker are kept as they are. Joint-full (the model scored on
+the external benchmarks) adds all 466 Vietnamese utterances to Stage-1 train and keeps Stage-1's
+speaker-disjoint validation, so no Vietnamese speaker is used for model selection.
 
 The CSVs carry absolute paths, so they stay local; the validation-speaker list is written to
 data/splits/multi_dataset/ for the record.
@@ -86,6 +88,11 @@ def main() -> None:
         write(joint_dir / "split.csv", [{**r, "split": "train"} for r in stage1] + vn)
         (joint_dir / "fold_manifest.json").write_bytes((fold_csv.parent / "fold_manifest.json").read_bytes())
         summary[f"joint_{fold_csv.parent.name}"] = {s: sum(r["split"] == s for r in vn) for s in ("train", "validation", "test")}
+
+    with (args.vn_fold_root / "folds/fold_1/split.csv").open(encoding="utf-8-sig", newline="") as stream:
+        vn_all = [{**r, "dataset": "l2arctic", "split": "train", "feature_cache_dir": str(args.vn_cache)} for r in csv.DictReader(stream)]
+    write(args.out / "joint_full_split.csv", stage1 + vn_all)
+    summary["joint_full"] = {"vietnamese_train": len(vn_all)}
 
     record = REPO / "data/splits/multi_dataset/m3_stage1_validation_speakers.json"
     record.write_text(json.dumps({"salt": STAGE1_VALIDATION_SALT, "validation_speakers": held}, indent=2) + "\n", encoding="utf-8")
