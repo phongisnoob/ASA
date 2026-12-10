@@ -205,7 +205,7 @@ class Data:
         }
         self.cache = {
             "epadb": args.features / "epadb_gmu",
-            "gmu": args.features / "epadb_gmu",
+            "gmu": args.gmu_cache or args.features / "epadb_gmu",
             "speechocean762": args.features / "so762",
         }
         m2_files = {p.stem: p for p in args.m2_json.glob("*.json")}
@@ -510,6 +510,7 @@ def external(data: Data, out: Path, variant: str = "joint_full") -> list[dict]:
         "C_so762@2.0": data.gold["test_speechocean762@2.0"],
         "C_so762@1.5": data.gold["test_speechocean762@1.5"],
     }
+    tests = {k: v for k, v in tests.items() if k in data.args.external_sets.split(",")}
     test_speakers = {r.speaker_id for g in tests.values() for r in g}
     test_ids = sorted({r.sample_id for g in tests.values() for r in g})
     age = {
@@ -536,7 +537,8 @@ def external(data: Data, out: Path, variant: str = "joint_full") -> list[dict]:
                 and data.rows[sid]["dataset"] == ds
             }
             refs = {s: p for s, p in refs.items() if s in decoded}
-            info[f"{name}_m3_per"] = phone_error_rate(decoded, refs)
+            if refs:
+                info[f"{name}_m3_per"] = phone_error_rate(decoded, refs)
         extra.append(info)
         for op, artifact in artifacts.items():
             preds = {
@@ -641,6 +643,16 @@ def main() -> None:
     p.add_argument("--m3-root", type=Path, required=True)
     p.add_argument("--out", type=Path, required=True)
     p.add_argument("--cal-cutoff", type=float, default=2.0, choices=(2.0, 1.5))
+    p.add_argument(
+        "--gmu-cache",
+        type=Path,
+        help="GMU feature cache to score instead of the paragraph one (segment_gmu_sentences.py)",
+    )
+    p.add_argument(
+        "--external-sets",
+        default="B_gmu,D_epadb,C_so762@2.0,C_so762@1.5",
+        help="Comma list of the external test sets to score",
+    )
     p.add_argument(
         "--cal-profile",
         default="mixed",
