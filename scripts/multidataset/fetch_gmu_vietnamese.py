@@ -1,7 +1,7 @@
 """Download the 40 Vietnamese GMU Speech Accent Archive samples (CC BY-NC-SA 4.0).
 
-Writes <out>/audio/vietnameseN.mp3, <out>/samples.json (IPA transcription, speaker metadata and SHA-256 of
-the audio and of the page text). The archive is a public website: requests are sequential with a delay.
+Writes <out>/audio/vietnameseN.mp3 and <out>/samples.json (IPA transcription, speaker metadata and SHA-256 of
+the audio). The archive is a public website: requests are sequential with a delay.
 """
 from __future__ import annotations
 

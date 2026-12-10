@@ -4,7 +4,8 @@
   stage2  Vietnamese LOSO folds, head warm-started from the Stage-1 run of the same seed
   joint   ablation: fresh head on Stage-1 rows + each Vietnamese LOSO fold's training rows
   joint_full  fresh head on Stage-1 rows + all Vietnamese rows (for the external benchmarks)
-  eval    held-out PER of a fold root (stage2/joint), or of Stage-1 with --zero-shot
+  eval    held-out Vietnamese PER of --target: stage1 (zero-shot), stage2, joint, or the 7c19bf8
+          LOSO runs given by --baseline-runs
 
 Model and training settings come from modules/m3/configs/m3_vietnamese.yaml unchanged; only local
 paths and, for stage2, training.init_head_from are set here. Nothing is tuned on held-out speakers.
@@ -124,7 +125,8 @@ def main() -> None:
     p.add_argument("--out", type=Path, required=True, help="Experiment root; stage1/, stage2/ and joint/ are created inside")
     p.add_argument("--vn-cache", type=Path, required=True, help="Layer-18 cache of the Vietnamese LOSO baseline")
     p.add_argument("--vn-fold-root", type=Path, required=True, help="Baseline fold root with folds/ and verified_manifest_receipt.json")
-    p.add_argument("--target", choices=("stage1", "stage2", "joint"), default="stage2", help="What eval scores")
+    p.add_argument("--target", choices=("stage1", "stage2", "joint", "baseline_7c19bf8"), default="stage2", help="What eval scores")
+    p.add_argument("--baseline-runs", type=Path, help="7c19bf8 LOSO run root with fold_N/seed_S/best.pt (for --target baseline_7c19bf8)")
     args = p.parse_args()
     inv, config = inventory(), base_config(args.xlsr)
     vn_folds = args.vn_fold_root / "folds"
@@ -157,10 +159,15 @@ def main() -> None:
                     split_policy="joint_multidataset_loso", held_out_speaker=meta["test_speaker"], fold_id=fold)
     else:
         root = args.out / args.target
+        if args.target == "baseline_7c19bf8":
+            if args.baseline_runs is None:
+                p.error("--target baseline_7c19bf8 needs --baseline-runs")
+            root = args.baseline_runs
         if args.target == "stage1":
             result = evaluate(root, vn_folds, args.vn_cache, inv, lambda fold, seed: root / f"seed_{seed}" / "best.pt")
         else:
             result = evaluate(root, vn_folds, args.vn_cache, inv, lambda fold, seed: root / f"fold_{fold}" / f"seed_{seed}" / "best.pt")
+        args.out.mkdir(parents=True, exist_ok=True)
         (args.out / f"eval_{args.target}.json").write_text(json.dumps(result, indent=2), encoding="utf-8")
         print(json.dumps({k: result[k] for k in ("completed_runs", "per_speaker", "mean_speaker_per", "sd_speaker_per", "mean_fold_seed_per", "corpus_micro_per")}, indent=2))
 

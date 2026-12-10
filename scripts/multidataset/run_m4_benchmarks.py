@@ -8,7 +8,8 @@ on or that appears in a test set.
   A  Vietnamese L2-ARCTIC LOSO: the 12 joint or Stage-2 fold checkpoints (A_joint, A_stage2), or the 12
      7c19bf8 checkpoints (A_baseline_7c19bf8) on their held-out speaker, gold as in the 7c19bf8 LOSO run.
   B  GMU Vietnamese paragraphs, C  speechocean762 test (cutoffs 2.0 and 1.5, PCC/Spearman, adults vs
-     children), D  EpaDB test speakers: the 3 joint-full checkpoints.
+     children), D  EpaDB test speakers: the 3 joint-full checkpoints (external), or the 12 7c19bf8
+     checkpoints with their own Vietnamese-dev artifacts (external_baseline_7c19bf8).
 
 Gold is built the way the external L2-ARCTIC check built it: a minimum-edit alignment of M2's target
 phones to the reference phones (EpaDB perceived phones, GMU IPA mapped to CMU-39 with <oov:x> kept). For
@@ -103,9 +104,7 @@ def perceived_gold(sid: str, speaker: str, m2, phones: list[str], counts: Counte
 def speechocean_gold(sid: str, speaker: str, m2, entries: list[dict], cutoff: float, counts: Counter, scores: dict) -> list[GoldRow]:
     rows = []
     phones = [e["phone"] for e in entries]
-    by_seq = {}
-    ops = align_sequences(targets_of(m2), decoded_of(phones), SEQ_CFG)
-    for op in ops:
+    for op in align_sequences(targets_of(m2), decoded_of(phones), SEQ_CFG):
         if op.op != "match":
             counts[f"excluded_{op.op}"] += 1
             continue
@@ -113,7 +112,6 @@ def speechocean_gold(sid: str, speaker: str, m2, entries: list[dict], cutoff: fl
         error = entry["mean_score"] < cutoff
         counts["error" if error else "correct"] += 1
         scores[(sid, op.target.phone_index)] = entry["mean_score"]
-        by_seq[op.target.phone_index] = entry
         rows.append(GoldRow(sid, speaker, "substitution" if error else "correct", op.target.phone_index, op.target.phone, None, None, None, None))
     return rows
 
@@ -353,6 +351,8 @@ def main() -> None:
     p.add_argument("--cal-cutoff", type=float, default=2.0, choices=(2.0, 1.5))
     p.add_argument("--benchmarks", default="external,A_joint", help="Comma list of external, external_baseline_7c19bf8, A_joint, A_stage2, A_baseline_7c19bf8")
     args = p.parse_args()
+    if "external_baseline_7c19bf8" in args.benchmarks.split(",") and args.baseline_artifacts is None:
+        p.error("external_baseline_7c19bf8 needs --baseline-artifacts")
     data = Data(args)
     args.out.mkdir(parents=True, exist_ok=True)
     gold_info = {"exclusions": dict(data.exclusions), "gold_counts": {k: dict(v) for k, v in data.gold_counts.items()},
