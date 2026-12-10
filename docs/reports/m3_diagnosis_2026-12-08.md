@@ -2,6 +2,8 @@
 
 Nhánh `codex/m3-diagnosis`; mã nguồn đo tại commit `b0146dc`. Dữ liệu L2-ARCTIC, cache, checkpoint M3 và trọng số XLS-R nằm ngoài Git trong thư mục cục bộ; không đưa chúng vào commit. Không đổi `contracts/`, API, hay chọn checkpoint/mô hình cuối.
 
+> Số liệu trong báo cáo này đã được thay bằng [lần chạy lại ngày 10/12](m3_m4_loso_rerun_2026-12-10.md), sau commit `8a61050` và `9baf915`. Giao thức và dữ liệu bên dưới vẫn áp dụng.
+
 ## B1. Định nghĩa và tham chiếu PER
 
 PER đang dùng là (100(S+D+I)/N_{ref}), tính bằng khoảng cách Levenshtein trên chuỗi ID phone. Kiểm tra tay trên CMU-39: tham chiếu ([AA, AE, AE, AH]), dự đoán ([AA, AE, AW, AH]) cho (S=1,D=0,I=0,N_{ref}=4), PER (=25%). Test CTC trên đường ([AA,AA,blank,AA,AA,AE,AE]) giải mã thành ([AA,AA,AE]): gộp lặp trước, blank bị bỏ và ngắt lặp. Inventory có 39 phone ID 1–39, blank ID 0; target không được chứa blank hoặc ID ngoài inventory.
