@@ -358,3 +358,41 @@ def test_m4_missing_calibration_makes_health_not_ready(
         "ASA_M4_CALIBRATION_PATH" in detail and str(missing) in detail
         for detail in status["missing"]
     )
+
+
+def test_m2_maps_mfa_no_alignment_to_transcript_mismatch(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    work = tmp_path / "work"
+    work.mkdir()
+    request_id = "c" * 32
+    monkeypatch.setattr(m2_api, "WORK_ROOT", work)
+    monkeypatch.setattr(m2_api, "MFA_MODEL", "test-acoustic-model")
+
+    def no_alignment(args: list[str], **kwargs: object) -> subprocess.CompletedProcess[str]:
+        if args[1] == "validate-corpus":
+            return subprocess.CompletedProcess(args, 0, '{"ok": true}', "")
+        if args[1] == "align-mfa":
+            raise HTTPException(
+                status_code=422,
+                detail="asa-m2 failed: Traceback ... montreal_forced_aligner.exceptions."
+                "NoAlignmentsError: There were no successful alignments",
+            )
+        return subprocess.CompletedProcess(args, 0, "", "")
+
+    monkeypatch.setattr(m2_api, "run_cli", no_alignment)
+    with pytest.raises(HTTPException) as error:
+        asyncio.run(
+            m2_api.align(
+                request_id=request_id,
+                transcript="the quick brown fox",
+                speaker_id="speaker",
+                audio=_wav_upload(),
+            )
+        )
+
+    assert error.value.status_code == 422
+    detail = error.value.detail
+    assert isinstance(detail, dict) and detail["code"] == "transcript_mismatch"
+    assert "Traceback" not in detail["message"]
+    assert not (work / request_id).exists()

@@ -20,6 +20,13 @@ MFA_MODEL = os.environ.get("ASA_MFA_ACOUSTIC_MODEL", "").strip()
 MAX_SECONDS = float(os.environ.get("ASA_MAX_AUDIO_SECONDS", "30"))
 MAX_BYTES = int(float(os.environ.get("ASA_MAX_UPLOAD_MB", "15")) * 1024 * 1024)
 M2_ROOT = Path(__file__).resolve().parents[2] / "modules" / "m2"
+TRANSCRIPT_MISMATCH = {
+    "code": "transcript_mismatch",
+    "message": (
+        "The recording could not be aligned to the transcript. Check that the transcript is "
+        "exactly what was said in the recording, and that the speech is clear."
+    ),
+}
 
 
 @app.get("/health")
@@ -168,21 +175,27 @@ async def align(
                 detail={"stage": "M2 validate-corpus", "issues": validation_data.get("issues", [])},
             )
         env_model = ["--mode", "legacy", "--acoustic-model", MFA_MODEL]
-        await anyio.to_thread.run_sync(
-            lambda: run_cli(
-                [
-                    "asa-m2",
-                    "align-mfa",
-                    "--corpus",
-                    str(corpus),
-                    "--output",
-                    str(aligned),
-                    *env_model,
-                ],
-                timeout=3600,
-                cwd=M2_ROOT,
+        try:
+            await anyio.to_thread.run_sync(
+                lambda: run_cli(
+                    [
+                        "asa-m2",
+                        "align-mfa",
+                        "--corpus",
+                        str(corpus),
+                        "--output",
+                        str(aligned),
+                        *env_model,
+                    ],
+                    timeout=3600,
+                    cwd=M2_ROOT,
+                )
             )
-        )
+        except HTTPException as exc:
+            # MFA raises NoAlignmentsError when the audio cannot be fitted to the transcript.
+            if exc.status_code == 422 and "NoAlignmentsError" in str(exc.detail):
+                raise HTTPException(status_code=422, detail=TRANSCRIPT_MISMATCH) from exc
+            raise
 
         corpus_manifest = corpus / "corpus_manifest.json"
         manifest_data = json.loads(corpus_manifest.read_text(encoding="utf-8"))
@@ -208,7 +221,11 @@ async def align(
         ):
             raise HTTPException(
                 status_code=422,
-                detail={"stage": "M2 alignment", "quality_flags": record.get("quality_flags", [])},
+                detail={
+                    **TRANSCRIPT_MISMATCH,
+                    "stage": "M2 alignment",
+                    "quality_flags": record.get("quality_flags", []),
+                },
             )
         return {
             "request_id": request_id,

@@ -93,6 +93,8 @@ def _api_json(client: httpx.Client, url: str, **kwargs: Any) -> dict[str, Any]:
                 detail = response.json().get("detail", response.text)
             except Exception:
                 detail = response.text
+            if isinstance(detail, dict) and detail.get("message"):
+                raise RuntimeError(str(detail["message"]))  # written for the user
             raise RuntimeError(
                 f"{url.rsplit('/', 1)[-1]} returned HTTP {response.status_code}: {detail}"
             )
