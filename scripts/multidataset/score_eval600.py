@@ -6,7 +6,8 @@ Records are written once on all 600 utterances; eval_466_clean is a subset (vn60
 column in_eval_466_clean), so report_tables.py computes both from the same predictions.
 
 Outputs in --out:
-  phones.csv      one row per scored gold phone and run (seed, op): log_margin, decision, hypothesis
+  phones.csv      one row per scored gold phone and run (seed, op): log_margin, decision,
+                  hypothesis, mean frame entropy of the phone's posteriors
   insertions.csv  one row per M4 insertion candidate and run, with its exact-match gold flag
   per_counts.csv  per utterance and seed: S, D, I, N of greedy CTC output vs the annotated phones
   meta.json       checkpoint SHA-256s, calibration artifact paths and SHA-256s, row counts
@@ -39,7 +40,7 @@ VN_LOSO_ARTIFACTS = REPO / ".tmp/m4_loso_layernorm_results/artifacts"
 PHONE_FIELDS = (
     "speaker_id", "seed", "op", "sample_id", "phone_index", "target_phone", "label",
     "realized_phone", "tag", "da_eligible", "final_consonant", "log_margin", "decision",
-    "predicted_phone",
+    "predicted_phone", "posterior_entropy",
 )  # fmt: skip
 
 
@@ -60,6 +61,80 @@ def as_gold(r: dict) -> GoldRow:
         r["l1"],
         None,
     )
+
+
+def result_rows(
+    test: list[dict], preds: dict, sids: list[str], speaker: str, seed: int, op: str,
+    finals: dict, gold_ins: set,
+) -> tuple[list[dict], list[dict]]:  # fmt: skip
+    """phones.csv rows (gold phones of `test`) and insertions.csv rows (M4 candidates)."""
+    phones: list[dict] = []
+    insertions: list[dict] = []
+    index = {(sid, pr["phone_index"]): pr for sid in sids for pr in preds[sid]["phone_results"]}
+    for r in test:
+        if r["label"] == "insertion":
+            continue
+        pr = index.get((r["sample_id"], int(r["phone_index"])))
+        phones.append(
+            {
+                **{
+                    k: r[k]
+                    for k in (
+                        "speaker_id",
+                        "sample_id",
+                        "phone_index",
+                        "target_phone",
+                        "label",
+                        "realized_phone",
+                        "tag",
+                        "da_eligible",
+                    )
+                },
+                "seed": seed,
+                "op": op,
+                "final_consonant": int(int(r["phone_index"]) in finals[r["sample_id"]]),
+                "log_margin": ""
+                if pr is None or pr.get("log_margin") is None
+                else pr["log_margin"],
+                "decision": "missing_prediction" if pr is None else pr["decision"],
+                "predicted_phone": "" if pr is None else pr.get("predicted_phone_hypothesis") or "",
+                "posterior_entropy": ""
+                if pr is None or pr.get("posterior_entropy") is None
+                else pr["posterior_entropy"],
+            }  # fmt: skip
+        )
+    for sid in sids:
+        for c in preds[sid].get("insertion_candidates", []):
+            key = (sid, c["after_phone_index"], c["decoded_phone"])
+            insertions.append(
+                {
+                    "speaker_id": speaker,
+                    "seed": seed,
+                    "op": op,
+                    "sample_id": sid,
+                    "after_phone_index": c["after_phone_index"],
+                    "decoded_phone": c["decoded_phone"],
+                    "decoded_confidence": c.get("decoded_confidence"),
+                    "gold_exact": int(key in gold_ins),
+                }  # fmt: skip
+            )
+    return phones, insertions
+
+
+def write_outputs(
+    out: Path, phones: list[dict], insertions: list[dict], counts: list[dict], meta: dict
+) -> None:
+    for name, rows, fields in (
+        ("phones.csv", phones, PHONE_FIELDS),
+        ("insertions.csv", insertions, list(insertions[0]) if insertions else ["sample_id"]),
+        ("per_counts.csv", counts, list(counts[0])),
+    ):
+        with (out / name).open("w", encoding="utf-8", newline="") as stream:
+            writer = csv.DictWriter(stream, fieldnames=list(fields), lineterminator="\n")
+            writer.writeheader()
+            writer.writerows(rows)
+    meta["rows"] = {"phones": len(phones), "insertions": len(insertions), "per_counts": len(counts)}
+    (out / "meta.json").write_text(json.dumps(meta, indent=1), encoding="utf-8")
 
 
 def artifact_path(calibration: str, variant: str, speaker: str, seed: int, op: str) -> Path:
@@ -167,70 +242,12 @@ def main() -> None:
                 }
                 # The evaluator's own speaker-disjointness check, and a continuity row.
                 bench.score("A600", preds, [as_gold(r) for r in test], artifact, op, speaker, seed)
-                index = {
-                    (sid, pr["phone_index"]): pr
-                    for sid in sids
-                    for pr in preds[sid]["phone_results"]
-                }
-                for r in test:
-                    if r["label"] == "insertion":
-                        continue
-                    pr = index.get((r["sample_id"], int(r["phone_index"])))
-                    phones.append(
-                        {
-                            **{
-                                k: r[k]
-                                for k in (
-                                    "speaker_id",
-                                    "sample_id",
-                                    "phone_index",
-                                    "target_phone",
-                                    "label",
-                                    "realized_phone",
-                                    "tag",
-                                    "da_eligible",
-                                )
-                            },
-                            "seed": seed,
-                            "op": op,
-                            "final_consonant": int(int(r["phone_index"]) in finals[r["sample_id"]]),
-                            "log_margin": ""
-                            if pr is None or pr.get("log_margin") is None
-                            else pr["log_margin"],
-                            "decision": "missing_prediction" if pr is None else pr["decision"],
-                            "predicted_phone": ""
-                            if pr is None
-                            else pr.get("predicted_phone_hypothesis") or "",
-                        }  # fmt: skip
-                    )
-                for sid in sids:
-                    for c in preds[sid].get("insertion_candidates", []):
-                        key = (sid, c["after_phone_index"], c["decoded_phone"])
-                        insertions.append(
-                            {
-                                "speaker_id": speaker,
-                                "seed": seed,
-                                "op": op,
-                                "sample_id": sid,
-                                "after_phone_index": c["after_phone_index"],
-                                "decoded_phone": c["decoded_phone"],
-                                "decoded_confidence": c.get("decoded_confidence"),
-                                "gold_exact": int(key in gold_ins),
-                            }  # fmt: skip
-                        )
+                ph, ins = result_rows(test, preds, sids, speaker, seed, op, finals, gold_ins)
+                phones += ph
+                insertions += ins
             meta["runs"].append(run)
             print(f"{args.variant} {speaker} seed {seed} done", flush=True)
-    for name, rows, fields in (
-        ("phones.csv", phones, PHONE_FIELDS),
-        ("insertions.csv", insertions, list(insertions[0]) if insertions else ["sample_id"]),
-        ("per_counts.csv", counts, list(counts[0])),
-    ):
-        with (args.out / name).open("w", encoding="utf-8", newline="") as stream:
-            writer = csv.DictWriter(stream, fieldnames=list(fields), lineterminator="\n")
-            writer.writeheader()
-            writer.writerows(rows)
-    meta["rows"] = {"phones": len(phones), "insertions": len(insertions), "per_counts": len(counts)}
-    (args.out / "meta.json").write_text(json.dumps(meta, indent=1), encoding="utf-8")
+    write_outputs(args.out, phones, insertions, counts, meta)
     print(json.dumps(meta["rows"]))
 
 

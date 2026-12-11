@@ -1,0 +1,227 @@
+{
+ "variant": "vn_adapted__epadb_only",
+ "calibration": "epadb_only",
+ "runs": [
+  {
+   "speaker": "HQTV",
+   "seed": 42,
+   "run": "vn_espeak_s42_f1_l1.0",
+   "epoch": 14,
+   "temperature": 2.0,
+   "checkpoint_sha256": "23a68e53aeaf5f220423575f796aa5f030581c6a0357eca55e21fb87187d43ff",
+   "artifacts": {
+    "OP1": {
+     "path": ".tmp\\v3\\m4ft\\artifacts\\vn_adapted__epadb_only\\HQTV\\seed_42\\OP1_auto.json",
+     "sha256": "cf6b2d74f66c32312ca3dfb6817737b06756279deeff1cde3ce4a5052bef151b"
+    },
+    "OP2": {
+     "path": ".tmp\\v3\\m4ft\\artifacts\\vn_adapted__epadb_only\\HQTV\\seed_42\\OP2_auto.json",
+     "sha256": "db269d06534416e84df4b4cea15d3098661673352804050c1b9975b493581219"
+    }
+   }
+  },
+  {
+   "speaker": "PNV",
+   "seed": 42,
+   "run": "vn_espeak_s42_f2_l1.0",
+   "epoch": 13,
+   "temperature": 2.0,
+   "checkpoint_sha256": "de92a8df0dd2b978b648092f44cef03b2c084ed0b93aed52c829c512b6a4beef",
+   "artifacts": {
+    "OP1": {
+     "path": ".tmp\\v3\\m4ft\\artifacts\\vn_adapted__epadb_only\\PNV\\seed_42\\OP1_auto.json",
+     "sha256": "7cceb4cbd88132234ee0b1f45ca69abf717caea6cf8cd0a99d73f412fe48a8d5"
+    },
+    "OP2": {
+     "path": ".tmp\\v3\\m4ft\\artifacts\\vn_adapted__epadb_only\\PNV\\seed_42\\OP2_auto.json",
+     "sha256": "db84e9fd8d4cab2b52bc549a045e3e98f8e12540e2083c1ef5deb1b253a6da25"
+    }
+   }
+  },
+  {
+   "speaker": "THV",
+   "seed": 42,
+   "run": "vn_espeak_s42_f3_l1.0",
+   "epoch": 15,
+   "temperature": 2.0,
+   "checkpoint_sha256": "e370cfc34c84d71efa762623694fa71dd97cb9480b3b112afe84fa1eccf95b69",
+   "artifacts": {
+    "OP1": {
+     "path": ".tmp\\v3\\m4ft\\artifacts\\vn_adapted__epadb_only\\THV\\seed_42\\OP1_auto.json",
+     "sha256": "1a1c3de4d567eaa2ad2f91522544c9b726e43a0a575ec5900eeaa5f15034de5a"
+    },
+    "OP2": {
+     "path": ".tmp\\v3\\m4ft\\artifacts\\vn_adapted__epadb_only\\THV\\seed_42\\OP2_auto.json",
+     "sha256": "07b13a0b54636e22c04059debd1916bb9ba524069a7d8f5286c39b2c9a3db475"
+    }
+   }
+  },
+  {
+   "speaker": "TLV",
+   "seed": 42,
+   "run": "vn_espeak_s42_f4_l1.0",
+   "epoch": 4,
+   "temperature": 2.0,
+   "checkpoint_sha256": "29e3ba81495adda8deb754f56265fac4485ff49da723983b08d1df0283704b77",
+   "artifacts": {
+    "OP1": {
+     "path": ".tmp\\v3\\m4ft\\artifacts\\vn_adapted__epadb_only\\TLV\\seed_42\\OP1_auto.json",
+     "sha256": "0df1af1dec5b26aa177849b73ded5da7f5c0e4e6907eea71b7c3180ab2e34889"
+    },
+    "OP2": {
+     "path": ".tmp\\v3\\m4ft\\artifacts\\vn_adapted__epadb_only\\TLV\\seed_42\\OP2_auto.json",
+     "sha256": "f73461cf7085940164038c7f0758d09eb529a896963906b2fd78b375674fdc03"
+    }
+   }
+  },
+  {
+   "speaker": "HQTV",
+   "seed": 52,
+   "run": "vn_espeak_s52_f1_l1.0",
+   "epoch": 10,
+   "temperature": 2.0,
+   "checkpoint_sha256": "a73aca91b9933e002deb34f889342a25a4a9fed7d9be7b8d1195b75d5aa2f082",
+   "artifacts": {
+    "OP1": {
+     "path": ".tmp\\v3\\m4ft\\artifacts\\vn_adapted__epadb_only\\HQTV\\seed_52\\OP1_auto.json",
+     "sha256": "958df6b4ac5da4716b1a80bf2d0c59bf8d46480988cdadda1808840526589168"
+    },
+    "OP2": {
+     "path": ".tmp\\v3\\m4ft\\artifacts\\vn_adapted__epadb_only\\HQTV\\seed_52\\OP2_auto.json",
+     "sha256": "3bac5920ca79051ad07957be1e6c7e15b704e3dbf510819e52140c3ea554e167"
+    }
+   }
+  },
+  {
+   "speaker": "PNV",
+   "seed": 52,
+   "run": "vn_espeak_s52_f2_l1.0",
+   "epoch": 9,
+   "temperature": 2.0,
+   "checkpoint_sha256": "4ee37fd886227e34cfade97a57cd285378fc9372516786ada2da43babe097ce2",
+   "artifacts": {
+    "OP1": {
+     "path": ".tmp\\v3\\m4ft\\artifacts\\vn_adapted__epadb_only\\PNV\\seed_52\\OP1_auto.json",
+     "sha256": "1d8cc127230e938a8b038a6f15ac5398ebcc9fa1583e5a9ff4526ffd070e946a"
+    },
+    "OP2": {
+     "path": ".tmp\\v3\\m4ft\\artifacts\\vn_adapted__epadb_only\\PNV\\seed_52\\OP2_auto.json",
+     "sha256": "e4f3ce982774a181893ca8455220f3f1b29e9ff86406d28bee21b8839c369c2a"
+    }
+   }
+  },
+  {
+   "speaker": "THV",
+   "seed": 52,
+   "run": "vn_espeak_s52_f3_l1.0",
+   "epoch": 6,
+   "temperature": 2.0,
+   "checkpoint_sha256": "7a69e009f2751c8226bc9ee9b53d33a76e09e627d051ce186673d37d63ff8ba8",
+   "artifacts": {
+    "OP1": {
+     "path": ".tmp\\v3\\m4ft\\artifacts\\vn_adapted__epadb_only\\THV\\seed_52\\OP1_auto.json",
+     "sha256": "46c0fc7caaf2822ddc702eab85dfb8273b44c243048a91621e8e8f4e41449de0"
+    },
+    "OP2": {
+     "path": ".tmp\\v3\\m4ft\\artifacts\\vn_adapted__epadb_only\\THV\\seed_52\\OP2_auto.json",
+     "sha256": "b638cbe3efaed47a85ff03fb8b0adee9d6830feba23d6b4a188dae8e1c45c2f7"
+    }
+   }
+  },
+  {
+   "speaker": "TLV",
+   "seed": 52,
+   "run": "vn_espeak_s52_f4_l1.0",
+   "epoch": 13,
+   "temperature": 2.0,
+   "checkpoint_sha256": "675633f03cc1de303c26bcf4128f81ab2021ec8dcc33756d1a358db33d8fe8e1",
+   "artifacts": {
+    "OP1": {
+     "path": ".tmp\\v3\\m4ft\\artifacts\\vn_adapted__epadb_only\\TLV\\seed_52\\OP1_auto.json",
+     "sha256": "bb2706ff41328ed7452f1dfb5b84818606df0f6ab650428b4e44f24a23408fce"
+    },
+    "OP2": {
+     "path": ".tmp\\v3\\m4ft\\artifacts\\vn_adapted__epadb_only\\TLV\\seed_52\\OP2_auto.json",
+     "sha256": "3569a2717f7a2d099c77390b7b7add2cc26fec62b832d56be8575fc929c951ce"
+    }
+   }
+  },
+  {
+   "speaker": "HQTV",
+   "seed": 62,
+   "run": "vn_espeak_s62_f1_l1.0",
+   "epoch": 14,
+   "temperature": 1.5,
+   "checkpoint_sha256": "681fec9618a311b5c61cc525061c333149037d65485fe1df998f9d27e06ad825",
+   "artifacts": {
+    "OP1": {
+     "path": ".tmp\\v3\\m4ft\\artifacts\\vn_adapted__epadb_only\\HQTV\\seed_62\\OP1_auto.json",
+     "sha256": "c03e4d4c8e1f7357ab5e08965bd9966760ffd56c2cd86bf3e08d73e033306aff"
+    },
+    "OP2": {
+     "path": ".tmp\\v3\\m4ft\\artifacts\\vn_adapted__epadb_only\\HQTV\\seed_62\\OP2_auto.json",
+     "sha256": "1cf847f4e7633deefa113e7fccd16ad89f1f1509c5b381812e142284db7c3fae"
+    }
+   }
+  },
+  {
+   "speaker": "PNV",
+   "seed": 62,
+   "run": "vn_espeak_s62_f2_l1.0",
+   "epoch": 4,
+   "temperature": 2.0,
+   "checkpoint_sha256": "05ca34f3ff2c501a3f2d054e23c21045c73b5a0d0ffd07a4d4c371c0c0b170a4",
+   "artifacts": {
+    "OP1": {
+     "path": ".tmp\\v3\\m4ft\\artifacts\\vn_adapted__epadb_only\\PNV\\seed_62\\OP1_auto.json",
+     "sha256": "db77eef8cc6be1abe3e43a8201d56ad2326ae40e07c8fb4969d6abf00018e6dd"
+    },
+    "OP2": {
+     "path": ".tmp\\v3\\m4ft\\artifacts\\vn_adapted__epadb_only\\PNV\\seed_62\\OP2_auto.json",
+     "sha256": "a9bd25de5907298e83d98a3a03daf5e562cf675c5f1083eec63d36cd58a08ee6"
+    }
+   }
+  },
+  {
+   "speaker": "THV",
+   "seed": 62,
+   "run": "vn_espeak_s62_f3_l1.0",
+   "epoch": 4,
+   "temperature": 1.5,
+   "checkpoint_sha256": "5c5c7e1a5b7667b006274472d6ea2b58edea232b35e5870597adfa5ac08dfee3",
+   "artifacts": {
+    "OP1": {
+     "path": ".tmp\\v3\\m4ft\\artifacts\\vn_adapted__epadb_only\\THV\\seed_62\\OP1_auto.json",
+     "sha256": "20cc43d111c1ef4c61f8824b4243e995926bc5df386dd3127874624c20ff8b5a"
+    },
+    "OP2": {
+     "path": ".tmp\\v3\\m4ft\\artifacts\\vn_adapted__epadb_only\\THV\\seed_62\\OP2_auto.json",
+     "sha256": "fa2da05905820ecbe37fc4606cf007ab3ec36b1806478b22f36b3cabc399b5f2"
+    }
+   }
+  },
+  {
+   "speaker": "TLV",
+   "seed": 62,
+   "run": "vn_espeak_s62_f4_l0.1",
+   "epoch": 1,
+   "temperature": 2.0,
+   "checkpoint_sha256": "982ab83b6665a4b2a996cddc5c94229fd034125b31bee72bfd3c35be32923aaf",
+   "artifacts": {
+    "OP1": {
+     "path": ".tmp\\v3\\m4ft\\artifacts\\vn_adapted__epadb_only\\TLV\\seed_62\\OP1_auto.json",
+     "sha256": "4bf041bb4a06f5850b36ec60bd7afb1963a3f4e69671a185888f7a6916327a70"
+    },
+    "OP2": {
+     "path": ".tmp\\v3\\m4ft\\artifacts\\vn_adapted__epadb_only\\TLV\\seed_62\\OP2_auto.json",
+     "sha256": "483d517bce7486fc34fd833f9b922ca52ce93b422d6bccebfcc21832b21cf192"
+    }
+   }
+  }
+ ],
+ "rows": {
+  "phones": 120732,
+  "insertions": 1810,
+  "per_counts": 1800
+ }
+}

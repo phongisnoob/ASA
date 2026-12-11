@@ -1,0 +1,2105 @@
+[
+ {
+  "regime": "zero_vn",
+  "seed": 42,
+  "fold": null,
+  "runs": [
+   "espeak_seed_42"
+  ],
+  "candidates": [
+   {
+    "run": "espeak_seed_42",
+    "epoch": 11,
+    "temperature": 1.0,
+    "roc_auc": 0.862635895850282,
+    "pr_auc": 0.568455234414483,
+    "per": 18.15813953488372
+   },
+   {
+    "run": "espeak_seed_42",
+    "epoch": 12,
+    "temperature": 1.0,
+    "roc_auc": 0.8631387601280371,
+    "pr_auc": 0.5698231606578507,
+    "per": 18.027906976744188
+   },
+   {
+    "run": "espeak_seed_42",
+    "epoch": 13,
+    "temperature": 1.0,
+    "roc_auc": 0.8587916557899299,
+    "pr_auc": 0.559963861792092,
+    "per": 18.15813953488372
+   },
+   {
+    "run": "espeak_seed_42",
+    "epoch": 14,
+    "temperature": 1.0,
+    "roc_auc": 0.8617942687411455,
+    "pr_auc": 0.5665064554952846,
+    "per": 18.15813953488372
+   },
+   {
+    "run": "espeak_seed_42",
+    "epoch": 15,
+    "temperature": 1.0,
+    "roc_auc": 0.8623792893414738,
+    "pr_auc": 0.5673285594333486,
+    "per": 18.08372093023256
+   }
+  ],
+  "picked": {
+   "run": "espeak_seed_42",
+   "epoch": 12,
+   "temperature": 1.0,
+   "roc_auc": 0.8631387601280371,
+   "pr_auc": 0.5698231606578507,
+   "per": 18.027906976744188
+  },
+  "temperature_grid": [
+   {
+    "run": "espeak_seed_42",
+    "epoch": 12,
+    "temperature": 0.5,
+    "roc_auc": 0.8630903956090931,
+    "pr_auc": 0.5770637500246824,
+    "per": 18.027906976744188
+   },
+   {
+    "run": "espeak_seed_42",
+    "epoch": 12,
+    "temperature": 0.75,
+    "roc_auc": 0.8629039070928151,
+    "pr_auc": 0.5716676450324403,
+    "per": 18.027906976744188
+   },
+   {
+    "run": "espeak_seed_42",
+    "epoch": 12,
+    "temperature": 1.0,
+    "roc_auc": 0.8631387601280371,
+    "pr_auc": 0.5698231606578507,
+    "per": 18.027906976744188
+   },
+   {
+    "run": "espeak_seed_42",
+    "epoch": 12,
+    "temperature": 1.25,
+    "roc_auc": 0.8638876709759664,
+    "pr_auc": 0.5716418263720592,
+    "per": 18.027906976744188
+   },
+   {
+    "run": "espeak_seed_42",
+    "epoch": 12,
+    "temperature": 1.5,
+    "roc_auc": 0.8644824067198381,
+    "pr_auc": 0.5730794984201173,
+    "per": 18.027906976744188
+   },
+   {
+    "run": "espeak_seed_42",
+    "epoch": 12,
+    "temperature": 2.0,
+    "roc_auc": 0.8646885367219754,
+    "pr_auc": 0.5744117566433921,
+    "per": 18.027906976744188
+   },
+   {
+    "run": "espeak_seed_42",
+    "epoch": 12,
+    "temperature": 2.5,
+    "roc_auc": 0.861547799773426,
+    "pr_auc": 0.5707852537213893,
+    "per": 18.027906976744188
+   },
+   {
+    "run": "espeak_seed_42",
+    "epoch": 12,
+    "temperature": 3.0,
+    "roc_auc": 0.8542242711319156,
+    "pr_auc": 0.5622823309381689,
+    "per": 18.027906976744188
+   },
+   {
+    "run": "espeak_seed_42",
+    "epoch": 12,
+    "temperature": 4.0,
+    "roc_auc": 0.8366825234705196,
+    "pr_auc": 0.5413874654433944,
+    "per": 18.027906976744188
+   }
+  ],
+  "temperature": 2.0
+ },
+ {
+  "regime": "zero_vn",
+  "seed": 52,
+  "fold": null,
+  "runs": [
+   "espeak_seed_52"
+  ],
+  "candidates": [
+   {
+    "run": "espeak_seed_52",
+    "epoch": 11,
+    "temperature": 1.0,
+    "roc_auc": 0.8622891074655387,
+    "pr_auc": 0.5730398587388642,
+    "per": 18.67906976744186
+   },
+   {
+    "run": "espeak_seed_52",
+    "epoch": 12,
+    "temperature": 1.0,
+    "roc_auc": 0.863505823594958,
+    "pr_auc": 0.5746110684468044,
+    "per": 18.269767441860466
+   },
+   {
+    "run": "espeak_seed_52",
+    "epoch": 13,
+    "temperature": 1.0,
+    "roc_auc": 0.8653987981945039,
+    "pr_auc": 0.578004331260287,
+    "per": 18.15813953488372
+   },
+   {
+    "run": "espeak_seed_52",
+    "epoch": 14,
+    "temperature": 1.0,
+    "roc_auc": 0.8644895874781092,
+    "pr_auc": 0.575059995535481,
+    "per": 18.344186046511627
+   },
+   {
+    "run": "espeak_seed_52",
+    "epoch": 15,
+    "temperature": 1.0,
+    "roc_auc": 0.8651119902612022,
+    "pr_auc": 0.5760095520280748,
+    "per": 18.195348837209302
+   }
+  ],
+  "picked": {
+   "run": "espeak_seed_52",
+   "epoch": 13,
+   "temperature": 1.0,
+   "roc_auc": 0.8653987981945039,
+   "pr_auc": 0.578004331260287,
+   "per": 18.15813953488372
+  },
+  "temperature_grid": [
+   {
+    "run": "espeak_seed_52",
+    "epoch": 13,
+    "temperature": 0.5,
+    "roc_auc": 0.865703346824711,
+    "pr_auc": 0.587431227539277,
+    "per": 18.15813953488372
+   },
+   {
+    "run": "espeak_seed_52",
+    "epoch": 13,
+    "temperature": 0.75,
+    "roc_auc": 0.8653500112780145,
+    "pr_auc": 0.5808609547360968,
+    "per": 18.15813953488372
+   },
+   {
+    "run": "espeak_seed_52",
+    "epoch": 13,
+    "temperature": 1.0,
+    "roc_auc": 0.8653987981945039,
+    "pr_auc": 0.578004331260287,
+    "per": 18.15813953488372
+   },
+   {
+    "run": "espeak_seed_52",
+    "epoch": 13,
+    "temperature": 1.25,
+    "roc_auc": 0.8660518247996357,
+    "pr_auc": 0.5795691643464786,
+    "per": 18.15813953488372
+   },
+   {
+    "run": "espeak_seed_52",
+    "epoch": 13,
+    "temperature": 1.5,
+    "roc_auc": 0.8666754947753648,
+    "pr_auc": 0.5811151745107965,
+    "per": 18.15813953488372
+   },
+   {
+    "run": "espeak_seed_52",
+    "epoch": 13,
+    "temperature": 2.0,
+    "roc_auc": 0.8665793993337946,
+    "pr_auc": 0.582333612257944,
+    "per": 18.15813953488372
+   },
+   {
+    "run": "espeak_seed_52",
+    "epoch": 13,
+    "temperature": 2.5,
+    "roc_auc": 0.8626865835557257,
+    "pr_auc": 0.5779063017666894,
+    "per": 18.15813953488372
+   },
+   {
+    "run": "espeak_seed_52",
+    "epoch": 13,
+    "temperature": 3.0,
+    "roc_auc": 0.8545134022517168,
+    "pr_auc": 0.5683781187489925,
+    "per": 18.15813953488372
+   },
+   {
+    "run": "espeak_seed_52",
+    "epoch": 13,
+    "temperature": 4.0,
+    "roc_auc": 0.8354138524430207,
+    "pr_auc": 0.5456079961681802,
+    "per": 18.15813953488372
+   }
+  ],
+  "temperature": 1.5
+ },
+ {
+  "regime": "zero_vn",
+  "seed": 62,
+  "fold": null,
+  "runs": [
+   "espeak_seed_62"
+  ],
+  "candidates": [
+   {
+    "run": "espeak_seed_62",
+    "epoch": 11,
+    "temperature": 1.0,
+    "roc_auc": 0.8605957157061769,
+    "pr_auc": 0.5652795903034818,
+    "per": 18.009302325581395
+   },
+   {
+    "run": "espeak_seed_62",
+    "epoch": 12,
+    "temperature": 1.0,
+    "roc_auc": 0.8588402315076467,
+    "pr_auc": 0.5631011975177068,
+    "per": 18.288372093023256
+   },
+   {
+    "run": "espeak_seed_62",
+    "epoch": 13,
+    "temperature": 1.0,
+    "roc_auc": 0.8610037517349979,
+    "pr_auc": 0.5677158407097292,
+    "per": 18.36279069767442
+   },
+   {
+    "run": "espeak_seed_62",
+    "epoch": 14,
+    "temperature": 1.0,
+    "roc_auc": 0.8609074450946551,
+    "pr_auc": 0.5658830859498827,
+    "per": 18.176744186046513
+   },
+   {
+    "run": "espeak_seed_62",
+    "epoch": 15,
+    "temperature": 1.0,
+    "roc_auc": 0.8625681010442512,
+    "pr_auc": 0.5687284759592887,
+    "per": 18.12093023255814
+   }
+  ],
+  "picked": {
+   "run": "espeak_seed_62",
+   "epoch": 15,
+   "temperature": 1.0,
+   "roc_auc": 0.8625681010442512,
+   "pr_auc": 0.5687284759592887,
+   "per": 18.12093023255814
+  },
+  "temperature_grid": [
+   {
+    "run": "espeak_seed_62",
+    "epoch": 15,
+    "temperature": 0.5,
+    "roc_auc": 0.8627522663740297,
+    "pr_auc": 0.5751624255925885,
+    "per": 18.12093023255814
+   },
+   {
+    "run": "espeak_seed_62",
+    "epoch": 15,
+    "temperature": 0.75,
+    "roc_auc": 0.8624456057560959,
+    "pr_auc": 0.5706460701459114,
+    "per": 18.12093023255814
+   },
+   {
+    "run": "espeak_seed_62",
+    "epoch": 15,
+    "temperature": 1.0,
+    "roc_auc": 0.8625681010442512,
+    "pr_auc": 0.5687284759592887,
+    "per": 18.12093023255814
+   },
+   {
+    "run": "espeak_seed_62",
+    "epoch": 15,
+    "temperature": 1.25,
+    "roc_auc": 0.8632912456419133,
+    "pr_auc": 0.5701198723824962,
+    "per": 18.12093023255814
+   },
+   {
+    "run": "espeak_seed_62",
+    "epoch": 15,
+    "temperature": 1.5,
+    "roc_auc": 0.863853456774792,
+    "pr_auc": 0.5717295396510792,
+    "per": 18.12093023255814
+   },
+   {
+    "run": "espeak_seed_62",
+    "epoch": 15,
+    "temperature": 2.0,
+    "roc_auc": 0.8637634860976295,
+    "pr_auc": 0.5724274843920192,
+    "per": 18.12093023255814
+   },
+   {
+    "run": "espeak_seed_62",
+    "epoch": 15,
+    "temperature": 2.5,
+    "roc_auc": 0.8602850423115621,
+    "pr_auc": 0.5676447066859497,
+    "per": 18.12093023255814
+   },
+   {
+    "run": "espeak_seed_62",
+    "epoch": 15,
+    "temperature": 3.0,
+    "roc_auc": 0.8530886553312061,
+    "pr_auc": 0.5592361276617536,
+    "per": 18.12093023255814
+   },
+   {
+    "run": "espeak_seed_62",
+    "epoch": 15,
+    "temperature": 4.0,
+    "roc_auc": 0.8350691760460042,
+    "pr_auc": 0.536316957106361,
+    "per": 18.12093023255814
+   }
+  ],
+  "temperature": 1.5
+ },
+ {
+  "regime": "vn_adapted",
+  "seed": 42,
+  "fold": 1,
+  "runs": [
+   "vn_espeak_s42_f1_l0.1",
+   "vn_espeak_s42_f1_l1.0"
+  ],
+  "candidates": [
+   {
+    "run": "vn_espeak_s42_f1_l0.1",
+    "epoch": 11,
+    "temperature": 1.0,
+    "roc_auc": 0.8600345605671617,
+    "pr_auc": 0.5635997125691548,
+    "per": 18.493023255813952
+   },
+   {
+    "run": "vn_espeak_s42_f1_l0.1",
+    "epoch": 13,
+    "temperature": 1.0,
+    "roc_auc": 0.8606947679305647,
+    "pr_auc": 0.5650810337179932,
+    "per": 18.511627906976745
+   },
+   {
+    "run": "vn_espeak_s42_f1_l0.1",
+    "epoch": 19,
+    "temperature": 1.0,
+    "roc_auc": 0.8603885297101761,
+    "pr_auc": 0.5640497232455315,
+    "per": 18.548837209302327
+   },
+   {
+    "run": "vn_espeak_s42_f1_l1.0",
+    "epoch": 7,
+    "temperature": 1.0,
+    "roc_auc": 0.8625976688724266,
+    "pr_auc": 0.5670499658867614,
+    "per": 18.13953488372093
+   },
+   {
+    "run": "vn_espeak_s42_f1_l1.0",
+    "epoch": 8,
+    "temperature": 1.0,
+    "roc_auc": 0.8622548932643642,
+    "pr_auc": 0.566861211210012,
+    "per": 18.21395348837209
+   },
+   {
+    "run": "vn_espeak_s42_f1_l1.0",
+    "epoch": 14,
+    "temperature": 1.0,
+    "roc_auc": 0.8626745452256828,
+    "pr_auc": 0.5674964140889338,
+    "per": 18.176744186046513
+   }
+  ],
+  "picked": {
+   "run": "vn_espeak_s42_f1_l1.0",
+   "epoch": 14,
+   "temperature": 1.0,
+   "roc_auc": 0.8626745452256828,
+   "pr_auc": 0.5674964140889338,
+   "per": 18.176744186046513
+  },
+  "temperature_grid": [
+   {
+    "run": "vn_espeak_s42_f1_l1.0",
+    "epoch": 14,
+    "temperature": 0.5,
+    "roc_auc": 0.8629926105773414,
+    "pr_auc": 0.5755155028063955,
+    "per": 18.176744186046513
+   },
+   {
+    "run": "vn_espeak_s42_f1_l1.0",
+    "epoch": 14,
+    "temperature": 0.75,
+    "roc_auc": 0.8625759153988405,
+    "pr_auc": 0.5699718193502393,
+    "per": 18.176744186046513
+   },
+   {
+    "run": "vn_espeak_s42_f1_l1.0",
+    "epoch": 14,
+    "temperature": 1.0,
+    "roc_auc": 0.8626745452256828,
+    "pr_auc": 0.5674964140889338,
+    "per": 18.176744186046513
+   },
+   {
+    "run": "vn_espeak_s42_f1_l1.0",
+    "epoch": 14,
+    "temperature": 1.25,
+    "roc_auc": 0.8632743497400988,
+    "pr_auc": 0.5689355972118594,
+    "per": 18.176744186046513
+   },
+   {
+    "run": "vn_espeak_s42_f1_l1.0",
+    "epoch": 14,
+    "temperature": 1.5,
+    "roc_auc": 0.8639022436912814,
+    "pr_auc": 0.5705486283703923,
+    "per": 18.176744186046513
+   },
+   {
+    "run": "vn_espeak_s42_f1_l1.0",
+    "epoch": 14,
+    "temperature": 2.0,
+    "roc_auc": 0.8641396311117757,
+    "pr_auc": 0.5717876488063346,
+    "per": 18.176744186046513
+   },
+   {
+    "run": "vn_espeak_s42_f1_l1.0",
+    "epoch": 14,
+    "temperature": 2.5,
+    "roc_auc": 0.8611355397691512,
+    "pr_auc": 0.568582657025651,
+    "per": 18.176744186046513
+   },
+   {
+    "run": "vn_espeak_s42_f1_l1.0",
+    "epoch": 14,
+    "temperature": 3.0,
+    "roc_auc": 0.8539193001041633,
+    "pr_auc": 0.5607598142847643,
+    "per": 18.176744186046513
+   },
+   {
+    "run": "vn_espeak_s42_f1_l1.0",
+    "epoch": 14,
+    "temperature": 4.0,
+    "roc_auc": 0.8359845115268066,
+    "pr_auc": 0.5400409097559538,
+    "per": 18.176744186046513
+   }
+  ],
+  "temperature": 2.0
+ },
+ {
+  "regime": "vn_adapted",
+  "seed": 42,
+  "fold": 2,
+  "runs": [
+   "vn_espeak_s42_f2_l0.1",
+   "vn_espeak_s42_f2_l1.0"
+  ],
+  "candidates": [
+   {
+    "run": "vn_espeak_s42_f2_l0.1",
+    "epoch": 10,
+    "temperature": 1.0,
+    "roc_auc": 0.8572718694217124,
+    "pr_auc": 0.5595864298018169,
+    "per": 18.809302325581395
+   },
+   {
+    "run": "vn_espeak_s42_f2_l0.1",
+    "epoch": 13,
+    "temperature": 1.0,
+    "roc_auc": 0.8585342044860309,
+    "pr_auc": 0.5622962300970082,
+    "per": 18.753488372093024
+   },
+   {
+    "run": "vn_espeak_s42_f2_l0.1",
+    "epoch": 14,
+    "temperature": 1.0,
+    "roc_auc": 0.8584317730812803,
+    "pr_auc": 0.5624921376651659,
+    "per": 18.73488372093023
+   },
+   {
+    "run": "vn_espeak_s42_f2_l1.0",
+    "epoch": 6,
+    "temperature": 1.0,
+    "roc_auc": 0.8617467490172921,
+    "pr_auc": 0.565918893451113,
+    "per": 18.251162790697673
+   },
+   {
+    "run": "vn_espeak_s42_f2_l1.0",
+    "epoch": 8,
+    "temperature": 1.0,
+    "roc_auc": 0.861834396507955,
+    "pr_auc": 0.5667789151825808,
+    "per": 18.176744186046513
+   },
+   {
+    "run": "vn_espeak_s42_f2_l1.0",
+    "epoch": 13,
+    "temperature": 1.0,
+    "roc_auc": 0.8618724122870377,
+    "pr_auc": 0.5666170266612054,
+    "per": 18.195348837209302
+   }
+  ],
+  "picked": {
+   "run": "vn_espeak_s42_f2_l1.0",
+   "epoch": 13,
+   "temperature": 1.0,
+   "roc_auc": 0.8618724122870377,
+   "pr_auc": 0.5666170266612054,
+   "per": 18.195348837209302
+  },
+  "temperature_grid": [
+   {
+    "run": "vn_espeak_s42_f2_l1.0",
+    "epoch": 13,
+    "temperature": 0.5,
+    "roc_auc": 0.8620151826573705,
+    "pr_auc": 0.5738939419944027,
+    "per": 18.195348837209302
+   },
+   {
+    "run": "vn_espeak_s42_f2_l1.0",
+    "epoch": 13,
+    "temperature": 0.75,
+    "roc_auc": 0.8617530849804725,
+    "pr_auc": 0.5689581901522849,
+    "per": 18.195348837209302
+   },
+   {
+    "run": "vn_espeak_s42_f2_l1.0",
+    "epoch": 13,
+    "temperature": 1.0,
+    "roc_auc": 0.8618724122870377,
+    "pr_auc": 0.5666170266612054,
+    "per": 18.195348837209302
+   },
+   {
+    "run": "vn_espeak_s42_f2_l1.0",
+    "epoch": 13,
+    "temperature": 1.25,
+    "roc_auc": 0.8625013622320838,
+    "pr_auc": 0.5679851061503844,
+    "per": 18.195348837209302
+   },
+   {
+    "run": "vn_espeak_s42_f2_l1.0",
+    "epoch": 13,
+    "temperature": 1.5,
+    "roc_auc": 0.8630779348815049,
+    "pr_auc": 0.5693091323862394,
+    "per": 18.195348837209302
+   },
+   {
+    "run": "vn_espeak_s42_f2_l1.0",
+    "epoch": 13,
+    "temperature": 2.0,
+    "roc_auc": 0.8633341189927677,
+    "pr_auc": 0.5706790113136164,
+    "per": 18.195348837209302
+   },
+   {
+    "run": "vn_espeak_s42_f2_l1.0",
+    "epoch": 13,
+    "temperature": 2.5,
+    "roc_auc": 0.8604214767187145,
+    "pr_auc": 0.5676861354633045,
+    "per": 18.195348837209302
+   },
+   {
+    "run": "vn_espeak_s42_f2_l1.0",
+    "epoch": 13,
+    "temperature": 3.0,
+    "roc_auc": 0.8531976338979099,
+    "pr_auc": 0.560181481653337,
+    "per": 18.195348837209302
+   },
+   {
+    "run": "vn_espeak_s42_f2_l1.0",
+    "epoch": 13,
+    "temperature": 4.0,
+    "roc_auc": 0.8350668528595047,
+    "pr_auc": 0.5388751812840235,
+    "per": 18.195348837209302
+   }
+  ],
+  "temperature": 2.0
+ },
+ {
+  "regime": "vn_adapted",
+  "seed": 42,
+  "fold": 3,
+  "runs": [
+   "vn_espeak_s42_f3_l0.1",
+   "vn_espeak_s42_f3_l1.0"
+  ],
+  "candidates": [
+   {
+    "run": "vn_espeak_s42_f3_l0.1",
+    "epoch": 1,
+    "temperature": 1.0,
+    "roc_auc": 0.8603135541458742,
+    "pr_auc": 0.5623750509413861,
+    "per": 18.13953488372093
+   },
+   {
+    "run": "vn_espeak_s42_f3_l0.1",
+    "epoch": 5,
+    "temperature": 1.0,
+    "roc_auc": 0.8576929997744397,
+    "pr_auc": 0.5592522665853605,
+    "per": 18.772093023255813
+   },
+   {
+    "run": "vn_espeak_s42_f3_l0.1",
+    "epoch": 13,
+    "temperature": 1.0,
+    "roc_auc": 0.8548551218659158,
+    "pr_auc": 0.553772450005513,
+    "per": 19.069767441860463
+   },
+   {
+    "run": "vn_espeak_s42_f3_l1.0",
+    "epoch": 10,
+    "temperature": 1.0,
+    "roc_auc": 0.8604928619038809,
+    "pr_auc": 0.5631883070513123,
+    "per": 18.269767441860466
+   },
+   {
+    "run": "vn_espeak_s42_f3_l1.0",
+    "epoch": 15,
+    "temperature": 1.0,
+    "roc_auc": 0.8609471504639192,
+    "pr_auc": 0.5642257238730286,
+    "per": 18.195348837209302
+   },
+   {
+    "run": "vn_espeak_s42_f3_l1.0",
+    "epoch": 17,
+    "temperature": 1.0,
+    "roc_auc": 0.860748201220053,
+    "pr_auc": 0.5640355276886618,
+    "per": 18.232558139534884
+   }
+  ],
+  "picked": {
+   "run": "vn_espeak_s42_f3_l1.0",
+   "epoch": 15,
+   "temperature": 1.0,
+   "roc_auc": 0.8609471504639192,
+   "pr_auc": 0.5642257238730286,
+   "per": 18.195348837209302
+  },
+  "temperature_grid": [
+   {
+    "run": "vn_espeak_s42_f3_l1.0",
+    "epoch": 15,
+    "temperature": 0.5,
+    "roc_auc": 0.8612476863174453,
+    "pr_auc": 0.5720226268493752,
+    "per": 18.195348837209302
+   },
+   {
+    "run": "vn_espeak_s42_f3_l1.0",
+    "epoch": 15,
+    "temperature": 0.75,
+    "roc_auc": 0.8608666837315275,
+    "pr_auc": 0.5666079387391609,
+    "per": 18.195348837209302
+   },
+   {
+    "run": "vn_espeak_s42_f3_l1.0",
+    "epoch": 15,
+    "temperature": 1.0,
+    "roc_auc": 0.8609471504639192,
+    "pr_auc": 0.5642257238730286,
+    "per": 18.195348837209302
+   },
+   {
+    "run": "vn_espeak_s42_f3_l1.0",
+    "epoch": 15,
+    "temperature": 1.25,
+    "roc_auc": 0.8615042928262535,
+    "pr_auc": 0.5654823180225964,
+    "per": 18.195348837209302
+   },
+   {
+    "run": "vn_espeak_s42_f3_l1.0",
+    "epoch": 15,
+    "temperature": 1.5,
+    "roc_auc": 0.8620559440204981,
+    "pr_auc": 0.5667366513964676,
+    "per": 18.195348837209302
+   },
+   {
+    "run": "vn_espeak_s42_f3_l1.0",
+    "epoch": 15,
+    "temperature": 2.0,
+    "roc_auc": 0.8622646084079076,
+    "pr_auc": 0.5680094422331317,
+    "per": 18.195348837209302
+   },
+   {
+    "run": "vn_espeak_s42_f3_l1.0",
+    "epoch": 15,
+    "temperature": 2.5,
+    "roc_auc": 0.8592417203745145,
+    "pr_auc": 0.5650344900629923,
+    "per": 18.195348837209302
+   },
+   {
+    "run": "vn_espeak_s42_f3_l1.0",
+    "epoch": 15,
+    "temperature": 3.0,
+    "roc_auc": 0.8520182999512553,
+    "pr_auc": 0.5573145674440195,
+    "per": 18.195348837209302
+   },
+   {
+    "run": "vn_espeak_s42_f3_l1.0",
+    "epoch": 15,
+    "temperature": 4.0,
+    "roc_auc": 0.833914129958208,
+    "pr_auc": 0.536591904437359,
+    "per": 18.195348837209302
+   }
+  ],
+  "temperature": 2.0
+ },
+ {
+  "regime": "vn_adapted",
+  "seed": 42,
+  "fold": 4,
+  "runs": [
+   "vn_espeak_s42_f4_l0.1",
+   "vn_espeak_s42_f4_l1.0"
+  ],
+  "candidates": [
+   {
+    "run": "vn_espeak_s42_f4_l0.1",
+    "epoch": 4,
+    "temperature": 1.0,
+    "roc_auc": 0.8591927222592524,
+    "pr_auc": 0.5588444563388257,
+    "per": 18.66046511627907
+   },
+   {
+    "run": "vn_espeak_s42_f4_l0.1",
+    "epoch": 10,
+    "temperature": 1.0,
+    "roc_auc": 0.8566929735857919,
+    "pr_auc": 0.5567241340004696,
+    "per": 18.995348837209303
+   },
+   {
+    "run": "vn_espeak_s42_f4_l0.1",
+    "epoch": 14,
+    "temperature": 1.0,
+    "roc_auc": 0.8576399888824966,
+    "pr_auc": 0.5579482419901434,
+    "per": 18.6046511627907
+   },
+   {
+    "run": "vn_espeak_s42_f4_l1.0",
+    "epoch": 4,
+    "temperature": 1.0,
+    "roc_auc": 0.8622551044631369,
+    "pr_auc": 0.5651136070128642,
+    "per": 17.990697674418605
+   },
+   {
+    "run": "vn_espeak_s42_f4_l1.0",
+    "epoch": 7,
+    "temperature": 1.0,
+    "roc_auc": 0.8620434832929099,
+    "pr_auc": 0.5651490528231176,
+    "per": 18.15813953488372
+   },
+   {
+    "run": "vn_espeak_s42_f4_l1.0",
+    "epoch": 16,
+    "temperature": 1.0,
+    "roc_auc": 0.8618291165386379,
+    "pr_auc": 0.5648173217487455,
+    "per": 18.08372093023256
+   }
+  ],
+  "picked": {
+   "run": "vn_espeak_s42_f4_l1.0",
+   "epoch": 4,
+   "temperature": 1.0,
+   "roc_auc": 0.8622551044631369,
+   "pr_auc": 0.5651136070128642,
+   "per": 17.990697674418605
+  },
+  "temperature_grid": [
+   {
+    "run": "vn_espeak_s42_f4_l1.0",
+    "epoch": 4,
+    "temperature": 0.5,
+    "roc_auc": 0.862888067184864,
+    "pr_auc": 0.5738421693634892,
+    "per": 17.990697674418605
+   },
+   {
+    "run": "vn_espeak_s42_f4_l1.0",
+    "epoch": 4,
+    "temperature": 0.75,
+    "roc_auc": 0.8621858312656974,
+    "pr_auc": 0.5674038389448463,
+    "per": 17.990697674418605
+   },
+   {
+    "run": "vn_espeak_s42_f4_l1.0",
+    "epoch": 4,
+    "temperature": 1.0,
+    "roc_auc": 0.8622551044631369,
+    "pr_auc": 0.5651136070128642,
+    "per": 17.990697674418605
+   },
+   {
+    "run": "vn_espeak_s42_f4_l1.0",
+    "epoch": 4,
+    "temperature": 1.25,
+    "roc_auc": 0.8628498402070086,
+    "pr_auc": 0.5664043936949867,
+    "per": 17.990697674418605
+   },
+   {
+    "run": "vn_espeak_s42_f4_l1.0",
+    "epoch": 4,
+    "temperature": 1.5,
+    "roc_auc": 0.8634718205925562,
+    "pr_auc": 0.5679624685120873,
+    "per": 17.990697674418605
+   },
+   {
+    "run": "vn_espeak_s42_f4_l1.0",
+    "epoch": 4,
+    "temperature": 2.0,
+    "roc_auc": 0.863843530432476,
+    "pr_auc": 0.5691952699287163,
+    "per": 17.990697674418605
+   },
+   {
+    "run": "vn_espeak_s42_f4_l1.0",
+    "epoch": 4,
+    "temperature": 2.5,
+    "roc_auc": 0.8608540118051666,
+    "pr_auc": 0.5663997008564783,
+    "per": 17.990697674418605
+   },
+   {
+    "run": "vn_espeak_s42_f4_l1.0",
+    "epoch": 4,
+    "temperature": 3.0,
+    "roc_auc": 0.8538468589251335,
+    "pr_auc": 0.559189507534748,
+    "per": 17.990697674418605
+   },
+   {
+    "run": "vn_espeak_s42_f4_l1.0",
+    "epoch": 4,
+    "temperature": 4.0,
+    "roc_auc": 0.835836249988384,
+    "pr_auc": 0.5385000623659657,
+    "per": 17.990697674418605
+   }
+  ],
+  "temperature": 2.0
+ },
+ {
+  "regime": "vn_adapted",
+  "seed": 52,
+  "fold": 1,
+  "runs": [
+   "vn_espeak_s52_f1_l0.1",
+   "vn_espeak_s52_f1_l1.0"
+  ],
+  "candidates": [
+   {
+    "run": "vn_espeak_s52_f1_l0.1",
+    "epoch": 10,
+    "temperature": 1.0,
+    "roc_auc": 0.86240104281506,
+    "pr_auc": 0.5709994248323482,
+    "per": 18.530232558139534
+   },
+   {
+    "run": "vn_espeak_s52_f1_l0.1",
+    "epoch": 12,
+    "temperature": 1.0,
+    "roc_auc": 0.8629182686093575,
+    "pr_auc": 0.5721456000298628,
+    "per": 18.548837209302327
+   },
+   {
+    "run": "vn_espeak_s52_f1_l0.1",
+    "epoch": 14,
+    "temperature": 1.0,
+    "roc_auc": 0.8623334592078018,
+    "pr_auc": 0.5711632938362705,
+    "per": 18.306976744186045
+   },
+   {
+    "run": "vn_espeak_s52_f1_l1.0",
+    "epoch": 7,
+    "temperature": 1.0,
+    "roc_auc": 0.8649890725755014,
+    "pr_auc": 0.5762738168584287,
+    "per": 18.288372093023256
+   },
+   {
+    "run": "vn_espeak_s52_f1_l1.0",
+    "epoch": 9,
+    "temperature": 1.0,
+    "roc_auc": 0.8649897061718195,
+    "pr_auc": 0.5755201992059259,
+    "per": 18.232558139534884
+   },
+   {
+    "run": "vn_espeak_s52_f1_l1.0",
+    "epoch": 10,
+    "temperature": 1.0,
+    "roc_auc": 0.8650228643791306,
+    "pr_auc": 0.5755748492688891,
+    "per": 18.251162790697673
+   }
+  ],
+  "picked": {
+   "run": "vn_espeak_s52_f1_l1.0",
+   "epoch": 10,
+   "temperature": 1.0,
+   "roc_auc": 0.8650228643791306,
+   "pr_auc": 0.5755748492688891,
+   "per": 18.251162790697673
+  },
+  "temperature_grid": [
+   {
+    "run": "vn_espeak_s52_f1_l1.0",
+    "epoch": 10,
+    "temperature": 0.5,
+    "roc_auc": 0.8652893972302548,
+    "pr_auc": 0.5848980614479724,
+    "per": 18.251162790697673
+   },
+   {
+    "run": "vn_espeak_s52_f1_l1.0",
+    "epoch": 10,
+    "temperature": 0.75,
+    "roc_auc": 0.8649519015915095,
+    "pr_auc": 0.5785719031086685,
+    "per": 18.251162790697673
+   },
+   {
+    "run": "vn_espeak_s52_f1_l1.0",
+    "epoch": 10,
+    "temperature": 1.0,
+    "roc_auc": 0.8650228643791306,
+    "pr_auc": 0.5755748492688891,
+    "per": 18.251162790697673
+   },
+   {
+    "run": "vn_espeak_s52_f1_l1.0",
+    "epoch": 10,
+    "temperature": 1.25,
+    "roc_auc": 0.8657730424196959,
+    "pr_auc": 0.5773066021865464,
+    "per": 18.251162790697673
+   },
+   {
+    "run": "vn_espeak_s52_f1_l1.0",
+    "epoch": 10,
+    "temperature": 1.5,
+    "roc_auc": 0.8664750671400898,
+    "pr_auc": 0.5790256081679986,
+    "per": 18.251162790697673
+   },
+   {
+    "run": "vn_espeak_s52_f1_l1.0",
+    "epoch": 10,
+    "temperature": 2.0,
+    "roc_auc": 0.8667441343764863,
+    "pr_auc": 0.5803915415218721,
+    "per": 18.251162790697673
+   },
+   {
+    "run": "vn_espeak_s52_f1_l1.0",
+    "epoch": 10,
+    "temperature": 2.5,
+    "roc_auc": 0.8631708623414848,
+    "pr_auc": 0.5768648145974474,
+    "per": 18.251162790697673
+   },
+   {
+    "run": "vn_espeak_s52_f1_l1.0",
+    "epoch": 10,
+    "temperature": 3.0,
+    "roc_auc": 0.8549852203098878,
+    "pr_auc": 0.567977290599309,
+    "per": 18.251162790697673
+   },
+   {
+    "run": "vn_espeak_s52_f1_l1.0",
+    "epoch": 10,
+    "temperature": 4.0,
+    "roc_auc": 0.8351145837821308,
+    "pr_auc": 0.5448982214611601,
+    "per": 18.251162790697673
+   }
+  ],
+  "temperature": 2.0
+ },
+ {
+  "regime": "vn_adapted",
+  "seed": 52,
+  "fold": 2,
+  "runs": [
+   "vn_espeak_s52_f2_l0.1",
+   "vn_espeak_s52_f2_l1.0"
+  ],
+  "candidates": [
+   {
+    "run": "vn_espeak_s52_f2_l0.1",
+    "epoch": 2,
+    "temperature": 1.0,
+    "roc_auc": 0.8610508490613059,
+    "pr_auc": 0.5683067027099424,
+    "per": 18.88372093023256
+   },
+   {
+    "run": "vn_espeak_s52_f2_l0.1",
+    "epoch": 4,
+    "temperature": 1.0,
+    "roc_auc": 0.8594786853974634,
+    "pr_auc": 0.5673686523267325,
+    "per": 18.790697674418606
+   },
+   {
+    "run": "vn_espeak_s52_f2_l0.1",
+    "epoch": 10,
+    "temperature": 1.0,
+    "roc_auc": 0.8602470265324794,
+    "pr_auc": 0.5693593039736917,
+    "per": 18.92093023255814
+   },
+   {
+    "run": "vn_espeak_s52_f2_l1.0",
+    "epoch": 7,
+    "temperature": 1.0,
+    "roc_auc": 0.8641535702307727,
+    "pr_auc": 0.5746571575962299,
+    "per": 18.306976744186045
+   },
+   {
+    "run": "vn_espeak_s52_f2_l1.0",
+    "epoch": 9,
+    "temperature": 1.0,
+    "roc_auc": 0.8641814484687667,
+    "pr_auc": 0.5744450181625173,
+    "per": 18.306976744186045
+   },
+   {
+    "run": "vn_espeak_s52_f2_l1.0",
+    "epoch": 12,
+    "temperature": 1.0,
+    "roc_auc": 0.8641611733865893,
+    "pr_auc": 0.5747425622948995,
+    "per": 18.36279069767442
+   }
+  ],
+  "picked": {
+   "run": "vn_espeak_s52_f2_l1.0",
+   "epoch": 9,
+   "temperature": 1.0,
+   "roc_auc": 0.8641814484687667,
+   "pr_auc": 0.5744450181625173,
+   "per": 18.306976744186045
+  },
+  "temperature_grid": [
+   {
+    "run": "vn_espeak_s52_f2_l1.0",
+    "epoch": 9,
+    "temperature": 0.5,
+    "roc_auc": 0.8644845187075649,
+    "pr_auc": 0.5842216220092398,
+    "per": 18.306976744186045
+   },
+   {
+    "run": "vn_espeak_s52_f2_l1.0",
+    "epoch": 9,
+    "temperature": 0.75,
+    "roc_auc": 0.8641622293804526,
+    "pr_auc": 0.577605629079101,
+    "per": 18.306976744186045
+   },
+   {
+    "run": "vn_espeak_s52_f2_l1.0",
+    "epoch": 9,
+    "temperature": 1.0,
+    "roc_auc": 0.8641814484687667,
+    "pr_auc": 0.5744450181625173,
+    "per": 18.306976744186045
+   },
+   {
+    "run": "vn_espeak_s52_f2_l1.0",
+    "epoch": 9,
+    "temperature": 1.25,
+    "roc_auc": 0.8649081834455644,
+    "pr_auc": 0.5760720417950856,
+    "per": 18.306976744186045
+   },
+   {
+    "run": "vn_espeak_s52_f2_l1.0",
+    "epoch": 9,
+    "temperature": 1.5,
+    "roc_auc": 0.8655430469562455,
+    "pr_auc": 0.5776836637783807,
+    "per": 18.306976744186045
+   },
+   {
+    "run": "vn_espeak_s52_f2_l1.0",
+    "epoch": 9,
+    "temperature": 2.0,
+    "roc_auc": 0.8657601592945623,
+    "pr_auc": 0.5789419824319174,
+    "per": 18.306976744186045
+   },
+   {
+    "run": "vn_espeak_s52_f2_l1.0",
+    "epoch": 9,
+    "temperature": 2.5,
+    "roc_auc": 0.8620420049015011,
+    "pr_auc": 0.5752725076517964,
+    "per": 18.306976744186045
+   },
+   {
+    "run": "vn_espeak_s52_f2_l1.0",
+    "epoch": 9,
+    "temperature": 3.0,
+    "roc_auc": 0.8538388333717715,
+    "pr_auc": 0.5665109217990746,
+    "per": 18.306976744186045
+   },
+   {
+    "run": "vn_espeak_s52_f2_l1.0",
+    "epoch": 9,
+    "temperature": 4.0,
+    "roc_auc": 0.8343432858642972,
+    "pr_auc": 0.5437601537979851,
+    "per": 18.306976744186045
+   }
+  ],
+  "temperature": 2.0
+ },
+ {
+  "regime": "vn_adapted",
+  "seed": 52,
+  "fold": 3,
+  "runs": [
+   "vn_espeak_s52_f3_l0.1",
+   "vn_espeak_s52_f3_l1.0"
+  ],
+  "candidates": [
+   {
+    "run": "vn_espeak_s52_f3_l0.1",
+    "epoch": 6,
+    "temperature": 1.0,
+    "roc_auc": 0.8581496115209776,
+    "pr_auc": 0.562919970830028,
+    "per": 19.051162790697674
+   },
+   {
+    "run": "vn_espeak_s52_f3_l0.1",
+    "epoch": 7,
+    "temperature": 1.0,
+    "roc_auc": 0.8570627826367575,
+    "pr_auc": 0.5611556317608356,
+    "per": 19.106976744186046
+   },
+   {
+    "run": "vn_espeak_s52_f3_l0.1",
+    "epoch": 14,
+    "temperature": 1.0,
+    "roc_auc": 0.8575527637893791,
+    "pr_auc": 0.5620976751692764,
+    "per": 19.069767441860463
+   },
+   {
+    "run": "vn_espeak_s52_f3_l1.0",
+    "epoch": 6,
+    "temperature": 1.0,
+    "roc_auc": 0.8636578867112887,
+    "pr_auc": 0.5737397089028468,
+    "per": 18.325581395348838
+   },
+   {
+    "run": "vn_espeak_s52_f3_l1.0",
+    "epoch": 7,
+    "temperature": 1.0,
+    "roc_auc": 0.8628403362622379,
+    "pr_auc": 0.5715122275491346,
+    "per": 18.41860465116279
+   },
+   {
+    "run": "vn_espeak_s52_f3_l1.0",
+    "epoch": 8,
+    "temperature": 1.0,
+    "roc_auc": 0.863315322301999,
+    "pr_auc": 0.5722675301931738,
+    "per": 18.455813953488374
+   }
+  ],
+  "picked": {
+   "run": "vn_espeak_s52_f3_l1.0",
+   "epoch": 6,
+   "temperature": 1.0,
+   "roc_auc": 0.8636578867112887,
+   "pr_auc": 0.5737397089028468,
+   "per": 18.325581395348838
+  },
+  "temperature_grid": [
+   {
+    "run": "vn_espeak_s52_f3_l1.0",
+    "epoch": 6,
+    "temperature": 0.5,
+    "roc_auc": 0.8639713056899484,
+    "pr_auc": 0.5831244574920168,
+    "per": 18.325581395348838
+   },
+   {
+    "run": "vn_espeak_s52_f3_l1.0",
+    "epoch": 6,
+    "temperature": 0.75,
+    "roc_auc": 0.8635964278684384,
+    "pr_auc": 0.5765803742740698,
+    "per": 18.325581395348838
+   },
+   {
+    "run": "vn_espeak_s52_f3_l1.0",
+    "epoch": 6,
+    "temperature": 1.0,
+    "roc_auc": 0.8636578867112887,
+    "pr_auc": 0.5737397089028468,
+    "per": 18.325581395348838
+   },
+   {
+    "run": "vn_espeak_s52_f3_l1.0",
+    "epoch": 6,
+    "temperature": 1.25,
+    "roc_auc": 0.8643713161654075,
+    "pr_auc": 0.5753038646852345,
+    "per": 18.325581395348838
+   },
+   {
+    "run": "vn_espeak_s52_f3_l1.0",
+    "epoch": 6,
+    "temperature": 1.5,
+    "roc_auc": 0.8650488418281703,
+    "pr_auc": 0.577360583445047,
+    "per": 18.325581395348838
+   },
+   {
+    "run": "vn_espeak_s52_f3_l1.0",
+    "epoch": 6,
+    "temperature": 2.0,
+    "roc_auc": 0.8651772506819608,
+    "pr_auc": 0.5784614502634633,
+    "per": 18.325581395348838
+   },
+   {
+    "run": "vn_espeak_s52_f3_l1.0",
+    "epoch": 6,
+    "temperature": 2.5,
+    "roc_auc": 0.8614616306741718,
+    "pr_auc": 0.574606929259592,
+    "per": 18.325581395348838
+   },
+   {
+    "run": "vn_espeak_s52_f3_l1.0",
+    "epoch": 6,
+    "temperature": 3.0,
+    "roc_auc": 0.8532428304352637,
+    "pr_auc": 0.5652666460912167,
+    "per": 18.325581395348838
+   },
+   {
+    "run": "vn_espeak_s52_f3_l1.0",
+    "epoch": 6,
+    "temperature": 4.0,
+    "roc_auc": 0.8334091536927261,
+    "pr_auc": 0.5420293655377972,
+    "per": 18.325581395348838
+   }
+  ],
+  "temperature": 2.0
+ },
+ {
+  "regime": "vn_adapted",
+  "seed": 52,
+  "fold": 4,
+  "runs": [
+   "vn_espeak_s52_f4_l0.1",
+   "vn_espeak_s52_f4_l1.0"
+  ],
+  "candidates": [
+   {
+    "run": "vn_espeak_s52_f4_l0.1",
+    "epoch": 4,
+    "temperature": 1.0,
+    "roc_auc": 0.8600664515818366,
+    "pr_auc": 0.5658308332062895,
+    "per": 18.753488372093024
+   },
+   {
+    "run": "vn_espeak_s52_f4_l0.1",
+    "epoch": 6,
+    "temperature": 1.0,
+    "roc_auc": 0.8605410152240524,
+    "pr_auc": 0.566547050165734,
+    "per": 18.567441860465117
+   },
+   {
+    "run": "vn_espeak_s52_f4_l0.1",
+    "epoch": 9,
+    "temperature": 1.0,
+    "roc_auc": 0.8609980493681355,
+    "pr_auc": 0.5678700665282663,
+    "per": 18.41860465116279
+   },
+   {
+    "run": "vn_espeak_s52_f4_l1.0",
+    "epoch": 5,
+    "temperature": 1.0,
+    "roc_auc": 0.8647248629108767,
+    "pr_auc": 0.5750203279654561,
+    "per": 18.251162790697673
+   },
+   {
+    "run": "vn_espeak_s52_f4_l1.0",
+    "epoch": 13,
+    "temperature": 1.0,
+    "roc_auc": 0.8647732274298208,
+    "pr_auc": 0.5743746524329116,
+    "per": 18.195348837209302
+   },
+   {
+    "run": "vn_espeak_s52_f4_l1.0",
+    "epoch": 14,
+    "temperature": 1.0,
+    "roc_auc": 0.8644900098756546,
+    "pr_auc": 0.5741793092601716,
+    "per": 18.10232558139535
+   }
+  ],
+  "picked": {
+   "run": "vn_espeak_s52_f4_l1.0",
+   "epoch": 13,
+   "temperature": 1.0,
+   "roc_auc": 0.8647732274298208,
+   "pr_auc": 0.5743746524329116,
+   "per": 18.195348837209302
+  },
+  "temperature_grid": [
+   {
+    "run": "vn_espeak_s52_f4_l1.0",
+    "epoch": 13,
+    "temperature": 0.5,
+    "roc_auc": 0.8653200210522937,
+    "pr_auc": 0.5846286962088734,
+    "per": 18.195348837209302
+   },
+   {
+    "run": "vn_espeak_s52_f4_l1.0",
+    "epoch": 13,
+    "temperature": 0.75,
+    "roc_auc": 0.8647282420912396,
+    "pr_auc": 0.5774268866478804,
+    "per": 18.195348837209302
+   },
+   {
+    "run": "vn_espeak_s52_f4_l1.0",
+    "epoch": 13,
+    "temperature": 1.0,
+    "roc_auc": 0.8647732274298208,
+    "pr_auc": 0.5743746524329116,
+    "per": 18.195348837209302
+   },
+   {
+    "run": "vn_espeak_s52_f4_l1.0",
+    "epoch": 13,
+    "temperature": 1.25,
+    "roc_auc": 0.8654680713919435,
+    "pr_auc": 0.5764293319884218,
+    "per": 18.195348837209302
+   },
+   {
+    "run": "vn_espeak_s52_f4_l1.0",
+    "epoch": 13,
+    "temperature": 1.5,
+    "roc_auc": 0.8661548898007044,
+    "pr_auc": 0.5782840981822277,
+    "per": 18.195348837209302
+   },
+   {
+    "run": "vn_espeak_s52_f4_l1.0",
+    "epoch": 13,
+    "temperature": 2.0,
+    "roc_auc": 0.8663774933071109,
+    "pr_auc": 0.5794392025930416,
+    "per": 18.195348837209302
+   },
+   {
+    "run": "vn_espeak_s52_f4_l1.0",
+    "epoch": 13,
+    "temperature": 2.5,
+    "roc_auc": 0.8627438184231224,
+    "pr_auc": 0.5757879079655494,
+    "per": 18.195348837209302
+   },
+   {
+    "run": "vn_espeak_s52_f4_l1.0",
+    "epoch": 13,
+    "temperature": 3.0,
+    "roc_auc": 0.854577606678612,
+    "pr_auc": 0.5668143306199304,
+    "per": 18.195348837209302
+   },
+   {
+    "run": "vn_espeak_s52_f4_l1.0",
+    "epoch": 13,
+    "temperature": 4.0,
+    "roc_auc": 0.8347067589520824,
+    "pr_auc": 0.5438206915658588,
+    "per": 18.195348837209302
+   }
+  ],
+  "temperature": 2.0
+ },
+ {
+  "regime": "vn_adapted",
+  "seed": 62,
+  "fold": 1,
+  "runs": [
+   "vn_espeak_s62_f1_l0.1",
+   "vn_espeak_s62_f1_l1.0"
+  ],
+  "candidates": [
+   {
+    "run": "vn_espeak_s62_f1_l0.1",
+    "epoch": 3,
+    "temperature": 1.0,
+    "roc_auc": 0.8609294097670139,
+    "pr_auc": 0.5659899810363441,
+    "per": 18.195348837209302
+   },
+   {
+    "run": "vn_espeak_s62_f1_l0.1",
+    "epoch": 6,
+    "temperature": 1.0,
+    "roc_auc": 0.8608850580247508,
+    "pr_auc": 0.5667140674588379,
+    "per": 18.344186046511627
+   },
+   {
+    "run": "vn_espeak_s62_f1_l0.1",
+    "epoch": 15,
+    "temperature": 1.0,
+    "roc_auc": 0.8594957924980506,
+    "pr_auc": 0.5628152056676674,
+    "per": 18.493023255813952
+   },
+   {
+    "run": "vn_espeak_s62_f1_l1.0",
+    "epoch": 10,
+    "temperature": 1.0,
+    "roc_auc": 0.8610358539484455,
+    "pr_auc": 0.5647745650829613,
+    "per": 18.12093023255814
+   },
+   {
+    "run": "vn_espeak_s62_f1_l1.0",
+    "epoch": 14,
+    "temperature": 1.0,
+    "roc_auc": 0.8614724018115786,
+    "pr_auc": 0.5653776149533448,
+    "per": 18.13953488372093
+   },
+   {
+    "run": "vn_espeak_s62_f1_l1.0",
+    "epoch": 15,
+    "temperature": 1.0,
+    "roc_auc": 0.8614001718313214,
+    "pr_auc": 0.5652617964519503,
+    "per": 18.195348837209302
+   }
+  ],
+  "picked": {
+   "run": "vn_espeak_s62_f1_l1.0",
+   "epoch": 14,
+   "temperature": 1.0,
+   "roc_auc": 0.8614724018115786,
+   "pr_auc": 0.5653776149533448,
+   "per": 18.13953488372093
+  },
+  "temperature_grid": [
+   {
+    "run": "vn_espeak_s62_f1_l1.0",
+    "epoch": 14,
+    "temperature": 0.5,
+    "roc_auc": 0.8616451624076322,
+    "pr_auc": 0.5722282566776451,
+    "per": 18.13953488372093
+   },
+   {
+    "run": "vn_espeak_s62_f1_l1.0",
+    "epoch": 14,
+    "temperature": 0.75,
+    "roc_auc": 0.8614092533785468,
+    "pr_auc": 0.5675344537655278,
+    "per": 18.13953488372093
+   },
+   {
+    "run": "vn_espeak_s62_f1_l1.0",
+    "epoch": 14,
+    "temperature": 1.0,
+    "roc_auc": 0.8614724018115786,
+    "pr_auc": 0.5653776149533448,
+    "per": 18.13953488372093
+   },
+   {
+    "run": "vn_espeak_s62_f1_l1.0",
+    "epoch": 14,
+    "temperature": 1.25,
+    "roc_auc": 0.8621184588572118,
+    "pr_auc": 0.5668497434729168,
+    "per": 18.13953488372093
+   },
+   {
+    "run": "vn_espeak_s62_f1_l1.0",
+    "epoch": 14,
+    "temperature": 1.5,
+    "roc_auc": 0.8627060138428123,
+    "pr_auc": 0.5685066917535352,
+    "per": 18.13953488372093
+   },
+   {
+    "run": "vn_espeak_s62_f1_l1.0",
+    "epoch": 14,
+    "temperature": 2.0,
+    "roc_auc": 0.8627053802464943,
+    "pr_auc": 0.5693449834211707,
+    "per": 18.13953488372093
+   },
+   {
+    "run": "vn_espeak_s62_f1_l1.0",
+    "epoch": 14,
+    "temperature": 2.5,
+    "roc_auc": 0.8594763622109639,
+    "pr_auc": 0.5654428129062788,
+    "per": 18.13953488372093
+   },
+   {
+    "run": "vn_espeak_s62_f1_l1.0",
+    "epoch": 14,
+    "temperature": 3.0,
+    "roc_auc": 0.8518784863637401,
+    "pr_auc": 0.5566526445572242,
+    "per": 18.13953488372093
+   },
+   {
+    "run": "vn_espeak_s62_f1_l1.0",
+    "epoch": 14,
+    "temperature": 4.0,
+    "roc_auc": 0.8333626899627361,
+    "pr_auc": 0.5341851405234938,
+    "per": 18.13953488372093
+   }
+  ],
+  "temperature": 1.5
+ },
+ {
+  "regime": "vn_adapted",
+  "seed": 62,
+  "fold": 2,
+  "runs": [
+   "vn_espeak_s62_f2_l0.1",
+   "vn_espeak_s62_f2_l1.0"
+  ],
+  "candidates": [
+   {
+    "run": "vn_espeak_s62_f2_l0.1",
+    "epoch": 1,
+    "temperature": 1.0,
+    "roc_auc": 0.8606949791293372,
+    "pr_auc": 0.5639407519590978,
+    "per": 18.38139534883721
+   },
+   {
+    "run": "vn_espeak_s62_f2_l0.1",
+    "epoch": 2,
+    "temperature": 1.0,
+    "roc_auc": 0.8603517811237296,
+    "pr_auc": 0.5656742104213509,
+    "per": 18.66046511627907
+   },
+   {
+    "run": "vn_espeak_s62_f2_l0.1",
+    "epoch": 10,
+    "temperature": 1.0,
+    "roc_auc": 0.8588583946020973,
+    "pr_auc": 0.5618662005092675,
+    "per": 18.623255813953488
+   },
+   {
+    "run": "vn_espeak_s62_f2_l1.0",
+    "epoch": 3,
+    "temperature": 1.0,
+    "roc_auc": 0.8605177833590574,
+    "pr_auc": 0.5648800364215191,
+    "per": 18.195348837209302
+   },
+   {
+    "run": "vn_espeak_s62_f2_l1.0",
+    "epoch": 4,
+    "temperature": 1.0,
+    "roc_auc": 0.8607389084740551,
+    "pr_auc": 0.564680417652714,
+    "per": 18.21395348837209
+   },
+   {
+    "run": "vn_espeak_s62_f2_l1.0",
+    "epoch": 15,
+    "temperature": 1.0,
+    "roc_auc": 0.8605481959823235,
+    "pr_auc": 0.5646763374925854,
+    "per": 18.306976744186045
+   }
+  ],
+  "picked": {
+   "run": "vn_espeak_s62_f2_l1.0",
+   "epoch": 4,
+   "temperature": 1.0,
+   "roc_auc": 0.8607389084740551,
+   "pr_auc": 0.564680417652714,
+   "per": 18.21395348837209
+  },
+  "temperature_grid": [
+   {
+    "run": "vn_espeak_s62_f2_l1.0",
+    "epoch": 4,
+    "temperature": 0.5,
+    "roc_auc": 0.8609621455767796,
+    "pr_auc": 0.5719024317804228,
+    "per": 18.21395348837209
+   },
+   {
+    "run": "vn_espeak_s62_f2_l1.0",
+    "epoch": 4,
+    "temperature": 0.75,
+    "roc_auc": 0.8606474594054839,
+    "pr_auc": 0.566683687911539,
+    "per": 18.21395348837209
+   },
+   {
+    "run": "vn_espeak_s62_f2_l1.0",
+    "epoch": 4,
+    "temperature": 1.0,
+    "roc_auc": 0.8607389084740551,
+    "pr_auc": 0.564680417652714,
+    "per": 18.21395348837209
+   },
+   {
+    "run": "vn_espeak_s62_f2_l1.0",
+    "epoch": 4,
+    "temperature": 1.25,
+    "roc_auc": 0.861408408583456,
+    "pr_auc": 0.5663647736029698,
+    "per": 18.21395348837209
+   },
+   {
+    "run": "vn_espeak_s62_f2_l1.0",
+    "epoch": 4,
+    "temperature": 1.5,
+    "roc_auc": 0.8620284881800495,
+    "pr_auc": 0.5682868844059207,
+    "per": 18.21395348837209
+   },
+   {
+    "run": "vn_espeak_s62_f2_l1.0",
+    "epoch": 4,
+    "temperature": 2.0,
+    "roc_auc": 0.8620390481186836,
+    "pr_auc": 0.5687813408663802,
+    "per": 18.21395348837209
+   },
+   {
+    "run": "vn_espeak_s62_f2_l1.0",
+    "epoch": 4,
+    "temperature": 2.5,
+    "roc_auc": 0.8585375836663938,
+    "pr_auc": 0.5641947741572757,
+    "per": 18.21395348837209
+   },
+   {
+    "run": "vn_espeak_s62_f2_l1.0",
+    "epoch": 4,
+    "temperature": 3.0,
+    "roc_auc": 0.8509352726449436,
+    "pr_auc": 0.5554603957428494,
+    "per": 18.21395348837209
+   },
+   {
+    "run": "vn_espeak_s62_f2_l1.0",
+    "epoch": 4,
+    "temperature": 4.0,
+    "roc_auc": 0.8328600368837537,
+    "pr_auc": 0.5330220461481338,
+    "per": 18.21395348837209
+   }
+  ],
+  "temperature": 2.0
+ },
+ {
+  "regime": "vn_adapted",
+  "seed": 62,
+  "fold": 3,
+  "runs": [
+   "vn_espeak_s62_f3_l0.1",
+   "vn_espeak_s62_f3_l1.0"
+  ],
+  "candidates": [
+   {
+    "run": "vn_espeak_s62_f3_l0.1",
+    "epoch": 14,
+    "temperature": 1.0,
+    "roc_auc": 0.8542529941650003,
+    "pr_auc": 0.5525469272372466,
+    "per": 19.013953488372092
+   },
+   {
+    "run": "vn_espeak_s62_f3_l0.1",
+    "epoch": 16,
+    "temperature": 1.0,
+    "roc_auc": 0.8541524635492038,
+    "pr_auc": 0.5525514263486374,
+    "per": 19.069767441860463
+   },
+   {
+    "run": "vn_espeak_s62_f3_l0.1",
+    "epoch": 20,
+    "temperature": 1.0,
+    "roc_auc": 0.8541142365713484,
+    "pr_auc": 0.5525862675907034,
+    "per": 19.106976744186046
+   },
+   {
+    "run": "vn_espeak_s62_f3_l1.0",
+    "epoch": 4,
+    "temperature": 1.0,
+    "roc_auc": 0.8598643343563802,
+    "pr_auc": 0.5630331245177608,
+    "per": 18.288372093023256
+   },
+   {
+    "run": "vn_espeak_s62_f3_l1.0",
+    "epoch": 8,
+    "temperature": 1.0,
+    "roc_auc": 0.8593124719633629,
+    "pr_auc": 0.5617321521048194,
+    "per": 18.306976744186045
+   },
+   {
+    "run": "vn_espeak_s62_f3_l1.0",
+    "epoch": 12,
+    "temperature": 1.0,
+    "roc_auc": 0.8594943141066419,
+    "pr_auc": 0.5619268739964063,
+    "per": 18.269767441860466
+   }
+  ],
+  "picked": {
+   "run": "vn_espeak_s62_f3_l1.0",
+   "epoch": 4,
+   "temperature": 1.0,
+   "roc_auc": 0.8598643343563802,
+   "pr_auc": 0.5630331245177608,
+   "per": 18.288372093023256
+  },
+  "temperature_grid": [
+   {
+    "run": "vn_espeak_s62_f3_l1.0",
+    "epoch": 4,
+    "temperature": 0.5,
+    "roc_auc": 0.860104678559692,
+    "pr_auc": 0.5703825282601049,
+    "per": 18.288372093023256
+   },
+   {
+    "run": "vn_espeak_s62_f3_l1.0",
+    "epoch": 4,
+    "temperature": 0.75,
+    "roc_auc": 0.8597566229823125,
+    "pr_auc": 0.5648931728524772,
+    "per": 18.288372093023256
+   },
+   {
+    "run": "vn_espeak_s62_f3_l1.0",
+    "epoch": 4,
+    "temperature": 1.0,
+    "roc_auc": 0.8598643343563802,
+    "pr_auc": 0.5630331245177608,
+    "per": 18.288372093023256
+   },
+   {
+    "run": "vn_espeak_s62_f3_l1.0",
+    "epoch": 4,
+    "temperature": 1.25,
+    "roc_auc": 0.8605097578056954,
+    "pr_auc": 0.5646473104917387,
+    "per": 18.288372093023256
+   },
+   {
+    "run": "vn_espeak_s62_f3_l1.0",
+    "epoch": 4,
+    "temperature": 1.5,
+    "roc_auc": 0.8611427205274225,
+    "pr_auc": 0.5663355607218847,
+    "per": 18.288372093023256
+   },
+   {
+    "run": "vn_espeak_s62_f3_l1.0",
+    "epoch": 4,
+    "temperature": 2.0,
+    "roc_auc": 0.8611346949740606,
+    "pr_auc": 0.5669727564564558,
+    "per": 18.288372093023256
+   },
+   {
+    "run": "vn_espeak_s62_f3_l1.0",
+    "epoch": 4,
+    "temperature": 2.5,
+    "roc_auc": 0.8576205585954099,
+    "pr_auc": 0.5624586563507642,
+    "per": 18.288372093023256
+   },
+   {
+    "run": "vn_espeak_s62_f3_l1.0",
+    "epoch": 4,
+    "temperature": 3.0,
+    "roc_auc": 0.8500435914266815,
+    "pr_auc": 0.5539836821288875,
+    "per": 18.288372093023256
+   },
+   {
+    "run": "vn_espeak_s62_f3_l1.0",
+    "epoch": 4,
+    "temperature": 4.0,
+    "roc_auc": 0.831782289546759,
+    "pr_auc": 0.5317317504715823,
+    "per": 18.288372093023256
+   }
+  ],
+  "temperature": 1.5
+ },
+ {
+  "regime": "vn_adapted",
+  "seed": 62,
+  "fold": 4,
+  "runs": [
+   "vn_espeak_s62_f4_l0.1",
+   "vn_espeak_s62_f4_l1.0"
+  ],
+  "candidates": [
+   {
+    "run": "vn_espeak_s62_f4_l0.1",
+    "epoch": 1,
+    "temperature": 1.0,
+    "roc_auc": 0.861493310490074,
+    "pr_auc": 0.5643653514012734,
+    "per": 18.288372093023256
+   },
+   {
+    "run": "vn_espeak_s62_f4_l0.1",
+    "epoch": 13,
+    "temperature": 1.0,
+    "roc_auc": 0.8572038634169089,
+    "pr_auc": 0.5574012973382706,
+    "per": 18.66046511627907
+   },
+   {
+    "run": "vn_espeak_s62_f4_l0.1",
+    "epoch": 16,
+    "temperature": 1.0,
+    "roc_auc": 0.8572507495444442,
+    "pr_auc": 0.5571914194057472,
+    "per": 18.846511627906978
+   },
+   {
+    "run": "vn_espeak_s62_f4_l1.0",
+    "epoch": 5,
+    "temperature": 1.0,
+    "roc_auc": 0.8609186386296072,
+    "pr_auc": 0.5637847349789932,
+    "per": 18.10232558139535
+   },
+   {
+    "run": "vn_espeak_s62_f4_l1.0",
+    "epoch": 8,
+    "temperature": 1.0,
+    "roc_auc": 0.8608531670100759,
+    "pr_auc": 0.5638968894653087,
+    "per": 18.15813953488372
+   },
+   {
+    "run": "vn_espeak_s62_f4_l1.0",
+    "epoch": 19,
+    "temperature": 1.0,
+    "roc_auc": 0.8607672091095945,
+    "pr_auc": 0.5636839675982738,
+    "per": 18.08372093023256
+   }
+  ],
+  "picked": {
+   "run": "vn_espeak_s62_f4_l0.1",
+   "epoch": 1,
+   "temperature": 1.0,
+   "roc_auc": 0.861493310490074,
+   "pr_auc": 0.5643653514012734,
+   "per": 18.288372093023256
+  },
+  "temperature_grid": [
+   {
+    "run": "vn_espeak_s62_f4_l0.1",
+    "epoch": 1,
+    "temperature": 0.5,
+    "roc_auc": 0.8619440086709768,
+    "pr_auc": 0.5716817987481692,
+    "per": 18.288372093023256
+   },
+   {
+    "run": "vn_espeak_s62_f4_l0.1",
+    "epoch": 1,
+    "temperature": 0.75,
+    "roc_auc": 0.8614432563809485,
+    "pr_auc": 0.565779085257306,
+    "per": 18.288372093023256
+   },
+   {
+    "run": "vn_espeak_s62_f4_l0.1",
+    "epoch": 1,
+    "temperature": 1.0,
+    "roc_auc": 0.861493310490074,
+    "pr_auc": 0.5643653514012734,
+    "per": 18.288372093023256
+   },
+   {
+    "run": "vn_espeak_s62_f4_l0.1",
+    "epoch": 1,
+    "temperature": 1.25,
+    "roc_auc": 0.8621078989185778,
+    "pr_auc": 0.5655523159065104,
+    "per": 18.288372093023256
+   },
+   {
+    "run": "vn_espeak_s62_f4_l0.1",
+    "epoch": 1,
+    "temperature": 1.5,
+    "roc_auc": 0.8626396974281904,
+    "pr_auc": 0.5671306912449545,
+    "per": 18.288372093023256
+   },
+   {
+    "run": "vn_espeak_s62_f4_l0.1",
+    "epoch": 1,
+    "temperature": 2.0,
+    "roc_auc": 0.8626426542110078,
+    "pr_auc": 0.5682701268209291,
+    "per": 18.288372093023256
+   },
+   {
+    "run": "vn_espeak_s62_f4_l0.1",
+    "epoch": 1,
+    "temperature": 2.5,
+    "roc_auc": 0.8593977962675263,
+    "pr_auc": 0.5643136893255217,
+    "per": 18.288372093023256
+   },
+   {
+    "run": "vn_espeak_s62_f4_l0.1",
+    "epoch": 1,
+    "temperature": 3.0,
+    "roc_auc": 0.8517686630019455,
+    "pr_auc": 0.5558536537032224,
+    "per": 18.288372093023256
+   },
+   {
+    "run": "vn_espeak_s62_f4_l0.1",
+    "epoch": 1,
+    "temperature": 4.0,
+    "roc_auc": 0.8330302630945351,
+    "pr_auc": 0.5336877645874175,
+    "per": 18.288372093023256
+   }
+  ],
+  "temperature": 2.0
+ }
+]

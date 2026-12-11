@@ -17,6 +17,12 @@ weight or threshold.
 Usage (same data arguments as run_m4_benchmarks.py):
   python scripts/multidataset/diagnose_log_margin.py --m2-json ... --features ... --vn-cache ...
       --vn-canonical ... --vn-m4-inputs ... --baseline-runs ... --m3-root ... --out DIR
+
+v3 (eval_600_full, Phase 3): --v3-rescore DIR --v3-configs A,B,... reads the OP1 rows of each
+config's phones.csv (score_eval600.py / score_finetuned_m4.py) instead of rescoring; the first
+config is the reference. Entropy is the phone's mean frame entropy; logit norms are not available
+from exported log-probabilities (see each run's history.jsonl). The audited phones (--audit,
+default R, V, UW, ER, DH) are listed for every config.
 """
 
 from __future__ import annotations
@@ -39,6 +45,26 @@ import run_m4_benchmarks as bench  # noqa: E402
 from asa_m4.evaluation.metrics import roc_auc  # noqa: E402
 
 VARIANTS = ("baseline_7c19bf8", "stage2", "joint")
+AUDIT = ("R", "V", "UW", "ER", "DH")
+
+
+def v3_rows(phones_csv: Path) -> list[dict]:
+    import csv
+
+    with phones_csv.open(encoding="utf-8") as stream:
+        return [
+            {
+                "speaker": r["speaker_id"],
+                "seed": int(r["seed"]),
+                "phone": r["target_phone"],
+                "label": r["label"],
+                "log_margin": float(r["log_margin"]),
+                "entropy": float(r["posterior_entropy"]) if r.get("posterior_entropy") else None,
+                "logit_norm": None,
+            }
+            for r in csv.DictReader(stream)
+            if r["op"] == "OP1" and r["log_margin"] != ""
+        ]
 
 
 def logit_norms(ckpt: Path, sid: str, data: bench.Data) -> tuple[np.ndarray, np.ndarray]:
@@ -144,26 +170,38 @@ def main() -> None:
         "--vn-m4-inputs",
         "--baseline-runs",
         "--m3-root",
-        "--out",
     ):
-        p.add_argument(name, type=Path, required=True)
+        p.add_argument(name, type=Path)
+    p.add_argument("--out", type=Path, required=True)
     p.add_argument("--min-errors", type=int, default=20)
+    p.add_argument("--v3-rescore", type=Path, help="Folder of eval_600 phones.csv configs")
+    p.add_argument("--v3-configs", help="Comma list of configs; the first is the reference")
+    p.add_argument("--audit", default=",".join(AUDIT))
     args = p.parse_args()
-    # Data builds every dataset's gold; the calibration profile is irrelevant here.
-    args.cal_profile, args.cal_cutoff, args.baseline_artifacts = "mixed", 2.0, None
-    data = bench.Data(args)
+    if args.v3_rescore:
+        names = args.v3_configs.split(",")
+        rows_of = {c: v3_rows(args.v3_rescore / c / "phones.csv") for c in names}
+    else:
+        # Data builds every dataset's gold; the calibration profile is irrelevant here.
+        args.cal_profile, args.cal_cutoff, args.baseline_artifacts = "mixed", 2.0, None
+        data = bench.Data(args)
+        names = list(VARIANTS)
+        rows_of = {v: collect(data, v, args.out / "m3_test") for v in names}
 
     result: dict = {"per_phone": {}, "per_class": {}, "top_auc_loss": {}}
-    for variant in VARIANTS:
-        rows = collect(data, variant, args.out / "m3_test")
+    for variant, rows in rows_of.items():
         result["per_phone"][variant] = per_phone(rows)
         result["per_class"][variant] = per_class(rows)
         overall = [int(r["label"] != "correct") for r in rows]
         result.setdefault("overall_roc_auc", {})[variant] = roc_auc(
             overall, [-r["log_margin"] for r in rows]
         )
-    base = result["per_phone"]["baseline_7c19bf8"]
-    for variant in VARIANTS[1:]:
+    result["audit"] = {
+        v: {ph: result["per_phone"][v].get(ph) for ph in args.audit.split(",")} for v in names
+    }
+    base = result["per_phone"][names[0]]
+    ref = names[0].removeprefix("baseline_")  # v1/v2 keys stay roc_auc_7c19bf8 / delta_mu_7c19bf8
+    for variant in names[1:]:
         losses = []
         for phone, b in base.items():
             v = result["per_phone"][variant].get(phone)
@@ -179,10 +217,10 @@ def main() -> None:
                     "phone": phone,
                     "n": b["n"],
                     "n_error": b["n_error"],
-                    "roc_auc_7c19bf8": b["roc_auc"],
+                    f"roc_auc_{ref}": b["roc_auc"],
                     f"roc_auc_{variant}": v["roc_auc"],
                     "auc_loss": b["roc_auc"] - v["roc_auc"],
-                    "delta_mu_7c19bf8": b["delta_mu"],
+                    f"delta_mu_{ref}": b["delta_mu"],
                     f"delta_mu_{variant}": v["delta_mu"],
                 }
             )

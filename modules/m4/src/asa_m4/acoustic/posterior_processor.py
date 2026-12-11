@@ -108,3 +108,14 @@ def process_scores(
             f"{cfg.log_prob_lse_tolerance})."
         )
     return ProcessedPosteriors(np.exp(x), x.copy(), scores_type, False, warnings)
+
+
+def apply_temperature(log_probs: np.ndarray, temperature: float) -> np.ndarray:
+    """Post-hoc temperature scaling of [T, C] log-posteriors: ``log_softmax(log_probs / T)``.
+
+    This equals ``log_softmax(logits / T)``: the row normaliser of the log-posteriors cancels.
+    ``T > 1`` softens, ``T < 1`` sharpens; frame argmaxes (the CTC decode) never change.
+    """
+    if not (np.isfinite(temperature) and temperature > 0):
+        raise ScoreValidationError(f"Temperature must be a finite value > 0; got {temperature!r}.")
+    return log_softmax(np.asarray(log_probs, dtype=np.float64) / temperature)
