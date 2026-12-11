@@ -1,0 +1,39 @@
+{
+ "utterances": 600,
+ "missing_m2": [],
+ "per_speaker": {
+  "HQTV": {
+   "correct": 3701,
+   "deletion": 475,
+   "substitution": 856,
+   "insertion": 72
+  },
+  "PNV": {
+   "correct": 4099,
+   "deletion": 246,
+   "substitution": 681,
+   "insertion": 16
+  },
+  "THV": {
+   "correct": 3651,
+   "deletion": 406,
+   "substitution": 971,
+   "insertion": 67
+  },
+  "TLV": {
+   "correct": 3766,
+   "substitution": 833,
+   "deletion": 437,
+   "insertion": 43
+  }
+ },
+ "summary": {
+  "m2_phone_without_annotation": 51,
+  "annotation_phone_without_m2": 14,
+  "dictionary_variant_mismatch": 327,
+  "tag_clean": 19960,
+  "tag_accent_star": 97,
+  "tag_distortion": 63,
+  "tag_err": 2
+ }
+}
