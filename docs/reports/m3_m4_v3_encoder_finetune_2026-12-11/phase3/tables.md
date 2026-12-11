@@ -41,6 +41,44 @@
 | baseline_7c19bf8__vn_loso | Ins. R (raw cand.) | 0,2576 | [0,1924; 0,3212] | 0,0000 | [0,0000; 0,0000] |
 | baseline_7c19bf8__vn_loso | Ins. F1 (raw cand.) | 0,1351 | [0,1010; 0,1686] | 0,0000 | [0,0000; 0,0000] |
 | baseline_7c19bf8__vn_loso | Ins. AUC (raw cand.) | 0,7362 | [0,6865; 0,7792] | 0,0000 | [0,0000; 0,0000] |
+| dual_vn_adapted__vn_loso | PER % | 20,03 | [19,43; 20,62] | -4,68 | [-5,28; -4,06] |
+| dual_vn_adapted__vn_loso | ROC-AUC | 0,8912 | [0,8847; 0,8972] | 0,0000 | [0,0000; 0,0000] |
+| dual_vn_adapted__vn_loso | PR-AUC | 0,7164 | [0,6945; 0,7390] | 0,0000 | [0,0000; 0,0000] |
+| dual_vn_adapted__vn_loso | Forced F1 OP1 | 0,6860 | [0,6755; 0,6959] | 0,0000 | [0,0000; 0,0000] |
+| dual_vn_adapted__vn_loso | Sel. F1 OP1 | 0,7973 | [0,7877; 0,8065] | 0,0000 | [0,0000; 0,0000] |
+| dual_vn_adapted__vn_loso | Coverage OP1 | 0,7994 | [0,7936; 0,8049] | 0,0000 | [0,0000; 0,0000] |
+| dual_vn_adapted__vn_loso | Final-cons. F1 OP1 | 0,7255 | [0,7098; 0,7412] | 0,0000 | [0,0000; 0,0000] |
+| dual_vn_adapted__vn_loso | DA_sub OP1 | 0,7758 | [0,7565; 0,7936] | -0,0033 | [-0,0187; 0,0107] |
+| dual_vn_adapted__vn_loso | DA_sub_del OP1 | 0,7205 | [0,7040; 0,7368] | 0,0150 | [0,0041; 0,0263] |
+| dual_vn_adapted__vn_loso | Forced F1 OP2 | 0,6595 | [0,6484; 0,6700] | 0,0000 | [0,0000; 0,0000] |
+| dual_vn_adapted__vn_loso | Sel. F1 OP2 | 0,8024 | [0,7925; 0,8115] | 0,0000 | [0,0000; 0,0000] |
+| dual_vn_adapted__vn_loso | Coverage OP2 | 0,7776 | [0,7717; 0,7832] | 0,0000 | [0,0000; 0,0000] |
+| dual_vn_adapted__vn_loso | Final-cons. F1 OP2 | 0,6978 | [0,6808; 0,7138] | 0,0000 | [0,0000; 0,0000] |
+| dual_vn_adapted__vn_loso | DA_sub OP2 | 0,7729 | [0,7530; 0,7920] | -0,0018 | [-0,0174; 0,0125] |
+| dual_vn_adapted__vn_loso | DA_sub_del OP2 | 0,7149 | [0,6987; 0,7318] | 0,0123 | [0,0014; 0,0234] |
+| dual_vn_adapted__vn_loso | Ins. P (raw cand.) | 0,2280 | [0,1833; 0,2780] | 0,1364 | [0,0977; 0,1779] |
+| dual_vn_adapted__vn_loso | Ins. R (raw cand.) | 0,3468 | [0,2769; 0,4128] | 0,0892 | [0,0232; 0,1512] |
+| dual_vn_adapted__vn_loso | Ins. F1 (raw cand.) | 0,2751 | [0,2222; 0,3273] | 0,1399 | [0,0953; 0,1864] |
+| dual_vn_adapted__vn_loso | Ins. AUC (raw cand.) | 0,6223 | [0,5521; 0,6883] | -0,1139 | [-0,1847; -0,0399] |
+| dual_zero_vn__vn_loso | PER % | 20,87 | [20,26; 21,48] | -3,84 | [-4,46; -3,20] |
+| dual_zero_vn__vn_loso | ROC-AUC | 0,8912 | [0,8847; 0,8972] | 0,0000 | [0,0000; 0,0000] |
+| dual_zero_vn__vn_loso | PR-AUC | 0,7164 | [0,6945; 0,7390] | 0,0000 | [0,0000; 0,0000] |
+| dual_zero_vn__vn_loso | Forced F1 OP1 | 0,6860 | [0,6755; 0,6959] | 0,0000 | [0,0000; 0,0000] |
+| dual_zero_vn__vn_loso | Sel. F1 OP1 | 0,7973 | [0,7877; 0,8065] | 0,0000 | [0,0000; 0,0000] |
+| dual_zero_vn__vn_loso | Coverage OP1 | 0,7994 | [0,7936; 0,8049] | 0,0000 | [0,0000; 0,0000] |
+| dual_zero_vn__vn_loso | Final-cons. F1 OP1 | 0,7255 | [0,7098; 0,7412] | 0,0000 | [0,0000; 0,0000] |
+| dual_zero_vn__vn_loso | DA_sub OP1 | 0,7779 | [0,7588; 0,7955] | -0,0011 | [-0,0159; 0,0125] |
+| dual_zero_vn__vn_loso | DA_sub_del OP1 | 0,7213 | [0,7044; 0,7371] | 0,0158 | [0,0046; 0,0272] |
+| dual_zero_vn__vn_loso | Forced F1 OP2 | 0,6595 | [0,6484; 0,6700] | 0,0000 | [0,0000; 0,0000] |
+| dual_zero_vn__vn_loso | Sel. F1 OP2 | 0,8024 | [0,7925; 0,8115] | 0,0000 | [0,0000; 0,0000] |
+| dual_zero_vn__vn_loso | Coverage OP2 | 0,7776 | [0,7717; 0,7832] | 0,0000 | [0,0000; 0,0000] |
+| dual_zero_vn__vn_loso | Final-cons. F1 OP2 | 0,6978 | [0,6808; 0,7138] | 0,0000 | [0,0000; 0,0000] |
+| dual_zero_vn__vn_loso | DA_sub OP2 | 0,7699 | [0,7502; 0,7881] | -0,0048 | [-0,0202; 0,0089] |
+| dual_zero_vn__vn_loso | DA_sub_del OP2 | 0,7131 | [0,6960; 0,7297] | 0,0106 | [-0,0005; 0,0221] |
+| dual_zero_vn__vn_loso | Ins. P (raw cand.) | 0,1958 | [0,1573; 0,2384] | 0,1043 | [0,0704; 0,1409] |
+| dual_zero_vn__vn_loso | Ins. R (raw cand.) | 0,3502 | [0,2819; 0,4151] | 0,0926 | [0,0303; 0,1584] |
+| dual_zero_vn__vn_loso | Ins. F1 (raw cand.) | 0,2512 | [0,2053; 0,2983] | 0,1161 | [0,0741; 0,1606] |
+| dual_zero_vn__vn_loso | Ins. AUC (raw cand.) | 0,6287 | [0,5595; 0,6978] | -0,1076 | [-0,1805; -0,0355] |
 | s2a_lr2e-4_l0__epadb_only | PER % | 21,73 | [21,17; 22,26] | -2,98 | [-3,41; -2,56] |
 | s2a_lr2e-4_l0__epadb_only | ROC-AUC | 0,8858 | [0,8793; 0,8915] | -0,0054 | [-0,0085; -0,0023] |
 | s2a_lr2e-4_l0__epadb_only | PR-AUC | 0,7005 | [0,6791; 0,7227] | -0,0159 | [-0,0234; -0,0082] |
@@ -217,6 +255,44 @@
 | baseline_7c19bf8__vn_loso | Ins. R (raw cand.) | 0,2626 | [0,1916; 0,3334] | 0,0000 | [0,0000; 0,0000] |
 | baseline_7c19bf8__vn_loso | Ins. F1 (raw cand.) | 0,1399 | [0,1028; 0,1756] | 0,0000 | [0,0000; 0,0000] |
 | baseline_7c19bf8__vn_loso | Ins. AUC (raw cand.) | 0,7281 | [0,6705; 0,7754] | 0,0000 | [0,0000; 0,0000] |
+| dual_vn_adapted__vn_loso | PER % | 19,47 | [18,82; 20,13] | -4,80 | [-5,46; -4,08] |
+| dual_vn_adapted__vn_loso | ROC-AUC | 0,9013 | [0,8948; 0,9075] | 0,0000 | [0,0000; 0,0000] |
+| dual_vn_adapted__vn_loso | PR-AUC | 0,7360 | [0,7150; 0,7581] | 0,0000 | [0,0000; 0,0000] |
+| dual_vn_adapted__vn_loso | Forced F1 OP1 | 0,6987 | [0,6860; 0,7096] | 0,0000 | [0,0000; 0,0000] |
+| dual_vn_adapted__vn_loso | Sel. F1 OP1 | 0,8089 | [0,7974; 0,8189] | 0,0000 | [0,0000; 0,0000] |
+| dual_vn_adapted__vn_loso | Coverage OP1 | 0,8022 | [0,7955; 0,8090] | 0,0000 | [0,0000; 0,0000] |
+| dual_vn_adapted__vn_loso | Final-cons. F1 OP1 | 0,7238 | [0,7058; 0,7419] | 0,0000 | [0,0000; 0,0000] |
+| dual_vn_adapted__vn_loso | DA_sub OP1 | 0,7850 | [0,7630; 0,8059] | 0,0088 | [-0,0089; 0,0254] |
+| dual_vn_adapted__vn_loso | DA_sub_del OP1 | 0,7221 | [0,7026; 0,7412] | 0,0180 | [0,0050; 0,0310] |
+| dual_vn_adapted__vn_loso | Forced F1 OP2 | 0,6730 | [0,6599; 0,6840] | 0,0000 | [0,0000; 0,0000] |
+| dual_vn_adapted__vn_loso | Sel. F1 OP2 | 0,8136 | [0,8024; 0,8233] | 0,0000 | [0,0000; 0,0000] |
+| dual_vn_adapted__vn_loso | Coverage OP2 | 0,7820 | [0,7759; 0,7887] | 0,0000 | [0,0000; 0,0000] |
+| dual_vn_adapted__vn_loso | Final-cons. F1 OP2 | 0,6983 | [0,6789; 0,7171] | 0,0000 | [0,0000; 0,0000] |
+| dual_vn_adapted__vn_loso | DA_sub OP2 | 0,7824 | [0,7598; 0,8058] | 0,0096 | [-0,0073; 0,0259] |
+| dual_vn_adapted__vn_loso | DA_sub_del OP2 | 0,7172 | [0,6973; 0,7367] | 0,0165 | [0,0037; 0,0297] |
+| dual_vn_adapted__vn_loso | Ins. P (raw cand.) | 0,2375 | [0,1850; 0,2972] | 0,1421 | [0,0973; 0,1915] |
+| dual_vn_adapted__vn_loso | Ins. R (raw cand.) | 0,3374 | [0,2629; 0,4111] | 0,0747 | [0,0058; 0,1429] |
+| dual_vn_adapted__vn_loso | Ins. F1 (raw cand.) | 0,2787 | [0,2205; 0,3405] | 0,1387 | [0,0873; 0,1920] |
+| dual_vn_adapted__vn_loso | Ins. AUC (raw cand.) | 0,6216 | [0,5399; 0,6990] | -0,1065 | [-0,1882; -0,0267] |
+| dual_zero_vn__vn_loso | PER % | 20,28 | [19,61; 20,96] | -3,99 | [-4,68; -3,25] |
+| dual_zero_vn__vn_loso | ROC-AUC | 0,9013 | [0,8948; 0,9075] | 0,0000 | [0,0000; 0,0000] |
+| dual_zero_vn__vn_loso | PR-AUC | 0,7360 | [0,7150; 0,7581] | 0,0000 | [0,0000; 0,0000] |
+| dual_zero_vn__vn_loso | Forced F1 OP1 | 0,6987 | [0,6860; 0,7096] | 0,0000 | [0,0000; 0,0000] |
+| dual_zero_vn__vn_loso | Sel. F1 OP1 | 0,8089 | [0,7974; 0,8189] | 0,0000 | [0,0000; 0,0000] |
+| dual_zero_vn__vn_loso | Coverage OP1 | 0,8022 | [0,7955; 0,8090] | 0,0000 | [0,0000; 0,0000] |
+| dual_zero_vn__vn_loso | Final-cons. F1 OP1 | 0,7238 | [0,7058; 0,7419] | 0,0000 | [0,0000; 0,0000] |
+| dual_zero_vn__vn_loso | DA_sub OP1 | 0,7869 | [0,7640; 0,8086] | 0,0107 | [-0,0058; 0,0271] |
+| dual_zero_vn__vn_loso | DA_sub_del OP1 | 0,7236 | [0,7029; 0,7421] | 0,0196 | [0,0072; 0,0330] |
+| dual_zero_vn__vn_loso | Forced F1 OP2 | 0,6730 | [0,6599; 0,6840] | 0,0000 | [0,0000; 0,0000] |
+| dual_zero_vn__vn_loso | Sel. F1 OP2 | 0,8136 | [0,8024; 0,8233] | 0,0000 | [0,0000; 0,0000] |
+| dual_zero_vn__vn_loso | Coverage OP2 | 0,7820 | [0,7759; 0,7887] | 0,0000 | [0,0000; 0,0000] |
+| dual_zero_vn__vn_loso | Final-cons. F1 OP2 | 0,6983 | [0,6789; 0,7171] | 0,0000 | [0,0000; 0,0000] |
+| dual_zero_vn__vn_loso | DA_sub OP2 | 0,7790 | [0,7556; 0,8019] | 0,0061 | [-0,0101; 0,0221] |
+| dual_zero_vn__vn_loso | DA_sub_del OP2 | 0,7160 | [0,6948; 0,7361] | 0,0153 | [0,0027; 0,0278] |
+| dual_zero_vn__vn_loso | Ins. P (raw cand.) | 0,2000 | [0,1562; 0,2502] | 0,1046 | [0,0644; 0,1489] |
+| dual_zero_vn__vn_loso | Ins. R (raw cand.) | 0,3374 | [0,2674; 0,4082] | 0,0747 | [0,0021; 0,1484] |
+| dual_zero_vn__vn_loso | Ins. F1 (raw cand.) | 0,2511 | [0,2006; 0,3065] | 0,1111 | [0,0609; 0,1620] |
+| dual_zero_vn__vn_loso | Ins. AUC (raw cand.) | 0,6255 | [0,5450; 0,7013] | -0,1026 | [-0,1840; -0,0267] |
 | s2a_lr2e-4_l0__epadb_only | PER % | 21,29 | [20,63; 21,92] | -2,98 | [-3,46; -2,52] |
 | s2a_lr2e-4_l0__epadb_only | ROC-AUC | 0,8937 | [0,8870; 0,9001] | -0,0076 | [-0,0111; -0,0040] |
 | s2a_lr2e-4_l0__epadb_only | PR-AUC | 0,7167 | [0,6947; 0,7393] | -0,0193 | [-0,0276; -0,0100] |

@@ -1,0 +1,435 @@
+{
+ "variant": "dual_zero_vn__vn_loso",
+ "detection": "baseline_7c19bf8__vn_loso",
+ "finetuned": "zero_vn__vn_loso",
+ "diagnosis_rule_counts": {
+  "finetuned_flags": 11674,
+  "detection_diagnosis_kept": 9187,
+  "finetuned_hypothesis": 2125
+ },
+ "sources": {
+  "detection": {
+   "variant": "baseline_7c19bf8",
+   "calibration": "vn_loso",
+   "runs": [
+    {
+     "speaker": "HQTV",
+     "seed": 42,
+     "checkpoint_sha256": "c1d42f62f960efd99676322fcfab781da7bfbf24c8993b026cb1f7a53f73cfea",
+     "artifacts": {
+      "OP1": {
+       "path": "D:\\Project\\ASA-platform\\.tmp\\m4_loso_layernorm_results\\artifacts\\HQTV\\seed_42\\OP1_auto.json",
+       "sha256": "e900616f2d5c1d11fef3d86a8b31457af6d49445fa8e766836448ff78202273a"
+      },
+      "OP2": {
+       "path": "D:\\Project\\ASA-platform\\.tmp\\m4_loso_layernorm_results\\artifacts\\HQTV\\seed_42\\OP2_auto.json",
+       "sha256": "ef59dfbac46d0494668ef8f8ca54028029ca7601dfc1b15ebe35b9f31def44d6"
+      }
+     }
+    },
+    {
+     "speaker": "HQTV",
+     "seed": 52,
+     "checkpoint_sha256": "94d243c30fc418f1dce93f962c4d7a79baa05dc78158ee5df364ad879e17b4eb",
+     "artifacts": {
+      "OP1": {
+       "path": "D:\\Project\\ASA-platform\\.tmp\\m4_loso_layernorm_results\\artifacts\\HQTV\\seed_52\\OP1_auto.json",
+       "sha256": "99e310dd43c056be3203121a1a65e012c0023ee513779bf242fb96d4ed4be7bf"
+      },
+      "OP2": {
+       "path": "D:\\Project\\ASA-platform\\.tmp\\m4_loso_layernorm_results\\artifacts\\HQTV\\seed_52\\OP2_auto.json",
+       "sha256": "211617f67eb2b09071fbad39691b038dcd20836ad6710576c46aa8a4c569da20"
+      }
+     }
+    },
+    {
+     "speaker": "HQTV",
+     "seed": 62,
+     "checkpoint_sha256": "01bf6eb8084da8958f56c7f8c40c917a6f4ffc0d403e624cc3fc07c679230aff",
+     "artifacts": {
+      "OP1": {
+       "path": "D:\\Project\\ASA-platform\\.tmp\\m4_loso_layernorm_results\\artifacts\\HQTV\\seed_62\\OP1_auto.json",
+       "sha256": "b9b05165333a7dba53b69dccb385b1936db41fcf784b1afe0271bbeedc479304"
+      },
+      "OP2": {
+       "path": "D:\\Project\\ASA-platform\\.tmp\\m4_loso_layernorm_results\\artifacts\\HQTV\\seed_62\\OP2_auto.json",
+       "sha256": "75f985c59ec1b77426ddf9cd9171bf81434458d12b67827816d4b51869736535"
+      }
+     }
+    },
+    {
+     "speaker": "PNV",
+     "seed": 42,
+     "checkpoint_sha256": "8f416b06bce24f1057517f851f349d4db46cf9ac088c38b2ff881fde457fa72a",
+     "artifacts": {
+      "OP1": {
+       "path": "D:\\Project\\ASA-platform\\.tmp\\m4_loso_layernorm_results\\artifacts\\PNV\\seed_42\\OP1_auto.json",
+       "sha256": "0dc33e347241ca3a69ba21cb4e09e235fad9cc0f7aa650a9f4ef314784e7f0d2"
+      },
+      "OP2": {
+       "path": "D:\\Project\\ASA-platform\\.tmp\\m4_loso_layernorm_results\\artifacts\\PNV\\seed_42\\OP2_auto.json",
+       "sha256": "c1d4d57a50890abff9a2236dd89288dca0f884a0c224daec35ecf8bc98ca3493"
+      }
+     }
+    },
+    {
+     "speaker": "PNV",
+     "seed": 52,
+     "checkpoint_sha256": "94190f699a7b55660fda3d362c068249e05f0d37d78a5c3e354811f133014a35",
+     "artifacts": {
+      "OP1": {
+       "path": "D:\\Project\\ASA-platform\\.tmp\\m4_loso_layernorm_results\\artifacts\\PNV\\seed_52\\OP1_auto.json",
+       "sha256": "e9dfea0e03c7d6e68b015237734ae23109689197e812ee7b7419429ff6e33469"
+      },
+      "OP2": {
+       "path": "D:\\Project\\ASA-platform\\.tmp\\m4_loso_layernorm_results\\artifacts\\PNV\\seed_52\\OP2_auto.json",
+       "sha256": "7b3dafd4b1d67f6871e40c64970b933678bdbc53411ad4264ad8430e3ba5fc5b"
+      }
+     }
+    },
+    {
+     "speaker": "PNV",
+     "seed": 62,
+     "checkpoint_sha256": "d7b1099ede78cd94a3bbe4f4d7d4d7abdd51a5664f057e3d0a330b64701ab7dc",
+     "artifacts": {
+      "OP1": {
+       "path": "D:\\Project\\ASA-platform\\.tmp\\m4_loso_layernorm_results\\artifacts\\PNV\\seed_62\\OP1_auto.json",
+       "sha256": "23ec21833ee3fa54947c49520f9840077530c7eddb9a2fc41515cf68a3cc6cda"
+      },
+      "OP2": {
+       "path": "D:\\Project\\ASA-platform\\.tmp\\m4_loso_layernorm_results\\artifacts\\PNV\\seed_62\\OP2_auto.json",
+       "sha256": "e08ab04de80b3c7a8629e790654d7a0504dfbe183088dc79a9d5a104f937c471"
+      }
+     }
+    },
+    {
+     "speaker": "THV",
+     "seed": 42,
+     "checkpoint_sha256": "6e908167fd6a8194e881a966777c7470b8b10a605a8d53678977d1fbb9fac1a0",
+     "artifacts": {
+      "OP1": {
+       "path": "D:\\Project\\ASA-platform\\.tmp\\m4_loso_layernorm_results\\artifacts\\THV\\seed_42\\OP1_auto.json",
+       "sha256": "66de9a2022e43951c04922955bdba10110e46d2503f8cd4cee35a4fe8f49432d"
+      },
+      "OP2": {
+       "path": "D:\\Project\\ASA-platform\\.tmp\\m4_loso_layernorm_results\\artifacts\\THV\\seed_42\\OP2_auto.json",
+       "sha256": "1dbed69fe55a6bed117ac6993e5ac49cf36f5c7f9e7752c1e69033db3b38d759"
+      }
+     }
+    },
+    {
+     "speaker": "THV",
+     "seed": 52,
+     "checkpoint_sha256": "13fbf06b480eb1440ebdbd8f41796d6cf581a955f0dedcd8d854a3efea0a0261",
+     "artifacts": {
+      "OP1": {
+       "path": "D:\\Project\\ASA-platform\\.tmp\\m4_loso_layernorm_results\\artifacts\\THV\\seed_52\\OP1_auto.json",
+       "sha256": "61ea95f75bcdaf72ebff4be361300dcd05eef0d175679f1756e698b497b29641"
+      },
+      "OP2": {
+       "path": "D:\\Project\\ASA-platform\\.tmp\\m4_loso_layernorm_results\\artifacts\\THV\\seed_52\\OP2_auto.json",
+       "sha256": "618bea90b83f379feee7cf42767a2480cd1d284e11bb7f14c27596b016adc189"
+      }
+     }
+    },
+    {
+     "speaker": "THV",
+     "seed": 62,
+     "checkpoint_sha256": "41b5c1dcaff41a959942cd2c718e8c6f863a0393756f3964022157fa33101d70",
+     "artifacts": {
+      "OP1": {
+       "path": "D:\\Project\\ASA-platform\\.tmp\\m4_loso_layernorm_results\\artifacts\\THV\\seed_62\\OP1_auto.json",
+       "sha256": "e84f4f0d096dccd5fbdd064b6d7c8151930e8c20b1412c61a5f611db86479e12"
+      },
+      "OP2": {
+       "path": "D:\\Project\\ASA-platform\\.tmp\\m4_loso_layernorm_results\\artifacts\\THV\\seed_62\\OP2_auto.json",
+       "sha256": "94b11f58d5e7874b0bf081eca8069e09c12cf686efd18b8da79787b20e9bd05a"
+      }
+     }
+    },
+    {
+     "speaker": "TLV",
+     "seed": 42,
+     "checkpoint_sha256": "1e0089a3ea631464f0eb992b574e3c331a56d77a1850ed568b9cf0919990a19d",
+     "artifacts": {
+      "OP1": {
+       "path": "D:\\Project\\ASA-platform\\.tmp\\m4_loso_layernorm_results\\artifacts\\TLV\\seed_42\\OP1_auto.json",
+       "sha256": "c20d128d622143230b856e7ece7ce57f8e8ccea19f8ad594bb94cb388bedfd52"
+      },
+      "OP2": {
+       "path": "D:\\Project\\ASA-platform\\.tmp\\m4_loso_layernorm_results\\artifacts\\TLV\\seed_42\\OP2_auto.json",
+       "sha256": "b14a6f9f88a1557ef58fa8e20d9ec6ef3401bf3dc14194a3a3e3ec60b2bb687f"
+      }
+     }
+    },
+    {
+     "speaker": "TLV",
+     "seed": 52,
+     "checkpoint_sha256": "84d974a95c427f91400ed33a0da3cbd29f43a0664c48f62a89411cd82fd01761",
+     "artifacts": {
+      "OP1": {
+       "path": "D:\\Project\\ASA-platform\\.tmp\\m4_loso_layernorm_results\\artifacts\\TLV\\seed_52\\OP1_auto.json",
+       "sha256": "0fe17bc98f22b59a6eb3e33bdbb94c60f4480940a2484dab7666f18d53f4fc82"
+      },
+      "OP2": {
+       "path": "D:\\Project\\ASA-platform\\.tmp\\m4_loso_layernorm_results\\artifacts\\TLV\\seed_52\\OP2_auto.json",
+       "sha256": "647d1524b36793b15c2dd752b5fde729ce385368705069825c4eff66e2b30311"
+      }
+     }
+    },
+    {
+     "speaker": "TLV",
+     "seed": 62,
+     "checkpoint_sha256": "658a3376e3c092fa8c4754d67e8359400573113c77c75e418109680efd94eceb",
+     "artifacts": {
+      "OP1": {
+       "path": "D:\\Project\\ASA-platform\\.tmp\\m4_loso_layernorm_results\\artifacts\\TLV\\seed_62\\OP1_auto.json",
+       "sha256": "1163acf4f0f96eb02cd2b044c9f659c451691cc088e5469782c121877a3f6cf4"
+      },
+      "OP2": {
+       "path": "D:\\Project\\ASA-platform\\.tmp\\m4_loso_layernorm_results\\artifacts\\TLV\\seed_62\\OP2_auto.json",
+       "sha256": "caa8c5c105fa930decf76450551701141a6fc10094b06a0a2e10d29f05e23858"
+      }
+     }
+    }
+   ],
+   "rows": {
+    "phones": 120732,
+    "insertions": 3344,
+    "per_counts": 1800
+   }
+  },
+  "finetuned": {
+   "variant": "zero_vn__vn_loso",
+   "calibration": "vn_loso",
+   "runs": [
+    {
+     "speaker": "HQTV",
+     "seed": 42,
+     "run": "espeak_seed_42",
+     "epoch": 12,
+     "temperature": 2.0,
+     "checkpoint_sha256": "13c372a667f6290cd1cf89b2b84e80a8aeb949df815128bedbdde6ef4db7ec34",
+     "artifacts": {
+      "OP1": {
+       "path": ".tmp\\v3\\m4ft\\artifacts\\zero_vn__vn_loso\\HQTV\\seed_42\\OP1_auto.json",
+       "sha256": "d286e36736705d5e0b1ba8c2dd0033fb1d0711edd81b836f440f9d123792ad92"
+      },
+      "OP2": {
+       "path": ".tmp\\v3\\m4ft\\artifacts\\zero_vn__vn_loso\\HQTV\\seed_42\\OP2_auto.json",
+       "sha256": "bc3a01b3afb68daabafaba79da33993f9bf4760e4525d001e223e7fd1294aa6c"
+      }
+     }
+    },
+    {
+     "speaker": "PNV",
+     "seed": 42,
+     "run": "espeak_seed_42",
+     "epoch": 12,
+     "temperature": 2.0,
+     "checkpoint_sha256": "13c372a667f6290cd1cf89b2b84e80a8aeb949df815128bedbdde6ef4db7ec34",
+     "artifacts": {
+      "OP1": {
+       "path": ".tmp\\v3\\m4ft\\artifacts\\zero_vn__vn_loso\\PNV\\seed_42\\OP1_auto.json",
+       "sha256": "b2ac89a8b1efae46849cd4f5df8fcee8f9d7091d0cf138f5c6731487bc7d1dba"
+      },
+      "OP2": {
+       "path": ".tmp\\v3\\m4ft\\artifacts\\zero_vn__vn_loso\\PNV\\seed_42\\OP2_auto.json",
+       "sha256": "efd82960c32199e11284183b1d483055c2cbc0ecd0ee0d4cf13c44d5dc7c89fc"
+      }
+     }
+    },
+    {
+     "speaker": "THV",
+     "seed": 42,
+     "run": "espeak_seed_42",
+     "epoch": 12,
+     "temperature": 2.0,
+     "checkpoint_sha256": "13c372a667f6290cd1cf89b2b84e80a8aeb949df815128bedbdde6ef4db7ec34",
+     "artifacts": {
+      "OP1": {
+       "path": ".tmp\\v3\\m4ft\\artifacts\\zero_vn__vn_loso\\THV\\seed_42\\OP1_auto.json",
+       "sha256": "df8b4f0ebe6e78ca18a17709871a14da31d29768ebfc852ab7e301054c1fb46b"
+      },
+      "OP2": {
+       "path": ".tmp\\v3\\m4ft\\artifacts\\zero_vn__vn_loso\\THV\\seed_42\\OP2_auto.json",
+       "sha256": "5eb93cddb7a7c05b283b53249ae2a95917bf9f588bfed9029b23689679153010"
+      }
+     }
+    },
+    {
+     "speaker": "TLV",
+     "seed": 42,
+     "run": "espeak_seed_42",
+     "epoch": 12,
+     "temperature": 2.0,
+     "checkpoint_sha256": "13c372a667f6290cd1cf89b2b84e80a8aeb949df815128bedbdde6ef4db7ec34",
+     "artifacts": {
+      "OP1": {
+       "path": ".tmp\\v3\\m4ft\\artifacts\\zero_vn__vn_loso\\TLV\\seed_42\\OP1_auto.json",
+       "sha256": "92b024c141a0b0937b012c58911e8ead039ab0d1d4b3c1fec1c8e7ea60823f41"
+      },
+      "OP2": {
+       "path": ".tmp\\v3\\m4ft\\artifacts\\zero_vn__vn_loso\\TLV\\seed_42\\OP2_auto.json",
+       "sha256": "b34cb45744b77f8ae821aa712065d51ab1b33ffaef7fbd0d037c771a3facf254"
+      }
+     }
+    },
+    {
+     "speaker": "HQTV",
+     "seed": 52,
+     "run": "espeak_seed_52",
+     "epoch": 13,
+     "temperature": 1.5,
+     "checkpoint_sha256": "89b567cdac7c63340c48d8a7491aa2b18710558545ac576ff3f1d6c5fc389e86",
+     "artifacts": {
+      "OP1": {
+       "path": ".tmp\\v3\\m4ft\\artifacts\\zero_vn__vn_loso\\HQTV\\seed_52\\OP1_auto.json",
+       "sha256": "45a1532eda30a52ebc4123ab7ca4945f15ae40f8e0f32940ae6c1c2aea813bf5"
+      },
+      "OP2": {
+       "path": ".tmp\\v3\\m4ft\\artifacts\\zero_vn__vn_loso\\HQTV\\seed_52\\OP2_auto.json",
+       "sha256": "8a77f94c50ddfb01ef51214c15ab928b2b84d8f4fa28fe289e4c121c3cba45a5"
+      }
+     }
+    },
+    {
+     "speaker": "PNV",
+     "seed": 52,
+     "run": "espeak_seed_52",
+     "epoch": 13,
+     "temperature": 1.5,
+     "checkpoint_sha256": "89b567cdac7c63340c48d8a7491aa2b18710558545ac576ff3f1d6c5fc389e86",
+     "artifacts": {
+      "OP1": {
+       "path": ".tmp\\v3\\m4ft\\artifacts\\zero_vn__vn_loso\\PNV\\seed_52\\OP1_auto.json",
+       "sha256": "9f63638ac786b6cd4e55a03ae45dd443fdd572d2a0c015cc1178b9b6766f5aa3"
+      },
+      "OP2": {
+       "path": ".tmp\\v3\\m4ft\\artifacts\\zero_vn__vn_loso\\PNV\\seed_52\\OP2_auto.json",
+       "sha256": "4ebbbc916c79b17fb44ccd623400edd1bacbb9434dd4fe17e26b2da38b83a9bb"
+      }
+     }
+    },
+    {
+     "speaker": "THV",
+     "seed": 52,
+     "run": "espeak_seed_52",
+     "epoch": 13,
+     "temperature": 1.5,
+     "checkpoint_sha256": "89b567cdac7c63340c48d8a7491aa2b18710558545ac576ff3f1d6c5fc389e86",
+     "artifacts": {
+      "OP1": {
+       "path": ".tmp\\v3\\m4ft\\artifacts\\zero_vn__vn_loso\\THV\\seed_52\\OP1_auto.json",
+       "sha256": "4779a6a69a093e8b184220640ed45bc0169ce7210a7a36fb2cbf51fb836134e7"
+      },
+      "OP2": {
+       "path": ".tmp\\v3\\m4ft\\artifacts\\zero_vn__vn_loso\\THV\\seed_52\\OP2_auto.json",
+       "sha256": "08b72a10519366bf3a1b0697838d98678a84c5f6e9e37df39f6cc2b13b7ae3a5"
+      }
+     }
+    },
+    {
+     "speaker": "TLV",
+     "seed": 52,
+     "run": "espeak_seed_52",
+     "epoch": 13,
+     "temperature": 1.5,
+     "checkpoint_sha256": "89b567cdac7c63340c48d8a7491aa2b18710558545ac576ff3f1d6c5fc389e86",
+     "artifacts": {
+      "OP1": {
+       "path": ".tmp\\v3\\m4ft\\artifacts\\zero_vn__vn_loso\\TLV\\seed_52\\OP1_auto.json",
+       "sha256": "f3529eaece5b52d6981f79901db21a6d2bc4ad6e51777b1243b7f755e62905df"
+      },
+      "OP2": {
+       "path": ".tmp\\v3\\m4ft\\artifacts\\zero_vn__vn_loso\\TLV\\seed_52\\OP2_auto.json",
+       "sha256": "2c2fc1e4c9dbd40a615a8915ea0ec9f7c5b0e4e7f0884f2c6f5468034a5c1be1"
+      }
+     }
+    },
+    {
+     "speaker": "HQTV",
+     "seed": 62,
+     "run": "espeak_seed_62",
+     "epoch": 15,
+     "temperature": 1.5,
+     "checkpoint_sha256": "a15e440e953fd430f176b5ffd5c2cfa8f5e7acfd0349c7a06e17a88e0ba9cc56",
+     "artifacts": {
+      "OP1": {
+       "path": ".tmp\\v3\\m4ft\\artifacts\\zero_vn__vn_loso\\HQTV\\seed_62\\OP1_auto.json",
+       "sha256": "22aa6e8c28cd9020b3a2d2536e67fc08864d54a6b58b59b7ceacb2905d5aa49c"
+      },
+      "OP2": {
+       "path": ".tmp\\v3\\m4ft\\artifacts\\zero_vn__vn_loso\\HQTV\\seed_62\\OP2_auto.json",
+       "sha256": "5adf4e2b5d871866ce1a124b5d7c05ae3a48f805e351a94a59a51e4070b5b1d1"
+      }
+     }
+    },
+    {
+     "speaker": "PNV",
+     "seed": 62,
+     "run": "espeak_seed_62",
+     "epoch": 15,
+     "temperature": 1.5,
+     "checkpoint_sha256": "a15e440e953fd430f176b5ffd5c2cfa8f5e7acfd0349c7a06e17a88e0ba9cc56",
+     "artifacts": {
+      "OP1": {
+       "path": ".tmp\\v3\\m4ft\\artifacts\\zero_vn__vn_loso\\PNV\\seed_62\\OP1_auto.json",
+       "sha256": "abd88c009604521b3afa459e7342d176c9ce1a69a8b55b99dcfadad203e64653"
+      },
+      "OP2": {
+       "path": ".tmp\\v3\\m4ft\\artifacts\\zero_vn__vn_loso\\PNV\\seed_62\\OP2_auto.json",
+       "sha256": "b21fc9e05eb8b05c6c3c7c3fc2d1d6fecfa75d3c0d83ca0240af028d3183a303"
+      }
+     }
+    },
+    {
+     "speaker": "THV",
+     "seed": 62,
+     "run": "espeak_seed_62",
+     "epoch": 15,
+     "temperature": 1.5,
+     "checkpoint_sha256": "a15e440e953fd430f176b5ffd5c2cfa8f5e7acfd0349c7a06e17a88e0ba9cc56",
+     "artifacts": {
+      "OP1": {
+       "path": ".tmp\\v3\\m4ft\\artifacts\\zero_vn__vn_loso\\THV\\seed_62\\OP1_auto.json",
+       "sha256": "90d48396e3af3631cdc478904322061b44b9b5c656eb65a845d66b34b3fe245f"
+      },
+      "OP2": {
+       "path": ".tmp\\v3\\m4ft\\artifacts\\zero_vn__vn_loso\\THV\\seed_62\\OP2_auto.json",
+       "sha256": "ba3f78bf951bb60225a32e5d8ca08a0fa2f2669f072017ae5fd60dc5e4aa518b"
+      }
+     }
+    },
+    {
+     "speaker": "TLV",
+     "seed": 62,
+     "run": "espeak_seed_62",
+     "epoch": 15,
+     "temperature": 1.5,
+     "checkpoint_sha256": "a15e440e953fd430f176b5ffd5c2cfa8f5e7acfd0349c7a06e17a88e0ba9cc56",
+     "artifacts": {
+      "OP1": {
+       "path": ".tmp\\v3\\m4ft\\artifacts\\zero_vn__vn_loso\\TLV\\seed_62\\OP1_auto.json",
+       "sha256": "90e62d3e73d3be7c21bfe5b52bf99b44a4b6d8792cedf3c4fb6e57e47aa3566c"
+      },
+      "OP2": {
+       "path": ".tmp\\v3\\m4ft\\artifacts\\zero_vn__vn_loso\\TLV\\seed_62\\OP2_auto.json",
+       "sha256": "e29e989aaa125be29d14021b882ab46b2e18455a2fbc9af9ce8a9c316fe4d98d"
+      }
+     }
+    }
+   ],
+   "rows": {
+    "phones": 120732,
+    "insertions": 2124,
+    "per_counts": 1800
+   }
+  }
+ },
+ "rows": {
+  "phones": 120732,
+  "insertions": 2124,
+  "per_counts": 1800
+ }
+}
