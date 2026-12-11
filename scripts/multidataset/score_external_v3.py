@@ -1,0 +1,226 @@
+"""v3 Phase 5: fine-tuned encoders on the external benchmarks (B GMU, C speechocean762, D EpaDB,
+Buckeye native test), from exported log-probabilities.
+
+    python scripts/multidataset/score_external_v3.py --out .tmp/v3/external \\
+        --report docs/reports/m3_m4_v3_encoder_finetune_2026-12-11/phase5
+
+Units
+  zero_vn      the three Phase 3 Zero-VN-Train checkpoints (selection.json, fitted T): D only
+  vn_adapted   the twelve Phase 3 VN-Adapted checkpoints (fold x seed, fitted T): D only
+  zero_vn_proxy_e15
+               Zero-VN-Train seed 42 epoch 15, the only checkpoint still on disk after the Colab VM
+               was reclaimed (its selected epoch was 12); exported on CPU by
+               export_finetuned_local.py: B, C, D and Buckeye. T is fitted on EpaDB dev with the
+               Phase 3 rule (grid value with the best dev ROC-AUC, ties closest to 1).
+Each unit gets OP1/OP2 `auto` artifacts fitted on EpaDB dev (`epadb_only`, M3-unseen speakers) by
+fit_disjoint_calibration, which refuses dev speakers the checkpoint trained on or that are tested.
+Rows are run_m4_benchmarks.score rows; C also by age group, with log-margin PCC/Spearman against
+the expert phone scores; PER (greedy CTC) for B, D and Buckeye.
+"""
+
+from __future__ import annotations
+
+import argparse
+import csv
+import json
+import sys
+from pathlib import Path
+
+import numpy as np
+
+REPO = Path(__file__).resolve().parents[2]
+sys.path[:0] = [str(REPO / "scripts/multidataset"), str(REPO / "modules/m4/src")]
+import run_m4_benchmarks as bench  # noqa: E402
+import score_finetuned_m4 as ft  # noqa: E402
+
+from asa_m3.ctc import greedy_decode  # noqa: E402
+from asa_m4.acoustic.posterior_processor import apply_temperature  # noqa: E402
+from asa_m4.evaluation.disjoint_calibration import fit_disjoint_calibration  # noqa: E402
+from asa_m4.evaluation.loso_runner import (  # noqa: E402
+    V3_VN_ADAPTED_CHECKPOINT_SHA256,
+    V3_ZERO_VN_CHECKPOINT_SHA256,
+    V3_ZERO_VN_PROXY_CHECKPOINT_SHA256,
+)
+
+PROXY = {"run": "espeak_seed_42", "epoch": 15, "seed": 42}
+TESTS = {
+    "B_gmu": ("gmu", "test_gmu_vietnamese"),
+    "C_so762@2.0": ("so762_test", "test_speechocean762@2.0"),
+    "C_so762@1.5": ("so762_test", "test_speechocean762@1.5"),
+    "D_epadb": ("epadb_test", "test_epadb"),
+}
+
+
+def units(selection: list[dict], src: ft.Sources, work: Path) -> list[dict]:
+    out = [
+        {
+            "label": u["regime"],
+            "run": u["picked"]["run"],
+            "epoch": u["picked"]["epoch"],
+            "seed": u["seed"],
+            "temperature": u["temperature"],
+            "train": ft.training_speakers(u),
+            "tests": ["D_epadb"],
+            "fold": u["fold"],
+        }
+        for u in selection
+    ]
+    grid = [
+        ft.dev_scores(src, PROXY["run"], PROXY["epoch"], t, work / "proxy_T") for t in ft.T_GRID
+    ]
+    fit = max(grid, key=lambda g: (round(g["roc_auc"], 6), -abs(np.log(g["temperature"]))))
+    print("proxy T", fit["temperature"], "dev AUC", round(fit["roc_auc"], 4), flush=True)
+    out.append(
+        {
+            "label": "zero_vn_proxy_e15",
+            **PROXY,
+            "temperature": fit["temperature"],
+            "temperature_grid": grid,
+            "train": ft.training_speakers({"fold": None}),
+            "tests": list(TESTS),
+            "fold": None,
+        }
+    )
+    return out
+
+
+def per(src: ft.Sources, decoded: dict) -> float:
+    counts = np.zeros(4)
+    for sid, hyp in decoded.items():
+        ref_phones = json.loads(src.data.rows[sid]["actual_phones"])
+        ref = [bench.M3_INVENTORY.phone_to_id.get(p, -1) for p in ref_phones]
+        counts += (*bench.align_counts(ref, hyp), len(ref))
+    return float(100 * counts[:3].sum() / counts[3])
+
+
+def run_unit(src: ft.Sources, u: dict, work: Path, artifacts_dir: Path) -> tuple[list, dict]:
+    data, rows = src.data, []
+    golds = {name: data.gold[key] for name, (_, key) in TESTS.items() if name in u["tests"]}
+    test_speakers = {r.speaker_id for g in golds.values() for r in g}
+    t = u["temperature"]
+    pinned = {
+        "zero_vn": lambda: V3_ZERO_VN_CHECKPOINT_SHA256[u["seed"]],
+        "vn_adapted": lambda: V3_VN_ADAPTED_CHECKPOINT_SHA256[
+            (bench.FOLD_SPEAKER[u["fold"] or 0], u["seed"])
+        ],
+        "zero_vn_proxy_e15": lambda: V3_ZERO_VN_PROXY_CHECKPOINT_SHA256,
+    }[u["label"]]()
+    assert ft.checkpoint_sha(u["run"], u["epoch"]) == pinned, (u["label"], u["run"], u["epoch"])
+    dev_rec, _ = ft.m3_records(src, u["run"], u["epoch"], "epadb_dev", data.dev_ids, t, work, {})
+    dev_raw = {
+        sid: bench.analyze_loaded(src.m2(sid), dev_rec[sid], bench.CFG, bench.INVENTORY)
+        for sid in data.dev_ids
+    }
+    failures: dict[str, str] = {}
+    tag = u["label"] if u["fold"] is None else f"{u['label']}_f{u['fold']}"
+    artifacts = fit_disjoint_calibration(
+        data.dev_rows,
+        dev_raw,
+        m3_training_speakers=u["train"],
+        test_speakers=test_speakers,
+        inventory_info=bench.INVENTORY.describe(),
+        seed=u["seed"],
+        artifact_dir=artifacts_dir / tag / f"seed_{u['seed']}",
+        dev_info={
+            "m3_checkpoint_sha256": ft.checkpoint_sha(u["run"], u["epoch"]),
+            "m3_run": u["run"],
+            "m3_epoch": u["epoch"],
+            "m3_temperature": t,
+            "m3_encoder_revision": ft.ESPEAK_REVISION,
+            "calibration_profile": "epadb_only",
+        },
+        failures=failures,
+    )
+    assert not failures, (tag, failures)
+    info = {
+        "label": u["label"],
+        "fold": u["fold"],
+        "seed": u["seed"],
+        "run": u["run"],
+        "epoch": u["epoch"],
+        "temperature": t,
+        "checkpoint_sha256": ft.checkpoint_sha(u["run"], u["epoch"]),
+    }
+    by_set: dict[str, set[str]] = {}
+    for name, gold in golds.items():
+        by_set.setdefault(TESTS[name][0], set()).update(r.sample_id for r in gold)
+    for set_name, ids in by_set.items():
+        sids = sorted(ids)
+        rec, dec = ft.m3_records(src, u["run"], u["epoch"], set_name, sids, t, work, {})
+        raw = {
+            sid: bench.analyze_loaded(src.m2(sid), rec[sid], bench.CFG, bench.INVENTORY)
+            for sid in sids
+        }
+        names = [n for n in golds if TESTS[n][0] == set_name]
+        if set_name == "so762_test":
+            age = {s: json.loads(data.rows[s]["meta_json"]).get("age_group") for s in sids}
+            for group in ("adult", "child", None):
+                keep = {s for s, g in age.items() if group in (None, g)}
+                info[f"C_correlation_{group or 'all'}"] = bench.margin_correlation(raw, data, keep)
+        else:
+            info[f"{names[0]}_m3_per"] = per(src, dec)
+        for op, artifact in artifacts.items():
+            preds = {
+                sid: bench.analyze_loaded(
+                    src.m2(sid), rec[sid], bench.CFG, bench.INVENTORY, artifact
+                )
+                for sid in sids
+            }
+            for name in names:
+                gold = golds[name]
+                row = bench.score(name, preds, gold, artifact, op, tag, u["seed"])
+                rows.append({**row, "group": "all"})
+                if name.startswith("C_"):
+                    for group in ("adult", "child"):
+                        sub = [r for r in gold if age.get(r.sample_id) == group]
+                        row = bench.score(name, preds, sub, artifact, op, tag, u["seed"])
+                        rows.append({**row, "group": group})
+    if "B_gmu" in u["tests"]:
+        sids = sorted(s for s, r in data.rows.items() if r["split_role"] == "test_buckeye_native")
+        path = ft.RUNS / u["run"] / "export" / f"epoch_{u['epoch']:02d}" / "buckeye_test.npz"
+        with np.load(path) as z:
+            dec = {
+                s: greedy_decode(
+                    np.exp(apply_temperature(z[s].astype(np.float64), t)),
+                    bench.M3_INVENTORY.blank_id,
+                )[0]
+                for s in sids
+            }
+        info["buckeye_test_m3_per"] = per(src, dec)
+        info["buckeye_test_n"] = len(sids)
+    print(json.dumps(info), flush=True)
+    return rows, info
+
+
+def main() -> None:
+    p = argparse.ArgumentParser(
+        description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
+    )
+    p.add_argument("--selection", type=Path, default=REPO / ".tmp/v3/m4ft/selection.json")
+    p.add_argument("--out", type=Path, required=True)
+    p.add_argument("--report", type=Path, required=True)
+    args = p.parse_args()
+    args.report.mkdir(parents=True, exist_ok=True)
+    src = ft.Sources()
+    selection = json.loads(args.selection.read_text(encoding="utf-8"))
+    rows, extra = [], []
+    for u in units(selection, src, args.out / "work"):
+        r, info = run_unit(src, u, args.out / "work", args.out / "artifacts")
+        rows += r
+        extra.append({**info, "temperature_grid": u.get("temperature_grid")})
+    with (args.report / "external_metrics.csv").open("w", encoding="utf-8", newline="") as s:
+        w = csv.DictWriter(s, fieldnames=list(rows[0]), lineterminator="\n")
+        w.writeheader()
+        w.writerows(rows)
+    summary = {
+        label: bench.summarise([r for r in rows if r["held_out_speaker"].startswith(label)
+                                and (label != "zero_vn" or "proxy" not in r["held_out_speaker"])])
+        for label in ("zero_vn", "vn_adapted", "zero_vn_proxy_e15")
+    }  # fmt: skip
+    (args.report / "external_summary.json").write_text(
+        json.dumps({"summary": summary, "units": extra}, indent=1), encoding="utf-8"
+    )
+
+
+if __name__ == "__main__":
+    main()

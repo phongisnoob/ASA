@@ -31,6 +31,18 @@ original training configuration from the checkpoint, then loads XLS-R from
 `ASA_M3_XLSR_DIR` (or the existing `ASA_XLSR_MODEL_DIR`) without rewriting the
 checkpoint config. A fold and seed must be selected explicitly.
 
+## v3 fine-tuned encoder (experimental, not promoted)
+
+The v3 experiments fine-tune the full raw-audio encoder from
+`facebook/wav2vec2-xlsr-53-espeak-cv-ft`, pinned to revision
+`2c733782da5604684829819a5eb744c193fe9398` (`pytorch_model.bin` SHA-256
+`04366b6c8d24099ef313cf02f0e58d26f5dddfda16edbfc8eb2c713d94a9f551`), with a
+40-class CMU-39 CTC head warm-started from the mapped eSpeak IPA rows. The
+selected checkpoints' SHA-256 values are pinned in
+`modules/m4/src/asa_m4/evaluation/loso_runner.py` (`V3_*`). No v3 checkpoint is
+distributed or used by the default runtime; see
+`docs/reports/m3_m4_v3_encoder_finetune_2026-12-11.md`.
+
 ## Montreal Forced Aligner
 
 M2 uses Montreal Forced Aligner as an external Conda package. Its checked-in

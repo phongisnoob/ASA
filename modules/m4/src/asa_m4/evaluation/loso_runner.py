@@ -152,6 +152,36 @@ V2_JOINT_W3_CHECKPOINT_SHA256 = {
     ("TLV", 52): "2a06f13a94694ca5686760b839d5ee35ec3ea02b5b86bacd3a40dbb949e2e265",
     ("TLV", 62): "88e2fa11ae6e52c1c37e5b5c1f64229079dec3d1913fef2e55edaa902f01beb3",
 }
+# v3 raw-audio fine-tuned encoders (scripts/multidataset/colab_finetune_encoder.py), from
+# facebook/wav2vec2-xlsr-53-espeak-cv-ft at V3_ESPEAK_REVISION; Phase 3 selection on EpaDB dev
+# (.tmp/v3/m4ft/selection.json). Not promoted; see docs/reports/m3_m4_v3_encoder_finetune_*.md.
+V3_ESPEAK_REVISION = "2c733782da5604684829819a5eb744c193fe9398"
+V3_ESPEAK_WEIGHTS_SHA256 = "04366b6c8d24099ef313cf02f0e58d26f5dddfda16edbfc8eb2c713d94a9f551"
+# Zero-VN-Train (no Vietnamese speaker): espeak_seed_<seed>, epochs 12 / 13 / 15.
+V3_ZERO_VN_CHECKPOINT_SHA256 = {
+    42: "13c372a667f6290cd1cf89b2b84e80a8aeb949df815128bedbdde6ef4db7ec34",
+    52: "89b567cdac7c63340c48d8a7491aa2b18710558545ac576ff3f1d6c5fc389e86",
+    62: "a15e440e953fd430f176b5ffd5c2cfa8f5e7acfd0349c7a06e17a88e0ba9cc56",
+}
+# Zero-VN-Train seed 42 epoch 15: the external-benchmark proxy (only checkpoint kept on disk).
+V3_ZERO_VN_PROXY_CHECKPOINT_SHA256 = (
+    "7c1a7f10d7aba4c547b67793f465cddd45a65e9b62264b7c2aca0f74cb3e0532"
+)
+# VN-Adapted (warm-started from Zero-VN, L2-SP): vn_espeak_s<seed>_f<fold>_l<lambda>.
+V3_VN_ADAPTED_CHECKPOINT_SHA256 = {
+    ("HQTV", 42): "23a68e53aeaf5f220423575f796aa5f030581c6a0357eca55e21fb87187d43ff",
+    ("HQTV", 52): "a73aca91b9933e002deb34f889342a25a4a9fed7d9be7b8d1195b75d5aa2f082",
+    ("HQTV", 62): "681fec9618a311b5c61cc525061c333149037d65485fe1df998f9d27e06ad825",
+    ("PNV", 42): "de92a8df0dd2b978b648092f44cef03b2c084ed0b93aed52c829c512b6a4beef",
+    ("PNV", 52): "4ee37fd886227e34cfade97a57cd285378fc9372516786ada2da43babe097ce2",
+    ("PNV", 62): "05ca34f3ff2c501a3f2d054e23c21045c73b5a0d0ffd07a4d4c371c0c0b170a4",
+    ("THV", 42): "e370cfc34c84d71efa762623694fa71dd97cb9480b3b112afe84fa1eccf95b69",
+    ("THV", 52): "7a69e009f2751c8226bc9ee9b53d33a76e09e627d051ce186673d37d63ff8ba8",
+    ("THV", 62): "5c5c7e1a5b7667b006274472d6ea2b58edea232b35e5870597adfa5ac08dfee3",
+    ("TLV", 42): "29e3ba81495adda8deb754f56265fac4485ff49da723983b08d1df0283704b77",
+    ("TLV", 52): "675633f03cc1de303c26bcf4128f81ab2021ec8dcc33756d1a358db33d8fe8e1",
+    ("TLV", 62): "982ab83b6665a4b2a996cddc5c94229fd034125b31bee72bfd3c35be32923aaf",
+}
 METHODS = (
     "global_threshold",
     "phone_specific_threshold",

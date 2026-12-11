@@ -149,7 +149,9 @@ def m3_records(
     with np.load(RUNS / run / "export" / f"epoch_{epoch:02d}" / f"{set_name}.npz") as z:
         for sid in sids:
             probs = np.exp(apply_temperature(z[sid].astype(np.float64), temperature))
-            starts = FRAME_STEP * np.arange(len(probs))
+            # Sentence-stitched sets (export_finetuned_local.py, GMU) carry each frame's start.
+            key = f"{sid}__start"
+            starts = z[key] if key in z.files else FRAME_STEP * np.arange(len(probs))
             speaker, audio, audio_sha = src.audio(sid)
             paths = export_m4(
                 sid, speaker, audio, 16000, probs, starts, starts + FRAME_WIN,

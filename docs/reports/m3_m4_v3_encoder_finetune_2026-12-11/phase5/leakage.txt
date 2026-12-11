@@ -1,0 +1,30 @@
+speakers in more than one role: 0; dev/test overlap: 0
+vn_adapted/vn_espeak_s42_f1_l0.1/fold_1: train+val speakers=3 overlap_dev=0 overlap_test=0 held_out_in_train=0 so762_rows=0
+vn_adapted/vn_espeak_s42_f1_l1.0/fold_1: train+val speakers=3 overlap_dev=0 overlap_test=0 held_out_in_train=0 so762_rows=0
+vn_adapted/vn_espeak_s42_f2_l0.1/fold_2: train+val speakers=3 overlap_dev=0 overlap_test=0 held_out_in_train=0 so762_rows=0
+vn_adapted/vn_espeak_s42_f2_l1.0/fold_2: train+val speakers=3 overlap_dev=0 overlap_test=0 held_out_in_train=0 so762_rows=0
+vn_adapted/vn_espeak_s42_f3_l0.1/fold_3: train+val speakers=3 overlap_dev=0 overlap_test=0 held_out_in_train=0 so762_rows=0
+vn_adapted/vn_espeak_s42_f3_l1.0/fold_3: train+val speakers=3 overlap_dev=0 overlap_test=0 held_out_in_train=0 so762_rows=0
+vn_adapted/vn_espeak_s42_f4_l0.1/fold_4: train+val speakers=3 overlap_dev=0 overlap_test=0 held_out_in_train=0 so762_rows=0
+vn_adapted/vn_espeak_s42_f4_l1.0/fold_4: train+val speakers=3 overlap_dev=0 overlap_test=0 held_out_in_train=0 so762_rows=0
+vn_adapted/vn_espeak_s52_f1_l0.1/fold_1: train+val speakers=3 overlap_dev=0 overlap_test=0 held_out_in_train=0 so762_rows=0
+vn_adapted/vn_espeak_s52_f1_l1.0/fold_1: train+val speakers=3 overlap_dev=0 overlap_test=0 held_out_in_train=0 so762_rows=0
+vn_adapted/vn_espeak_s52_f2_l0.1/fold_2: train+val speakers=3 overlap_dev=0 overlap_test=0 held_out_in_train=0 so762_rows=0
+vn_adapted/vn_espeak_s52_f2_l1.0/fold_2: train+val speakers=3 overlap_dev=0 overlap_test=0 held_out_in_train=0 so762_rows=0
+vn_adapted/vn_espeak_s52_f3_l0.1/fold_3: train+val speakers=3 overlap_dev=0 overlap_test=0 held_out_in_train=0 so762_rows=0
+vn_adapted/vn_espeak_s52_f3_l1.0/fold_3: train+val speakers=3 overlap_dev=0 overlap_test=0 held_out_in_train=0 so762_rows=0
+vn_adapted/vn_espeak_s52_f4_l0.1/fold_4: train+val speakers=3 overlap_dev=0 overlap_test=0 held_out_in_train=0 so762_rows=0
+vn_adapted/vn_espeak_s52_f4_l1.0/fold_4: train+val speakers=3 overlap_dev=0 overlap_test=0 held_out_in_train=0 so762_rows=0
+vn_adapted/vn_espeak_s62_f1_l0.1/fold_1: train+val speakers=3 overlap_dev=0 overlap_test=0 held_out_in_train=0 so762_rows=0
+vn_adapted/vn_espeak_s62_f1_l1.0/fold_1: train+val speakers=3 overlap_dev=0 overlap_test=0 held_out_in_train=0 so762_rows=0
+vn_adapted/vn_espeak_s62_f2_l0.1/fold_2: train+val speakers=3 overlap_dev=0 overlap_test=0 held_out_in_train=0 so762_rows=0
+vn_adapted/vn_espeak_s62_f2_l1.0/fold_2: train+val speakers=3 overlap_dev=0 overlap_test=0 held_out_in_train=0 so762_rows=0
+vn_adapted/vn_espeak_s62_f3_l0.1/fold_3: train+val speakers=3 overlap_dev=0 overlap_test=0 held_out_in_train=0 so762_rows=0
+vn_adapted/vn_espeak_s62_f3_l1.0/fold_3: train+val speakers=3 overlap_dev=0 overlap_test=0 held_out_in_train=0 so762_rows=0
+vn_adapted/vn_espeak_s62_f4_l0.1/fold_4: train+val speakers=3 overlap_dev=0 overlap_test=0 held_out_in_train=0 so762_rows=0
+vn_adapted/vn_espeak_s62_f4_l1.0/fold_4: train+val speakers=3 overlap_dev=0 overlap_test=0 held_out_in_train=0 so762_rows=0
+zero_vn/espeak_seed_42: train+val speakers=86 overlap_dev=0 overlap_test=0 held_out_in_train=0 so762_rows=0
+zero_vn/espeak_seed_52: train+val speakers=86 overlap_dev=0 overlap_test=0 held_out_in_train=0 so762_rows=0
+zero_vn/espeak_seed_62: train+val speakers=86 overlap_dev=0 overlap_test=0 held_out_in_train=0 so762_rows=0
+zero_vn/xlsr_seed_42: train+val speakers=86 overlap_dev=0 overlap_test=0 held_out_in_train=0 so762_rows=0
+TOTAL violations: 0

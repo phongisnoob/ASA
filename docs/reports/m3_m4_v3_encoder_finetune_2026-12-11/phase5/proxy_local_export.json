@@ -1,0 +1,33 @@
+{
+ "checkpoint": ".tmp/v3_finetune/runs/espeak_seed_42/epoch_15.pt",
+ "checkpoint_sha256": "7c1a7f10d7aba4c547b67793f465cddd45a65e9b62264b7c2aca0f74cb3e0532",
+ "sets": {
+  "gmu": {
+   "n": 11,
+   "seconds": 68,
+   "npz_sha256": "e02d38b50f88e254371fd3140de4cd5a189af68799e0e2957fff4700dfa5373a"
+  },
+  "so762_test": {
+   "n": 2500,
+   "seconds": 1814,
+   "npz_sha256": "11b2a630f34af0d9317d08a71832af184bd1439cb89fc3a0aeebe260e930dc69"
+  },
+  "buckeye_test": {
+   "n": 402,
+   "seconds": 390,
+   "npz_sha256": "434da4804cbbb49fcd5c796bd35831c978030641d40650fa188341def6224ae8"
+  }
+ },
+ "check_vs_colab_epadb_dev": {
+  "n": 20,
+  "max_abs_prob_diff": 0.1268845796585083,
+  "min_argmax_agreement": 0.9826086956521739
+ },
+ "device": "cpu (float32)",
+ "torch": "2.11.0+cpu",
+ "pretrained": {
+  "repo": "facebook/wav2vec2-xlsr-53-espeak-cv-ft",
+  "revision": "2c733782da5604684829819a5eb744c193fe9398",
+  "weights_sha256": "04366b6c8d24099ef313cf02f0e58d26f5dddfda16edbfc8eb2c713d94a9f551"
+ }
+}
