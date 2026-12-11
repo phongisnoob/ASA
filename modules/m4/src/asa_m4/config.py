@@ -24,6 +24,8 @@ from .exceptions import ConfigError
 
 PRIMARY_SCORES = ("mean_log_margin", "peak_log_margin")
 CALIBRATION_FEATURES = ("log_margin", "peak_log_margin", "target_mean_log_posterior")
+# Inter-phone insertion calibrators (detection.insertion_scorer) score gaps, not phones.
+INSERTION_CALIBRATION_FEATURE = "insertion_gap_score"
 CALIBRATION_METHODS = ("auto", "global_threshold", "phone_specific_threshold", "platt", "isotonic")
 
 
@@ -196,7 +198,10 @@ class CalibrationSettings:
 
     def validate(self) -> None:
         _require(self.method in CALIBRATION_METHODS, f"method must be one of {CALIBRATION_METHODS}")
-        _require(self.feature in CALIBRATION_FEATURES, "feature invalid")
+        _require(
+            self.feature in (*CALIBRATION_FEATURES, INSERTION_CALIBRATION_FEATURE),
+            "feature invalid",
+        )
         _require(
             self.objective in ("f1", "youden", "recall_at_frr"),
             "objective must be f1|youden|recall_at_frr",
