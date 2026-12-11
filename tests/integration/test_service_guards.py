@@ -56,13 +56,13 @@ def test_work_path_rejects_files_outside_shared_volume(
     assert error.value.status_code == 422
 
 
-def _wav_upload(sample_rate: int = 16_000) -> UploadFile:
+def _wav_upload(sample_rate: int = 16_000, seconds: float = 1.0) -> UploadFile:
     content = BytesIO()
     with wave.open(content, "wb") as wav:
         wav.setnchannels(1)
         wav.setsampwidth(2)
         wav.setframerate(sample_rate)
-        wav.writeframes(b"\0\0" * sample_rate)
+        wav.writeframes(b"\0\0" * int(sample_rate * seconds))
     return UploadFile(filename="recording.wav", file=BytesIO(content.getvalue()))
 
 
@@ -396,3 +396,65 @@ def test_m2_maps_mfa_no_alignment_to_transcript_mismatch(
     assert isinstance(detail, dict) and detail["code"] == "transcript_mismatch"
     assert "Traceback" not in detail["message"]
     assert not (work / request_id).exists()
+
+
+def _align(work: Path, request_id: str, transcript: str, seconds: float) -> HTTPException:
+    with pytest.raises(HTTPException) as error:
+        asyncio.run(
+            m2_api.align(
+                request_id=request_id,
+                transcript=transcript,
+                speaker_id="speaker",
+                audio=_wav_upload(seconds=seconds),
+            )
+        )
+    assert not (work / request_id).exists()
+    return error.value
+
+
+def test_m2_accepts_90_seconds_and_150_words_and_rejects_more(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    work = tmp_path / "work"
+    work.mkdir()
+    monkeypatch.setattr(m2_api, "WORK_ROOT", work)
+    monkeypatch.setattr(m2_api, "MFA_MODEL", "test-acoustic-model")
+
+    def reached_cli(args: list[str], **kwargs: object) -> subprocess.CompletedProcess[str]:
+        raise HTTPException(status_code=599, detail="passed the input checks")
+
+    monkeypatch.setattr(m2_api, "run_cli", reached_cli)
+    words_150 = " ".join(["word"] * 150)
+    assert _align(work, "d" * 32, words_150, 90.0).status_code == 599
+    too_long = _align(work, "e" * 32, "short transcript", 90.5)
+    assert too_long.status_code == 422 and "90 seconds" in str(too_long.detail)
+    too_many = _align(work, "f" * 32, words_150 + " extra", 5.0)
+    assert too_many.status_code == 422 and "150 words" in str(too_many.detail)
+
+
+def test_m2_aligns_with_the_wide_beam_service_config(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    import yaml
+
+    work = tmp_path / "work"
+    work.mkdir()
+    monkeypatch.setattr(m2_api, "WORK_ROOT", work)
+    monkeypatch.setattr(m2_api, "MFA_MODEL", "test-acoustic-model")
+    seen: list[list[str]] = []
+
+    def record(args: list[str], **kwargs: object) -> subprocess.CompletedProcess[str]:
+        if args[1] == "validate-corpus":
+            return subprocess.CompletedProcess(args, 0, '{"ok": true}', "")
+        if args[1] == "align-mfa":
+            seen.append(args)
+            raise HTTPException(status_code=599, detail="stop after recording the call")
+        return subprocess.CompletedProcess(args, 0, "", "")
+
+    monkeypatch.setattr(m2_api, "run_cli", record)
+    assert _align(work, "1" * 32, "short transcript", 2.0).status_code == 599
+    configs = [Path(seen[0][i + 1]) for i, a in enumerate(seen[0]) if a == "--config"]
+    assert [p.name for p in configs] == ["default.yaml", "m2_service.yaml"]
+    assert all(p.is_file() for p in configs)
+    mfa = yaml.safe_load(configs[1].read_text(encoding="utf-8"))["alignment"]["mfa"]
+    assert (mfa["beam"], mfa["retry_beam"]) == (100, 400)

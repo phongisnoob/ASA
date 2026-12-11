@@ -25,7 +25,8 @@ not replace or redefine the M2/M3/M4 data contracts.
   exists gets 409 and leaves it untouched; a request that fails or is cancelled
   removes only the workspace it created. Uploads must be readable WAV files with
   at least one channel, a sample rate of 8 kHz or higher, and a duration within
-  `ASA_MAX_AUDIO_SECONDS`.
+  `ASA_MAX_AUDIO_SECONDS` (default 90). Transcripts are limited to
+  `ASA_MAX_TRANSCRIPT_WORDS` words (default 150).
 
 All services mount the same temporary `/work` volume. The demo requests cleanup
 after each run. Only the Gradio UI is exposed to the host; the module APIs stay

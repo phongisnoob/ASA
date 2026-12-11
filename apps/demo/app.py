@@ -23,8 +23,9 @@ else:  # Running apps/demo/app.py directly in the local Compose demo.
     sys.path.insert(0, str(Path(__file__).resolve().parent))
     from ui_formatters import render_overview, render_phone_table  # type: ignore[no-redef]
 
-MAX_UPLOAD_MB = int(os.environ.get("ASA_MAX_UPLOAD_MB", "15"))
-MAX_AUDIO_SECONDS = float(os.environ.get("ASA_MAX_AUDIO_SECONDS", "30"))
+MAX_UPLOAD_MB = int(os.environ.get("ASA_MAX_UPLOAD_MB", "30"))
+MAX_AUDIO_SECONDS = float(os.environ.get("ASA_MAX_AUDIO_SECONDS", "90"))
+MAX_TRANSCRIPT_WORDS = int(os.environ.get("ASA_MAX_TRANSCRIPT_WORDS", "150"))
 MAX_UPLOAD_BYTES = MAX_UPLOAD_MB * 1024 * 1024
 EXAMPLE_BUNDLE = os.environ.get("ASA_DEMO_EXAMPLE_BUNDLE", "").strip()
 M2_API = os.environ.get("ASA_M2_API_URL", "http://127.0.0.1:8001")
@@ -64,6 +65,8 @@ def validate_transcript(text: str | None) -> tuple[bool, str]:
         return False, "Enter the transcript to align."
     if len(text) > 2000:
         return False, "Transcript is limited to 2,000 characters."
+    if len(text.split()) > MAX_TRANSCRIPT_WORDS:
+        return False, f"Transcript is limited to {MAX_TRANSCRIPT_WORDS} words."
     return True, "Transcript ready."
 
 

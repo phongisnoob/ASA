@@ -17,9 +17,14 @@ from .common import WORK_ROOT, checked_run_id, run_cli
 
 app = FastAPI(title="ASA M2 service", docs_url=None, redoc_url=None)
 MFA_MODEL = os.environ.get("ASA_MFA_ACOUSTIC_MODEL", "").strip()
-MAX_SECONDS = float(os.environ.get("ASA_MAX_AUDIO_SECONDS", "30"))
-MAX_BYTES = int(float(os.environ.get("ASA_MAX_UPLOAD_MB", "15")) * 1024 * 1024)
+MAX_SECONDS = float(os.environ.get("ASA_MAX_AUDIO_SECONDS", "90"))
+MAX_BYTES = int(float(os.environ.get("ASA_MAX_UPLOAD_MB", "30")) * 1024 * 1024)
+MAX_WORDS = int(os.environ.get("ASA_MAX_TRANSCRIPT_WORDS", "150"))
 M2_ROOT = Path(__file__).resolve().parents[2] / "modules" / "m2"
+M2_CONFIGS = (
+    M2_ROOT / "src" / "asa_m2" / "resources" / "default.yaml",
+    Path(__file__).resolve().parent / "m2_service.yaml",
+)
 TRANSCRIPT_MISMATCH = {
     "code": "transcript_mismatch",
     "message": (
@@ -81,6 +86,8 @@ async def align(
         raise HTTPException(
             status_code=422, detail="transcript must contain 1–2000 non-whitespace characters"
         )
+    if len(transcript.split()) > MAX_WORDS:
+        raise HTTPException(status_code=422, detail=f"transcript is limited to {MAX_WORDS} words")
     if not MFA_MODEL:
         raise HTTPException(
             status_code=503,
@@ -181,6 +188,7 @@ async def align(
                     [
                         "asa-m2",
                         "align-mfa",
+                        *(arg for path in M2_CONFIGS for arg in ("--config", str(path))),
                         "--corpus",
                         str(corpus),
                         "--output",

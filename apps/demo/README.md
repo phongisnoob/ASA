@@ -36,9 +36,10 @@ Install `apps/demo/requirements-browser.txt` in that environment and run
 `python -m playwright install chromium` before using the browser smoke script.
 
 The page starts even when inference dependencies are missing. Live mode then
-returns the service's exact preflight blocker. The upload limit is 15 MiB and
-30 seconds by default; configure `ASA_MAX_UPLOAD_MB` and
-`ASA_MAX_AUDIO_SECONDS` to change them. Input audio is written only to a
+returns the service's exact preflight blocker. The upload limit is 30 MiB and
+90 seconds, and the transcript limit is 150 words, by default; configure
+`ASA_MAX_UPLOAD_MB`, `ASA_MAX_AUDIO_SECONDS` and `ASA_MAX_TRANSCRIPT_WORDS` to
+change them. Input audio is written only to a
 request workspace shared by the isolated services and that workspace is deleted
 after each request. The JSON download is temporary and contains analysis
 artifacts, not the uploaded recording.

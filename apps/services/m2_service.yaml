@@ -1,0 +1,9 @@
+# M2 settings for the demo service, merged over modules/m2's packaged default.yaml.
+# A wider MFA beam keeps long single-utterance recordings (up to ASA_MAX_AUDIO_SECONDS = 90 s)
+# aligned: with MFA's default beam a 69 s recording drifted up to 7 s behind the audio after
+# ~17 s while still reporting success; with beam 100 / retry_beam 400 every sentence onset
+# stayed within 0.1 s at the same runtime.
+alignment:
+  mfa:
+    beam: 100
+    retry_beam: 400
