@@ -1,0 +1,26 @@
+{
+ "pretrained": {
+  "repo": "facebook/wav2vec2-xls-r-300m",
+  "revision": "1a640f32ac3e39899438a2931f9924c02f080a54",
+  "weights_sha256": "d5e490574712ad0a6736923b9ed11d4cd51c78609c36205f704fc4e87b11d2e0"
+ },
+ "init": "xlsr",
+ "warm_head_rows": {},
+ "split_sha256": "1184658bfbf108a5e1d7dc08376c2b951d84b33225e1978d904134cedb5f3d70",
+ "n_train": 5507,
+ "n_dev": 654,
+ "dev_speakers": [
+  "LXC",
+  "YDCK",
+  "s04",
+  "s09",
+  "s21",
+  "s25",
+  "spkr29",
+  "spkr32",
+  "spkr56"
+ ],
+ "gpu": "Tesla T4, 15360 MiB",
+ "torch": "2.14.1+cu130",
+ "transformers": "4.57.6"
+}
