@@ -183,6 +183,9 @@ class MFAConfig(_Strict):
     allow_unverified_versions: bool = False
     fail_on_missing_output: bool = True
     run_mfa_validate: bool = False
+    # URL of a running MFA worker (apps/services/mfa_worker.py) that keeps the acoustic model
+    # loaded. When set, `align` is sent there instead of starting `mfa align`; legacy mode only.
+    worker_url: str | None = None
 
 
 class QwenConfig(_Strict):

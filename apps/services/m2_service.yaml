@@ -3,7 +3,11 @@
 # aligned: with MFA's default beam a 69 s recording drifted up to 7 s behind the audio after
 # ~17 s while still reporting success; with beam 100 / retry_beam 400 every sentence onset
 # stayed within 0.1 s at the same runtime.
+#
+# worker_url sends alignment to apps/services/mfa_worker.py, which m2_api starts on this port
+# (MFA_WORKER_PORT) and which keeps the acoustic model loaded between requests.
 alignment:
   mfa:
     beam: 100
     retry_beam: 400
+    worker_url: http://127.0.0.1:8765

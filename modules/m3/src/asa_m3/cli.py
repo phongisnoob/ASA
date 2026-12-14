@@ -34,7 +34,7 @@ def main(argv: list[str] | None = None) -> int:
     p = sub.add_parser("train"); p.add_argument("--config", type=Path, default=ROOT/"configs/m3_stage1.yaml"); p.add_argument("--split", type=Path, default=ROOT/"data/splits/m3_stage1_split.csv"); p.add_argument("--output", type=Path, default=ROOT/"outputs/m3_stage1/checkpoints"); p.add_argument("--resume", type=Path)
     p = sub.add_parser("migrate-sample-ids"); p.add_argument("--archive",type=Path,default=M2/"downloads/l2arctic/HQTV.zip"); p.add_argument("--manifest",type=Path,default=ROOT/"data/actual_phone_manifest.csv"); p.add_argument("--report",type=Path,default=ROOT/"reports/m3_stage1/sample_id_migration.csv")
     p = sub.add_parser("migrate-annotation-provenance"); p.add_argument("--archive",type=Path,default=M2/"downloads/l2arctic/HQTV.zip"); p.add_argument("--manifest",type=Path,default=ROOT/"data/actual_phone_manifest.csv"); p.add_argument("--report",type=Path,default=ROOT/"reports/m3_stage1/manifest_provenance_migration.json")
-    p = sub.add_parser("predict"); p.add_argument("--audio", type=Path, required=True); p.add_argument("--m2-corpus-manifest",type=Path,required=True); p.add_argument("--sample-id", required=True); p.add_argument("--speaker-id"); p.add_argument("--checkpoint", type=Path, default=Path(os.environ["ASA_M3_CTC_CHECKPOINT"]) if os.environ.get("ASA_M3_CTC_CHECKPOINT") else None); p.add_argument("--xlsr-dir", type=Path); p.add_argument("--device", choices=("auto", "cpu", "cuda"), default="auto"); p.add_argument("--output", type=Path, default=ROOT/"outputs/m3_stage1/predictions")
+    p = sub.add_parser("predict"); p.add_argument("--audio", type=Path, action="append", required=True, help="repeat with --sample-id to predict several samples with one model load"); p.add_argument("--m2-corpus-manifest",type=Path,required=True); p.add_argument("--sample-id", action="append", required=True); p.add_argument("--speaker-id"); p.add_argument("--checkpoint", type=Path, default=Path(os.environ["ASA_M3_CTC_CHECKPOINT"]) if os.environ.get("ASA_M3_CTC_CHECKPOINT") else None); p.add_argument("--xlsr-dir", type=Path); p.add_argument("--device", choices=("auto", "cpu", "cuda"), default="auto"); p.add_argument("--output", type=Path, default=ROOT/"outputs/m3_stage1/predictions")
     p = sub.add_parser("evaluate"); p.add_argument("--predictions", type=Path, default=ROOT/"outputs/m3_stage1/predictions"); p.add_argument("--split", type=Path, default=ROOT/"data/splits/m3_stage1_split.csv"); p.add_argument("--output", type=Path, default=ROOT/"reports/m3_stage1/evaluation_report.json")
     p = sub.add_parser("download-model", help="Resolve, download, and checksum-pin XLS-R 300M")
     p.add_argument("--output", type=Path, default=ROOT/"models/pretrained/xls-r-300m"); p.add_argument("--revision", default="main")
@@ -116,11 +116,15 @@ def main(argv: list[str] | None = None) -> int:
             from .training import train
             cfg=yaml.safe_load(args.config.read_text(encoding="utf-8")); best=train(cfg,args.split,args.output,inv,args.resume); print(f"Training completed; best checkpoint: {best}"); return 0
         if args.command == "predict":
-            from .inference import predict
+            from .inference import predict_many
             if args.checkpoint is None:
                 raise ValueError("Select an LOSO best.pt with --checkpoint or set ASA_M3_CTC_CHECKPOINT")
-            paths=predict(args.audio,args.sample_id,args.speaker_id,args.checkpoint,inv,args.output,"facebook/wav2vec2-xls-r-300m",args.m2_corpus_manifest,revision=os.environ.get("ASA_M3_MODEL_REVISION"),xlsr_dir=args.xlsr_dir,device=None if args.device=="auto" else args.device)
-            print(f"M4 contract exported: {paths[0]} and {paths[1]}"); return 0
+            if len(args.audio)!=len(args.sample_id):
+                raise ValueError("Give one --audio for each --sample-id")
+            exported=predict_many(list(zip(args.audio,args.sample_id,strict=True)),args.speaker_id,args.checkpoint,inv,args.output,"facebook/wav2vec2-xls-r-300m",args.m2_corpus_manifest,revision=os.environ.get("ASA_M3_MODEL_REVISION"),xlsr_dir=args.xlsr_dir,device=None if args.device=="auto" else args.device)
+            for paths in exported:
+                print(f"M4 contract exported: {paths[0]} and {paths[1]}")
+            return 0
         if args.command == "evaluate":
             from .evaluation import evaluate
             result=evaluate(args.predictions,args.split,inv); args.output.parent.mkdir(parents=True,exist_ok=True); args.output.write_text(json.dumps(result,indent=2),encoding="utf-8"); print(json.dumps(result,indent=2)); return 0

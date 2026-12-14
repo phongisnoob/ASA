@@ -15,6 +15,14 @@ from starlette.datastructures import UploadFile
 from apps.services import common, m2_api, m4_api
 
 
+@pytest.fixture(autouse=True)
+def _no_mfa_worker(monkeypatch: pytest.MonkeyPatch) -> list[bool]:
+    """M2 tests fake the asa-m2 CLI; the MFA worker it would talk to is not started."""
+    calls: list[bool] = []
+    monkeypatch.setattr(m2_api, "ensure_mfa_worker", lambda: calls.append(True))
+    return calls
+
+
 def test_request_id_rejects_path_traversal() -> None:
     with pytest.raises(HTTPException) as error:
         common.checked_run_id("../../outside")
@@ -457,3 +465,194 @@ def test_m2_aligns_with_the_wide_beam_service_config(
     # The services' CI has no YAML parser; asa-m2 itself validates the file when it loads it.
     lines = [line.strip() for line in configs[1].read_text(encoding="utf-8").splitlines()]
     assert "beam: 100" in lines and "retry_beam: 400" in lines
+    assert f"worker_url: http://127.0.0.1:{m2_api.MFA_WORKER_PORT}" in lines
+
+
+def test_m2_starts_the_mfa_worker_before_aligning(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, _no_mfa_worker: list[bool]
+) -> None:
+    work = tmp_path / "work"
+    work.mkdir()
+    monkeypatch.setattr(m2_api, "WORK_ROOT", work)
+    monkeypatch.setattr(m2_api, "MFA_MODEL", "test-acoustic-model")
+
+    def record(args: list[str], **kwargs: object) -> subprocess.CompletedProcess[str]:
+        if args[1] == "validate-corpus":
+            return subprocess.CompletedProcess(args, 0, '{"ok": true}', "")
+        if args[1] == "align-mfa":
+            assert _no_mfa_worker == [True]
+            raise HTTPException(status_code=599, detail="stop after the worker check")
+        return subprocess.CompletedProcess(args, 0, "", "")
+
+    monkeypatch.setattr(m2_api, "run_cli", record)
+    assert _align(work, "2" * 32, "short transcript", 2.0).status_code == 599
+
+
+def test_m2_maps_a_worker_failed_record_to_transcript_mismatch(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    work = tmp_path / "work"
+    work.mkdir()
+    request_id = "3" * 32
+    monkeypatch.setattr(m2_api, "WORK_ROOT", work)
+    monkeypatch.setattr(m2_api, "MFA_MODEL", "test-acoustic-model")
+    sample_id = f"demo_{request_id[:12]}"
+
+    def failed_record(args: list[str], **kwargs: object) -> subprocess.CompletedProcess[str]:
+        if args[1] == "prepare-corpus":
+            corpus = Path(args[args.index("--output") + 1])
+            corpus.mkdir()
+            manifest = {
+                "samples": [
+                    {
+                        "sample_id": sample_id,
+                        "speaker_id": "speaker",
+                        "audio": {
+                            "output_wav": "x.wav",
+                            "output_sha256": "0",
+                            "output_duration_s": 2.0,
+                        },
+                    }
+                ]
+            }
+            (corpus / "corpus_manifest.json").write_text(json.dumps(manifest), encoding="utf-8")
+            (corpus / "x.wav").write_bytes(b"")
+        if args[1] == "validate-corpus":
+            return subprocess.CompletedProcess(args, 0, '{"ok": true}', "")
+        if args[1] == "align-mfa":
+            out = Path(args[args.index("--output") + 1]) / "json"
+            out.mkdir(parents=True)
+            record = {
+                "sample_id": sample_id,
+                "alignment_metadata": {"status": "failed"},
+                "quality_flags": [{"code": "no_textgrid_produced"}],
+            }
+            (out / f"{sample_id}.json").write_text(json.dumps(record), encoding="utf-8")
+            raise HTTPException(status_code=422, detail="asa-m2 failed: error: one or more samples")
+        return subprocess.CompletedProcess(args, 0, "", "")
+
+    monkeypatch.setattr(m2_api, "run_cli", failed_record)
+    detail = _align(work, request_id, "the quick brown fox", 2.0).detail
+    assert isinstance(detail, dict) and detail["code"] == "transcript_mismatch"
+    assert detail["quality_flags"] == [{"code": "no_textgrid_produced"}]
+
+
+def _words_record(text: str, times: list[tuple[float, float]]) -> dict:
+    """A minimal M2 record: one token and one word interval per whitespace word of ``text``."""
+    tokens, words, start = [], [], 0
+    for index, (word, (first, last)) in enumerate(zip(text.split(), times, strict=True)):
+        start = text.index(word, start)
+        tokens.append(
+            {"word_index": index, "original_span": {"start": start, "end": start + len(word)}}
+        )
+        words.append(
+            {"word_index": index, "label_role": "word", "start_time": first, "end_time": last}
+        )
+        start += len(word)
+    return {"tokens": tokens, "word_alignments": words}
+
+
+def test_sentence_segments_cut_in_the_middle_of_the_pause() -> None:
+    text = "For the twentieth time. Will we? God bless 'em!"
+    times = [(0.1, 0.3), (0.3, 0.4), (0.4, 0.9), (0.9, 1.2), (1.6, 1.8), (1.8, 2.0)]
+    times += [(2.6, 2.8), (2.8, 3.1), (3.1, 3.3)]
+    segments = m2_api.sentence_segments(text, _words_record(text, times), 3.5)
+    assert segments == [
+        {"text": "For the twentieth time.", "start": 0.0, "end": 1.4},
+        {"text": "Will we?", "start": 1.4, "end": 2.3},
+        {"text": "God bless 'em!", "start": 2.3, "end": 3.5},
+    ]
+
+
+def test_sentence_segments_keep_one_sentence_and_trailing_punctuation_whole() -> None:
+    one = "the quick brown fox."
+    record = _words_record(one, [(0.1, 0.2), (0.2, 0.3), (0.3, 0.4), (0.4, 0.5)])
+    assert m2_api.sentence_segments(one, record, 1.0) == []
+    # A stray "." after the last sentence has no word of its own and stays with it.
+    two = "Hello there. Good bye. ."
+    record = _words_record(
+        "Hello there. Good bye.", [(0.1, 0.4), (0.5, 0.8), (1.2, 1.5), (1.6, 1.9)]
+    )
+    segments = m2_api.sentence_segments(two, record, 2.0)
+    assert [s["text"] for s in segments] == ["Hello there.", "Good bye. ."]
+    assert [s["end"] for s in segments] == [1.0, 2.0]
+
+
+def test_m2_aligns_each_sentence_of_a_long_recording(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    work = tmp_path / "work"
+    work.mkdir()
+    request_id = "4" * 32
+    monkeypatch.setattr(m2_api, "WORK_ROOT", work)
+    monkeypatch.setattr(m2_api, "MFA_MODEL", "test-acoustic-model")
+    text = "Hello there. Good bye."
+    times = {"Hello there.": [(0.1, 0.4), (0.5, 0.8)], "Good bye.": [(1.2, 1.5), (1.6, 1.9)]}
+    times[text] = times["Hello there."] + times["Good bye."]
+    aligned: list[list[str]] = []
+
+    def fake_m2(args: list[str], **kwargs: object) -> subprocess.CompletedProcess[str]:
+        import csv
+        import shutil
+
+        if args[1] == "prepare-corpus":
+            manifest = Path(args[args.index("--manifest") + 1])
+            corpus = Path(args[args.index("--output") + 1])
+            corpus.mkdir()
+            samples = []
+            for row in csv.DictReader(manifest.open(encoding="utf-8")):
+                shutil.copy(row["audio_path"], corpus / f"{row['sample_id']}.wav")
+                with wave.open(row["audio_path"]) as wav:
+                    duration = wav.getnframes() / wav.getframerate()
+                samples.append(
+                    {
+                        "sample_id": row["sample_id"],
+                        "speaker_id": row["speaker_id"],
+                        "text": row["reference_text"],
+                        "audio": {
+                            "output_wav": f"{row['sample_id']}.wav",
+                            "output_sha256": "0",
+                            "output_duration_s": duration,
+                        },
+                    }
+                )
+            (corpus / "corpus_manifest.json").write_text(
+                json.dumps({"samples": samples}), encoding="utf-8"
+            )
+        if args[1] == "validate-corpus":
+            return subprocess.CompletedProcess(args, 0, '{"ok": true}', "")
+        if args[1] == "align-mfa":
+            corpus = Path(args[args.index("--corpus") + 1])
+            out = Path(args[args.index("--output") + 1]) / "json"
+            out.mkdir(parents=True)
+            samples = json.loads((corpus / "corpus_manifest.json").read_text(encoding="utf-8"))
+            aligned.append([s["text"] for s in samples["samples"]])
+            for sample in samples["samples"]:
+                record = {
+                    "sample_id": sample["sample_id"],
+                    "alignment_metadata": {"status": "success"},
+                    **_words_record(sample["text"], times[sample["text"]]),
+                }
+                (out / f"{sample['sample_id']}.json").write_text(json.dumps(record), "utf-8")
+        return subprocess.CompletedProcess(args, 0, "", "")
+
+    monkeypatch.setattr(m2_api, "run_cli", fake_m2)
+    result = asyncio.run(
+        m2_api.align(
+            request_id=request_id,
+            transcript=text,
+            speaker_id="speaker",
+            audio=_wav_upload(seconds=2.0),
+        )
+    )
+    assert aligned == [[text], ["Hello there.", "Good bye."]]
+    segments = result["segments"]
+    assert [(s["text"], s["offset_seconds"]) for s in segments] == [
+        ("Hello there.", 0.0),
+        ("Good bye.", 1.0),
+    ]
+    for segment in segments:
+        with wave.open(segment["canonical_audio_path"]) as wav:
+            assert wav.getnframes() == 16_000  # each half of the 2 s recording
+    assert len({s["m2_corpus_manifest_path"] for s in segments}) == 1
+    assert result["segments_corpus_manifest_path"] == segments[0]["m2_corpus_manifest_path"]

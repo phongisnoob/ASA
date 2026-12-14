@@ -87,6 +87,6 @@ Các con số trên chỉ mô tả 4 speaker và tập câu đã lọc; không n
 
 ## Chưa làm
 
-- Artifact calibration của demo (`local-models/m4_loso_demo_calibration.json`) và checkpoint demo `local-models/m3-layer18/fold_1/seed_42/best.pt` chưa được thay; demo vẫn dùng cặp cũ, khớp nhau.
+- ~~Artifact calibration và checkpoint của demo chưa được thay.~~ Cập nhật 14/12: demo đã dùng cặp LayerNorm (checkpoint `c1d42f62…` = fold HQTV, seed 42, lớp 18; calibration `cal-449d92dca1ff` ghi cùng checkpoint đó trong scope). Lượt chạy demo báo `calibration.scope.status: verified`. Xem [báo cáo độ trễ demo](demo_latency_sentence_split_2026-12-14.md).
 - Kiểm chứng ngoài trên 20 speaker L2-ARCTIC không phải tiếng Việt: xem [báo cáo riêng](m3_m4_external_l2arctic_2026-12-10.md).
 - Như lần trước, audio, TextGrid, feature cache, checkpoint, posterior và manifest đầu vào không được commit.

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import os
+from collections.abc import Sequence
 from pathlib import Path
 
 import numpy as np
@@ -69,6 +70,27 @@ def predict(
     xlsr_dir: Path | None = None,
     device: str | None = None,
 ) -> tuple[Path, Path]:
+    return predict_many(
+        [(audio_path, sample_id)], speaker_id, checkpoint, inventory, output_dir, model_name,
+        m2_corpus_manifest, revision=revision, xlsr_dir=xlsr_dir, device=device,
+    )[0]
+
+
+def predict_many(
+    samples: Sequence[tuple[Path, str]],
+    speaker_id: str | None,
+    checkpoint: Path,
+    inventory,
+    output_dir: Path,
+    model_name: str,
+    m2_corpus_manifest: Path,
+    revision: str | None = None,
+    xlsr_dir: Path | None = None,
+    device: str | None = None,
+) -> list[tuple[Path, Path]]:
+    """Run ``predict`` for several samples of one M2 corpus, loading XLS-R and the head once."""
+    if not samples:
+        raise ValueError("predict_many needs at least one (audio, sample_id) pair")
     checkpoint = resolve_m3_local_path(checkpoint)
     verified_checkpoint = verify_checkpoint_metadata(checkpoint, inventory)
     state = load_checkpoint_safely(checkpoint)
@@ -84,9 +106,10 @@ def predict(
 
     runtime_xlsr_dir = configured_xlsr_dir(xlsr_dir)
     verify_local_xlsr_snapshot(runtime_xlsr_dir, runtime_revision)
-    canonical_audio, canonical_hash, manifest_hash, resolved_speaker_id = verify_m2_audio(
-        m2_corpus_manifest, sample_id, audio_path, speaker_id
-    )
+    verified_audio = [
+        (sample_id, *verify_m2_audio(m2_corpus_manifest, sample_id, audio_path, speaker_id))
+        for audio_path, sample_id in samples
+    ]
     model = FrozenXLSRCTC(
         str(runtime_xlsr_dir), runtime_revision, inventory.num_classes, **model_options(config["model"])
     )
@@ -100,6 +123,31 @@ def predict(
         raise RuntimeError("CUDA was requested but is unavailable")
     target = torch.device(selected_device)
     model.to(target).eval()
+    return [
+        _predict_one(
+            model, target, config, state, metadata, verified_checkpoint, inventory, output_dir,
+            model_name, sample_id, canonical_audio, canonical_hash, manifest_hash, resolved_speaker_id,
+        )
+        for sample_id, canonical_audio, canonical_hash, manifest_hash, resolved_speaker_id in verified_audio
+    ]
+
+
+def _predict_one(
+    model: FrozenXLSRCTC,
+    target: torch.device,
+    config: dict,
+    state: dict,
+    metadata: dict,
+    verified_checkpoint: dict,
+    inventory,
+    output_dir: Path,
+    model_name: str,
+    sample_id: str,
+    canonical_audio: Path,
+    canonical_hash: str,
+    manifest_hash: str,
+    resolved_speaker_id: str,
+) -> tuple[Path, Path]:
     audio, sample_rate = load_canonical_audio(canonical_audio, config["audio"]["sample_rate"])
     input_values = torch.from_numpy(audio).unsqueeze(0).to(target)
     with torch.inference_mode():

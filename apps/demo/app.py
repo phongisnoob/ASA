@@ -320,28 +320,43 @@ def run_live(audio: str | None, transcript: str | None) -> tuple[Any, ...]:
                     },
                     files={"audio": ("upload.wav", audio_file, "audio/wav")},
                 )
-            m3_data = _api_json(
+            # A transcript of several sentences is analysed sentence by sentence (M2 cut the
+            # recording at the pauses between them); M3 scores all sentences with one model load.
+            segments = m2_data.get("segments") or [{**m2_data, "offset_seconds": 0.0}]
+            m3_results = _api_json(
                 client,
-                f"{M3_API}/v1/predict",
+                f"{M3_API}/v1/predict_batch",
                 json={
                     "request_id": request_id,
-                    "sample_id": m2_data["sample_id"],
                     "speaker_id": m2_data["speaker_id"],
-                    "canonical_audio_path": m2_data["canonical_audio_path"],
-                    "m2_corpus_manifest_path": m2_data["m2_corpus_manifest_path"],
+                    "m2_corpus_manifest_path": segments[0]["m2_corpus_manifest_path"],
+                    "samples": [
+                        {
+                            "sample_id": segment["sample_id"],
+                            "canonical_audio_path": segment["canonical_audio_path"],
+                        }
+                        for segment in segments
+                    ],
                 },
-            )
-            m4_data = _api_json(
-                client,
-                f"{M4_API}/v1/analyze",
-                json={
-                    "request_id": request_id,
-                    "sample_id": m2_data["sample_id"],
-                    "m2_json_path": m2_data["m2_json_path"],
-                    "m3_json_path": m3_data["m3_json_path"],
-                    "m3_scores_path": m3_data["m3_scores_path"],
-                },
-            )
+            )["results"]
+            m4_results = [
+                _api_json(
+                    client,
+                    f"{M4_API}/v1/analyze",
+                    json={
+                        "request_id": request_id,
+                        "sample_id": segment["sample_id"],
+                        "m2_json_path": segment["m2_json_path"],
+                        "m3_json_path": m3["m3_json_path"],
+                        "m3_scores_path": m3["m3_scores_path"],
+                    },
+                )["result"]
+                for segment, m3 in zip(segments, m3_results, strict=True)
+            ]
+        if len(segments) == 1:
+            m3_data, m4_result = m3_results[0], m4_results[0]
+        else:
+            m3_data, m4_result = merge_sentences(m2_data, segments, m3_results, m4_results)
         provenance = {
             "sample_id": m2_data["sample_id"],
             "speaker_id": m2_data["speaker_id"],
@@ -354,7 +369,7 @@ def run_live(audio: str | None, transcript: str | None) -> tuple[Any, ...]:
             audio_path=audio,
             m2_record=m2_data["m2_record"],
             m3_data=m3_data,
-            m4_result=m4_data["result"],
+            m4_result=m4_result,
             provenance=provenance,
         )
     except Exception as exc:
@@ -365,6 +380,128 @@ def run_live(audio: str | None, transcript: str | None) -> tuple[Any, ...]:
                 client.delete(f"{M2_API}/v1/work/{request_id}")
         except httpx.HTTPError:
             pass
+
+
+def _shifted(row: dict[str, Any], seconds: float, index_shifts: dict[str, int]) -> dict[str, Any]:
+    row = dict(row)
+    for key in ("start_time", "end_time", "time_seconds"):
+        if isinstance(row.get(key), (int, float)):
+            row[key] = round(row[key] + seconds, 6)
+    for key, shift in index_shifts.items():
+        if isinstance(row.get(key), int):
+            row[key] += shift
+    evidence = row.get("evidence")
+    if isinstance(evidence, dict) and isinstance(evidence.get("interval_used"), list):
+        row["evidence"] = {
+            **evidence,
+            "interval_used": [round(t + seconds, 6) for t in evidence["interval_used"]],
+        }
+    return row
+
+
+def merge_sentences(
+    m2_data: dict[str, Any],
+    segments: list[dict[str, Any]],
+    m3_results: list[dict[str, Any]],
+    m4_results: list[dict[str, Any]],
+) -> tuple[dict[str, Any], dict[str, Any]]:
+    """Join per-sentence M3/M4 outputs into one result on the whole recording's time axis.
+
+    Times move by each sentence's offset; phone and word indices continue across sentences.
+    """
+    versions = {result.get("calibration", {}).get("calibration_version") for result in m4_results}
+    if len(versions) != 1:
+        raise RuntimeError("Sentences were scored with different M4 calibration artifacts")
+    phones: list[dict[str, Any]] = []
+    insertions: list[dict[str, Any]] = []
+    words: list[dict[str, Any]] = []
+    flags: list[dict[str, Any]] = []
+    frames: list[dict[str, Any]] = []
+    decoded: list[str] = []
+    counts: dict[str, int] = {}
+    sentences = []
+    for k, (segment, m3, m4) in enumerate(zip(segments, m3_results, m4_results, strict=True)):
+        offset = float(segment["offset_seconds"])
+        phone_shift, word_shift = len(phones), len(words)
+        shifts = {
+            "phone_index": phone_shift,
+            "canonical_phone_index": phone_shift,
+            "after_phone_index": phone_shift,
+            "after_canonical_phone_index": phone_shift,
+            "before_phone_index": phone_shift,
+            "word_index": word_shift,
+        }
+        phones += [
+            {**_shifted(p, offset, shifts), "sentence_index": k} for p in m4["phone_results"]
+        ]
+        insertions += [
+            {**_shifted(c, offset, shifts), "sentence_index": k}
+            for c in m4.get("insertion_candidates", [])
+        ]
+        words += [{**_shifted(w, 0.0, shifts), "sentence_index": k} for w in m4["word_results"]]
+        flags += [{**flag, "sentence_index": k} for flag in m4.get("quality_flags", [])]
+        frames += [_shifted(f, offset, {}) for f in m3.get("frame_max_posteriors", [])]
+        decoded += list(m3.get("decoded_phones", []))
+        for key, value in m4.get("summary", {}).items():
+            if isinstance(value, int) and not isinstance(value, bool):
+                counts[key] = counts.get(key, 0) + value
+        for key, value in m4.get("summary", {}).get("decision_counts", {}).items():
+            counts[f"decision_counts.{key}"] = counts.get(f"decision_counts.{key}", 0) + value
+        sentences.append(
+            {
+                "sentence_index": k,
+                "text": segment.get("text"),
+                "offset_seconds": offset,
+                "sample_id": m4.get("sample_id"),
+                "m2_source": m4.get("m2_source"),
+                "m3_source": m4.get("m3_source"),
+                "analysis_status": m4.get("analysis_status"),
+            }
+        )
+    statuses = {m4.get("analysis_status") for m4 in m4_results}
+    if "insufficient_alignment_quality" in statuses:
+        status = "insufficient_alignment_quality"
+    elif statuses == {"scored_calibrated"}:
+        status = "scored_calibrated"
+    else:
+        status = "scored_uncalibrated"
+    first_summary = m4_results[0].get("summary", {})
+    summary: dict[str, Any] = {
+        key: value for key, value in counts.items() if not key.startswith("decision_counts.")
+    }
+    summary["decision_counts"] = {
+        key.split(".", 1)[1]: value
+        for key, value in counts.items()
+        if key.startswith("decision_counts.")
+    }
+    total = summary.get("n_phone_intervals", 0)
+    summary["evaluated_fraction"] = summary.get("n_phones_evaluated", 0) / total if total else 0.0
+    summary["sequence_evidence_available"] = all(
+        m4.get("summary", {}).get("sequence_evidence_available") for m4 in m4_results
+    )
+    summary["note"] = first_summary.get("note")
+    summary["n_sentences"] = len(segments)
+    m4_result = {
+        **m4_results[0],
+        "sample_id": m2_data["sample_id"],
+        "reference_text": " ".join(str(s.get("text", "")) for s in segments),
+        "m2_source": None,
+        "m3_source": None,
+        "analysis_status": status,
+        "phone_results": phones,
+        "insertion_candidates": insertions,
+        "word_results": words,
+        "summary": summary,
+        "quality_flags": flags,
+        "sentences": sentences,
+    }
+    m3_data = {
+        **m3_results[0],
+        "sample_id": m2_data["sample_id"],
+        "frame_max_posteriors": frames,
+        "decoded_phones": decoded,
+    }
+    return m3_data, m4_result
 
 
 def _inside_bundle(root: Path, relative: str) -> Path:

@@ -7,8 +7,24 @@ not replace or redefine the M2/M3/M4 data contracts.
 - M2 invokes `asa-m2 prepare-corpus`, `validate-corpus`, and `align-mfa` with
   their supported arguments. MFA uses the M2 configured `legacy` mode and an
   explicitly configured installed acoustic model.
+- M2 keeps MFA loaded: it starts `mfa_worker.py` (in the MFA conda
+  environment, on `127.0.0.1:8765`) at service start-up, and `align-mfa`
+  sends the corpus to it through `alignment.mfa.worker_url` in
+  `m2_service.yaml`. The worker repeats `mfa align`'s two passes (speaker
+  adaptation, same beams, `acoustic_scale` 0.083333, same TextGrid clean-up).
+  MFA dithers its features, so neither `mfa align` nor the worker is exactly
+  repeatable; on 40 recordings their phone boundaries agree as closely as two
+  `mfa align` runs do. `/health` reports `mfa_worker`.
+- A transcript with several sentences (ending in `.`, `!` or `?`) is aligned
+  once whole, cut in the middle of each pause between sentences, and each
+  sentence is aligned again as its own sample. The response lists them under
+  `segments` with `offset_seconds`; the whole-recording alignment stays the
+  top-level result.
 - M3 invokes `asa-m3 predict` using the prepared M2 manifest and the exact
   canonical audio path. The M3 checkpoint is supplied externally.
+  `/v1/predict_batch` scores several samples of one M2 corpus (the sentences)
+  with one model load; the demo analyses each sentence with M4 and joins the
+  results on the recording's time axis.
 - M4 invokes `asa-m4 analyze` using the M2 phone mapping and the M2 JSON / M3
   JSON+NPZ artifacts. To enable calibrated scoring, set
   `ASA_M4_CALIBRATION_PATH` to the artifact path inside the container (for

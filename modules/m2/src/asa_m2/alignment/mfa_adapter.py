@@ -16,6 +16,10 @@ Verified CLI surface (MFA 3.4.3 source, ``montreal_forced_aligner/command_line``
 * ``--beam`` / ``--retry_beam`` are accepted as pass-through aligner parameters.
 * ``MFA_ROOT_DIR`` selects MFA's root directory.
 
+With ``alignment.mfa.worker_url`` set, alignment goes to a long-running MFA worker over HTTP
+(``apps/services/mfa_worker.py``, still a separate process in MFA's own environment) instead of
+a new ``mfa align`` process per call; outputs are verified the same way.
+
 Only versions listed in ``alignment.mfa.supported_version_prefixes`` are accepted (override
 with ``allow_unverified_versions: true`` at your own risk). Source of truth for the options:
 https://github.com/MontrealCorpusTools/Montreal-Forced-Aligner and
@@ -31,6 +35,8 @@ import re
 import shutil
 import subprocess
 import time
+import urllib.error
+import urllib.request
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
@@ -285,6 +291,10 @@ class MFAAdapter:
         or :class:`MFAOutputError` (missing TextGrids and ``fail_on_missing_output``).
         Logs and the exact command are always written when ``log_dir`` is given.
         """
+        if self.config.worker_url:
+            return self._align_with_worker(corpus_dir, output_dir, expected_samples=expected_samples,
+                                           dictionary=dictionary, overwrite=overwrite, log_dir=log_dir,
+                                           raise_on_missing=raise_on_missing)
         version = self.get_version()
         warnings = self.check_version(version)
         for w in warnings:
@@ -306,6 +316,14 @@ class MFAAdapter:
             raise MFACommandError(
                 f"MFA exited with code {proc.returncode}: {_tail(proc.stderr or proc.stdout)}", details=details | {"return_code": proc.returncode}
             )
+        return self._verified_result(cmd, version, proc.returncode, duration, out_log, err_log, cmd_file, output_dir,
+                                     expected_samples, warnings, details, raise_on_missing)
+
+    def _verified_result(
+        self, cmd: list[str], version: str | None, return_code: int | None, duration: float, out_log: Path | None,
+        err_log: Path | None, cmd_file: Path | None, output_dir: Path, expected_samples: Sequence[str],
+        warnings: list[str], details: dict[str, Any], raise_on_missing: bool | None,
+    ) -> MFARunResult:
         found = {p.stem: p for p in sorted(output_dir.rglob("*.TextGrid"))}
         expected = list(expected_samples)
         missing = [s for s in expected if s not in found]
@@ -313,7 +331,7 @@ class MFAAdapter:
         if unexpected:
             warnings.append(f"{len(unexpected)} unexpected TextGrid(s) in output: {unexpected[:5]}")
         status = "success" if not missing else "failed" if not (set(expected) & set(found)) else "partial"
-        result = MFARunResult(cmd, version, proc.returncode, duration, out_log, err_log, cmd_file, expected,
+        result = MFARunResult(cmd, version, return_code, duration, out_log, err_log, cmd_file, expected,
                               {s: found[s] for s in expected if s in found}, missing, status, warnings)
         must_raise = self.config.fail_on_missing_output if raise_on_missing is None else raise_on_missing
         if missing and must_raise:
@@ -323,6 +341,78 @@ class MFAAdapter:
                 "`asa-m2` troubleshooting guide.", details=details | {"missing": missing},
             )
         return result
+
+
+    # ---- long-running worker -------------------------------------------------------
+    def _worker_call(self, path: str, payload: dict[str, Any] | None = None) -> dict[str, Any]:
+        url = f"{(self.config.worker_url or '').rstrip('/')}{path}"
+        data = json.dumps(payload).encode("utf-8") if payload is not None else None
+        request = urllib.request.Request(url, data=data, headers={"Content-Type": "application/json"})
+        try:
+            with urllib.request.urlopen(request, timeout=self.config.timeout_s) as response:  # noqa: S310 - configured URL
+                body: dict[str, Any] = json.loads(response.read())
+                return body
+        except urllib.error.HTTPError as exc:
+            reply = exc.read().decode("utf-8", "replace")
+            try:
+                reply = json.loads(reply).get("error", reply)
+            except ValueError:
+                pass
+            raise MFACommandError(f"MFA worker {path} failed ({exc.code}): {reply}", details={"url": url}) from None
+        except (urllib.error.URLError, TimeoutError, OSError) as exc:
+            raise MFACommandError(f"MFA worker at {url} is not reachable: {exc}", details={"url": url}) from None
+
+    def _align_with_worker(
+        self, corpus_dir: Path, output_dir: Path, *, expected_samples: Sequence[str], dictionary: str | None,
+        overwrite: bool, log_dir: Path | None, raise_on_missing: bool | None,
+    ) -> MFARunResult:
+        c = self.config
+        unsupported = [name for name, used in (
+            ("mode hf", c.mode != "legacy"), ("ignore_oovs", c.ignore_oovs), ("fine_tune", c.fine_tune),
+            ("single_speaker", c.single_speaker), ("textgrid_cleanup: false", c.textgrid_cleanup is False),
+            ("output_format short_textgrid", c.output_format != "long_textgrid"), ("extra_args", bool(c.extra_args)),
+        ) if used]
+        if unsupported:
+            raise ConfigError(f"alignment.mfa.worker_url does not support: {', '.join(unsupported)}")
+        health = self._worker_call("/health")
+        if health.get("acoustic_model") != c.acoustic_model:
+            raise ConfigError(f"the MFA worker serves acoustic model {health.get('acoustic_model')!r}, "
+                              f"but alignment.mfa.acoustic_model is {c.acoustic_model!r}")
+        version = str(health.get("mfa_version"))
+        warnings = self.check_version(version)
+        if output_dir.exists() and any(output_dir.iterdir()) and not overwrite:
+            raise OutputExistsError(f"alignment output directory {output_dir} is not empty; pass --overwrite to reuse it",
+                                    details={"path": str(output_dir)})
+        output_dir.mkdir(parents=True, exist_ok=True)
+        for stale in output_dir.rglob("*.TextGrid"):
+            stale.unlink()
+        dict_arg = dictionary if (c.dictionary == "generated" and dictionary) else c.dictionary
+        if dict_arg == "generated":
+            raise ConfigError("alignment.mfa.dictionary is 'generated' but no generated dictionary path was supplied")
+        beam, retry_beam = c.beam or 10, c.retry_beam or 40  # `mfa align` defaults
+        cmd = ["mfa-worker", "align", str(corpus_dir), str(dict_arg), str(c.acoustic_model), str(output_dir),
+               "--beam", str(beam), "--retry_beam", str(retry_beam)]
+        log.info("aligning with the MFA worker", extra={"command": cmd})
+        started = time.monotonic()
+        reply = self._worker_call("/align", {"corpus_dir": str(corpus_dir), "dictionary": str(dict_arg),
+                                             "output_dir": str(output_dir), "beam": beam, "retry_beam": retry_beam})
+        duration = time.monotonic() - started
+        out_log = err_log = cmd_file = None
+        if log_dir is not None:
+            log_dir.mkdir(parents=True, exist_ok=True)
+            cmd_file = _unique_path(log_dir / "mfa_align.command.json")
+            cmd_file.write_text(json.dumps({
+                "command": cmd, "mfa_version": version, "worker_url": c.worker_url,
+                "mfa_config": c.model_dump(mode="json"),
+            }, indent=2) + "\n", encoding="utf-8")
+            out_log = _unique_path(log_dir / "mfa_align.stdout.log")
+            err_log = _unique_path(log_dir / "mfa_align.stderr.log")
+            out_log.write_text(json.dumps(reply, indent=2) + "\n", encoding="utf-8")
+            err_log.write_text("".join(f"{k}: {v}\n" for k, v in reply.get("failed", {}).items()), encoding="utf-8")
+        details: dict[str, Any] = {"stdout_log": str(out_log), "stderr_log": str(err_log), "command": cmd,
+                                   "failed": reply.get("failed", {})}
+        return self._verified_result(cmd, version, 0, duration, out_log, err_log, cmd_file, output_dir,
+                                     expected_samples, warnings, details, raise_on_missing)
 
 
 def _as_text(value: bytes | str | None) -> str:

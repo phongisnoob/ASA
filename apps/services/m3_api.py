@@ -50,6 +50,20 @@ class PredictRequest(BaseModel):
     m2_corpus_manifest_path: str
 
 
+class BatchSample(BaseModel):
+    sample_id: str
+    canonical_audio_path: str
+
+
+class PredictBatchRequest(BaseModel):
+    """Several samples of one M2 corpus (e.g. the sentences of one recording), one model load."""
+
+    request_id: str
+    speaker_id: str | None = None
+    m2_corpus_manifest_path: str
+    samples: list[BatchSample]
+
+
 def readiness() -> list[str]:
     missing: list[str] = []
     if not shutil.which("asa-m3"):
@@ -95,27 +109,38 @@ def health() -> dict:
 
 @app.post("/v1/predict")
 def predict(request: PredictRequest) -> dict:
+    batch = PredictBatchRequest(
+        request_id=request.request_id,
+        speaker_id=request.speaker_id,
+        m2_corpus_manifest_path=request.m2_corpus_manifest_path,
+        samples=[
+            BatchSample(
+                sample_id=request.sample_id, canonical_audio_path=request.canonical_audio_path
+            )
+        ],
+    )
+    return predict_batch(batch)["results"][0]
+
+
+@app.post("/v1/predict_batch")
+def predict_batch(request: PredictBatchRequest) -> dict:
     request_id = checked_run_id(request.request_id)
-    checked_identifier(request.sample_id, "sample_id")
+    if not request.samples:
+        raise HTTPException(status_code=422, detail="samples must not be empty")
+    for sample in request.samples:
+        checked_identifier(sample.sample_id, "sample_id")
     if request.speaker_id:
         checked_identifier(request.speaker_id, "speaker_id")
     missing = readiness()
     if missing:
         raise HTTPException(status_code=503, detail={"stage": "M3 preflight", "missing": missing})
-    audio = work_path(request.canonical_audio_path)
+    audio = [work_path(sample.canonical_audio_path) for sample in request.samples]
     corpus_manifest = work_path(request.m2_corpus_manifest_path)
     output_dir = WORK_ROOT / request_id / "m3"
     output_dir.mkdir(parents=True, exist_ok=True)
-    command = [
-        "asa-m3",
-        "predict",
-        "--audio",
-        str(audio),
-        "--m2-corpus-manifest",
-        str(corpus_manifest),
-        "--sample-id",
-        request.sample_id,
-    ]
+    command = ["asa-m3", "predict", "--m2-corpus-manifest", str(corpus_manifest)]
+    for sample, path in zip(request.samples, audio, strict=True):
+        command.extend(["--audio", str(path), "--sample-id", sample.sample_id])
     if request.speaker_id:
         command.extend(["--speaker-id", request.speaker_id])
     command.extend(
@@ -126,8 +151,16 @@ def predict(request: PredictRequest) -> dict:
         timeout=1800,
         cwd=M3_ROOT,
     )
-    metadata_path = output_dir / f"{request.sample_id}.m3.json"
-    scores_path = output_dir / f"{request.sample_id}.m3.npz"
+    return {
+        "results": [
+            _prediction(request_id, sample.sample_id, output_dir) for sample in request.samples
+        ]
+    }
+
+
+def _prediction(request_id: str, sample_id: str, output_dir: Path) -> dict:
+    metadata_path = output_dir / f"{sample_id}.m3.json"
+    scores_path = output_dir / f"{sample_id}.m3.npz"
     if not metadata_path.is_file() or not scores_path.is_file():
         raise HTTPException(
             status_code=422, detail="M3 predict did not write its JSON+NPZ contract pair"
@@ -153,7 +186,7 @@ def predict(request: PredictRequest) -> dict:
     ]
     return {
         "request_id": request_id,
-        "sample_id": request.sample_id,
+        "sample_id": sample_id,
         "m3_json_path": str(metadata_path),
         "m3_scores_path": str(scores_path),
         "metadata": metadata,

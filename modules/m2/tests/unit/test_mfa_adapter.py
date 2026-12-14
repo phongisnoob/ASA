@@ -295,3 +295,95 @@ def test_version_probe_timeout(corpus):
 
     with pytest.raises(MFACommandError, match="did not finish"):
         MFAAdapter(cfg(), runner=runner, which=lambda n: "/x/mfa").get_version()
+
+
+# ---- long-running worker --------------------------------------------------------------------------
+@pytest.fixture()
+def fake_worker():
+    """A stand-in for apps/services/mfa_worker.py: records requests, writes the TextGrids asked for."""
+    import threading
+    from http.server import BaseHTTPRequestHandler, HTTPServer
+
+    state = {"requests": [], "model": "english_us_arpa", "skip": set()}
+
+    class Handler(BaseHTTPRequestHandler):
+        def _reply(self, body):
+            data = json.dumps(body).encode()
+            self.send_response(200)
+            self.send_header("Content-Length", str(len(data)))
+            self.end_headers()
+            self.wfile.write(data)
+
+        def do_GET(self):
+            self._reply({"ready": True, "mfa_version": "3.4.3", "acoustic_model": state["model"]})
+
+        def do_POST(self):
+            req = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
+            state["requests"].append(req)
+            out, done, failed = Path(req["output_dir"]), {}, {}
+            for wav in sorted(Path(req["corpus_dir"]).rglob("*.wav")):
+                if wav.stem in state["skip"]:
+                    failed[wav.stem] = "Could not align the file"
+                    continue
+                tg = out / wav.parent.name / f"{wav.stem}.TextGrid"
+                tg.parent.mkdir(parents=True, exist_ok=True)
+                tg.write_text("fake", encoding="utf-8")
+                done[wav.stem] = str(tg)
+            self._reply({"mfa_version": "3.4.3", "textgrids": done, "failed": failed})
+
+        def log_message(self, *args):
+            pass
+
+    server = HTTPServer(("127.0.0.1", 0), Handler)
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    state["url"] = f"http://127.0.0.1:{server.server_address[1]}"
+    yield state
+    server.shutdown()
+
+
+def _no_subprocess(*args, **kwargs):
+    raise AssertionError("worker mode must not start `mfa`")
+
+
+def test_worker_alignment_sends_the_corpus_and_verifies_outputs(fake_worker, corpus, tmp_path):
+    root, d = corpus
+    adapter = MFAAdapter(cfg(worker_url=fake_worker["url"], beam=100, retry_beam=400), runner=_no_subprocess)
+    res = adapter.align(root, tmp_path / "out", expected_samples=["S1", "S2"], dictionary=str(d), log_dir=tmp_path / "logs")
+    assert res.status == "success" and res.version == "3.4.3" and sorted(res.textgrids) == ["S1", "S2"]
+    assert fake_worker["requests"] == [{"corpus_dir": str(root), "dictionary": str(d), "output_dir": str(tmp_path / "out"),
+                                        "beam": 100, "retry_beam": 400}]
+    assert res.command[:2] == ["mfa-worker", "align"]
+    assert json.loads(res.command_file.read_text(encoding="utf-8"))["worker_url"] == fake_worker["url"]
+
+
+def test_worker_unaligned_sample_is_missing_output(fake_worker, corpus, tmp_path):
+    fake_worker["skip"] = {"S2"}
+    root, d = corpus
+    adapter = MFAAdapter(cfg(worker_url=fake_worker["url"]), runner=_no_subprocess)
+    res = adapter.align(root, tmp_path / "out", expected_samples=["S1", "S2"], dictionary=str(d),
+                        log_dir=tmp_path / "logs", raise_on_missing=False)
+    assert res.status == "partial" and res.missing_samples == ["S2"]
+    assert "S2: Could not align the file" in res.stderr_log.read_text(encoding="utf-8")
+    assert fake_worker["requests"][0]["beam"] == 10 and fake_worker["requests"][0]["retry_beam"] == 40  # MFA defaults
+
+
+def test_worker_serving_another_acoustic_model_is_refused(fake_worker, corpus, tmp_path):
+    fake_worker["model"] = "other_model"
+    root, d = corpus
+    with pytest.raises(ConfigError, match="serves acoustic model 'other_model'"):
+        MFAAdapter(cfg(worker_url=fake_worker["url"])).align(root, tmp_path / "out", expected_samples=["S1"], dictionary=str(d))
+    assert fake_worker["requests"] == []
+
+
+def test_worker_rejects_options_it_does_not_reproduce(fake_worker, corpus, tmp_path):
+    root, d = corpus
+    with pytest.raises(ConfigError, match="ignore_oovs, fine_tune"):
+        MFAAdapter(cfg(worker_url=fake_worker["url"], ignore_oovs=True, fine_tune=True)).align(
+            root, tmp_path / "out", expected_samples=["S1"], dictionary=str(d))
+
+
+def test_unreachable_worker_is_a_command_error(corpus, tmp_path):
+    root, d = corpus
+    with pytest.raises(MFACommandError, match="is not reachable"):
+        MFAAdapter(cfg(worker_url="http://127.0.0.1:9", timeout_s=2)).align(
+            root, tmp_path / "out", expected_samples=["S1"], dictionary=str(d))
