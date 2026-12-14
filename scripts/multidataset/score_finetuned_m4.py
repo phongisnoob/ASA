@@ -27,6 +27,7 @@ from __future__ import annotations
 import argparse
 import csv
 import json
+import os
 import sys
 from pathlib import Path
 from types import SimpleNamespace
@@ -48,7 +49,8 @@ from asa_m4.adapters.m3_adapter import load_m3  # noqa: E402
 from asa_m4.evaluation.disjoint_calibration import fit_disjoint_calibration  # noqa: E402
 from asa_m4.evaluation.evaluator import evaluate  # noqa: E402
 
-RUNS = REPO / ".tmp/v3_finetune/runs"
+# ASA_V3_RUNS points at another copy of the runs, e.g. a retrain downloaded from Drive.
+RUNS = Path(os.environ.get("ASA_V3_RUNS") or REPO / ".tmp/v3_finetune/runs")
 PKG = REPO / ".tmp/v3_finetune/pkg"
 ESPEAK_REVISION = "2c733782da5604684829819a5eb744c193fe9398"
 LAMBDAS = ("0.1", "1.0")
