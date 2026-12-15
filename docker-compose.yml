@@ -9,6 +9,7 @@ services:
       ASA_MAX_UPLOAD_MB: ${ASA_MAX_UPLOAD_MB:-30}
       ASA_MAX_AUDIO_SECONDS: ${ASA_MAX_AUDIO_SECONDS:-90}
       ASA_MAX_TRANSCRIPT_WORDS: ${ASA_MAX_TRANSCRIPT_WORDS:-150}
+      ASA_MFA_WORKER_PORT: ${ASA_MFA_WORKER_PORT:-8765}
       MFA_ROOT_DIR: /models/mfa
     volumes:
       - pipeline-work:/work
@@ -31,6 +32,9 @@ services:
       ASA_M3_CTC_CHECKPOINT: ${ASA_M3_CTC_CHECKPOINT:-}
       ASA_XLSR_MODEL_DIR: /app/modules/m3/models/pretrained/xls-r-300m
       ASA_M3_MODEL_REVISION: ${ASA_M3_MODEL_REVISION:-1a640f32ac3e39899438a2931f9924c02f080a54}
+      ASA_M3_WARMUP: ${ASA_M3_WARMUP:-1}
+      ASA_M3_DTYPE: ${ASA_M3_DTYPE:-fp32}
+      ASA_M3_TEMPERATURE: ${ASA_M3_TEMPERATURE:-}
       ASA_M2_ROOT: /app/modules/m2
       ASA_M4_ROOT: /app/modules/m4
       HF_HUB_OFFLINE: "1"
@@ -52,6 +56,7 @@ services:
     environment:
       ASA_WORK_ROOT: /work
       ASA_M4_CALIBRATION_PATH: ${ASA_M4_CALIBRATION_PATH:-}
+      ASA_M4_CALIBRATION_MAP: ${ASA_M4_CALIBRATION_MAP:-}
     volumes:
       - pipeline-work:/work
       - ${ASA_M4_CALIBRATION_HOST_DIR:-./local-models/m4}:/models/m4:ro

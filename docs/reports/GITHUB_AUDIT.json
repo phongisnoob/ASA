@@ -1,8 +1,8 @@
 {
   "status": "pass",
   "root": ".",
-  "files_scanned": 343,
-  "total_bytes": 3423382,
+  "files_scanned": 581,
+  "total_bytes": 6849099,
   "findings": [],
   "files": [
     {
@@ -11,15 +11,15 @@
     },
     {
       "path": ".env.example",
-      "bytes": 1879
+      "bytes": 2876
     },
     {
       "path": ".github/workflows/ci.yml",
-      "bytes": 4941
+      "bytes": 6629
     },
     {
       "path": ".gitignore",
-      "bytes": 1015
+      "bytes": 1030
     },
     {
       "path": "GITHUB_PREPARE_REPORT.md",
@@ -35,7 +35,7 @@
     },
     {
       "path": "README.md",
-      "bytes": 7443
+      "bytes": 10774
     },
     {
       "path": "SOURCE_COPY_MANIFEST.json",
@@ -43,15 +43,19 @@
     },
     {
       "path": "SOURCE_PATCHES.md",
-      "bytes": 2242
+      "bytes": 3207
     },
     {
       "path": "apps/demo/README.md",
-      "bytes": 2781
+      "bytes": 3261
     },
     {
       "path": "apps/demo/app.py",
-      "bytes": 32253
+      "bytes": 38421
+    },
+    {
+      "path": "apps/demo/demo.css",
+      "bytes": 6253
     },
     {
       "path": "apps/demo/requirements-browser.txt",
@@ -71,11 +75,11 @@
     },
     {
       "path": "apps/demo/ui_formatters.py",
-      "bytes": 11831
+      "bytes": 12583
     },
     {
       "path": "apps/services/README.md",
-      "bytes": 1223
+      "bytes": 5708
     },
     {
       "path": "apps/services/__init__.py",
@@ -83,19 +87,27 @@
     },
     {
       "path": "apps/services/common.py",
-      "bytes": 1782
+      "bytes": 2429
     },
     {
       "path": "apps/services/m2_api.py",
-      "bytes": 6801
+      "bytes": 28660
+    },
+    {
+      "path": "apps/services/m2_service.yaml",
+      "bytes": 789
     },
     {
       "path": "apps/services/m3_api.py",
-      "bytes": 5387
+      "bytes": 10082
     },
     {
       "path": "apps/services/m4_api.py",
-      "bytes": 2855
+      "bytes": 12867
+    },
+    {
+      "path": "apps/services/mfa_worker.py",
+      "bytes": 15171
     },
     {
       "path": "apps/services/requirements-dev.txt",
@@ -123,11 +135,27 @@
     },
     {
       "path": "contracts/m4/README.md",
-      "bytes": 443
+      "bytes": 1211
     },
     {
       "path": "contracts/m4/m4-output.schema.json",
-      "bytes": 964
+      "bytes": 3047
+    },
+    {
+      "path": "data/splits/multi_dataset/dataset_counts.json",
+      "bytes": 3931
+    },
+    {
+      "path": "data/splits/multi_dataset/m3_stage1_validation_speakers.json",
+      "bytes": 283
+    },
+    {
+      "path": "data/splits/multi_dataset/split_assignment.json",
+      "bytes": 12199
+    },
+    {
+      "path": "data/splits/vietnamese_loso_folds.json",
+      "bytes": 233392
     },
     {
       "path": "docker-compose.gpu.yml",
@@ -135,7 +163,7 @@
     },
     {
       "path": "docker-compose.yml",
-      "bytes": 3256
+      "bytes": 3640
     },
     {
       "path": "docker/demo.Dockerfile",
@@ -167,15 +195,15 @@
     },
     {
       "path": "docs/development.md",
-      "bytes": 1891
+      "bytes": 4391
     },
     {
       "path": "docs/m3_colab_runbook_vi.md",
-      "bytes": 9091
+      "bytes": 9395
     },
     {
       "path": "docs/m3_local_deployment.md",
-      "bytes": 6237
+      "bytes": 8557
     },
     {
       "path": "docs/mfa_setup.md",
@@ -183,11 +211,19 @@
     },
     {
       "path": "docs/model.md",
-      "bytes": 2287
+      "bytes": 2935
+    },
+    {
+      "path": "docs/paper1_annotation_guide.md",
+      "bytes": 4994
     },
     {
       "path": "docs/reports/README.md",
-      "bytes": 474
+      "bytes": 812
+    },
+    {
+      "path": "docs/reports/demo_latency_sentence_split_2026-12-14.md",
+      "bytes": 5323
     },
     {
       "path": "docs/reports/espeak_arpabet_mapping.md",
@@ -195,7 +231,7 @@
     },
     {
       "path": "docs/reports/m3_diagnosis_2026-12-08.md",
-      "bytes": 11381
+      "bytes": 11606
     },
     {
       "path": "docs/reports/m3_diagnosis_2026-12-08_curves.csv",
@@ -210,8 +246,608 @@
       "bytes": 4636
     },
     {
+      "path": "docs/reports/m3_m4_external_l2arctic_2026-12-10.md",
+      "bytes": 7398
+    },
+    {
+      "path": "docs/reports/m3_m4_loso_rerun_2026-12-10.md",
+      "bytes": 7566
+    },
+    {
+      "path": "docs/reports/m3_m4_multidataset_upgrade_2026-12-10.md",
+      "bytes": 29443
+    },
+    {
+      "path": "docs/reports/m3_m4_multidataset_upgrade_2026-12-10/A_baseline_7c19bf8_metrics.csv",
+      "bytes": 12690
+    },
+    {
+      "path": "docs/reports/m3_m4_multidataset_upgrade_2026-12-10/A_baseline_7c19bf8_vncal_metrics.csv",
+      "bytes": 13239
+    },
+    {
+      "path": "docs/reports/m3_m4_multidataset_upgrade_2026-12-10/A_joint_metrics.csv",
+      "bytes": 12335
+    },
+    {
+      "path": "docs/reports/m3_m4_multidataset_upgrade_2026-12-10/A_stage2_metrics.csv",
+      "bytes": 12209
+    },
+    {
+      "path": "docs/reports/m3_m4_multidataset_upgrade_2026-12-10/external_baseline_7c19bf8_extra.json",
+      "bytes": 7471
+    },
+    {
+      "path": "docs/reports/m3_m4_multidataset_upgrade_2026-12-10/external_baseline_7c19bf8_metrics.csv",
+      "bytes": 96014
+    },
+    {
+      "path": "docs/reports/m3_m4_multidataset_upgrade_2026-12-10/external_extra.json",
+      "bytes": 1893
+    },
+    {
+      "path": "docs/reports/m3_m4_multidataset_upgrade_2026-12-10/external_metrics.csv",
+      "bytes": 24589
+    },
+    {
+      "path": "docs/reports/m3_m4_multidataset_upgrade_2026-12-10/gold_summary.json",
+      "bytes": 1488
+    },
+    {
+      "path": "docs/reports/m3_m4_multidataset_upgrade_2026-12-10/leakage.txt",
+      "bytes": 597
+    },
+    {
+      "path": "docs/reports/m3_m4_multidataset_upgrade_2026-12-10/m3_vn_loso_baseline_7c19bf8.json",
+      "bytes": 4761
+    },
+    {
+      "path": "docs/reports/m3_m4_multidataset_upgrade_2026-12-10/m3_vn_loso_joint.json",
+      "bytes": 4764
+    },
+    {
+      "path": "docs/reports/m3_m4_multidataset_upgrade_2026-12-10/m3_vn_loso_stage1.json",
+      "bytes": 4764
+    },
+    {
+      "path": "docs/reports/m3_m4_multidataset_upgrade_2026-12-10/m3_vn_loso_stage2.json",
+      "bytes": 4768
+    },
+    {
+      "path": "docs/reports/m3_m4_multidataset_v2_buckeye_2026-12-10.md",
+      "bytes": 35169
+    },
+    {
+      "path": "docs/reports/m3_m4_multidataset_v2_buckeye_2026-12-10/buckeye_split.txt",
+      "bytes": 422
+    },
+    {
+      "path": "docs/reports/m3_m4_multidataset_v2_buckeye_2026-12-10/cal_balanced/A_baseline_7c19bf8_calibration_failures.json",
+      "bytes": 2
+    },
+    {
+      "path": "docs/reports/m3_m4_multidataset_v2_buckeye_2026-12-10/cal_balanced/A_baseline_7c19bf8_metrics.csv",
+      "bytes": 12625
+    },
+    {
+      "path": "docs/reports/m3_m4_multidataset_v2_buckeye_2026-12-10/cal_balanced/A_joint_calibration_failures.json",
+      "bytes": 1345
+    },
+    {
+      "path": "docs/reports/m3_m4_multidataset_v2_buckeye_2026-12-10/cal_balanced/A_joint_metrics.csv",
+      "bytes": 10350
+    },
+    {
+      "path": "docs/reports/m3_m4_multidataset_v2_buckeye_2026-12-10/cal_balanced/A_stage2_calibration_failures.json",
+      "bytes": 1009
+    },
+    {
+      "path": "docs/reports/m3_m4_multidataset_v2_buckeye_2026-12-10/cal_balanced/A_stage2_metrics.csv",
+      "bytes": 10960
+    },
+    {
+      "path": "docs/reports/m3_m4_multidataset_v2_buckeye_2026-12-10/cal_balanced/external_calibration_failures.json",
+      "bytes": 2
+    },
+    {
+      "path": "docs/reports/m3_m4_multidataset_v2_buckeye_2026-12-10/cal_balanced/external_metrics.csv",
+      "bytes": 24721
+    },
+    {
+      "path": "docs/reports/m3_m4_multidataset_v2_buckeye_2026-12-10/cal_balanced_adult/A_baseline_7c19bf8_calibration_failures.json",
+      "bytes": 338
+    },
+    {
+      "path": "docs/reports/m3_m4_multidataset_v2_buckeye_2026-12-10/cal_balanced_adult/A_baseline_7c19bf8_metrics.csv",
+      "bytes": 12244
+    },
+    {
+      "path": "docs/reports/m3_m4_multidataset_v2_buckeye_2026-12-10/cal_balanced_adult/A_joint_calibration_failures.json",
+      "bytes": 1344
+    },
+    {
+      "path": "docs/reports/m3_m4_multidataset_v2_buckeye_2026-12-10/cal_balanced_adult/A_joint_metrics.csv",
+      "bytes": 10308
+    },
+    {
+      "path": "docs/reports/m3_m4_multidataset_v2_buckeye_2026-12-10/cal_balanced_adult/A_stage2_calibration_failures.json",
+      "bytes": 1010
+    },
+    {
+      "path": "docs/reports/m3_m4_multidataset_v2_buckeye_2026-12-10/cal_balanced_adult/A_stage2_metrics.csv",
+      "bytes": 10944
+    },
+    {
+      "path": "docs/reports/m3_m4_multidataset_v2_buckeye_2026-12-10/cal_balanced_adult/external_calibration_failures.json",
+      "bytes": 281
+    },
+    {
+      "path": "docs/reports/m3_m4_multidataset_v2_buckeye_2026-12-10/cal_balanced_adult/external_metrics.csv",
+      "bytes": 20701
+    },
+    {
+      "path": "docs/reports/m3_m4_multidataset_v2_buckeye_2026-12-10/cal_epadb_only/A_baseline_7c19bf8_metrics.csv",
+      "bytes": 12621
+    },
+    {
+      "path": "docs/reports/m3_m4_multidataset_v2_buckeye_2026-12-10/cal_epadb_only/A_joint_metrics.csv",
+      "bytes": 12325
+    },
+    {
+      "path": "docs/reports/m3_m4_multidataset_v2_buckeye_2026-12-10/cal_epadb_only/A_stage2_metrics.csv",
+      "bytes": 12325
+    },
+    {
+      "path": "docs/reports/m3_m4_multidataset_v2_buckeye_2026-12-10/cal_epadb_only/external_metrics.csv",
+      "bytes": 24562
+    },
+    {
+      "path": "docs/reports/m3_m4_multidataset_v2_buckeye_2026-12-10/cal_mixed/A_baseline_7c19bf8_metrics.csv",
+      "bytes": 12690
+    },
+    {
+      "path": "docs/reports/m3_m4_multidataset_v2_buckeye_2026-12-10/cal_mixed/A_joint_metrics.csv",
+      "bytes": 12335
+    },
+    {
+      "path": "docs/reports/m3_m4_multidataset_v2_buckeye_2026-12-10/cal_mixed/A_stage2_metrics.csv",
+      "bytes": 12209
+    },
+    {
+      "path": "docs/reports/m3_m4_multidataset_v2_buckeye_2026-12-10/cal_mixed/external_metrics.csv",
+      "bytes": 24589
+    },
+    {
+      "path": "docs/reports/m3_m4_multidataset_v2_buckeye_2026-12-10/cal_so762_only/external_calibration_failures.json",
+      "bytes": 559
+    },
+    {
+      "path": "docs/reports/m3_m4_multidataset_v2_buckeye_2026-12-10/cal_so762_only/external_metrics.csv",
+      "bytes": 16756
+    },
+    {
+      "path": "docs/reports/m3_m4_multidataset_v2_buckeye_2026-12-10/cal_vn/A_baseline_7c19bf8_metrics.csv",
+      "bytes": 13239
+    },
+    {
+      "path": "docs/reports/m3_m4_multidataset_v2_buckeye_2026-12-10/leakage.txt",
+      "bytes": 20075
+    },
+    {
+      "path": "docs/reports/m3_m4_multidataset_v2_buckeye_2026-12-10/log_margin_diagnosis.json",
+      "bytes": 35439
+    },
+    {
+      "path": "docs/reports/m3_m4_multidataset_v2_buckeye_2026-12-10/m3/eval_buckeye_native.json",
+      "bytes": 540
+    },
+    {
+      "path": "docs/reports/m3_m4_multidataset_v2_buckeye_2026-12-10/m3/m3_vn_loso_baseline_7c19bf8.json",
+      "bytes": 29363
+    },
+    {
+      "path": "docs/reports/m3_m4_multidataset_v2_buckeye_2026-12-10/m3/m3_vn_loso_joint.json",
+      "bytes": 28101
+    },
+    {
+      "path": "docs/reports/m3_m4_multidataset_v2_buckeye_2026-12-10/m3/m3_vn_loso_joint_w3.json",
+      "bytes": 28217
+    },
+    {
+      "path": "docs/reports/m3_m4_multidataset_v2_buckeye_2026-12-10/m3/m3_vn_loso_joint_w5.json",
+      "bytes": 28216
+    },
+    {
+      "path": "docs/reports/m3_m4_multidataset_v2_buckeye_2026-12-10/m3/m3_vn_loso_joint_w8.json",
+      "bytes": 29116
+    },
+    {
+      "path": "docs/reports/m3_m4_multidataset_v2_buckeye_2026-12-10/m3/m3_vn_loso_s2a_lr1e-4_l0.json",
+      "bytes": 27294
+    },
+    {
+      "path": "docs/reports/m3_m4_multidataset_v2_buckeye_2026-12-10/m3/m3_vn_loso_s2a_lr1e-4_l1e-2.json",
+      "bytes": 27494
+    },
+    {
+      "path": "docs/reports/m3_m4_multidataset_v2_buckeye_2026-12-10/m3/m3_vn_loso_s2a_lr1e-4_l1e-3.json",
+      "bytes": 27290
+    },
+    {
+      "path": "docs/reports/m3_m4_multidataset_v2_buckeye_2026-12-10/m3/m3_vn_loso_s2a_lr2e-4_l0.json",
+      "bytes": 27326
+    },
+    {
+      "path": "docs/reports/m3_m4_multidataset_v2_buckeye_2026-12-10/m3/m3_vn_loso_s2a_lr2e-4_l1e-2.json",
+      "bytes": 27300
+    },
+    {
+      "path": "docs/reports/m3_m4_multidataset_v2_buckeye_2026-12-10/m3/m3_vn_loso_s2a_lr2e-4_l1e-3.json",
+      "bytes": 27308
+    },
+    {
+      "path": "docs/reports/m3_m4_multidataset_v2_buckeye_2026-12-10/m3/m3_vn_loso_s2a_lr3e-4_l0.json",
+      "bytes": 27288
+    },
+    {
+      "path": "docs/reports/m3_m4_multidataset_v2_buckeye_2026-12-10/m3/m3_vn_loso_s2a_lr3e-4_l1e-2.json",
+      "bytes": 27496
+    },
+    {
+      "path": "docs/reports/m3_m4_multidataset_v2_buckeye_2026-12-10/m3/m3_vn_loso_s2a_lr3e-4_l1e-3.json",
+      "bytes": 27386
+    },
+    {
+      "path": "docs/reports/m3_m4_multidataset_v2_buckeye_2026-12-10/m3/m3_vn_loso_stage1.json",
+      "bytes": 28556
+    },
+    {
+      "path": "docs/reports/m3_m4_multidataset_v2_buckeye_2026-12-10/m3/m3_vn_loso_stage1_native.json",
+      "bytes": 27589
+    },
+    {
+      "path": "docs/reports/m3_m4_multidataset_v2_buckeye_2026-12-10/m3/m3_vn_loso_stage2.json",
+      "bytes": 29141
+    },
+    {
+      "path": "docs/reports/m3_m4_multidataset_v2_buckeye_2026-12-10/m3/ws3_validation_per.json",
+      "bytes": 482
+    },
+    {
+      "path": "docs/reports/m3_m4_multidataset_v2_buckeye_2026-12-10/m4_feature_ablation.json",
+      "bytes": 17716
+    },
+    {
+      "path": "docs/reports/m3_m4_multidataset_v2_buckeye_2026-12-10/ws3/A_joint_w3_calibration_failures.json",
+      "bytes": 2
+    },
+    {
+      "path": "docs/reports/m3_m4_multidataset_v2_buckeye_2026-12-10/ws3/A_joint_w3_metrics.csv",
+      "bytes": 12322
+    },
+    {
+      "path": "docs/reports/m3_m4_multidataset_v2_buckeye_2026-12-10/ws3/A_s2a_lr2e-4_l0_calibration_failures.json",
+      "bytes": 2
+    },
+    {
+      "path": "docs/reports/m3_m4_multidataset_v2_buckeye_2026-12-10/ws3/A_s2a_lr2e-4_l0_metrics.csv",
+      "bytes": 12440
+    },
+    {
+      "path": "docs/reports/m3_m4_multidataset_v2_buckeye_2026-12-10/ws4_gmu_paragraph/external_baseline_7c19bf8_extra.json",
+      "bytes": 4016
+    },
+    {
+      "path": "docs/reports/m3_m4_multidataset_v2_buckeye_2026-12-10/ws4_gmu_paragraph/external_baseline_7c19bf8_metrics.csv",
+      "bytes": 12594
+    },
+    {
+      "path": "docs/reports/m3_m4_multidataset_v2_buckeye_2026-12-10/ws4_gmu_paragraph/external_extra.json",
+      "bytes": 1026
+    },
+    {
+      "path": "docs/reports/m3_m4_multidataset_v2_buckeye_2026-12-10/ws4_gmu_paragraph/external_metrics.csv",
+      "bytes": 3637
+    },
+    {
+      "path": "docs/reports/m3_m4_multidataset_v2_buckeye_2026-12-10/ws4_gmu_sentence/external_baseline_7c19bf8_extra.json",
+      "bytes": 4017
+    },
+    {
+      "path": "docs/reports/m3_m4_multidataset_v2_buckeye_2026-12-10/ws4_gmu_sentence/external_baseline_7c19bf8_metrics.csv",
+      "bytes": 12583
+    },
+    {
+      "path": "docs/reports/m3_m4_multidataset_v2_buckeye_2026-12-10/ws4_gmu_sentence/external_extra.json",
+      "bytes": 1028
+    },
+    {
+      "path": "docs/reports/m3_m4_multidataset_v2_buckeye_2026-12-10/ws4_gmu_sentence/external_metrics.csv",
+      "bytes": 3628
+    },
+    {
+      "path": "docs/reports/m3_m4_multidataset_v2_buckeye_2026-12-10/ws4_gmu_sentence/segmentation.json",
+      "bytes": 18724
+    },
+    {
+      "path": "docs/reports/m3_m4_multidataset_v2_buckeye_2026-12-10/ws5_slide_parity.json",
+      "bytes": 31578
+    },
+    {
+      "path": "docs/reports/m3_m4_v3_encoder_finetune_2026-12-11.md",
+      "bytes": 15637
+    },
+    {
+      "path": "docs/reports/m3_m4_v3_encoder_finetune_2026-12-11/phase1/gold_summary.json",
+      "bytes": 713
+    },
+    {
+      "path": "docs/reports/m3_m4_v3_encoder_finetune_2026-12-11/phase1/meta_baseline_7c19bf8__epadb_only.json",
+      "bytes": 7479
+    },
+    {
+      "path": "docs/reports/m3_m4_v3_encoder_finetune_2026-12-11/phase1/meta_baseline_7c19bf8__vn_loso.json",
+      "bytes": 7468
+    },
+    {
+      "path": "docs/reports/m3_m4_v3_encoder_finetune_2026-12-11/phase1/meta_s2a_lr2e-4_l0__epadb_only.json",
+      "bytes": 7229
+    },
+    {
+      "path": "docs/reports/m3_m4_v3_encoder_finetune_2026-12-11/phase1/phase1_metrics.json",
+      "bytes": 29356
+    },
+    {
+      "path": "docs/reports/m3_m4_v3_encoder_finetune_2026-12-11/phase2/espeak_seed_42_checkpoints_sha256.json",
+      "bytes": 422
+    },
+    {
+      "path": "docs/reports/m3_m4_v3_encoder_finetune_2026-12-11/phase2/espeak_seed_42_per.json",
+      "bytes": 16413
+    },
+    {
+      "path": "docs/reports/m3_m4_v3_encoder_finetune_2026-12-11/phase2/espeak_seed_42_provenance.json",
+      "bytes": 1454
+    },
+    {
+      "path": "docs/reports/m3_m4_v3_encoder_finetune_2026-12-11/phase2/espeak_seed_42_summary.json",
+      "bytes": 7719
+    },
+    {
+      "path": "docs/reports/m3_m4_v3_encoder_finetune_2026-12-11/phase2/espeak_seed_52_per.json",
+      "bytes": 16388
+    },
+    {
+      "path": "docs/reports/m3_m4_v3_encoder_finetune_2026-12-11/phase2/espeak_seed_62_per.json",
+      "bytes": 16386
+    },
+    {
+      "path": "docs/reports/m3_m4_v3_encoder_finetune_2026-12-11/phase2/phase2b_summary.json",
+      "bytes": 13303
+    },
+    {
+      "path": "docs/reports/m3_m4_v3_encoder_finetune_2026-12-11/phase2/vn_espeak_s42_f1_l0.1_per.json",
+      "bytes": 15317
+    },
+    {
+      "path": "docs/reports/m3_m4_v3_encoder_finetune_2026-12-11/phase2/vn_espeak_s42_f1_l1.0_per.json",
+      "bytes": 15319
+    },
+    {
+      "path": "docs/reports/m3_m4_v3_encoder_finetune_2026-12-11/phase2/vn_espeak_s42_f2_l0.1_per.json",
+      "bytes": 15314
+    },
+    {
+      "path": "docs/reports/m3_m4_v3_encoder_finetune_2026-12-11/phase2/vn_espeak_s42_f2_l1.0_per.json",
+      "bytes": 15326
+    },
+    {
+      "path": "docs/reports/m3_m4_v3_encoder_finetune_2026-12-11/phase2/vn_espeak_s42_f3_l0.1_per.json",
+      "bytes": 15308
+    },
+    {
+      "path": "docs/reports/m3_m4_v3_encoder_finetune_2026-12-11/phase2/vn_espeak_s42_f3_l1.0_per.json",
+      "bytes": 15336
+    },
+    {
+      "path": "docs/reports/m3_m4_v3_encoder_finetune_2026-12-11/phase2/vn_espeak_s42_f4_l0.1_per.json",
+      "bytes": 15312
+    },
+    {
+      "path": "docs/reports/m3_m4_v3_encoder_finetune_2026-12-11/phase2/vn_espeak_s42_f4_l1.0_per.json",
+      "bytes": 15333
+    },
+    {
+      "path": "docs/reports/m3_m4_v3_encoder_finetune_2026-12-11/phase2/vn_espeak_s52_f1_l0.1_per.json",
+      "bytes": 15332
+    },
+    {
+      "path": "docs/reports/m3_m4_v3_encoder_finetune_2026-12-11/phase2/vn_espeak_s52_f1_l1.0_per.json",
+      "bytes": 15338
+    },
+    {
+      "path": "docs/reports/m3_m4_v3_encoder_finetune_2026-12-11/phase2/vn_espeak_s52_f2_l0.1_per.json",
+      "bytes": 15313
+    },
+    {
+      "path": "docs/reports/m3_m4_v3_encoder_finetune_2026-12-11/phase2/vn_espeak_s52_f2_l1.0_per.json",
+      "bytes": 15363
+    },
+    {
+      "path": "docs/reports/m3_m4_v3_encoder_finetune_2026-12-11/phase2/vn_espeak_s52_f3_l0.1_per.json",
+      "bytes": 15312
+    },
+    {
+      "path": "docs/reports/m3_m4_v3_encoder_finetune_2026-12-11/phase2/vn_espeak_s52_f3_l1.0_per.json",
+      "bytes": 15344
+    },
+    {
+      "path": "docs/reports/m3_m4_v3_encoder_finetune_2026-12-11/phase2/vn_espeak_s52_f4_l0.1_per.json",
+      "bytes": 15326
+    },
+    {
+      "path": "docs/reports/m3_m4_v3_encoder_finetune_2026-12-11/phase2/vn_espeak_s52_f4_l1.0_per.json",
+      "bytes": 15332
+    },
+    {
+      "path": "docs/reports/m3_m4_v3_encoder_finetune_2026-12-11/phase2/vn_espeak_s62_f1_l0.1_per.json",
+      "bytes": 15301
+    },
+    {
+      "path": "docs/reports/m3_m4_v3_encoder_finetune_2026-12-11/phase2/vn_espeak_s62_f1_l1.0_per.json",
+      "bytes": 15301
+    },
+    {
+      "path": "docs/reports/m3_m4_v3_encoder_finetune_2026-12-11/phase2/vn_espeak_s62_f2_l0.1_per.json",
+      "bytes": 15309
+    },
+    {
+      "path": "docs/reports/m3_m4_v3_encoder_finetune_2026-12-11/phase2/vn_espeak_s62_f2_l1.0_per.json",
+      "bytes": 15326
+    },
+    {
+      "path": "docs/reports/m3_m4_v3_encoder_finetune_2026-12-11/phase2/vn_espeak_s62_f3_l0.1_per.json",
+      "bytes": 15326
+    },
+    {
+      "path": "docs/reports/m3_m4_v3_encoder_finetune_2026-12-11/phase2/vn_espeak_s62_f3_l1.0_per.json",
+      "bytes": 15349
+    },
+    {
+      "path": "docs/reports/m3_m4_v3_encoder_finetune_2026-12-11/phase2/vn_espeak_s62_f4_l0.1_per.json",
+      "bytes": 15322
+    },
+    {
+      "path": "docs/reports/m3_m4_v3_encoder_finetune_2026-12-11/phase2/vn_espeak_s62_f4_l1.0_per.json",
+      "bytes": 15350
+    },
+    {
+      "path": "docs/reports/m3_m4_v3_encoder_finetune_2026-12-11/phase2/xlsr_seed_42_checkpoints_sha256.json",
+      "bytes": 422
+    },
+    {
+      "path": "docs/reports/m3_m4_v3_encoder_finetune_2026-12-11/phase2/xlsr_seed_42_per.json",
+      "bytes": 16323
+    },
+    {
+      "path": "docs/reports/m3_m4_v3_encoder_finetune_2026-12-11/phase2/xlsr_seed_42_provenance.json",
+      "bytes": 565
+    },
+    {
+      "path": "docs/reports/m3_m4_v3_encoder_finetune_2026-12-11/phase2/xlsr_seed_42_summary.json",
+      "bytes": 7602
+    },
+    {
+      "path": "docs/reports/m3_m4_v3_encoder_finetune_2026-12-11/phase3/baseline_7c19bf8_epadb_dev.json",
+      "bytes": 1599
+    },
+    {
+      "path": "docs/reports/m3_m4_v3_encoder_finetune_2026-12-11/phase3/log_margin_diagnosis.json",
+      "bytes": 54684
+    },
+    {
+      "path": "docs/reports/m3_m4_v3_encoder_finetune_2026-12-11/phase3/meta_dual_vn_adapted__vn_loso.json",
+      "bytes": 16614
+    },
+    {
+      "path": "docs/reports/m3_m4_v3_encoder_finetune_2026-12-11/phase3/meta_dual_zero_vn__vn_loso.json",
+      "bytes": 16374
+    },
+    {
+      "path": "docs/reports/m3_m4_v3_encoder_finetune_2026-12-11/phase3/meta_vn_adapted_T1__epadb_only.json",
+      "bytes": 7990
+    },
+    {
+      "path": "docs/reports/m3_m4_v3_encoder_finetune_2026-12-11/phase3/meta_vn_adapted__epadb_only.json",
+      "bytes": 7915
+    },
+    {
+      "path": "docs/reports/m3_m4_v3_encoder_finetune_2026-12-11/phase3/meta_zero_vn_T1__epadb_only.json",
+      "bytes": 7837
+    },
+    {
+      "path": "docs/reports/m3_m4_v3_encoder_finetune_2026-12-11/phase3/meta_zero_vn_T1__vn_loso.json",
+      "bytes": 7759
+    },
+    {
+      "path": "docs/reports/m3_m4_v3_encoder_finetune_2026-12-11/phase3/meta_zero_vn__epadb_only.json",
+      "bytes": 7762
+    },
+    {
+      "path": "docs/reports/m3_m4_v3_encoder_finetune_2026-12-11/phase3/meta_zero_vn__vn_loso.json",
+      "bytes": 7684
+    },
+    {
+      "path": "docs/reports/m3_m4_v3_encoder_finetune_2026-12-11/phase3/phase1_metrics.json",
+      "bytes": 111995
+    },
+    {
+      "path": "docs/reports/m3_m4_v3_encoder_finetune_2026-12-11/phase3/selection.json",
+      "bytes": 48895
+    },
+    {
+      "path": "docs/reports/m3_m4_v3_encoder_finetune_2026-12-11/phase3/tables.md",
+      "bytes": 42816
+    },
+    {
+      "path": "docs/reports/m3_m4_v3_encoder_finetune_2026-12-11/phase4/insertion_metrics.json",
+      "bytes": 14713
+    },
+    {
+      "path": "docs/reports/m3_m4_v3_encoder_finetune_2026-12-11/phase5/external_metrics.csv",
+      "bytes": 23537
+    },
+    {
+      "path": "docs/reports/m3_m4_v3_encoder_finetune_2026-12-11/phase5/external_summary.json",
+      "bytes": 18491
+    },
+    {
+      "path": "docs/reports/m3_m4_v3_encoder_finetune_2026-12-11/phase5/leakage.txt",
+      "bytes": 3511
+    },
+    {
+      "path": "docs/reports/m3_m4_v3_encoder_finetune_2026-12-11/phase5/proxy_local_export.json",
+      "bytes": 989
+    },
+    {
+      "path": "docs/reports/m3_m4_v3_encoder_finetune_2026-12-11/phase5/tables.md",
+      "bytes": 4270
+    },
+    {
+      "path": "docs/reports/m3_m4_v3_phase1_gate_2026-12-11.md",
+      "bytes": 20501
+    },
+    {
+      "path": "docs/reports/m3_m4_v3_phase2a_gate_2026-12-11.md",
+      "bytes": 3631
+    },
+    {
+      "path": "docs/reports/m3_m4_v3_phase2b_gate_2026-12-11.md",
+      "bytes": 6180
+    },
+    {
+      "path": "docs/reports/m3_m4_v3_phase3_gate_2026-12-11.md",
+      "bytes": 13780
+    },
+    {
+      "path": "docs/reports/m3_m4_v3_phase4_gate_2026-12-11.md",
+      "bytes": 8591
+    },
+    {
+      "path": "docs/reports/m4_l1_calibration_insertion_confirm_2026-12-14.md",
+      "bytes": 9565
+    },
+    {
+      "path": "docs/reports/m4_l1_calibration_insertion_confirm_2026-12-14/insertion_confirmation.json",
+      "bytes": 4990
+    },
+    {
+      "path": "docs/reports/m4_l1_calibration_insertion_confirm_2026-12-14/l1_calibration_summary.json",
+      "bytes": 27315
+    },
+    {
       "path": "docs/reports/m4_loso_protocol_2026-12-08.md",
-      "bytes": 21698
+      "bytes": 22336
     },
     {
       "path": "docs/reports/paper1_m3_baseline_validation_curves.csv",
@@ -228,6 +864,30 @@
     {
       "path": "docs/reports/paper1_text_fix_measurements.md",
       "bytes": 2875
+    },
+    {
+      "path": "docs/reports/v3_dual_path_retrain_2026-12-15.md",
+      "bytes": 4245
+    },
+    {
+      "path": "docs/reports/v3_dual_path_retrain_2026-12-15/phase1_metrics.json",
+      "bytes": 91445
+    },
+    {
+      "path": "docs/reports/v3_dual_path_retrain_2026-12-15/selected_checkpoints.json",
+      "bytes": 4550
+    },
+    {
+      "path": "docs/reports/v3_dual_path_retrain_2026-12-15/selection.json",
+      "bytes": 48739
+    },
+    {
+      "path": "docs/reports/v3_dual_path_retrain_2026-12-15/tables.md",
+      "bytes": 34764
+    },
+    {
+      "path": "docs/reports/v3_l2arctic_all_and_paper1_2026-12-15.md",
+      "bytes": 7234
     },
     {
       "path": "docs/screenshots/README.md",
@@ -407,7 +1067,7 @@
     },
     {
       "path": "modules/m2/src/asa_m2/alignment/mfa_adapter.py",
-      "bytes": 16386
+      "bytes": 23007
     },
     {
       "path": "modules/m2/src/asa_m2/alignment/quality.py",
@@ -451,7 +1111,7 @@
     },
     {
       "path": "modules/m2/src/asa_m2/config.py",
-      "bytes": 13466
+      "bytes": 13694
     },
     {
       "path": "modules/m2/src/asa_m2/exceptions.py",
@@ -643,7 +1303,7 @@
     },
     {
       "path": "modules/m2/tests/unit/test_mfa_adapter.py",
-      "bytes": 14133
+      "bytes": 19166
     },
     {
       "path": "modules/m2/tests/unit/test_normalizer.py",
@@ -663,7 +1323,7 @@
     },
     {
       "path": "modules/m2/tests/unit/test_textgrid.py",
-      "bytes": 16056
+      "bytes": 16375
     },
     {
       "path": "modules/m2/tests/unit/test_utils.py",
@@ -675,15 +1335,15 @@
     },
     {
       "path": "modules/m3/configs/m3_stage1.yaml",
-      "bytes": 804
+      "bytes": 893
     },
     {
       "path": "modules/m3/configs/m3_vietnamese.yaml",
-      "bytes": 994
+      "bytes": 1114
     },
     {
       "path": "modules/m3/configs/m3_vietnamese_smoke_colab.yaml",
-      "bytes": 1223
+      "bytes": 1280
     },
     {
       "path": "modules/m3/docs/m3_stage1/README.md",
@@ -719,7 +1379,7 @@
     },
     {
       "path": "modules/m3/pyproject.toml",
-      "bytes": 713
+      "bytes": 1089
     },
     {
       "path": "modules/m3/requirements-ci.txt",
@@ -735,39 +1395,63 @@
     },
     {
       "path": "modules/m3/src/asa_m3/artifacts.py",
-      "bytes": 20925
+      "bytes": 22257
     },
     {
       "path": "modules/m3/src/asa_m3/audio.py",
-      "bytes": 2861
+      "bytes": 3018
     },
     {
       "path": "modules/m3/src/asa_m3/audio_dataset.py",
-      "bytes": 7750
+      "bytes": 7667
     },
     {
       "path": "modules/m3/src/asa_m3/cached_training.py",
-      "bytes": 21572
+      "bytes": 28357
     },
     {
       "path": "modules/m3/src/asa_m3/canonical_audio.py",
-      "bytes": 5463
+      "bytes": 5396
+    },
+    {
+      "path": "modules/m3/src/asa_m3/checkpoint_io.py",
+      "bytes": 1179
     },
     {
       "path": "modules/m3/src/asa_m3/cli.py",
-      "bytes": 20388
+      "bytes": 20583
     },
     {
       "path": "modules/m3/src/asa_m3/ctc.py",
-      "bytes": 1333
+      "bytes": 1379
     },
     {
       "path": "modules/m3/src/asa_m3/dataset.py",
-      "bytes": 26214
+      "bytes": 26548
+    },
+    {
+      "path": "modules/m3/src/asa_m3/datasets/__init__.py",
+      "bytes": 107
+    },
+    {
+      "path": "modules/m3/src/asa_m3/datasets/adapters.py",
+      "bytes": 25196
+    },
+    {
+      "path": "modules/m3/src/asa_m3/datasets/manifest.py",
+      "bytes": 4936
+    },
+    {
+      "path": "modules/m3/src/asa_m3/datasets/phoneme_maps.py",
+      "bytes": 10186
+    },
+    {
+      "path": "modules/m3/src/asa_m3/datasets/splits.py",
+      "bytes": 6645
     },
     {
       "path": "modules/m3/src/asa_m3/evaluation.py",
-      "bytes": 19576
+      "bytes": 20643
     },
     {
       "path": "modules/m3/src/asa_m3/export.py",
@@ -775,51 +1459,55 @@
     },
     {
       "path": "modules/m3/src/asa_m3/feature_cache.py",
-      "bytes": 12823
+      "bytes": 12813
     },
     {
       "path": "modules/m3/src/asa_m3/inference.py",
-      "bytes": 8860
+      "bytes": 17250
     },
     {
       "path": "modules/m3/src/asa_m3/inventory.py",
-      "bytes": 3281
+      "bytes": 3339
     },
     {
       "path": "modules/m3/src/asa_m3/loso.py",
-      "bytes": 13522
+      "bytes": 13751
     },
     {
       "path": "modules/m3/src/asa_m3/loso_runner.py",
-      "bytes": 12390
+      "bytes": 12504
     },
     {
       "path": "modules/m3/src/asa_m3/m2_audio.py",
-      "bytes": 2194
+      "bytes": 2023
     },
     {
       "path": "modules/m3/src/asa_m3/metrics.py",
-      "bytes": 3528
+      "bytes": 3597
     },
     {
       "path": "modules/m3/src/asa_m3/migration.py",
-      "bytes": 8306
+      "bytes": 8410
     },
     {
       "path": "modules/m3/src/asa_m3/model.py",
-      "bytes": 3636
+      "bytes": 5075
     },
     {
       "path": "modules/m3/src/asa_m3/model_download.py",
-      "bytes": 2837
+      "bytes": 2637
     },
     {
       "path": "modules/m3/src/asa_m3/model_validation.py",
-      "bytes": 7433
+      "bytes": 7680
     },
     {
       "path": "modules/m3/src/asa_m3/module_paths.py",
       "bytes": 1632
+    },
+    {
+      "path": "modules/m3/src/asa_m3/raw_training.py",
+      "bytes": 18212
     },
     {
       "path": "modules/m3/src/asa_m3/textgrid.py",
@@ -827,35 +1515,51 @@
     },
     {
       "path": "modules/m3/src/asa_m3/timing.py",
-      "bytes": 2509
+      "bytes": 2597
     },
     {
       "path": "modules/m3/src/asa_m3/training.py",
-      "bytes": 19810
+      "bytes": 19840
     },
     {
       "path": "modules/m3/tests/test_annotation_recovery.py",
-      "bytes": 7197
+      "bytes": 7294
     },
     {
       "path": "modules/m3/tests/test_artifacts.py",
-      "bytes": 6725
+      "bytes": 6727
+    },
+    {
+      "path": "modules/m3/tests/test_evaluation_encoder.py",
+      "bytes": 1547
     },
     {
       "path": "modules/m3/tests/test_local_inference.py",
-      "bytes": 9120
+      "bytes": 9122
     },
     {
       "path": "modules/m3/tests/test_model_download.py",
       "bytes": 2152
     },
     {
+      "path": "modules/m3/tests/test_multidataset.py",
+      "bytes": 17972
+    },
+    {
+      "path": "modules/m3/tests/test_predictor_v3.py",
+      "bytes": 11896
+    },
+    {
+      "path": "modules/m3/tests/test_raw_training.py",
+      "bytes": 6864
+    },
+    {
       "path": "modules/m3/tests/test_stage1.py",
-      "bytes": 21380
+      "bytes": 22076
     },
     {
       "path": "modules/m3/tests/test_vietnamese_pipeline.py",
-      "bytes": 27930
+      "bytes": 36661
     },
     {
       "path": "modules/m4/README.md",
@@ -879,7 +1583,7 @@
     },
     {
       "path": "modules/m4/docs/algorithm.md",
-      "bytes": 13128
+      "bytes": 13439
     },
     {
       "path": "modules/m4/docs/architecture.md",
@@ -887,15 +1591,15 @@
     },
     {
       "path": "modules/m4/docs/calibration.md",
-      "bytes": 7189
+      "bytes": 9352
     },
     {
       "path": "modules/m4/docs/data_contract.md",
-      "bytes": 17463
+      "bytes": 18891
     },
     {
       "path": "modules/m4/docs/evaluation.md",
-      "bytes": 7742
+      "bytes": 7890
     },
     {
       "path": "modules/m4/docs/final_report.md",
@@ -939,7 +1643,7 @@
     },
     {
       "path": "modules/m4/examples/make_synthetic_example.py",
-      "bytes": 3401
+      "bytes": 3531
     },
     {
       "path": "modules/m4/examples/sample_config.yaml",
@@ -979,7 +1683,7 @@
     },
     {
       "path": "modules/m4/src/asa_m4/acoustic/posterior_processor.py",
-      "bytes": 4257
+      "bytes": 4863
     },
     {
       "path": "modules/m4/src/asa_m4/acoustic/segment_scorer.py",
@@ -991,11 +1695,11 @@
     },
     {
       "path": "modules/m4/src/asa_m4/adapters/m2_adapter.py",
-      "bytes": 16509
+      "bytes": 17018
     },
     {
       "path": "modules/m4/src/asa_m4/adapters/m3_adapter.py",
-      "bytes": 13313
+      "bytes": 13753
     },
     {
       "path": "modules/m4/src/asa_m4/calibration/__init__.py",
@@ -1003,19 +1707,23 @@
     },
     {
       "path": "modules/m4/src/asa_m4/calibration/calibrator.py",
-      "bytes": 17292
+      "bytes": 17772
+    },
+    {
+      "path": "modules/m4/src/asa_m4/calibration/scope.py",
+      "bytes": 2650
     },
     {
       "path": "modules/m4/src/asa_m4/calibration/threshold_optimizer.py",
-      "bytes": 2786
+      "bytes": 4243
     },
     {
       "path": "modules/m4/src/asa_m4/cli.py",
-      "bytes": 21034
+      "bytes": 24552
     },
     {
       "path": "modules/m4/src/asa_m4/config.py",
-      "bytes": 11670
+      "bytes": 12793
     },
     {
       "path": "modules/m4/src/asa_m4/detection/__init__.py",
@@ -1028,6 +1736,10 @@
     {
       "path": "modules/m4/src/asa_m4/detection/insertion_detector.py",
       "bytes": 1405
+    },
+    {
+      "path": "modules/m4/src/asa_m4/detection/insertion_scorer.py",
+      "bytes": 9814
     },
     {
       "path": "modules/m4/src/asa_m4/detection/phone_scorer.py",
@@ -1062,16 +1774,28 @@
       "bytes": 1070
     },
     {
+      "path": "modules/m4/src/asa_m4/evaluation/disjoint_calibration.py",
+      "bytes": 3194
+    },
+    {
       "path": "modules/m4/src/asa_m4/evaluation/evaluator.py",
-      "bytes": 17754
+      "bytes": 19018
     },
     {
       "path": "modules/m4/src/asa_m4/evaluation/gold.py",
       "bytes": 5933
     },
     {
+      "path": "modules/m4/src/asa_m4/evaluation/loso_report.py",
+      "bytes": 18342
+    },
+    {
       "path": "modules/m4/src/asa_m4/evaluation/loso_runner.py",
-      "bytes": 56467
+      "bytes": 46758
+    },
+    {
+      "path": "modules/m4/src/asa_m4/evaluation/loso_smoke.py",
+      "bytes": 9699
     },
     {
       "path": "modules/m4/src/asa_m4/evaluation/metrics.py",
@@ -1087,11 +1811,11 @@
     },
     {
       "path": "modules/m4/src/asa_m4/exceptions.py",
-      "bytes": 1603
+      "bytes": 1813
     },
     {
       "path": "modules/m4/src/asa_m4/hashing.py",
-      "bytes": 642
+      "bytes": 993
     },
     {
       "path": "modules/m4/src/asa_m4/inventory.py",
@@ -1099,7 +1823,7 @@
     },
     {
       "path": "modules/m4/src/asa_m4/pipeline.py",
-      "bytes": 22236
+      "bytes": 25539
     },
     {
       "path": "modules/m4/src/asa_m4/reporting/__init__.py",
@@ -1123,7 +1847,7 @@
     },
     {
       "path": "modules/m4/src/asa_m4/schemas/calibration.py",
-      "bytes": 6012
+      "bytes": 8070
     },
     {
       "path": "modules/m4/src/asa_m4/schemas/m2_input.py",
@@ -1131,11 +1855,11 @@
     },
     {
       "path": "modules/m4/src/asa_m4/schemas/m3_input.py",
-      "bytes": 2926
+      "bytes": 3087
     },
     {
       "path": "modules/m4/src/asa_m4/schemas/m4_output.py",
-      "bytes": 5822
+      "bytes": 6905
     },
     {
       "path": "modules/m4/src/asa_m4/validation/__init__.py",
@@ -1179,7 +1903,7 @@
     },
     {
       "path": "modules/m4/tests/integration/test_cli_and_pipeline.py",
-      "bytes": 22630
+      "bytes": 26466
     },
     {
       "path": "modules/m4/tests/unit/test_acoustic_scoring.py",
@@ -1191,15 +1915,31 @@
     },
     {
       "path": "modules/m4/tests/unit/test_calibration_eval.py",
-      "bytes": 22389
+      "bytes": 27938
+    },
+    {
+      "path": "modules/m4/tests/unit/test_calibration_scope.py",
+      "bytes": 5820
     },
     {
       "path": "modules/m4/tests/unit/test_diagnosis.py",
-      "bytes": 11818
+      "bytes": 12658
+    },
+    {
+      "path": "modules/m4/tests/unit/test_disjoint_calibration.py",
+      "bytes": 3416
     },
     {
       "path": "modules/m4/tests/unit/test_input_validation.py",
       "bytes": 14020
+    },
+    {
+      "path": "modules/m4/tests/unit/test_insertion_scorer.py",
+      "bytes": 2879
+    },
+    {
+      "path": "modules/m4/tests/unit/test_insertion_scoring_hook.py",
+      "bytes": 4005
     },
     {
       "path": "modules/m4/tests/unit/test_inventory_and_ctc.py",
@@ -1215,11 +1955,15 @@
     },
     {
       "path": "modules/m4/tests/unit/test_output_contract_config_export.py",
-      "bytes": 6200
+      "bytes": 7976
     },
     {
       "path": "modules/m4/tests/unit/test_real_m2_contract.py",
-      "bytes": 21787
+      "bytes": 22909
+    },
+    {
+      "path": "modules/m4/tests/unit/test_temperature_scaling.py",
+      "bytes": 1147
     },
     {
       "path": "modules/m4/tools/final_audit.py",
@@ -1230,12 +1974,28 @@
       "bytes": 5011
     },
     {
+      "path": "mypy.ini",
+      "bytes": 373
+    },
+    {
       "path": "notebooks/m3_finetune_colab.ipynb",
-      "bytes": 58744
+      "bytes": 58970
+    },
+    {
+      "path": "notebooks/v3_dual_path_retrain_colab.ipynb",
+      "bytes": 17549
     },
     {
       "path": "requirements.txt",
       "bytes": 162
+    },
+    {
+      "path": "ruff.toml",
+      "bytes": 517
+    },
+    {
+      "path": "scripts/README.md",
+      "bytes": 3349
     },
     {
       "path": "scripts/__init__.py",
@@ -1243,15 +2003,19 @@
     },
     {
       "path": "scripts/audit_publication.py",
-      "bytes": 4693
+      "bytes": 5040
     },
     {
       "path": "scripts/check_demo_browser.py",
-      "bytes": 3143
+      "bytes": 3252
     },
     {
       "path": "scripts/check_mfa_env.py",
-      "bytes": 11124
+      "bytes": 12443
+    },
+    {
+      "path": "scripts/checks.py",
+      "bytes": 437
     },
     {
       "path": "scripts/colab/__init__.py",
@@ -1259,43 +2023,223 @@
     },
     {
       "path": "scripts/colab/m3_colab_helpers.py",
-      "bytes": 35195
+      "bytes": 34326
     },
     {
       "path": "scripts/demo_cli.py",
-      "bytes": 57792
+      "bytes": 7238
+    },
+    {
+      "path": "scripts/demo_pipeline/__init__.py",
+      "bytes": 85
+    },
+    {
+      "path": "scripts/demo_pipeline/core.py",
+      "bytes": 4892
+    },
+    {
+      "path": "scripts/demo_pipeline/per_check.py",
+      "bytes": 4237
+    },
+    {
+      "path": "scripts/demo_pipeline/preflight.py",
+      "bytes": 20777
+    },
+    {
+      "path": "scripts/demo_pipeline/probes.py",
+      "bytes": 4760
+    },
+    {
+      "path": "scripts/demo_pipeline/render.py",
+      "bytes": 7624
+    },
+    {
+      "path": "scripts/demo_pipeline/stages.py",
+      "bytes": 15364
+    },
+    {
+      "path": "scripts/jsonio.py",
+      "bytes": 416
+    },
+    {
+      "path": "scripts/multidataset/ablate_m4_features.py",
+      "bytes": 7703
+    },
+    {
+      "path": "scripts/multidataset/audit_leakage.py",
+      "bytes": 2859
+    },
+    {
+      "path": "scripts/multidataset/build_dual_path.py",
+      "bytes": 3574
+    },
+    {
+      "path": "scripts/multidataset/build_eval600.py",
+      "bytes": 15058
+    },
+    {
+      "path": "scripts/multidataset/build_manifests.py",
+      "bytes": 6418
+    },
+    {
+      "path": "scripts/multidataset/build_paper1_annotation_package.py",
+      "bytes": 3216
+    },
+    {
+      "path": "scripts/multidataset/calibrate_by_l1.py",
+      "bytes": 12983
+    },
+    {
+      "path": "scripts/multidataset/colab_extract_features.py",
+      "bytes": 3472
+    },
+    {
+      "path": "scripts/multidataset/colab_finetune_encoder.py",
+      "bytes": 7550
+    },
+    {
+      "path": "scripts/multidataset/confirm_insertions_v3.py",
+      "bytes": 6949
+    },
+    {
+      "path": "scripts/multidataset/diagnose_log_margin.py",
+      "bytes": 10081
+    },
+    {
+      "path": "scripts/multidataset/eval_buckeye_native.py",
+      "bytes": 2527
+    },
+    {
+      "path": "scripts/multidataset/eval_finetuned_per.py",
+      "bytes": 4909
+    },
+    {
+      "path": "scripts/multidataset/eval_vn_textgrid_set.py",
+      "bytes": 11526
+    },
+    {
+      "path": "scripts/multidataset/evaluate_dual_path_retrain.sh",
+      "bytes": 2005
+    },
+    {
+      "path": "scripts/multidataset/export_finetuned_local.py",
+      "bytes": 6056
+    },
+    {
+      "path": "scripts/multidataset/fetch_gmu_vietnamese.py",
+      "bytes": 3688
+    },
+    {
+      "path": "scripts/multidataset/make_l2arctic_all_split.py",
+      "bytes": 2554
+    },
+    {
+      "path": "scripts/multidataset/make_training_splits.py",
+      "bytes": 7034
+    },
+    {
+      "path": "scripts/multidataset/paper1_robustness.py",
+      "bytes": 7934
+    },
+    {
+      "path": "scripts/multidataset/report_tables.py",
+      "bytes": 26436
+    },
+    {
+      "path": "scripts/multidataset/run_m4_benchmarks.py",
+      "bytes": 29411
+    },
+    {
+      "path": "scripts/multidataset/score_eval600.py",
+      "bytes": 11297
+    },
+    {
+      "path": "scripts/multidataset/score_external_v3.py",
+      "bytes": 9801
+    },
+    {
+      "path": "scripts/multidataset/score_finetuned_m4.py",
+      "bytes": 17322
+    },
+    {
+      "path": "scripts/multidataset/score_insertions_v3.py",
+      "bytes": 17911
+    },
+    {
+      "path": "scripts/multidataset/segment_gmu_sentences.py",
+      "bytes": 8065
+    },
+    {
+      "path": "scripts/multidataset/select_paper1_annotation.py",
+      "bytes": 3122
+    },
+    {
+      "path": "scripts/multidataset/slide_parity.py",
+      "bytes": 7264
+    },
+    {
+      "path": "scripts/multidataset/summarize_phase2b.py",
+      "bytes": 3705
+    },
+    {
+      "path": "scripts/multidataset/summarize_phase5.py",
+      "bytes": 5507
+    },
+    {
+      "path": "scripts/multidataset/textgrid_to_archives.py",
+      "bytes": 6071
+    },
+    {
+      "path": "scripts/multidataset/train_m3_multidataset.py",
+      "bytes": 16765
     },
     {
       "path": "scripts/tests/test_check_mfa_env.py",
-      "bytes": 6419
+      "bytes": 6810
     },
     {
       "path": "scripts/tests/test_demo_cli.py",
-      "bytes": 30936
+      "bytes": 33113
     },
     {
       "path": "tests/integration/test_demo_validation.py",
-      "bytes": 1360
+      "bytes": 4890
     },
     {
       "path": "tests/integration/test_service_guards.py",
-      "bytes": 6394
+      "bytes": 27201
+    },
+    {
+      "path": "tests/integration/test_serving_tier1.py",
+      "bytes": 26125
     },
     {
       "path": "tests/integration/test_supported_interfaces.py",
-      "bytes": 3289
+      "bytes": 3953
+    },
+    {
+      "path": "tests/integration/test_timeline_sync.py",
+      "bytes": 5599
+    },
+    {
+      "path": "tests/unit/test_demo_api_errors.py",
+      "bytes": 3712
     },
     {
       "path": "tests/unit/test_demo_ui_formatters.py",
-      "bytes": 4763
+      "bytes": 5087
     },
     {
       "path": "tests/unit/test_m3_colab_helpers.py",
-      "bytes": 16530
+      "bytes": 17443
     },
     {
       "path": "tools/__init__.py",
       "bytes": 37
+    },
+    {
+      "path": "tools/module_roots.py",
+      "bytes": 2261
     },
     {
       "path": "tools/paper1_text/README.md",
@@ -1307,11 +2251,11 @@
     },
     {
       "path": "tools/paper1_text/check_passages.py",
-      "bytes": 20430
+      "bytes": 23259
     },
     {
       "path": "tools/paper1_text/common.py",
-      "bytes": 12212
+      "bytes": 12430
     },
     {
       "path": "tools/paper1_text/config.yaml",
@@ -1319,11 +2263,11 @@
     },
     {
       "path": "tools/paper1_text/match_controls.py",
-      "bytes": 17080
+      "bytes": 18347
     },
     {
       "path": "tools/paper1_text/phonology.py",
-      "bytes": 10407
+      "bytes": 10676
     },
     {
       "path": "tools/paper1_text/requirements.txt",
@@ -1335,7 +2279,7 @@
     },
     {
       "path": "tools/paper1_text/select_anchor_sentences.py",
-      "bytes": 17083
+      "bytes": 18540
     },
     {
       "path": "tools/paper1_text/spelling_lists.yaml",
@@ -1351,7 +2295,7 @@
     },
     {
       "path": "tools/paper1_text/tests/fixtures/generate_synthetic_fixtures.py",
-      "bytes": 3765
+      "bytes": 4444
     },
     {
       "path": "tools/paper1_text/tests/fixtures/passages.synthetic.csv",
@@ -1363,19 +2307,27 @@
     },
     {
       "path": "tools/paper1_text/tests/test_cli.py",
-      "bytes": 3401
+      "bytes": 3771
     },
     {
       "path": "tools/paper1_text/tests/test_match_controls.py",
-      "bytes": 8107
+      "bytes": 8391
     },
     {
       "path": "tools/paper1_text/tests/test_rules.py",
-      "bytes": 9151
+      "bytes": 9971
     },
     {
       "path": "tools/paper1_text/tests/test_select_anchor_sentences.py",
-      "bytes": 5185
+      "bytes": 5747
+    },
+    {
+      "path": "tools/tests/__init__.py",
+      "bytes": 0
+    },
+    {
+      "path": "tools/tests/test_module_roots.py",
+      "bytes": 3747
     }
   ],
   "allowed_synthetic_fixtures": [
