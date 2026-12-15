@@ -3,6 +3,7 @@ from __future__ import annotations
 import csv
 import json
 import logging
+import math
 import os
 import re
 import shutil
@@ -32,9 +33,11 @@ M2_CONFIGS = (
     Path(__file__).resolve().parent / "m2_service.yaml",
 )
 # The MFA worker keeps the acoustic model loaded between requests; m2_service.yaml points
-# asa-m2 at this port (alignment.mfa.worker_url).
+# asa-m2 at its default port (alignment.mfa.worker_url). ASA_MFA_WORKER_PORT moves both the
+# worker and the URL asa-m2 is given.
 MFA_WORKER = Path(__file__).resolve().parent / "mfa_worker.py"
-MFA_WORKER_PORT = 8765
+MFA_WORKER_DEFAULT_PORT = 8765
+MFA_WORKER_PORT = int(os.environ.get("ASA_MFA_WORKER_PORT", "").strip() or MFA_WORKER_DEFAULT_PORT)
 MFA_WORKER_START_SECONDS = 120.0
 _worker: subprocess.Popen[bytes] | None = None
 _worker_lock = threading.Lock()
@@ -86,6 +89,39 @@ def ensure_mfa_worker() -> None:
         raise HTTPException(status_code=503, detail="the MFA worker did not start in time")
 
 
+def restart_mfa_worker() -> None:
+    """Stop a worker that stopped answering (or died) and start a fresh one."""
+    global _worker
+    with _worker_lock:
+        if _worker is not None and _worker.poll() is None:
+            _worker.terminate()
+            try:
+                _worker.wait(timeout=10)
+            except subprocess.TimeoutExpired:
+                _worker.kill()
+                _worker.wait()
+        _worker = None
+    ensure_mfa_worker()
+
+
+def _worker_unreachable(exc: HTTPException) -> bool:
+    """asa-m2 could not reach the MFA worker (not running, or it died during the request)."""
+    detail = str(exc.detail)
+    return exc.status_code == 422 and "MFA worker" in detail and "is not reachable" in detail
+
+
+def _worker_url_config(work: Path) -> list[str]:
+    """An extra asa-m2 ``--config`` when the worker does not listen on m2_service.yaml's port."""
+    if MFA_WORKER_PORT == MFA_WORKER_DEFAULT_PORT:
+        return []
+    path = work / "mfa_worker.yaml"
+    path.write_text(
+        f"alignment:\n  mfa:\n    worker_url: http://127.0.0.1:{MFA_WORKER_PORT}\n",
+        encoding="utf-8",
+    )
+    return ["--config", str(path)]
+
+
 def _warm_up_worker() -> None:
     try:
         ensure_mfa_worker()
@@ -106,8 +142,7 @@ app = FastAPI(title="ASA M2 service", docs_url=None, redoc_url=None, lifespan=li
 
 @app.get("/health")
 def health() -> dict:
-    # Process state only: the worker answers one request at a time, so an HTTP probe would
-    # fail while it aligns a long recording.
+    # Process state only: asa-m2 itself checks the worker's /health before every alignment.
     worker = "running" if _worker is not None and _worker.poll() is None else "stopped"
     return {
         "service": "m2",
@@ -212,61 +247,152 @@ async def align(
         sample_id = f"demo_{request_id[:12]}"
         text = transcript.strip()
         full = (await _align_samples(run_dir, [(sample_id, audio_path, text)], speaker_id))[0]
-        segments = sentence_segments(text, full["m2_record"], full["audio_duration_seconds"])
+        duration = float(full["audio_duration_seconds"])
+        segments = sentence_segments(text, full["m2_record"], duration)
         if segments:
             segments_dir = run_dir / "segments"
             (segments_dir / "input").mkdir(parents=True)
             audio_data, rate = sf.read(full["canonical_audio_path"], dtype="int16")
-            jobs = []
+            jobs, clips = [], []
             for k, segment in enumerate(segments, start=1):
+                clip = padded_clip(segment, duration)
                 path = segments_dir / "input" / f"{sample_id}_s{k:02d}.wav"
-                first, last = round(segment["start"] * rate), round(segment["end"] * rate)
+                first, last = (
+                    round(clip["clip_start_seconds"] * rate),
+                    round(clip["clip_end_seconds"] * rate),
+                )
                 sf.write(str(path), audio_data[first:last], rate, subtype="PCM_16")
                 jobs.append((path.stem, path, segment["text"]))
+                clips.append(clip)
             aligned = await _align_samples(segments_dir, jobs, speaker_id)
             parts = [
                 {
-                    **part,
+                    **_kept_in_sentence(part, clip),
                     "sentence_index": k,
                     "text": segment["text"],
-                    "offset_seconds": segment["start"],
+                    **clip,
+                    "offset_seconds": clip["clip_start_seconds"],
                 }
-                for k, (part, segment) in enumerate(zip(aligned, segments, strict=True))
+                for k, (part, segment, clip) in enumerate(
+                    zip(aligned, segments, clips, strict=True)
+                )
             ]
+            # The UI timeline and M4 both use the sentence alignments; the whole-recording
+            # alignment only located the sentences.
+            full = {**full, "m2_record": timeline_record(full["m2_record"], parts)}
         else:
             parts = [{**full, "sentence_index": 0, "text": text, "offset_seconds": 0.0}]
         return {
             "request_id": request_id,
             **full,
+            "m2_record_source": "sentence_segments" if segments else "full_alignment",
             "segments": parts,
             "segments_corpus_manifest_path": parts[0]["m2_corpus_manifest_path"],
             "note": (
                 "M2 intervals are canonical targets and approximate timing, not actual-phone "
                 "evidence. A transcript of several sentences is also aligned sentence by "
-                "sentence (segments); segment times are relative to offset_seconds."
+                "sentence (segments); segment times are relative to offset_seconds, and "
+                "m2_record then holds those sentence alignments on the recording's time axis."
             ),
         }
 
 
 SENTENCE_END = re.compile(r"[.!?]+[\"')\]]*(?=\s|$)")
+# "Dr. Smith", "e.g. this": a full stop after these never ends a sentence (nor after a
+# one-letter initial, "J. K. Rowling"). Decimals ("3.14") never match SENTENCE_END.
+NON_FINAL_ABBREVIATIONS = frozenset({"mr", "mrs", "ms", "dr", "prof", "st", "vs", "e.g", "i.e"})
+# These can end a sentence ("... in the U.S. Then"), mostly do not ("the U.S. army"): a
+# sentence ends after them only when the next word starts with a capital letter.
+MAYBE_FINAL_ABBREVIATIONS = frozenset({"sr", "jr", "etc", "u.s", "u.k", "a.m", "p.m"})
+# A long transcript without sentence punctuation is split at pauses of the first alignment.
+PAUSE_SPLIT_MIN_SECONDS = 20.0
+PAUSE_SPLIT_MIN_WORDS = 30
+PAUSE_SPLIT_MAX_WORDS = 25  # per part
+PAUSE_SPLIT_SEARCH_WORDS = 8  # how far from the even split point a cut may move
+PAUSE_SECONDS = 0.35  # a gap this long between two words is a pause
+# Sentence clips extend this far into the neighbouring audio, so a stop or fricative at a
+# sentence edge is never cut off; the alignment is kept inside the sentence afterwards.
+SEGMENT_PAD_SECONDS = 0.12
+
+
+def _ends_sentence(text: str, match: re.Match[str]) -> bool:
+    if match.group().rstrip("\"')]") != ".":  # "?", "!", "..." always end a sentence
+        return True
+    before = text[: match.start()].split()
+    word = before[-1].lstrip("\"'([").lower() if before else ""
+    if word in NON_FINAL_ABBREVIATIONS or (len(word) == 1 and word.isalpha()):
+        return False
+    if word in MAYBE_FINAL_ABBREVIATIONS:
+        following = text[match.end() :].lstrip()
+        return not following or following[0].isupper()
+    return True
+
+
+def _sentence_spans(text: str) -> list[tuple[int, int]]:
+    spans, start = [], 0
+    for match in SENTENCE_END.finditer(text):
+        if _ends_sentence(text, match):
+            spans.append((start, match.end()))
+            start = match.end()
+    spans.append((start, len(text)))
+    return spans
+
+
+def _pause_spans(text: str, record: dict, words: dict[int, dict]) -> list[tuple[int, int]]:
+    """Split an unpunctuated transcript into parts of at most ~25 words at pauses.
+
+    Each cut starts at the even split point and moves to the nearest pause of at least
+    ``PAUSE_SECONDS`` within ``PAUSE_SPLIT_SEARCH_WORDS`` words, else to the longest gap there.
+    """
+    first_char: dict[int, int] = {}
+    for token in record.get("tokens", []):
+        index, span = token.get("word_index"), token.get("original_span")
+        if index in words and span:
+            first_char[index] = min(first_char.get(index, span["start"]), span["start"])
+    ordered = sorted(
+        (words[i] for i in first_char), key=lambda w: (w["start_time"], w["word_index"])
+    )
+    n = len(ordered)
+    parts = math.ceil(n / PAUSE_SPLIT_MAX_WORDS)
+
+    def gap(k: int) -> float:
+        return float(ordered[k]["start_time"]) - float(ordered[k - 1]["end_time"])
+
+    cuts, previous = [], 0
+    for j in range(1, parts):
+        target = round(j * n / parts)
+        window = range(
+            max(previous + 1, target - PAUSE_SPLIT_SEARCH_WORDS),
+            min(n - 1, target + PAUSE_SPLIT_SEARCH_WORDS) + 1,
+        )
+        if not window:
+            continue
+        pauses = [k for k in window if gap(k) >= PAUSE_SECONDS]
+        cut = min(pauses, key=lambda k: abs(k - target)) if pauses else max(window, key=gap)
+        cuts.append(first_char[ordered[cut]["word_index"]])
+        previous = cut
+    bounds = [0, *cuts, len(text)]
+    return list(zip(bounds, bounds[1:], strict=False))
 
 
 def sentence_segments(text: str, record: dict, duration: float) -> list[dict]:
     """Split a multi-sentence recording at the middle of the pause between sentences.
 
-    Sentences end at ``.``, ``!`` or ``?``; their words are located through the token spans
-    and word intervals of the full alignment. Returns ``[]`` for a single sentence.
+    Sentences end at ``.``, ``!`` or ``?`` (not after common abbreviations or initials);
+    their words are located through the token spans and word intervals of the full alignment.
+    A long recording with no sentence punctuation (over 20 s or 30 words) is split at its
+    pauses instead. Returns ``[]`` for a single sentence.
     """
     words = {
         w["word_index"]: w
         for w in record.get("word_alignments", [])
         if w.get("label_role") == "word"
     }
-    spans, start = [], 0
-    for match in SENTENCE_END.finditer(text):
-        spans.append((start, match.end()))
-        start = match.end()
-    spans.append((start, len(text)))
+    spans = _sentence_spans(text)
+    if len(spans) < 2 and (
+        duration > PAUSE_SPLIT_MIN_SECONDS or len(words) > PAUSE_SPLIT_MIN_WORDS
+    ):
+        spans = _pause_spans(text, record, words)
     groups: list[dict] = []
     pending = ""
     for first_char, end_char in spans:
@@ -302,6 +428,122 @@ def sentence_segments(text: str, record: dict, duration: float) -> list[dict]:
         {"text": g["text"], "start": round(cuts[i], 4), "end": round(cuts[i + 1], 4)}
         for i, g in enumerate(groups)
     ]
+
+
+def padded_clip(segment: dict, duration: float) -> dict:
+    """Clip bounds of a sentence: ``SEGMENT_PAD_SECONDS`` either side, within the recording."""
+    start = max(0.0, float(segment["start"]) - SEGMENT_PAD_SECONDS)
+    end = min(duration, float(segment["end"]) + SEGMENT_PAD_SECONDS)
+    return {
+        "sentence_start_seconds": segment["start"],
+        "sentence_end_seconds": segment["end"],
+        "clip_start_seconds": round(start, 4),
+        "clip_end_seconds": round(end, 4),
+        "pad_left_seconds": round(float(segment["start"]) - start, 4),
+    }
+
+
+def _clamped(record: dict, low: float, high: float) -> dict:
+    """``record`` with every word and phone interval kept within ``[low, high]``.
+
+    An interval wholly outside keeps its times: targets are never dropped.
+    """
+    changed = False
+    result = dict(record)
+    for key in ("word_alignments", "phone_alignments"):
+        rows = []
+        for row in record.get(key, []):
+            start, end = row.get("start_time"), row.get("end_time")
+            if (
+                row.get("label_role") in ("word", "phone")
+                and isinstance(start, (int, float))
+                and isinstance(end, (int, float))
+            ):
+                low_end, high_start = max(start, low), min(end, high)
+                if high_start > low_end and (low_end, high_start) != (start, end):
+                    row = {**row, "start_time": round(low_end, 6), "end_time": round(high_start, 6)}
+                    changed = True
+            rows.append(row)
+        result[key] = rows
+    return result if changed else record
+
+
+def _kept_in_sentence(part: dict, clip: dict) -> dict:
+    """Clamp a sentence clip's alignment to the sentence itself (the clip minus its padding);
+    the stored M2 JSON is rewritten when that moves an interval, so M4 reads the same times."""
+    low = clip["pad_left_seconds"]
+    high = round(float(clip["sentence_end_seconds"]) - float(clip["clip_start_seconds"]), 6)
+    record = _clamped(part["m2_record"], low, high)
+    if record is part["m2_record"]:
+        return part
+    Path(part["m2_json_path"]).write_text(
+        json.dumps(record, ensure_ascii=False, indent=2), encoding="utf-8"
+    )
+    return {**part, "m2_record": record}
+
+
+def _on_timeline(row: dict, seconds: float, shifts: dict[str, int]) -> dict:
+    # Same arithmetic as the demo's merge_sentences, so both give identical times.
+    row = dict(row)
+    for key in ("start_time", "end_time"):
+        if isinstance(row.get(key), (int, float)):
+            row[key] = round(row[key] + seconds, 6)
+    for key, shift in shifts.items():
+        if isinstance(row.get(key), int):
+            row[key] += shift
+    return row
+
+
+def timeline_record(full_record: dict, parts: list[dict]) -> dict:
+    """The recording's M2 record with each sentence's own alignment on the recording's time axis.
+
+    Words and phones come from the sentence alignments, which M3 and M4 score, shifted by each
+    clip's offset; their indices continue across sentences the way the demo's merge_sentences
+    continues M4's. Text, tokens and canonical phones stay those of the whole transcript.
+    """
+    words: list[dict] = []
+    phones: list[dict] = []
+    word_shift = phone_shift = 0
+    for part in parts:
+        record, offset = part["m2_record"], float(part["offset_seconds"])
+        word_rows = record.get("word_alignments", [])
+        phone_rows = record.get("phone_alignments", [])
+        word_indices = [
+            row["word_index"]
+            for row in (*record.get("tokens", []), *word_rows)
+            if isinstance(row.get("word_index"), int)
+        ]
+        words += [
+            _on_timeline(row, offset, {"word_index": word_shift, "interval_index": len(words)})
+            for row in word_rows
+        ]
+        phones += [
+            _on_timeline(
+                row,
+                offset,
+                {
+                    "phone_index": phone_shift,
+                    "canonical_phone_index": phone_shift,
+                    "word_index": word_shift,
+                    "interval_index": len(phones),
+                },
+            )
+            for row in phone_rows
+        ]
+        phone_shift += sum(isinstance(row.get("phone_index"), int) for row in phone_rows)
+        word_shift += max(word_indices, default=-1) + 1
+    metadata = dict(full_record.get("alignment_metadata", {}))
+    metadata["notes"] = [
+        *metadata.get("notes", []),
+        "word_alignments and phone_alignments are the sentence-by-sentence alignments, "
+        "placed on the recording's time axis",
+    ]
+    return {
+        **full_record,
+        "word_alignments": words,
+        "phone_alignments": phones,
+        "alignment_metadata": metadata,
+    }
 
 
 async def _align_samples(
@@ -356,31 +598,37 @@ async def _align_samples(
         )
     env_model = ["--mode", "legacy", "--acoustic-model", MFA_MODEL]
     json_paths = [aligned / "json" / f"{sample_id}.json" for sample_id, _, _ in samples]
+    align_command = [
+        "asa-m2",
+        "align-mfa",
+        *(arg for path in M2_CONFIGS for arg in ("--config", str(path))),
+        *_worker_url_config(work),
+        "--corpus",
+        str(corpus),
+        "--output",
+        str(aligned),
+        *env_model,
+    ]
     await anyio.to_thread.run_sync(ensure_mfa_worker)
-    try:
-        await anyio.to_thread.run_sync(
-            lambda: run_cli(
-                [
-                    "asa-m2",
-                    "align-mfa",
-                    *(arg for path in M2_CONFIGS for arg in ("--config", str(path))),
-                    "--corpus",
-                    str(corpus),
-                    "--output",
-                    str(aligned),
-                    *env_model,
-                ],
-                timeout=3600,
-                cwd=M2_ROOT,
+    for attempt in (1, 2):
+        try:
+            await anyio.to_thread.run_sync(
+                lambda: run_cli(align_command, timeout=3600, cwd=M2_ROOT)
             )
-        )
-    except HTTPException as exc:
-        # MFA raises NoAlignmentsError when the audio cannot be fitted to the transcript.
-        if exc.status_code == 422 and "NoAlignmentsError" in str(exc.detail):
-            raise HTTPException(status_code=422, detail=TRANSCRIPT_MISMATCH) from exc
-        # The worker reports an unaligned sample as a failed record: checked below.
-        if not (exc.status_code == 422 and all(path.is_file() for path in json_paths)):
-            raise
+        except HTTPException as exc:
+            # A worker that died (or never answered) is restarted, and the request retried once.
+            if attempt == 1 and _worker_unreachable(exc):
+                log.warning("MFA worker unreachable; restarting it and retrying: %s", exc.detail)
+                shutil.rmtree(aligned, ignore_errors=True)
+                await anyio.to_thread.run_sync(restart_mfa_worker)
+                continue
+            # MFA raises NoAlignmentsError when the audio cannot be fitted to the transcript.
+            if exc.status_code == 422 and "NoAlignmentsError" in str(exc.detail):
+                raise HTTPException(status_code=422, detail=TRANSCRIPT_MISMATCH) from exc
+            # The worker reports an unaligned sample as a failed record: checked below.
+            if not (exc.status_code == 422 and all(path.is_file() for path in json_paths)):
+                raise
+        break
 
     corpus_manifest = corpus / "corpus_manifest.json"
     manifest_data = json.loads(corpus_manifest.read_text(encoding="utf-8"))

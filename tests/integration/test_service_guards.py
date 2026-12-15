@@ -647,12 +647,20 @@ def test_m2_aligns_each_sentence_of_a_long_recording(
     )
     assert aligned == [[text], ["Hello there.", "Good bye."]]
     segments = result["segments"]
+    # Each sentence is one half of the 2 s recording, cut 0.12 s wider where audio allows;
+    # offset_seconds is where its clip starts.
     assert [(s["text"], s["offset_seconds"]) for s in segments] == [
         ("Hello there.", 0.0),
-        ("Good bye.", 1.0),
+        ("Good bye.", 0.88),
     ]
+    assert [(s["sentence_start_seconds"], s["sentence_end_seconds"]) for s in segments] == [
+        (0.0, 1.0),
+        (1.0, 2.0),
+    ]
+    assert [s["pad_left_seconds"] for s in segments] == [0.0, 0.12]
     for segment in segments:
         with wave.open(segment["canonical_audio_path"]) as wav:
-            assert wav.getnframes() == 16_000  # each half of the 2 s recording
+            assert wav.getnframes() == 17_920  # 1.12 s
+    assert result["m2_record_source"] == "sentence_segments"
     assert len({s["m2_corpus_manifest_path"] for s in segments}) == 1
     assert result["segments_corpus_manifest_path"] == segments[0]["m2_corpus_manifest_path"]

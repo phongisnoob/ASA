@@ -15,7 +15,8 @@ It runs inside the MFA conda environment and serves plain HTTP on 127.0.0.1 only
 * ``POST /align`` with ``{"corpus_dir", "dictionary", "output_dir", "beam", "retry_beam"}``
   -> ``{"mfa_version", "textgrids": {sample: path}, "failed": {sample: message}}``
 
-Requests are handled one at a time.
+Each request has its own thread, so ``/health`` answers at once even while a long recording
+is aligned; alignments themselves run one at a time (they share the loaded models).
 """
 
 from __future__ import annotations
@@ -23,11 +24,13 @@ from __future__ import annotations
 import argparse
 import json
 import logging
+import os
 import tempfile
+import threading
 import time
 import traceback
 from collections import defaultdict
-from http.server import BaseHTTPRequestHandler, HTTPServer
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Any
 
@@ -269,7 +272,10 @@ class Aligner:
         return {"mfa_version": MFA_VERSION, "textgrids": textgrids, "failed": failed}
 
 
-def serve(aligner: Aligner, port: int) -> None:
+def make_server(aligner: Aligner, port: int) -> ThreadingHTTPServer:
+    """HTTP server on 127.0.0.1: a thread per request, one ``align_corpus`` at a time."""
+    align_lock = threading.Lock()
+
     class Handler(BaseHTTPRequestHandler):
         def _reply(self, status: int, body: dict[str, Any]) -> None:
             data = json.dumps(body).encode("utf-8")
@@ -293,14 +299,15 @@ def serve(aligner: Aligner, port: int) -> None:
                 return
             try:
                 req = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
-                start = time.perf_counter()
-                result = aligner.align_corpus(
-                    Path(req["corpus_dir"]),
-                    Path(req["dictionary"]),
-                    Path(req["output_dir"]),
-                    int(req["beam"]),
-                    int(req["retry_beam"]),
-                )
+                with align_lock:
+                    start = time.perf_counter()
+                    result = aligner.align_corpus(
+                        Path(req["corpus_dir"]),
+                        Path(req["dictionary"]),
+                        Path(req["output_dir"]),
+                        int(req["beam"]),
+                        int(req["retry_beam"]),
+                    )
                 result["duration_seconds"] = round(time.perf_counter() - start, 3)
                 self._reply(200, result)
             except Exception as exc:  # noqa: BLE001 - returned to the caller
@@ -309,13 +316,21 @@ def serve(aligner: Aligner, port: int) -> None:
         def log_message(self, fmt: str, *args: Any) -> None:
             log.info(fmt, *args)
 
-    HTTPServer(("127.0.0.1", port), Handler).serve_forever()
+    server = ThreadingHTTPServer(("127.0.0.1", port), Handler)
+    server.daemon_threads = True
+    return server
+
+
+def serve(aligner: Aligner, port: int) -> None:
+    make_server(aligner, port).serve_forever()
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--acoustic-model", required=True)
-    parser.add_argument("--port", type=int, default=8765)
+    parser.add_argument(
+        "--port", type=int, default=int(os.environ.get("ASA_MFA_WORKER_PORT") or 8765)
+    )
     args = parser.parse_args()
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(name)s %(message)s")
     serve(Aligner(args.acoustic_model), args.port)

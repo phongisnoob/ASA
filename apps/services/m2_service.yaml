@@ -5,7 +5,8 @@
 # stayed within 0.1 s at the same runtime.
 #
 # worker_url sends alignment to apps/services/mfa_worker.py, which m2_api starts on this port
-# (MFA_WORKER_PORT) and which keeps the acoustic model loaded between requests.
+# (MFA_WORKER_PORT) and which keeps the acoustic model loaded between requests. With another
+# ASA_MFA_WORKER_PORT, m2_api passes asa-m2 one more --config that sets the matching URL.
 alignment:
   mfa:
     beam: 100
