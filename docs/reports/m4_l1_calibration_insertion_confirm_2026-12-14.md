@@ -135,6 +135,6 @@ Kết quả sẽ được báo cáo riêng. Lý do không chạy trên máy dev:
 
 Tổng cộng khoảng 5,3 giờ T4.
 
-**Lưu checkpoint:** `colab_finetune_encoder.py` đã có sẵn `--out` để ghi lên Drive. Tuy vậy, giữ mọi epoch top-k cần khoảng 100 GB. Muốn bớt thì phải chốt trước một quy tắc chỉ giữ checkpoint được chọn.
+**Lưu checkpoint:** `colab_finetune_encoder.py` đã có sẵn `--out` để ghi lên Drive. Tuy vậy, giữ mọi epoch top-k (fp16) cần khoảng 55 GB. Kết quả lần train lại: [v3_dual_path_retrain_2026-12-15.md](v3_dual_path_retrain_2026-12-15.md).
 
 **Đối chiếu:** checkpoint mới chắc chắn sẽ có SHA khác với các pin cũ, vì train trên GPU không tất định. Vì vậy chỉ có thể kiểm tra rằng PER của lượt mới nằm trong CI cũ (Δ −4,68 [−5,28; −4,06]).

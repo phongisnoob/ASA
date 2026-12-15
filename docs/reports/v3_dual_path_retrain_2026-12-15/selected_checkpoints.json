@@ -1,0 +1,107 @@
+{
+ "zero_vn_s42": {
+  "drive_path": "MyDrive/ASA_V3_Finetune/retrain_2026-12-14/runs/espeak_seed_42/epoch_12.pt",
+  "sha256": "352c66b91bd5b8498e24d40b10a309f746b74683c76e86ebd6792b68d06f8254",
+  "temperature": 1.5,
+  "dev_roc_auc": 0.8643415371384594,
+  "dev_per": 17.953488372093023
+ },
+ "zero_vn_s52": {
+  "drive_path": "MyDrive/ASA_V3_Finetune/retrain_2026-12-14/runs/espeak_seed_52/epoch_13.pt",
+  "sha256": "880e2ec4fe0862a37e4e6880192ff87a195d54dcd4ff51b0ee7befdb49ff4626",
+  "temperature": 1.5,
+  "dev_roc_auc": 0.8640963353633759,
+  "dev_per": 18.12093023255814
+ },
+ "zero_vn_s62": {
+  "drive_path": "MyDrive/ASA_V3_Finetune/retrain_2026-12-14/runs/espeak_seed_62/epoch_15.pt",
+  "sha256": "654207a34de7ef39ae8f41438bfec92353f2dd9cc70dc1801e71c5ca90ebc2ef",
+  "temperature": 2.0,
+  "dev_roc_auc": 0.8629366429025808,
+  "dev_per": 17.89767441860465
+ },
+ "vn_adapted_s42_f1": {
+  "drive_path": "MyDrive/ASA_V3_Finetune/retrain_2026-12-14/runs/vn_espeak_s42_f1_l1.0/epoch_09.pt",
+  "sha256": "2ceef13f6ca82970fdbc48a54c6da05528e88f17feab3012b424ca68fdb9bb5e",
+  "temperature": 2.0,
+  "dev_roc_auc": 0.8638367720717501,
+  "dev_per": 18.195348837209302
+ },
+ "vn_adapted_s42_f2": {
+  "drive_path": "MyDrive/ASA_V3_Finetune/retrain_2026-12-14/runs/vn_espeak_s42_f2_l1.0/epoch_06.pt",
+  "sha256": "78876c6e56425e0304b495e1cef08e4604bb63489edb1062db87b67cc950334c",
+  "temperature": 2.0,
+  "dev_roc_auc": 0.8629049630866785,
+  "dev_per": 18.176744186046513
+ },
+ "vn_adapted_s42_f3": {
+  "drive_path": "MyDrive/ASA_V3_Finetune/retrain_2026-12-14/runs/vn_espeak_s42_f3_l1.0/epoch_15.pt",
+  "sha256": "dd256adacbf19598731c91a8e53ccf55fce0145dbe84435d5281b5142a78a9c8",
+  "temperature": 2.0,
+  "dev_roc_auc": 0.8617978591202811,
+  "dev_per": 18.13953488372093
+ },
+ "vn_adapted_s42_f4": {
+  "drive_path": "MyDrive/ASA_V3_Finetune/retrain_2026-12-14/runs/vn_espeak_s42_f4_l1.0/epoch_13.pt",
+  "sha256": "76bb6fbb4268582fe6d98d20551550b2550ca0132a0fa6090f3dcf9dbb583042",
+  "temperature": 2.0,
+  "dev_roc_auc": 0.8630563926066913,
+  "dev_per": 18.046511627906977
+ },
+ "vn_adapted_s52_f1": {
+  "drive_path": "MyDrive/ASA_V3_Finetune/retrain_2026-12-14/runs/vn_espeak_s52_f1_l1.0/epoch_05.pt",
+  "sha256": "ae31fdc222e616689185df4e2c09ed0bc2fe7eeb67f35ee83afc7582e737e2c1",
+  "temperature": 2.0,
+  "dev_roc_auc": 0.8637394094375439,
+  "dev_per": 18.269767441860466
+ },
+ "vn_adapted_s52_f2": {
+  "drive_path": "MyDrive/ASA_V3_Finetune/retrain_2026-12-14/runs/vn_espeak_s52_f2_l1.0/epoch_10.pt",
+  "sha256": "f61176a5b4b0feadb9d5c5b4576664631270735e8335a84abfcfb193825590aa",
+  "temperature": 2.0,
+  "dev_roc_auc": 0.8630787796765955,
+  "dev_per": 18.269767441860466
+ },
+ "vn_adapted_s52_f3": {
+  "drive_path": "MyDrive/ASA_V3_Finetune/retrain_2026-12-14/runs/vn_espeak_s52_f3_l1.0/epoch_15.pt",
+  "sha256": "4e6596e4ea8e5ce7f994b82d3effb48aed8f6263c49b8415589f11212a31a5fc",
+  "temperature": 2.0,
+  "dev_roc_auc": 0.8618162334135044,
+  "dev_per": 18.4
+ },
+ "vn_adapted_s52_f4": {
+  "drive_path": "MyDrive/ASA_V3_Finetune/retrain_2026-12-14/runs/vn_espeak_s52_f4_l1.0/epoch_13.pt",
+  "sha256": "20b528960b01740a28ed338d9b4a3c8b527f2b9155832155a654c4f23eadd853",
+  "temperature": 2.0,
+  "dev_roc_auc": 0.8632646345965554,
+  "dev_per": 18.176744186046513
+ },
+ "vn_adapted_s62_f1": {
+  "drive_path": "MyDrive/ASA_V3_Finetune/retrain_2026-12-14/runs/vn_espeak_s62_f1_l1.0/epoch_03.pt",
+  "sha256": "438a1a50ef6af11e3745739a167272980e61d858c95a4bd3e9e6d91fb190c1b2",
+  "temperature": 2.0,
+  "dev_roc_auc": 0.8632504842787858,
+  "dev_per": 18.08372093023256
+ },
+ "vn_adapted_s62_f2": {
+  "drive_path": "MyDrive/ASA_V3_Finetune/retrain_2026-12-14/runs/vn_espeak_s62_f2_l1.0/epoch_16.pt",
+  "sha256": "94a3847581b1d0c86e6e81d4a31a7b7bb23507057acd223c89ef565ffe01720e",
+  "temperature": 2.0,
+  "dev_roc_auc": 0.8621203596461661,
+  "dev_per": 18.21395348837209
+ },
+ "vn_adapted_s62_f3": {
+  "drive_path": "MyDrive/ASA_V3_Finetune/retrain_2026-12-14/runs/vn_espeak_s62_f3_l1.0/epoch_04.pt",
+  "sha256": "8ec1bcc77e3b413a8b41ba4cd9eced07eed4f43acb6d9415b3181672e1f03542",
+  "temperature": 2.0,
+  "dev_roc_auc": 0.8613642680399656,
+  "dev_per": 18.176744186046513
+ },
+ "vn_adapted_s62_f4": {
+  "drive_path": "MyDrive/ASA_V3_Finetune/retrain_2026-12-14/runs/vn_espeak_s62_f4_l1.0/epoch_17.pt",
+  "sha256": "99c0886d34c11e3291321416c261ee4926ca16b5b34f6fbba127c324e4c29aad",
+  "temperature": 2.0,
+  "dev_roc_auc": 0.8620840334572648,
+  "dev_per": 18.065116279069766
+ }
+}
