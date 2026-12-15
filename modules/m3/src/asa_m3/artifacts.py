@@ -16,6 +16,16 @@ XLSR_MODEL_ID = "facebook/wav2vec2-xls-r-300m"
 XLSR_REVISION = "1a640f32ac3e39899438a2931f9924c02f080a54"
 XLSR_WEIGHT_SHA256 = "d5e490574712ad0a6736923b9ed11d4cd51c78609c36205f704fc4e87b11d2e0"
 INVENTORY_FINGERPRINT = "d2571bc2d7523a20dfbb684a4648c5dfde854789859cc1ee46d14524c6852b7f"
+# v3 fine-tuned checkpoints start from the eSpeak phoneme model (scripts/multidataset/
+# colab_finetune_encoder.py, PRETRAINED["espeak"]); its snapshot is pinned the same way.
+V3_ESPEAK_MODEL_ID = "facebook/wav2vec2-xlsr-53-espeak-cv-ft"
+V3_ESPEAK_REVISION = "2c733782da5604684829819a5eb744c193fe9398"
+V3_ESPEAK_WEIGHT_SHA256 = "04366b6c8d24099ef313cf02f0e58d26f5dddfda16edbfc8eb2c713d94a9f551"
+# revision -> (repository id, pretrained weight SHA-256) of every encoder M3 may load
+PINNED_ENCODERS = {
+    XLSR_REVISION: (XLSR_MODEL_ID, XLSR_WEIGHT_SHA256),
+    V3_ESPEAK_REVISION: (V3_ESPEAK_MODEL_ID, V3_ESPEAK_WEIGHT_SHA256),
+}
 
 _CHECKPOINT_RE = re.compile(r"^asa-m3/checkpoints/fold_(\d+)/seed_(\d+)/(best|last)\.pt$")
 _CHECKPOINT_SIDECAR_RE = re.compile(
@@ -284,6 +294,17 @@ def verify_checkpoint_metadata(checkpoint: str | Path, inventory=None) -> dict:
         "inventory_fingerprint": INVENTORY_FINGERPRINT,
         "trainable_parameter_count": 41000,
     }
+    if metadata.get("encoder_frozen") is False:
+        # v3 fine-tuned encoder: the whole model is trained, so there is no fixed head-only
+        # parameter count; the encoder must still be one of the pinned pretrained snapshots.
+        del checks["trainable_parameter_count"]
+        checks["encoder_frozen"] = False
+        if metadata.get("resolved_model_revision") not in PINNED_ENCODERS:
+            raise ValueError(
+                "Checkpoint metadata resolved_model_revision is not a pinned encoder revision: "
+                f"{metadata.get('resolved_model_revision')!r}"
+            )
+        checks["resolved_model_revision"] = metadata["resolved_model_revision"]
     for key, expected in checks.items():
         if metadata.get(key) != expected:
             raise ValueError(f"Checkpoint metadata mismatch for {key}: {metadata.get(key)!r} != {expected!r}")

@@ -1,19 +1,24 @@
 from __future__ import annotations
 
+import importlib.util
 import json
+import logging
 import math
 import os
-import shutil
+import threading
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
 from functools import lru_cache
 from pathlib import Path
+from typing import Any
 
 import numpy as np
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
 
-from .common import WORK_ROOT, checked_identifier, checked_run_id, run_cli, work_path
+from .common import WORK_ROOT, checked_identifier, checked_run_id, work_path
 
-app = FastAPI(title="ASA M3 service", docs_url=None, redoc_url=None)
+log = logging.getLogger("asa.m3_api")
 M3_ROOT = Path(__file__).resolve().parents[2] / "modules" / "m3"
 ASA_ROOT = M3_ROOT.parent.parent
 
@@ -33,6 +38,8 @@ XLSR_DIR = _repo_path(
     or str(ASA_ROOT / "local-models/m3/models/xls-r-300m")
 )
 PINNED_REVISION = "1a640f32ac3e39899438a2931f9924c02f080a54"
+# A v3 fine-tuned checkpoint runs on its own pinned base snapshot (ASA_M3_MODEL_REVISION).
+ENCODER_REVISION = os.environ.get("ASA_M3_MODEL_REVISION", "").strip() or PINNED_REVISION
 
 
 @lru_cache(maxsize=4)
@@ -66,8 +73,8 @@ class PredictBatchRequest(BaseModel):
 
 def readiness() -> list[str]:
     missing: list[str] = []
-    if not shutil.which("asa-m3"):
-        missing.append("asa-m3 CLI")
+    if importlib.util.find_spec("asa_m3") is None:
+        missing.append("asa_m3 Python package")
     if CHECKPOINT is None:
         missing.append("select one LOSO best.pt using ASA_M3_CTC_CHECKPOINT")
     elif not CHECKPOINT.is_file():
@@ -88,23 +95,94 @@ def readiness() -> list[str]:
                 str(XLSR_DIR.resolve()),
                 weight_path.stat().st_size,
                 weight_path.stat().st_mtime_ns,
-                PINNED_REVISION,
+                ENCODER_REVISION,
             )
         except (OSError, ValueError, TypeError, json.JSONDecodeError) as exc:
             missing.append(f"local XLS-R manifest/revision/weight hash is invalid: {exc}")
     return missing
 
 
+# The selected checkpoint stays loaded in this process (XLS-R takes ~12 s to load on a CPU);
+# requests reuse it. Loading is serialised, so concurrent first requests load it once.
+_predictor: Any = None
+_predictor_lock = threading.Lock()
+
+
+def _load_predictor() -> Any:
+    """Build the in-process predictor for the configured checkpoint (what ``asa-m3 predict``
+    loads on every call)."""
+    from asa_m3.inference import M3Predictor
+    from asa_m3.inventory import PhoneInventory
+    from asa_m3.module_paths import M2_ROOT, M4_ROOT
+
+    inventory = PhoneInventory.load(
+        M2_ROOT / "src/asa_m2/resources/phone_to_id.json",
+        M2_ROOT / "src/asa_m2/resources/id_to_phone.json",
+        M2_ROOT / "src/asa_m2/resources/phoneme_inventory.json",
+        M4_ROOT / "src/asa_m4/resources/default_phone_inventory.json",
+    )
+    return M3Predictor(
+        CHECKPOINT,
+        inventory,
+        "facebook/wav2vec2-xls-r-300m",
+        revision=ENCODER_REVISION,
+        xlsr_dir=XLSR_DIR,
+    )
+
+
+def get_predictor() -> Any:
+    """The loaded predictor; loads it on first use (also when the lifespan did not run)."""
+    global _predictor
+    with _predictor_lock:
+        if _predictor is None:
+            missing = readiness()
+            if missing:
+                raise HTTPException(
+                    status_code=503, detail={"stage": "M3 preflight", "missing": missing}
+                )
+            try:
+                predictor = _load_predictor()
+            except (OSError, ValueError, RuntimeError) as exc:
+                raise HTTPException(
+                    status_code=503, detail=f"M3 model could not be loaded: {exc}"
+                ) from exc
+            if os.environ.get("ASA_M3_WARMUP", "1").strip() != "0":
+                predictor.warm_up()
+            _predictor = predictor
+        return _predictor
+
+
+def _preload() -> None:
+    try:
+        get_predictor()
+    except HTTPException as exc:
+        log.warning("M3 model not preloaded: %s", exc.detail)
+
+
+@asynccontextmanager
+async def lifespan(_: FastAPI) -> AsyncIterator[None]:
+    # Load in the background: /health answers while XLS-R loads; a request waits for it.
+    threading.Thread(target=_preload, daemon=True).start()
+    yield
+
+
+app = FastAPI(title="ASA M3 service", docs_url=None, redoc_url=None, lifespan=lifespan)
+
+
 @app.get("/health")
 def health() -> dict:
     missing = readiness()
-    return {
+    response: dict[str, Any] = {
         "service": "m3",
         "process": "ok",
         "ready": not missing,
         "missing": missing,
-        "encoder_revision": PINNED_REVISION,
+        "encoder_revision": ENCODER_REVISION,
+        "model_loaded": _predictor is not None,
     }
+    if _predictor is not None:
+        response["model"] = _predictor.describe()
+    return response
 
 
 @app.post("/v1/predict")
@@ -138,19 +216,18 @@ def predict_batch(request: PredictBatchRequest) -> dict:
     corpus_manifest = work_path(request.m2_corpus_manifest_path)
     output_dir = WORK_ROOT / request_id / "m3"
     output_dir.mkdir(parents=True, exist_ok=True)
-    command = ["asa-m3", "predict", "--m2-corpus-manifest", str(corpus_manifest)]
-    for sample, path in zip(request.samples, audio, strict=True):
-        command.extend(["--audio", str(path), "--sample-id", sample.sample_id])
-    if request.speaker_id:
-        command.extend(["--speaker-id", request.speaker_id])
-    command.extend(
-        ["--checkpoint", str(CHECKPOINT), "--xlsr-dir", str(XLSR_DIR), "--output", str(output_dir)]
-    )
-    run_cli(
-        command,
-        timeout=1800,
-        cwd=M3_ROOT,
-    )
+    predictor = get_predictor()
+    try:
+        # FastAPI runs this sync endpoint in its worker thread pool (anyio.to_thread); the
+        # predictor's own lock lets one forward pass run at a time.
+        predictor.predict_many(
+            [(path, sample.sample_id) for sample, path in zip(request.samples, audio, strict=True)],
+            request.speaker_id,
+            output_dir,
+            corpus_manifest,
+        )
+    except (OSError, ValueError, RuntimeError) as exc:
+        raise HTTPException(status_code=422, detail=f"asa-m3 failed: {exc}") from exc
     return {
         "results": [
             _prediction(request_id, sample.sample_id, output_dir) for sample in request.samples
