@@ -31,7 +31,7 @@ Kết quả thô nằm trong [m3_m4_multidataset_v2_buckeye_2026-12-10/](m3_m4_m
 
 ## Dữ liệu mới: Buckeye
 
-- **Nguồn:** `D:\Project\data\buckeye`, giấy phép nghiên cứu, không phân phối lại. Script chỉ đọc zip trong bộ nhớ; không file nào trong thư mục nguồn bị sửa. Audio cắt ra và feature nằm dưới `.tmp/multidataset/buckeye` (git-ignored).
+- **Nguồn:** `data/buckeye` cạnh thư mục repo (ngoài git), giấy phép nghiên cứu, không phân phối lại. Script chỉ đọc zip trong bộ nhớ; không file nào trong thư mục nguồn bị sửa. Audio cắt ra và feature nằm dưới `.tmp/multidataset/buckeye` (git-ignored).
 - **Ánh xạ sang CMU-39:** `BUCKEYE_FOLDS` trong `modules/m3/src/asa_m3/datasets/phoneme_maps.py`, `MAP_VERSION` 1.1.0.
   - Nguyên âm mũi được gộp về nguyên âm miệng.
   - `el/em/en/nx/eng/hv/h/dx` được gộp về phone CMU tương ứng.

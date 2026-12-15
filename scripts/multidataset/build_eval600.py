@@ -363,7 +363,7 @@ def main() -> None:
     p.add_argument(
         "--old-canonical",
         type=Path,
-        default=Path(r"D:\Project\asa-m3\reports\m3_vietnamese\canonical_audio_manifest.csv"),
+        default=REPO.parent / "asa-m3/reports/m3_vietnamese/canonical_audio_manifest.csv",
     )
     p.add_argument("--m2-json", type=Path, help="M2 JSON folder (gold)")
     p.add_argument("--out", type=Path, default=REPO / ".tmp/v3/vn600")
