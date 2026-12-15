@@ -146,7 +146,8 @@ def main(out: Path) -> None:
         demo_artifact=None,
     )
 
-    rows, fit_notes, hashes = [], [], {}
+    rows, fit_notes = [], []
+    hashes: dict[str, str] = {}
     seen: set = set()
     for run_spec in vn_inputs.manifest["runs"]:
         t0 = time.time()
@@ -179,7 +180,7 @@ def main(out: Path) -> None:
                 other_l1[l1] = _fit_or_none(
                     pool, cal, inventory, {**dev_info, "source": f"non_vn_other:{l1}"}
                 )
-            preds = {m: {} for m in METHODS}
+            preds: dict[str, dict] = {m: {} for m in METHODS}
             for test in sorted(l1_of):
                 l1 = l1_of[test]
                 same = set(speakers_of[l1]) - {test}
@@ -253,7 +254,7 @@ def main(out: Path) -> None:
         w = csv.DictWriter(f, fieldnames=list(fit_notes[0]), lineterminator="\n")
         w.writeheader()
         w.writerows(fit_notes)
-    summary = {}
+    summary: dict[str, dict] = {}
     for op in OPERATING_POINTS:
         for name in METHODS:
             for group in tables:

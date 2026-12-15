@@ -24,7 +24,7 @@ TASKS, SEED, QUOTA = ("W1-T3", "W1-T1"), 20261215, (("m4a", 4), ("webm", 16))
 def main() -> None:
     src, out = Path(sys.argv[1]), Path(sys.argv[2])
     rows = list(csv.DictReader(open(src / "metadata.csv", encoding="utf-8")))
-    by = defaultdict(dict)
+    by: dict[str, dict] = defaultdict(dict)
     for r in rows:
         if r["task_id"] in TASKS and r["qc_flag"] == "ok":
             by[r["speaker_id"]][r["task_id"]] = r

@@ -48,7 +48,7 @@ def summarise(rows: list[dict], key: str) -> dict:
     out = {}
     for g, rs in sorted(groups.items()):
         ok = [r for r in rs if r["status"] == "analysed"]
-        cell = {"recordings": len(rs), "analysed": len(ok)}
+        cell: dict = {"recordings": len(rs), "analysed": len(ok)}
         for m in ("evaluated_fraction", "error_rate_of_evaluated", "uncertain_rate_of_evaluated"):
             v = [r[m] for r in ok]
             if v:
@@ -84,7 +84,7 @@ def main() -> None:
     rows, by_speaker = [], defaultdict(list)
     for r in meta:
         sid = f"P1_{r['attempt_id']}"
-        row = {"sample_id": sid, "speaker": r["speaker_id"][:8], "task_id": r["task_id"],
+        row: dict = {"sample_id": sid, "speaker": r["speaker_id"][:8], "task_id": r["task_id"],
                "format": r["orig_format"], "duration_s": float(r["duration_s"]),
                "speed_tertile": 0 if float(r["words_per_sec"]) < cuts[0]
                else 1 if float(r["words_per_sec"]) < cuts[1] else 2}
