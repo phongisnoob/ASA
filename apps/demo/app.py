@@ -88,6 +88,10 @@ def _export(payload: dict[str, Any]) -> str:
     return str(path)
 
 
+class _MissingRoute(RuntimeError):
+    """The service has no such endpoint (e.g. an M4 service from before /v1/analyze_batch)."""
+
+
 def _api_json(client: httpx.Client, url: str, **kwargs: Any) -> dict[str, Any]:
     try:
         response = client.post(url, **kwargs)
@@ -98,6 +102,8 @@ def _api_json(client: httpx.Client, url: str, **kwargs: Any) -> dict[str, Any]:
                 detail = response.text
             if isinstance(detail, dict) and detail.get("message"):
                 raise RuntimeError(str(detail["message"]))  # written for the user
+            if response.status_code == 404 and detail == "Not Found":
+                raise _MissingRoute(f"{url.rsplit('/', 1)[-1]} returned HTTP 404: {detail}")
             raise RuntimeError(
                 f"{url.rsplit('/', 1)[-1]} returned HTTP {response.status_code}: {detail}"
             )
@@ -339,20 +345,19 @@ def run_live(audio: str | None, transcript: str | None) -> tuple[Any, ...]:
                     ],
                 },
             )["results"]
-            m4_results = [
-                _api_json(
-                    client,
-                    f"{M4_API}/v1/analyze",
-                    json={
-                        "request_id": request_id,
+            m4_results = _analyze_all(
+                client,
+                request_id,
+                [
+                    {
                         "sample_id": segment["sample_id"],
                         "m2_json_path": segment["m2_json_path"],
                         "m3_json_path": m3["m3_json_path"],
                         "m3_scores_path": m3["m3_scores_path"],
-                    },
-                )["result"]
-                for segment, m3 in zip(segments, m3_results, strict=True)
-            ]
+                    }
+                    for segment, m3 in zip(segments, m3_results, strict=True)
+                ],
+            )
         if len(segments) == 1:
             m3_data, m4_result = m3_results[0], m4_results[0]
         else:
@@ -380,6 +385,34 @@ def run_live(audio: str | None, transcript: str | None) -> tuple[Any, ...]:
                 client.delete(f"{M2_API}/v1/work/{request_id}")
         except httpx.HTTPError:
             pass
+
+
+def _analyze_all(
+    client: httpx.Client, request_id: str, items: list[dict[str, Any]]
+) -> list[dict[str, Any]]:
+    """M4 results for every sentence from one /v1/analyze_batch call, in sentence order.
+
+    An M4 service without that endpoint gets one /v1/analyze call per sentence instead.
+    """
+    try:
+        batch = _api_json(
+            client,
+            f"{M4_API}/v1/analyze_batch",
+            json={"request_id": request_id, "items": items},
+        )
+    except _MissingRoute:
+        return [
+            _api_json(client, f"{M4_API}/v1/analyze", json={"request_id": request_id, **item})[
+                "result"
+            ]
+            for item in items
+        ]
+    results = batch.get("results")
+    if not isinstance(results, list) or [r.get("sample_id") for r in results] != [
+        item["sample_id"] for item in items
+    ]:
+        raise RuntimeError("M4 batch analysis did not return one result per sentence in order")
+    return [result["result"] for result in results]
 
 
 def _shifted(row: dict[str, Any], seconds: float, index_shifts: dict[str, int]) -> dict[str, Any]:

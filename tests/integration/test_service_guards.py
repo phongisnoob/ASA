@@ -42,8 +42,8 @@ def test_m4_rejects_traversing_sample_id_before_writing(
     monkeypatch.delenv("ASA_M4_CALIBRATION_PATH", raising=False)
     request = _m4_request(tmp_path, monkeypatch)
     request.sample_id = "../../escaped"
-    calls: list[list[str]] = []
-    _mock_m4_cli(monkeypatch, calls)
+    calls: list[tuple[str, object]] = []
+    _mock_m4(monkeypatch, calls)
     with pytest.raises(HTTPException) as error:
         m4_api.analyze(request)
     assert error.value.status_code == 422
@@ -230,7 +230,7 @@ def _m4_request(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> m4_api.Analy
     monkeypatch.setattr(common, "WORK_ROOT", work.resolve())
     monkeypatch.setattr(m4_api, "WORK_ROOT", work.resolve())
     monkeypatch.setattr(m4_api, "PHONE_TO_ID", phone_to_id)
-    monkeypatch.setattr(m4_api.shutil, "which", lambda command: f"/usr/bin/{command}")
+    monkeypatch.setattr(m4_api, "_m4_available", lambda: True)
     return m4_api.AnalyzeRequest(
         request_id="c" * 32,
         sample_id="sample",
@@ -240,28 +240,35 @@ def _m4_request(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> m4_api.Analy
     )
 
 
-def _mock_m4_cli(
+def _mock_m4(
     monkeypatch: pytest.MonkeyPatch,
-    calls: list[list[str]],
+    calls: list[tuple[str, object]],
     inspection: dict[str, object] | None = None,
     inspection_error: str | None = None,
 ) -> None:
-    """Stand in for the ``asa-m4`` CLI: ``inspect-calibration`` and ``analyze``."""
+    """Stand in for the in-process ``asa_m4`` calls: load a calibration, analyse a sample.
 
-    def fake_cli(args: list[str], **kwargs: object) -> subprocess.CompletedProcess[str]:
-        calls.append(args)
-        if args[1] == "inspect-calibration":
-            if inspection_error is not None:
-                raise HTTPException(status_code=422, detail=inspection_error)
-            return subprocess.CompletedProcess(args, 0, json.dumps(inspection or {}), "")
-        output = Path(args[args.index("--output") + 1])
-        output.write_text(
-            json.dumps({"sample_id": "sample", "kind": "asa_m4_mdd_result"}), encoding="utf-8"
-        )
-        return subprocess.CompletedProcess(args, 0, "", "")
+    The fake artifact is the path it was read from, so ``("analyze", path)`` records which
+    calibration an analysis used (``None``: uncalibrated).
+    """
 
-    monkeypatch.setattr(m4_api, "run_cli", fake_cli)
+    def fake_read(path: Path) -> tuple[dict[str, object], str]:
+        calls.append(("inspect", str(path)))
+        if inspection_error is not None:
+            raise ValueError(inspection_error)
+        return dict(inspection or {}), str(path)
+
+    def fake_analyze(
+        m2_json: Path, m3_json: Path, m3_scores: Path, output: Path, calibration: object
+    ) -> dict[str, object]:
+        calls.append(("analyze", calibration))
+        sample_id = output.name.removesuffix(".m4.json")
+        return {"sample_id": sample_id, "kind": "asa_m4_mdd_result", "calibration": calibration}
+
+    monkeypatch.setattr(m4_api, "_read_calibration", fake_read)
+    monkeypatch.setattr(m4_api, "_run_analysis", fake_analyze)
     m4_api._INSPECTION_CACHE.clear()
+    m4_api._ARTIFACT_CACHE.clear()
 
 
 SCOPED_INSPECTION = {
@@ -277,13 +284,12 @@ def test_m4_without_calibration_preserves_uncalibrated_cli_call(
 ) -> None:
     monkeypatch.delenv("ASA_M4_CALIBRATION_PATH", raising=False)
     request = _m4_request(tmp_path, monkeypatch)
-    calls: list[list[str]] = []
-    _mock_m4_cli(monkeypatch, calls)
+    calls: list[tuple[str, object]] = []
+    _mock_m4(monkeypatch, calls)
 
     m4_api.analyze(request)
 
-    assert len(calls) == 1
-    assert "--calibration" not in calls[0]
+    assert calls == [("analyze", None)]
     assert m4_api.health()["ready"] is True
     assert "calibration_configured" not in m4_api.health()
     assert m4_api.health()["calibration"] == {"status": "not_configured"}
@@ -296,8 +302,8 @@ def test_m4_valid_calibration_is_ready_and_reports_its_scope(
     calibration = tmp_path / "calibration.json"
     calibration.write_text("{}", encoding="utf-8")
     monkeypatch.setenv("ASA_M4_CALIBRATION_PATH", str(calibration))
-    calls: list[list[str]] = []
-    _mock_m4_cli(monkeypatch, calls, inspection=SCOPED_INSPECTION)
+    calls: list[tuple[str, object]] = []
+    _mock_m4(monkeypatch, calls, inspection=SCOPED_INSPECTION)
 
     status = m4_api.health()
     m4_api.analyze(request)
@@ -306,8 +312,8 @@ def test_m4_valid_calibration_is_ready_and_reports_its_scope(
     assert status["calibration_configured"] is True
     assert status["calibration"]["status"] == "loaded"
     assert status["calibration"]["scope"]["outer_fold_speaker"] == "HQTV"
-    analyze_call = next(call for call in calls if call[1] == "analyze")
-    assert analyze_call[analyze_call.index("--calibration") + 1] == str(calibration)
+    assert ("analyze", str(calibration)) in calls
+    assert [kind for kind, _ in calls].count("inspect") == 1  # loaded once, then cached
 
 
 def test_m4_invalid_calibration_makes_health_not_ready(
@@ -318,8 +324,8 @@ def test_m4_invalid_calibration_makes_health_not_ready(
     calibration = tmp_path / "calibration.json"
     calibration.write_text("{}", encoding="utf-8")
     monkeypatch.setenv("ASA_M4_CALIBRATION_PATH", str(calibration))
-    calls: list[list[str]] = []
-    _mock_m4_cli(
+    calls: list[tuple[str, object]] = []
+    _mock_m4(
         monkeypatch,
         calls,
         inspection_error="ERROR [CalibrationError]: Not an M4 calibration artifact",
@@ -340,15 +346,15 @@ def test_m4_calibration_inspection_is_cached_per_file_version(
     calibration = tmp_path / "calibration.json"
     calibration.write_text("{}", encoding="utf-8")
     monkeypatch.setenv("ASA_M4_CALIBRATION_PATH", str(calibration))
-    calls: list[list[str]] = []
-    _mock_m4_cli(monkeypatch, calls, inspection=SCOPED_INSPECTION)
+    calls: list[tuple[str, object]] = []
+    _mock_m4(monkeypatch, calls, inspection=SCOPED_INSPECTION)
 
     m4_api.health()
     m4_api.health()
     calibration.write_text('{"changed": true}', encoding="utf-8")
     m4_api.health()
 
-    assert [call[1] for call in calls] == ["inspect-calibration", "inspect-calibration"]
+    assert [kind for kind, _ in calls] == ["inspect", "inspect"]
 
 
 def test_m4_missing_calibration_makes_health_not_ready(

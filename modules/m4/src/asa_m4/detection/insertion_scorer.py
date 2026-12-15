@@ -25,11 +25,15 @@ speaker-grouped cross-validation, so no speaker is scored by a model fitted on i
 
 from __future__ import annotations
 
+import json
 from dataclasses import dataclass
+from pathlib import Path
+from typing import Any
 
 import numpy as np
 
 from ..evaluation.metrics import roc_auc
+from ..exceptions import ConfigError
 
 SUSTAIN_MASS = 1 / 2  # non-neighbour, non-blank mass of a "sustained" frame
 FEATURES = (
@@ -182,3 +186,66 @@ def grouped_l2(
         scores[l2] = float(roc_auc(y.astype(int), oof) or 0.0)
     best = max(grid, key=lambda v: (scores[v], v))  # ties: the stronger penalty
     return best, scores
+
+
+# ---- serving: a fitted combiner applied to one utterance (opt-in, M4Config.insertion_scoring) ----
+
+COMBINER_KIND = "asa_m4_insertion_combiner"
+# The Phase 4 combiner may add one more feature: the gap holds an insertion of M4's own
+# target/decoded alignment (``find_insertion_candidates``).
+ALIGNED_INSERTION = "aligned_insertion"
+
+
+def load_combiner(path: str | Path) -> tuple[LogisticCombiner, tuple[str, ...]]:
+    """Read a fitted combiner JSON: ``{kind, features, mean, scale, weights}``."""
+    try:
+        data = json.loads(Path(path).read_text(encoding="utf-8"))
+    except (OSError, ValueError) as exc:
+        raise ConfigError(f"Cannot read insertion combiner {path}: {exc}") from exc
+    if not isinstance(data, dict) or data.get("kind") != COMBINER_KIND:
+        raise ConfigError(f"{path} is not an {COMBINER_KIND} artifact")
+    features = tuple(data.get("features") or ())
+    if features not in (FEATURES, (*FEATURES, ALIGNED_INSERTION)):
+        raise ConfigError(f"Insertion combiner features must be {FEATURES} (+ {ALIGNED_INSERTION})")
+    try:
+        mean, scale, weights = (
+            np.asarray(data[k], dtype=np.float64) for k in ("mean", "scale", "weights")
+        )
+    except (KeyError, TypeError, ValueError) as exc:
+        raise ConfigError(f"Insertion combiner {path} has no numeric mean/scale/weights") from exc
+    n = len(features)
+    if mean.shape != (n,) or scale.shape != (n,) or weights.shape != (n + 1,):
+        raise ConfigError(
+            "Insertion combiner mean/scale must have one value per feature, weights one more"
+        )
+    if not (np.isfinite(mean).all() and np.isfinite(weights).all() and (scale > 0).all()):
+        raise ConfigError("Insertion combiner values must be finite with positive scales")
+    return LogisticCombiner(float(data.get("l2", 1.0)), mean, scale, weights), features
+
+
+def score_gaps(
+    probs: np.ndarray,
+    centres: np.ndarray,
+    phones: list[AlignedPhone],
+    duration: float,
+    blank_id: int,
+    combiner: LogisticCombiner,
+    features: tuple[str, ...],
+    aligned_insertion_gaps: set[int],
+) -> list[dict[str, Any]]:
+    """Combiner probability of an insertion in every gap of one utterance (uncalibrated)."""
+    rows = []
+    for gap in gaps_of(phones, duration):
+        x, cls = gap_features(probs, centres, gap, blank_id)
+        if ALIGNED_INSERTION in features:
+            x = np.append(x, float(gap.after_phone_index in aligned_insertion_gaps))
+        rows.append(
+            {
+                "after_phone_index": gap.after_phone_index,
+                "start_time": gap.start,
+                "end_time": gap.end,
+                "insertion_score": float(_sigmoid(combiner.logit(x[None, :]))[0]),
+                "predicted_phone_id": cls,
+            }
+        )
+    return rows

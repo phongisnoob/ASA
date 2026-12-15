@@ -112,6 +112,13 @@ class CalibrationRefConfig:
 
 
 @dataclass
+class InsertionScoringConfig:
+    # Fitted inter-phone insertion combiner (detection.insertion_scorer, v3 Phase 4). None keeps
+    # the default output: no ``insertion_gap_scores`` and an unchanged config hash.
+    combiner_path: str | None = None
+
+
+@dataclass
 class SensitivityConfig:
     shift_seconds: tuple[float, ...] = (0.01, 0.02)  # exploration values, not meaningful limits
 
@@ -139,6 +146,7 @@ class M4Config:
     scoring: ScoringConfig = field(default_factory=ScoringConfig)
     sequence: SequenceConfig = field(default_factory=SequenceConfig)
     calibration: CalibrationRefConfig = field(default_factory=CalibrationRefConfig)
+    insertion_scoring: InsertionScoringConfig = field(default_factory=InsertionScoringConfig)
     sensitivity: SensitivityConfig = field(default_factory=SensitivityConfig)
     output: OutputConfig = field(default_factory=OutputConfig)
     logging: LoggingConfig = field(default_factory=LoggingConfig)
@@ -295,7 +303,11 @@ def load_evaluation_settings(path: str | Path | None = None) -> EvaluationSettin
 
 
 def config_to_dict(cfg: Any) -> dict[str, Any]:
-    return asdict(cfg)
+    data = asdict(cfg)
+    # Opt-in sections are left out at their defaults, so default outputs and hashes are unchanged.
+    if isinstance(cfg, M4Config) and cfg.insertion_scoring == InsertionScoringConfig():
+        data.pop("insertion_scoring")
+    return data
 
 
 def config_hash(cfg: Any) -> str:

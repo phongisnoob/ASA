@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import json
 from pathlib import Path
 
 import httpx
@@ -42,3 +43,48 @@ def test_demo_accepts_a_90_second_recording_and_rejects_longer(tmp_path: Path) -
     assert app.validate_wav_file(ok_wav)[0]
     ok, message = app.validate_wav_file(long_wav)
     assert not ok and "90 seconds" in message
+
+
+def _items(n: int) -> list[dict[str, str]]:
+    return [
+        {"sample_id": f"s{k}", "m2_json_path": "a", "m3_json_path": "b", "m3_scores_path": "c"}
+        for k in range(n)
+    ]
+
+
+def test_demo_analyses_all_sentences_in_one_batch_call() -> None:
+    seen: list[str] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        seen.append(request.url.path)
+        items = json.loads(request.content)["items"]
+        results = [{"sample_id": i["sample_id"], "result": {"id": i["sample_id"]}} for i in items]
+        return httpx.Response(200, json={"results": results})
+
+    with httpx.Client(transport=httpx.MockTransport(handler)) as client:
+        results = app._analyze_all(client, "r" * 32, _items(3))
+    assert seen == ["/v1/analyze_batch"]
+    assert results == [{"id": "s0"}, {"id": "s1"}, {"id": "s2"}]
+
+
+def test_demo_falls_back_to_one_call_per_sentence_without_the_batch_route() -> None:
+    seen: list[str] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        seen.append(request.url.path)
+        if request.url.path.endswith("analyze_batch"):
+            return httpx.Response(404, json={"detail": "Not Found"})
+        sample = json.loads(request.content)["sample_id"]
+        return httpx.Response(200, json={"result": {"id": sample}})
+
+    with httpx.Client(transport=httpx.MockTransport(handler)) as client:
+        results = app._analyze_all(client, "r" * 32, _items(2))
+    assert seen == ["/v1/analyze_batch", "/v1/analyze", "/v1/analyze"]
+    assert results == [{"id": "s0"}, {"id": "s1"}]
+
+
+def test_demo_batch_errors_are_not_mistaken_for_a_missing_route() -> None:
+    body = {"detail": "required artifact is missing: s0.m3.json"}
+    with pytest.raises(RuntimeError) as error, _client(404, body) as client:
+        app._analyze_all(client, "r" * 32, _items(1))
+    assert "analyze_batch returned HTTP 404" in str(error.value)

@@ -16,6 +16,7 @@ from .calibration.scope import check_calibration_scope
 from .config import M4Config, config_hash, config_to_dict
 from .detection.deletion_detector import find_deletion_candidates
 from .detection.insertion_detector import find_insertion_candidates
+from .detection.insertion_scorer import AlignedPhone, load_combiner, score_gaps
 from .detection.phone_scorer import PhoneScore, score_phones
 from .detection.substitution_detector import find_substitution_candidates
 from .diagnosis.error_classifier import PhoneDecision, classify_phone
@@ -392,6 +393,12 @@ def analyze_loaded(
                 )
             )
 
+    gap_scores = (
+        _insertion_gap_scores(m2, m3, inventory, cfg, insertion_candidates)
+        if cfg.insertion_scoring.combiner_path and assessment.usable
+        else None
+    )
+
     n_timed_insertions = sum(1 for item in insertions if item["has_timestamp"])
     calibrated = calibration is not None and assessment.usable
     status = (
@@ -520,7 +527,44 @@ def analyze_loaded(
         "calibration": cal_block,
         "quality_flags": _dedupe_flags(flags),
         "provenance": prov,
+        **({"insertion_gap_scores": gap_scores} if gap_scores is not None else {}),
     }
+
+
+def _insertion_gap_scores(
+    m2: M2Record,
+    m3: M3Evidence,
+    inventory: PhoneInventory,
+    cfg: M4Config,
+    candidates: list[Any],
+) -> list[dict[str, Any]]:
+    """Opt-in v3 insertion scorer: one uncalibrated combiner score per inter-phone gap."""
+    assert cfg.insertion_scoring.combiner_path is not None
+    combiner, features = load_combiner(cfg.insertion_scoring.combiner_path)
+    phones = [
+        AlignedPhone(
+            iv.phone_index,
+            inventory.phone_to_id.get(iv.canonical_target_phone or ""),
+            iv.start_time,
+            iv.end_time,
+            iv.word_index,
+        )
+        for iv in m2.phone_intervals
+        if iv.phone_index is not None and iv.start_time is not None and iv.end_time is not None
+    ]
+    timing = m3.timing
+    duration = float(timing.ends[-1]) if timing.ends is not None else float(timing.centers[-1])
+    aligned_gaps = {
+        c.after_target.phone_index if c.after_target is not None else -1 for c in candidates
+    }
+    rows = score_gaps(
+        m3.probs, timing.centers, phones, duration, inventory.blank_id, combiner, features,
+        aligned_gaps,
+    )  # fmt: skip
+    for row in rows:
+        cls = row.pop("predicted_phone_id")
+        row["predicted_phone"] = None if cls is None else inventory.id_to_phone.get(cls)
+    return rows
 
 
 def _dedupe_flags(flags: list[dict[str, Any]]) -> list[dict[str, Any]]:
