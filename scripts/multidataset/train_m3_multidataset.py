@@ -4,6 +4,8 @@
   stage2  Vietnamese LOSO folds, head warm-started from the Stage-1 run of the same seed
   joint   ablation: fresh head on Stage-1 rows + each Vietnamese LOSO fold's training rows
   joint_full  fresh head on Stage-1 rows + all Vietnamese rows (for the external benchmarks)
+  l2arctic_all  fresh head on every verified L2-ARCTIC utterance of the 24 speakers, suitcase
+          narratives included (make_l2arctic_all_split.py); validation LXC and YDCK
   eval    held-out Vietnamese PER of --target: stage1 (zero-shot), stage2, joint, or the 7c19bf8
           LOSO runs given by --baseline-runs
 
@@ -227,7 +229,9 @@ def main() -> None:
     p = argparse.ArgumentParser(
         description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
     )
-    p.add_argument("stage", choices=("stage1", "stage2", "joint", "joint_full", "eval"))
+    p.add_argument(
+        "stage", choices=("stage1", "stage2", "joint", "joint_full", "l2arctic_all", "eval")
+    )
     p.add_argument(
         "--xlsr",
         type=Path,
@@ -318,14 +322,16 @@ def main() -> None:
                     verified_receipt_path=receipt,
                     fold_id=fold,
                 )
-    elif args.stage == "joint_full":
+    elif args.stage in ("joint_full", "l2arctic_all"):
+        split = (TRAINING / "joint_full_split.csv" if args.stage == "joint_full"
+                 else TRAINING.parent / "training_v3" / "l2arctic_all_split.csv")
         for seed in SEEDS:
             cfg = copy.deepcopy(config)
             cfg["training"]["seed"] = seed
             run(
                 cfg,
-                TRAINING / "joint_full_split.csv",
-                args.out / "joint_full" / f"seed_{seed}",
+                split,
+                args.out / args.stage / f"seed_{seed}",
                 inv,
                 args.vn_cache,
                 split_policy="multidataset_speaker_disjoint",

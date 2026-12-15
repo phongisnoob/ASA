@@ -53,6 +53,7 @@ from asa_m4.evaluation.loso_runner import (  # noqa: E402
     CHECKPOINT_SHA256,
     JOINT_CHECKPOINT_SHA256,
     JOINT_FULL_CHECKPOINT_SHA256,
+    L2ARCTIC_ALL_CHECKPOINT_SHA256,
     STAGE2_CHECKPOINT_SHA256,
     V2_JOINT_W3_CHECKPOINT_SHA256,
     V2_STAGE2_ANCHORED_CHECKPOINT_SHA256,
@@ -469,14 +470,18 @@ def phone_error_rate(decoded: dict, refs: dict) -> float:
 
 def external_runs(data: Data, out: Path, variant: str, test_speakers: set[str]):
     """Yield (label, seed, checkpoint, sha, OP artifacts, M3 scope) for one model variant."""
-    if variant == "joint_full":
+    pins = {
+        "joint_full": JOINT_FULL_CHECKPOINT_SHA256,
+        "l2arctic_all": L2ARCTIC_ALL_CHECKPOINT_SHA256,
+    }
+    if variant in pins:
         for seed in SEEDS:
-            ckpt = data.args.m3_root / "joint_full" / f"seed_{seed}" / "best.pt"
+            ckpt = data.args.m3_root / variant / f"seed_{seed}" / "best.pt"
             artifacts, sha = calibrate(
-                ckpt, data, out / "joint_full" / f"seed_{seed}", test_speakers, seed
+                ckpt, data, out / variant / f"seed_{seed}", test_speakers, seed
             )
-            assert sha == JOINT_FULL_CHECKPOINT_SHA256[seed], ckpt
-            yield "joint_full", seed, ckpt, sha, artifacts, None
+            assert sha == pins[variant][seed], ckpt
+            yield variant, seed, ckpt, sha, artifacts, None
         return
     # 7c19bf8: each LOSO checkpoint with the OP1/OP2 artifacts it was calibrated with
     # (3 Vietnamese dev speakers).
@@ -667,8 +672,8 @@ def main() -> None:
     p.add_argument(
         "--benchmarks",
         default="external,A_joint",
-        help="Comma list of external, external_baseline_7c19bf8, A_joint, A_stage2, "
-        "A_baseline_7c19bf8",
+        help="Comma list of external, external_baseline_7c19bf8, external_l2arctic_all, A_joint, "
+        "A_stage2, A_baseline_7c19bf8",
     )
     args = p.parse_args()
     if (

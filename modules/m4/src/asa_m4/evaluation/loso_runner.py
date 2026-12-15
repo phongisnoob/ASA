@@ -116,6 +116,13 @@ JOINT_FULL_CHECKPOINT_SHA256 = {
     52: "1bb7c3d816a617909728df268aa106d7b53e3ec342e622941131c7f8b7ae0cfa",
     62: "fde9e09086c0313a5331dacef8874d5a3e4c381d77827744b4c9147b45fb8338",
 }
+# v3 l2arctic_all: every verified L2-ARCTIC utterance of the 24 speakers (suitcase included),
+# validation LXC + YDCK (scripts/multidataset/make_l2arctic_all_split.py).
+L2ARCTIC_ALL_CHECKPOINT_SHA256 = {
+    42: "5ba43bfba2d95752295f081871cb8e4fe139ae933cf3c8553c396c9fa7d01ec7",
+    52: "37a893b727c1ad8638a65335111660d35e80906071781fc682da2859608ea1ef",
+    62: "e9f28d44be9a98bb44420a49f1aac1a5fb43c8b6fbdd12bb25d50ff6e7610614",
+}
 # v2 Stage-1-Native: Buckeye (32 native speakers) + Stage-1 L2 data, native share 0.4.
 STAGE1_NATIVE_CHECKPOINT_SHA256 = {
     42: "56b292b7883ef05c70e669244b00a12b887a21bda2a93e0851226e386b96af1a",
