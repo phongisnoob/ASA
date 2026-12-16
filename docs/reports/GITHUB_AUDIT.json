@@ -2,7 +2,7 @@
   "status": "pass",
   "root": ".",
   "files_scanned": 614,
-  "total_bytes": 7681292,
+  "total_bytes": 7685167,
   "findings": [],
   "files": [
     {
@@ -875,7 +875,7 @@
     },
     {
       "path": "docs/reports/paper1_tier2/README.md",
-      "bytes": 15252
+      "bytes": 14110
     },
     {
       "path": "docs/reports/paper1_tier2/ws1_l2arctic_6spk/l2arctic_6spk.json",
@@ -1595,7 +1595,7 @@
     },
     {
       "path": "modules/m3/src/asa_m3/single_encoder.py",
-      "bytes": 7703
+      "bytes": 8683
     },
     {
       "path": "modules/m3/src/asa_m3/textgrid.py",
@@ -1643,7 +1643,7 @@
     },
     {
       "path": "modules/m3/tests/test_single_encoder.py",
-      "bytes": 5073
+      "bytes": 5923
     },
     {
       "path": "modules/m3/tests/test_stage1.py",
@@ -2075,7 +2075,7 @@
     },
     {
       "path": "notebooks/paper1_tier2_colab.ipynb",
-      "bytes": 8561
+      "bytes": 9259
     },
     {
       "path": "notebooks/v3_dual_path_retrain_colab.ipynb",
@@ -2163,7 +2163,7 @@
     },
     {
       "path": "scripts/multidataset/ablate_single_encoder.py",
-      "bytes": 30610
+      "bytes": 33099
     },
     {
       "path": "scripts/multidataset/audit_leakage.py",

@@ -404,7 +404,16 @@ def train_trunk(args) -> None:
     """Zero-VN's recipe (raw_training.train) on SharedTrunkSplitTop's trainable top: same split,
     batches, fp16 autocast + GradScaler, padding mask, grad accumulation, warmup schedule,
     entropy-regularised CTC and top-k-by-dev-PER checkpoints, plus L2-SP to the pretrained top.
-    Only the trainable tensors are saved; the kept epochs are exported as Zero-VN's are."""
+    Only the trainable tensors are saved; the kept epochs are exported as Zero-VN's are.
+
+    Zero-VN starts from a CTC head warm-started from espeak; XLS-R has no such head, and a linear
+    CTC head on XLS-R's pretrained layer 24 barely learns (EpaDB-free probe on 800 L2-ARCTIC
+    utterances: 97% dev PER after 10 epochs, against 24% on layer 18). So by default
+    (--top-init identity) the top layers start as the identity (SharedTrunkSplitTop.identity_top:
+    the diagnosis branch then sees the 7c19bf8 features), the diagnosis head is warm-started on
+    its own (--head-warmup-epochs, top frozen, Adam at --warmup-head-lr as the 7c19bf8 linear
+    head; no VN data), and then the recipe above runs, with the L2-SP anchor at that start.
+    Warm-up epochs are not checkpoint candidates."""
     import math
     import time
 
@@ -427,6 +436,8 @@ def train_trunk(args) -> None:
     fp16 = cfg.fp16 and device == "cuda"
     enc = Wav2Vec2Model.from_pretrained(str(args.xlsr), local_files_only=True)
     model = SharedTrunkSplitTop(enc, split_layer=18)
+    if args.top_init == "identity":
+        model.identity_top()
     if args.detection_head:
         st = load_checkpoint_safely(args.detection_head)
         model.load_detection_head(st["head"]["weight"].float(), st["head"]["bias"].float())
@@ -465,6 +476,41 @@ def train_trunk(args) -> None:
         lp = torch.log_softmax(logits[0].float(), -1)[: int(frames(n)[0])]
         return lp.cpu().numpy()
 
+    def dev_per() -> float:
+        model.eval()
+        c = np.zeros(4)
+        with torch.inference_mode():
+            for item in val:
+                hyp = greedy_decode(log_probs(item), 0)[0]
+                c += (*tm.edit_counts(item.phone_ids, hyp), len(item.phone_ids))
+        return float(100 * c[:3].sum() / max(c[3], 1))
+
+    warmup: list[dict] = []
+    top = [p for n, p in model.named_parameters()
+           if n in trainable_names and n.startswith("encoder.")]  # fmt: skip
+    head_opt = torch.optim.Adam(model.diagnosis_head.parameters(), lr=args.warmup_head_lr)
+    for p in top:
+        p.requires_grad_(False)
+    for epoch in range(1, args.head_warmup_epochs + 1):
+        model.train()
+        t0 = time.time()
+        for batch in rt.bucket_batches(rt.epoch_items(train, cfg.buckeye_share, rng),
+                                       cfg.max_batch_seconds, rng):  # fmt: skip
+            logits, n = forward(batch)
+            loss, _ = rt.ctc_loss_with_entropy(logits, frames(n).long().to(device),
+                                               [i.phone_ids for i in batch],
+                                               cfg.entropy_beta)  # fmt: skip
+            head_opt.zero_grad(set_to_none=True)
+            scaler.scale(loss).backward()
+            scaler.step(head_opt)
+            scaler.update()
+        warmup.append({"head_warmup_epoch": epoch, "dev_per": dev_per(),
+                       "train_wall_seconds": time.time() - t0})  # fmt: skip
+        print(json.dumps(warmup[-1]), flush=True)
+    for p in top:
+        p.requires_grad_(True)
+    scaler = torch.amp.GradScaler("cuda", enabled=fp16)
+
     history: list[dict] = []
     kept: list[tuple[float, int]] = []
     for epoch in range(1, cfg.epochs + 1):
@@ -490,13 +536,7 @@ def train_trunk(args) -> None:
                 scaler.update()
                 sched.step()
                 opt.zero_grad(set_to_none=True)
-        model.eval()
-        c = np.zeros(4)
-        with torch.inference_mode():
-            for item in val:
-                hyp = greedy_decode(log_probs(item), 0)[0]
-                c += (*tm.edit_counts(item.phone_ids, hyp), len(item.phone_ids))
-        row = {"epoch": epoch, "dev_per": float(100 * c[:3].sum() / max(c[3], 1)),
+        row = {"epoch": epoch, "dev_per": dev_per(),
                "train_ctc": ctc_sum / max(len(batches), 1),
                "train_wall_seconds": time.time() - t0}  # fmt: skip
         history.append(row)
@@ -528,6 +568,7 @@ def train_trunk(args) -> None:
         {f.name: hashlib.sha256(f.read_bytes()).hexdigest()
          for f in sorted(run.glob("epoch_*.pt"))}, indent=1), encoding="utf-8")  # fmt: skip
     (run / "summary.json").write_text(json.dumps({
+        "top_init": args.top_init, "head_warmup": warmup, "warmup_head_lr": args.warmup_head_lr,
         "history": history, "l2sp": args.l2sp, "split_layer": 18,
         "params_total": count_parameters(model),
         "params_trainable": count_parameters(model, trainable_only=True),
@@ -589,6 +630,9 @@ def main() -> None:
     t.add_argument("--top-lr", type=float, default=4e-5)
     t.add_argument("--head-lr", type=float, default=2e-4)
     t.add_argument("--l2sp", type=float, default=1.0)
+    t.add_argument("--top-init", choices=("identity", "pretrained"), default="identity")
+    t.add_argument("--head-warmup-epochs", type=int, default=3)
+    t.add_argument("--warmup-head-lr", type=float, default=1e-3)
     t.add_argument("--buckeye-share", type=float, default=0.375)
     t.add_argument("--max-batch-seconds", type=float, default=70.0)
     t.add_argument("--split-csv", default="stage1_split.csv")

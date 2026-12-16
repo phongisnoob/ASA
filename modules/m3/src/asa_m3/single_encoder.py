@@ -91,6 +91,20 @@ class SharedTrunkSplitTop(nn.Module):
         det = self.detection_head(F.layer_norm(h, h.shape[-1:]))
         return det, self.diagnosis_head(self.top(h))
 
+    def identity_top(self):
+        """Zero each top layer's residual outputs (attention out_proj, FFN output_dense) and reset
+        the final layer norm, so that at initialisation top(h) == layer_norm(h) without affine:
+        the diagnosis branch starts on the 7c19bf8 features (layer `split`, parameter-free
+        normalisation) instead of XLS-R's pretrained top, which a CTC head barely learns from."""
+        with torch.no_grad():
+            for layer in self.encoder.encoder.layers[self.split :]:
+                for lin in (layer.attention.out_proj, layer.feed_forward.output_dense):
+                    lin.weight.zero_()
+                    lin.bias.zero_()
+            self.encoder.encoder.layer_norm.weight.fill_(1.0)
+            self.encoder.encoder.layer_norm.bias.zero_()
+        return self
+
     def load_detection_head(self, weight: torch.Tensor, bias: torch.Tensor, freeze: bool = True):
         """Load a 7c19bf8-style head (normalize_hidden_states=True) into the detection branch."""
         self.detection_head.weight.data.copy_(weight)

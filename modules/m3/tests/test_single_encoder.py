@@ -71,6 +71,21 @@ def test_padding_mask_matches_hf_and_unpadded_audio():
     torch.testing.assert_close(top[0, :n], alone.last_hidden_state[0], atol=1e-4, rtol=1e-4)
 
 
+def test_identity_top_starts_on_the_split_layer_features():
+    model = SharedTrunkSplitTop(tiny_encoder(), split_layer=SPLIT).identity_top().eval()
+    x = torch.randn(2, 1600)
+    with torch.no_grad():
+        h = model.trunk(x)
+        torch.testing.assert_close(model.top(h), torch.nn.functional.layer_norm(h, h.shape[-1:]))
+    model.diagnosis_head.load_state_dict(model.detection_head.state_dict())
+    det, diag = model(x)
+    torch.testing.assert_close(det, diag)
+    loss = diag.pow(2).mean()  # the zeroed projections still receive gradient
+    loss.backward()
+    grad = model.encoder.encoder.layers[SPLIT].feed_forward.output_dense.weight.grad
+    assert grad is not None and grad.abs().sum() > 0
+
+
 def test_only_top_layers_and_diagnosis_head_train():
     model = SharedTrunkSplitTop(tiny_encoder(), split_layer=SPLIT)
     model.load_detection_head(torch.zeros(40, HIDDEN), torch.zeros(40), freeze=True)

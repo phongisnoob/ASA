@@ -142,40 +142,12 @@ Cùng 600 câu cho mọi hệ. Dual-Path dùng phát hiện của 7c19bf8 theo t
 - **SharedTrunkSplitTop: lượt Colab (v0) thất bại, không dùng được.**
   - Colab chạy `repo.tgz` cũ, tức trainer v0: không padding mask, LR cố định, không warmup.
   - Cả 3 seed không hội tụ: PER EpaDB dev 97.9–98.6% ở epoch được chọn, dev AUC 0.65–0.73 (`trunk_v0_failed_selection.json`). Đây là run hỏng, không phải kết quả ablation, nên không đưa vào bảng.
-  - Trainer đã sửa (mask, fp16, warmup, top-k) cũng chưa thoát pha "toàn blank" khi chạy thử local 4 epoch trên 800 câu (CTC ≈ 3.5, PER dev ≈ 99%), kể cả khi tăng head LR lên 1e-3.
-  - Nguyên nhân khả dĩ: đầu chẩn đoán khởi tạo ngẫu nhiên trên tầng 24 của XLS-R thô (không fine-tune CTC), với LR của Zero-VN vốn dành cho đầu warm-start từ espeak. Cần quyết định lại công thức (ví dụ warm-start đầu chẩn đoán, train lâu hơn, hoặc giảm L2-SP) trước khi chạy lại ô 5.
-
-## WS5 — Insertion đa L1 (`ws5_insertion_multil1/`)
-
-**Thiết lập:**
-- Posterior của 20 người nói L2-ARCTIC không phải VN và EpaDB lấy từ 7c19bf8 fold 4. Fold này không thấy họ; Zero-VN thì đã train trên họ nên bị loại.
-- VN: mỗi người nói lấy từ fold giữ họ ra ngoài.
-- Bộ chấm Phase 4 (`combiner` + `auto`), CI theo cụm người nói.
-- Không có lần calibration nào thất bại.
-
-| Gộp 20 người nói L2-ARCTIC (64.635 gap, 456 dương) | ROC-AUC | PR-AUC | Forced F1 |
-|---|---|---|---|
-| aligned decode (không fit) | 0.645 | 0.035 | 0.148 |
-| vn_loso | 0.803 [0.775; 0.830] | 0.107 | 0.190 [0.152; 0.236] |
-| non_vn_other (bỏ một L1) | 0.798 | 0.100 | 0.184 |
-| l1_refit (cùng L1, bỏ một người nói) | 0.799 | 0.113 | 0.190 |
-| prevalence_adjusted | 0.798 | 0.101 | 0.182 |
-
-- EpaDB test (38 gap dương): F1 0.008–0.078, AUC 0.68–0.76.
-- Theo L1: Arabic tốt nhất (F1 ≈ 0.27–0.29); Hindi và Korean yếu nhất (≈ 0.06–0.12).
-
-**Kết luận:**
-- Calibration VN chuyển sang L1 khác không kém các chiến lược dùng dữ liệu cùng L1.
-- Nút thắt nằm ở chất lượng điểm gap (PR-AUC ≈ 0.1), không phải ở calibration.
-- Kết quả F1 0.116 cũ trên EpaDB không được xác nhận rộng hơn: F1 insertion vẫn thấp ở mọi L1.
-
-## WS6 — IAA và hệ thống trên 40 bản ghi paper1
-
-`eval_paper1_annotations.py` (iaa / system / `--synthetic-smoke-test`) đã sẵn sàng và smoke test qua.
-
-**Chưa chạy trên dữ liệu thật:**
-- Gói annotation hiện có 40 TextGrid nhưng `annotated/`, `annotated_first/` và `annotated_second/` đều trống.
-- Hướng dẫn kiểm tra chéo đã được cập nhật trong `docs/paper1_annotation_guide.md`.
+  - Chẩn đoán: probe tuyến tính (Adam 1e-3, 10 epoch, 800 câu L2-ARCTIC train / 80 câu validation) đạt PER dev **24%** trên tầng 18 nhưng **97%** trên tầng 24 của XLS-R thô. Các tầng trên đã pretrain của XLS-R là điểm khởi đầu tồi cho đầu CTC; chỉ warm-start đầu ra (4 epoch, chỉ train head) vẫn ở mức 98%.
+  - **v1 (mặc định hiện tại của `train-trunk`):**
+    - `SharedTrunkSplitTop.identity_top()` đặt về 0 phép chiếu đầu ra của attention và FFN ở tầng 19–24, và reset layer norm cuối. Khi đó nhánh chẩn đoán lúc khởi tạo cho đúng đặc trưng của 7c19bf8: tầng 18 với layer norm không tham số. Có test kiểm chứng.
+    - Warm-start riêng head chẩn đoán 3 epoch (tầng trên đóng băng, Adam 1e-3), không dùng dữ liệu VN. Sau đó chạy đúng công thức Zero-VN, với điểm neo L2-SP đặt tại điểm khởi tạo này.
+    - Chạy thử local (800 câu): PER dev 56% → 31% sau warm-start, 28% sau 4 epoch công thức chính.
+  - Cần chạy lại trên Colab (ô 5, ghi vào `runs_trunk_v1/`); ô 2 giờ luôn clone nhánh này thay vì dùng `repo.tgz` cũ.
 
 ## Cổng kiểm định (local)
 
@@ -205,7 +177,7 @@ Không đụng tới `contracts/`, `apps/services/` hay `apps/demo/`.
    python scripts/multidataset/eval_l2arctic_6spk.py select-npz <runs> <out> --run 42=espeak6spk_seed_42 --run 52=espeak6spk_seed_52 --run 62=espeak6spk_seed_62
    python scripts/multidataset/eval_l2arctic_6spk.py score-npz .tmp/tier2/ws1/zero_vn_6spk --run 42=<run>:11:1.5 --run 52=<run>:13:1.5 --run 62=<run>:12:1.5 --train-split .tmp/tier2/ws1/pkg6/stage1_6spk_split.csv
    ```
-4. **WS4 — SharedTrunkSplitTop: cần chạy lại** sau khi chốt công thức train (xem WS4). Khi có run mới:
+4. **WS4 — SharedTrunkSplitTop v1: cần chạy lại** trên Colab (ô 1–4 rồi ô 5). Khi có `runs_trunk_v1/` (tải về một thư mục runs riêng):
    1. `ASA_V3_RUNS=<runs> python scripts/multidataset/score_finetuned_m4.py select --units trunk --out <out>`, rồi `score`.
    2. `build_dual_path.py` với phát hiện = `baseline_7c19bf8`.
    3. `ablate_single_encoder.py report ... --system SharedTrunk=<rescore>`.
