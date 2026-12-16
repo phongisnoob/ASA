@@ -19,7 +19,8 @@ score   M3 posteriors -> M4 (each head's own OP1/OP2 artifacts) on the test utte
         Test utterances: the verified rows (manual L2-ARCTIC annotation, no `*`/err label) of the
         6 speakers in training/joint_full_split.csv that have an M2 alignment (662 of the
         standard 900: the label audit drops 233 utterances whole and M2 skips 5 for OOV words;
-        l2arctic_6spk_standard_inventory.py lists each one).
+        l2arctic_6spk_standard_inventory.py lists each one). --standard-900 DIR adds those 238
+        (l2arctic_6spk_masked.py prepare DIR) with uncertain phones left unscored.
         Preset `7c19bf8_fold4`: the 3 LOSO checkpoints that held TLV out (trained on HQTV, PNV,
         THV only), each with its saved VN-dev artifacts. No other existing checkpoint is leak-free
         here: every Stage-1, joint, Zero-VN, VN-Adapted and l2arctic_all run trained on the 5
@@ -109,7 +110,12 @@ def make_split(l1: dict[str, str]) -> dict:
     }
 
 
-def test_utterances() -> tuple[list, dict]:
+MASK = "<unk>"  # an annotation label the audit rejects (l2arctic_6spk_masked.py)
+
+
+def test_utterances(standard_900: Path | None = None) -> tuple[list, dict]:
+    """The scored test set; with `standard_900` (l2arctic_6spk_masked.py prepare OUT) also the
+    238 utterances it completes, read from OUT's M2 alignments and layer-18 features."""
     import tier2_produce as tp
 
     from asa_m4.adapters.m2_adapter import load_m2
@@ -132,7 +138,36 @@ def test_utterances() -> tuple[list, dict]:
                                  json.loads(r["phone_labels"]), r["audio_path"],
                                  r["audio_sha256"],
                                  REPO / r["feature_cache_dir"] / f"{sid}.npz"))  # fmt: skip
-    return utts, {"verified_rows": len(rows), "scored": len(utts), "skipped": dict(skipped)}
+    info = {"verified_rows": len(rows), "scored": len(utts), "skipped": dict(skipped)}
+    if standard_900 is None:
+        return utts, info
+    known = {u.sample_id for u in utts}
+    with (standard_900 / "masked_manifest.csv").open(encoding="utf-8") as s:
+        extra = [r for r in csv.DictReader(s) if r["sample_id"] not in known]
+    for r in extra:
+        sid = r["sample_id"]
+        m2 = load_m2(standard_900 / "m2_alignment" / "json" / f"{sid}.json")
+        if m2.audio_sha256 != r["audio_sha256"]:
+            raise SystemExit(f"{sid}: M2 alignment is not of the prepared canonical audio")
+        utts.append(tp.Utterance(sid, r["speaker_id"], TEST[r["speaker_id"]], m2,
+                                 json.loads(r["phone_labels"]), r["audio_path"],
+                                 r["audio_sha256"],
+                                 standard_900 / "features_layer_18" / f"{sid}.npz"))  # fmt: skip
+    info.update(standard_900_added=len(extra), scored=len(utts),
+                with_masked_phones=sum(MASK in u.phones for u in utts))
+    return utts, info
+
+
+def drop_masked(rows: dict[str, list[dict]], utts: list) -> dict:
+    """Leave `<unk>` phones unscored: their MDD rows and insertion gaps, and PER of utterances
+    that contain one (their reference phone sequence is incomplete)."""
+    masked = {u.sample_id for u in utts if MASK in u.phones}
+    before = {k: len(v) for k, v in rows.items()}
+    rows["phones"] = [r for r in rows["phones"] if r.get("realized_phone") != MASK]
+    rows["gaps"] = [r for r in rows["gaps"] if MASK not in r.get("realized", "").split("|")]
+    rows["per_counts"] = [r for r in rows["per_counts"] if r["sample_id"] not in masked]
+    return {"rows_dropped": {k: before[k] - len(rows[k]) for k in rows},
+            "utterances_without_per": len(masked)}
 
 
 def load_heads(specs: list[str], art_specs: list[str], preset: str | None,
@@ -344,6 +379,8 @@ def main() -> None:
     sc.add_argument("--preset", choices=("7c19bf8_fold4",))
     sc.add_argument("--checkpoint", action="append", default=[], metavar="seedN=BEST.pt")
     sc.add_argument("--artifacts", action="append", default=[], metavar="seedN=DIR")
+    sc.add_argument("--standard-900", type=Path, metavar="DIR",
+                    help="also score the utterances l2arctic_6spk_masked.py prepared in DIR")
     fl = sub.add_parser("fit-linear")
     fl.add_argument("out", type=Path)
     fl.add_argument("--seeds", default="42,52,62")
@@ -362,6 +399,8 @@ def main() -> None:
                     metavar="SEED=RUN_DIR:EPOCH:T", help="e.g. 42=runs/espeak6_s42:12:1.5")
     sn.add_argument("--train-split", type=Path, required=True,
                     help="the run's training split (stage1_6spk_split.csv), for the leak check")
+    sn.add_argument("--standard-900", type=Path, metavar="DIR",
+                    help="also score the utterances l2arctic_6spk_masked.py prepared in DIR")
     rp = sub.add_parser("report")
     rp.add_argument("out", type=Path)
     rp.add_argument("--system", action="append", required=True, metavar="NAME=DIR")
@@ -378,8 +417,10 @@ def main() -> None:
         if not a.preset and not a.checkpoint:
             p.error("give --preset or --checkpoint/--artifacts")
         heads = load_heads(a.checkpoint, a.artifacts, a.preset)
-        utts, info = test_utterances()
+        utts, info = test_utterances(a.standard_900)
         rows = tp.score_heads(utts, heads, a.out / "work")
+        if a.standard_900:
+            info["masking"] = drop_masked(rows, utts)
         for name, r in rows.items():
             tr.write_csv(a.out / f"{name}.csv", r)
         info["heads"] = [{k: h[k] for k in ("name", "seed", "sha", "training_speakers")}
@@ -415,7 +456,7 @@ def main() -> None:
             raise SystemExit(f"training split has held-out speakers: {sorted(seen & set(TEST))}")
         roles = split_roles()
         cal = speaker_utterances(set(roles["m4_calibration"]))
-        utts, info = test_utterances()
+        utts, info = test_utterances(a.standard_900)
         heads = []
         for spec in a.run:
             seed, rest = spec.split("=", 1)
@@ -423,12 +464,20 @@ def main() -> None:
             folder = Path(run) / "export" / f"epoch_{int(epoch):02d}"
             sha = json.loads((Path(run) / "checkpoints_sha256.json").read_text())[
                 f"epoch_{int(epoch):02d}.pt"]
+            npz = dict(np.load(folder / "l2arctic_6spk.npz"))
+            if a.standard_900:  # export_finetuned_local.py --sets l2arctic_6spk_std900
+                extra = folder / "l2arctic_6spk_std900.npz"
+                if not extra.is_file():
+                    raise SystemExit(f"{extra} is missing: export the 238 utterances first")
+                npz.update(np.load(extra))
             head = {"name": f"s{seed}", "seed": int(seed), "sha": sha, "temperature": float(temp),
-                    "npz": dict(np.load(folder / "l2arctic_6spk.npz")),
+                    "npz": npz,
                     "provenance": {"run": run, "epoch": int(epoch)}}  # fmt: skip
             head["artifacts"] = calibrate(head, cal, seen, a.out / f"cal_s{seed}", npz_probs)
             heads.append(head)
         rows = tp.score_heads(utts, heads, a.out / "work", probs_of=npz_probs)
+        if a.standard_900:
+            info["masking"] = drop_masked(rows, utts)
         for name, r in rows.items():
             tr.write_csv(a.out / f"{name}.csv", r)
         tr.dump(a.out / "meta.json", info)

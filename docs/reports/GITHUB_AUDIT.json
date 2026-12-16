@@ -1,8 +1,8 @@
 {
   "status": "pass",
   "root": ".",
-  "files_scanned": 626,
-  "total_bytes": 7864633,
+  "files_scanned": 630,
+  "total_bytes": 8156166,
   "findings": [],
   "files": [
     {
@@ -875,7 +875,7 @@
     },
     {
       "path": "docs/reports/paper1_tier2/README.md",
-      "bytes": 24910
+      "bytes": 26887
     },
     {
       "path": "docs/reports/paper1_tier2/ws1_l2arctic_6spk/l2arctic_6spk.json",
@@ -883,7 +883,15 @@
     },
     {
       "path": "docs/reports/paper1_tier2/ws1_l2arctic_6spk/l2arctic_6spk.md",
-      "bytes": 40717
+      "bytes": 40696
+    },
+    {
+      "path": "docs/reports/paper1_tier2/ws1_l2arctic_6spk/l2arctic_6spk_std900.json",
+      "bytes": 245093
+    },
+    {
+      "path": "docs/reports/paper1_tier2/ws1_l2arctic_6spk/l2arctic_6spk_std900.md",
+      "bytes": 29581
     },
     {
       "path": "docs/reports/paper1_tier2/ws1_l2arctic_6spk/standard_900_inventory.csv",
@@ -892,6 +900,10 @@
     {
       "path": "docs/reports/paper1_tier2/ws1_l2arctic_6spk/standard_900_inventory.json",
       "bytes": 1096
+    },
+    {
+      "path": "docs/reports/paper1_tier2/ws1_l2arctic_6spk/standard_900_masking.json",
+      "bytes": 95
     },
     {
       "path": "docs/reports/paper1_tier2/ws1_l2arctic_6spk/zero_vn_6spk_selection.json",
@@ -2267,7 +2279,7 @@
     },
     {
       "path": "scripts/multidataset/eval_l2arctic_6spk.py",
-      "bytes": 23415
+      "bytes": 26403
     },
     {
       "path": "scripts/multidataset/eval_paper1_annotations.py",
@@ -2283,11 +2295,15 @@
     },
     {
       "path": "scripts/multidataset/export_finetuned_local.py",
-      "bytes": 6336
+      "bytes": 7064
     },
     {
       "path": "scripts/multidataset/fetch_gmu_vietnamese.py",
       "bytes": 3688
+    },
+    {
+      "path": "scripts/multidataset/l2arctic_6spk_masked.py",
+      "bytes": 9168
     },
     {
       "path": "scripts/multidataset/l2arctic_6spk_standard_inventory.py",
@@ -2379,7 +2395,7 @@
     },
     {
       "path": "scripts/tests/test_paper1_tier2.py",
-      "bytes": 5578
+      "bytes": 7502
     },
     {
       "path": "tests/integration/test_demo_validation.py",

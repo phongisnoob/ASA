@@ -31,17 +31,41 @@ Thư mục này chỉ chứa số tổng hợp, không có dữ liệu thô pape
   - Fold 4 train trên PNV. PNV là người nói M4-calibration của split, nhưng 7c19bf8 fold 4 dùng artifact calibration riêng của nó: `development_data.speaker_ids` = HQTV, PNV, THV, `outer_test_speakers` = TLV. Không người nói test nào nằm trong phần train hay calibration của nó.
   - Riêng `audit_leakage.py --m3-root <asa-m3/outputs>` (không có split 6-spk): 0 vi phạm.
 
-**Tập test: 662 / 900 câu chuẩn.** Kiểm kê lại từ chính 6 file zip của `l2arctic_release_v5.0` (`scripts/multidataset/l2arctic_6spk_standard_inventory.py`, kết quả `ws1_l2arctic_6spk/standard_900_inventory.{csv,json}`; 2026-12-16) cho thấy 238 câu thiếu **không** phải do thiếu alignment M2:
+**Tập test: đủ 900 câu chuẩn** (2026-12-16; `ws1_l2arctic_6spk/l2arctic_6spk_std900.md`). Chính sách nhãn: **giữ câu, bỏ chấm âm nghi ngờ.**
 
-| Trạng thái | NJS | TLV | TNI | TXHC | YKWK | ZHAA | Tổng |
+Trước đây chỉ có 662 câu. 238 câu thiếu không phải do M2 (`l2arctic_6spk_standard_inventory.py`, `standard_900_inventory.csv`):
+
+| Trạng thái trước đây | NJS | TLV | TNI | TXHC | YKWK | ZHAA | Tổng |
 |---|---|---|---|---|---|---|---|
-| Đã chấm (nhãn hợp lệ + alignment M2) | 127 | 118 | 103 | 96 | 101 | 117 | **662** |
-| Bị bộ audit nhãn của M3 loại cả câu | 21 | 32 | 46 | 53 | 48 | 33 | **233** |
-| Nhãn hợp lệ nhưng M2 loại vì từ OOV | 2 | 0 | 1 | 1 | 1 | 0 | **5** |
+| Đã chấm | 127 | 118 | 103 | 96 | 101 | 117 | 662 |
+| Bị audit nhãn của M3 loại cả câu | 21 | 32 | 46 | 53 | 48 | 33 | 233 |
+| Nhãn hợp lệ nhưng M2 bỏ vì từ OOV | 2 | 0 | 1 | 1 | 1 | 0 | 5 |
 
-- 233 câu bị loại vì annotation có nhãn không dùng được (đếm theo câu, một câu có thể có nhiều lý do): `Uncertain or noncanonical perceived phone` (`err`, `X*`) 169, `Unsupported perceived phone` (ví dụ `AX`) 71, `Unsupported actual-phone label` 3, nhãn đích ngoài inventory 1. Đây là chính sách "loại cả câu" của `asa_m3.dataset.audit_archive`, áp dụng giống nhau cho train và test.
-- 5 câu còn lại bị M2 (cấu hình MFA legacy, `m2_skip_oov.yaml`) bỏ vì từ không có trong từ điển phát âm: `promoter's` (`arctic_a0073`, 4 người nói) và `tomfoolery` (`NJS_arctic_a0299`).
-- Vì vậy chạy lại M2 không đưa tập test lên 900. Muốn đủ 900 cần **quyết định chính sách nhãn** (ví dụ giữ câu, chỉ bỏ chấm các âm có nhãn không chắc chắn) và thêm phát âm cho 2 từ OOV; sau đó phải trích lại đặc trưng tầng 18 cho 238 câu và export lại log-prob Zero-VN 6-spk trên Colab (checkpoint `.pt` không có trên máy, chỉ có `l2arctic_6spk.npz` của 662 câu). Bảng dưới giữ nguyên 662 câu.
+Cách hoàn tất (`scripts/multidataset/l2arctic_6spk_masked.py`, `eval_l2arctic_6spk.py score --standard-900`):
+- 306 nhãn bị audit từ chối (`err`, `X*`, nhãn không hỗ trợ hoặc sai định dạng) trong 233 câu được thay bằng token `<unk>`, thay vì bỏ cả câu. Mọi nhãn khác parse giống hệt audit cũ (`check-labels`: 0 khác biệt trên 667 câu đã kiểm chứng).
+- Bộ căn chuỗi của M4 ghép `<unk>` với âm chính tắc ở vị trí đó (278 trường hợp) hoặc giữ nó là insertion (28). Các dòng MDD đó (278 âm) và 27 gap insertion không được chấm. PER chỉ tính trên 667 câu không có `<unk>`, vì chuỗi âm tham chiếu của 233 câu kia không đầy đủ.
+- 5 câu OOV: thêm phát âm CMUdict cho `promoter's` và `tomfoolery` (lexicon riêng); các từ khác không đổi.
+- M2 (MFA 3.4.3, `english_us_arpa`, legacy) căn được cả 238/238 câu. Audio chuẩn tái lập trùng hash từng byte với 5 câu đã có, đặc trưng tầng 18 trùng tuyệt đối (sai khác tối đa 0).
+- Trên 662 câu cũ, mọi dòng `phones` / `per_counts` / `gaps` của cả hai hệ trùng khớp với lần chấm trước.
+
+| Hệ, 900 câu | OP | PER % (667 câu) | ROC-AUC | Forced F1 | Forced FRR | Sel. F1 | Coverage |
+|---|---|---|---|---|---|---|---|
+| 7c19bf8 fold 4 (chỉ train VN) | OP1 | 26.77 [26.18; 27.35] | 0.835 [0.829; 0.841] | 0.498 | 0.063 | 0.632 | 0.694 |
+| 7c19bf8 fold 4 (chỉ train VN) | OP2 | 26.77 | 0.835 | 0.487 | **0.079** [0.075; 0.082] | 0.587 | 0.785 |
+| Linear L18, train theo split 6-spk | OP1 | 21.83 [21.28; 22.39] | 0.839 [0.833; 0.846] | 0.508 | 0.056 | 0.630 | 0.775 |
+| Linear L18, train theo split 6-spk | OP2 | 21.83 | 0.839 | 0.445 | **0.035** [0.032; 0.037] | 0.576 | 0.852 |
+| Zero-VN 6-spk | — | chưa chạy | | | | | |
+
+- Insertion theo gap, 900 câu (30.694 gap, 197 dương): 7c19bf8 fold 4 AUC 0.761 [0.723; 0.797], forced F1 0.162; Linear 6-spk AUC 0.761 [0.724; 0.798], forced F1 0.162.
+- So với 662 câu: AUC thấp hơn khoảng 0.005 ở cả hai hệ, PER gần như không đổi (+0.04 / +0.06), FRR OP2 giữ nguyên (7.9% so với 7.8%; 3.5% so với 3.4%). Kết luận của WS1 không đổi: calibration chỉ trên VN phá cam kết FRR ≤ 5% của OP2, còn calibration trên người nói đa L1 giữ được cam kết đó.
+- **Zero-VN 6-spk trên 900 câu chưa chạy:** cần log-prob của 238 câu mới, mà checkpoint `.pt` (epoch 11/13/12 của 3 seed) chỉ có trên Drive. Chép 3 file vào `.tmp/tier2/colab/runs/espeak6spk_seed_{42,52,62}/` rồi chạy:
+  ```
+  python scripts/multidataset/export_finetuned_local.py --ckpt <run>/epoch_XX.pt --sets l2arctic_6spk_std900
+  python scripts/multidataset/eval_l2arctic_6spk.py score-npz <out> --run 42=<run>:11:1.5 --run 52=<run>:13:1.5 --run 62=<run>:12:1.5 --train-split .tmp/tier2/ws1/pkg6/stage1_6spk_split.csv --standard-900 .tmp/tier2/ws1/std900
+  ```
+  Export này chạy trên CPU (float32), còn 662 câu cũ được export trên Colab (GPU, fp16), nên cần ghi rõ khi báo cáo.
+
+Bảng 662 câu dưới đây giữ lại để đối chiếu (Zero-VN chỉ có trên tập này):
 
 | Hệ (662 câu) | OP | PER % | ROC-AUC | Forced F1 | Forced FRR | Sel. F1 | Coverage |
 |---|---|---|---|---|---|---|---|
@@ -226,7 +250,7 @@ Combiner + calibrator `auto` tiền đăng ký của Phase 4, mức gap, mỗi L
 
 | Hạng mục | Trạng thái |
 |---|---|
-| WS1 — benchmark 6 người nói, 3 hệ, 662 câu | **Đã chốt.** 900 câu chờ quyết định chính sách nhãn (233 câu bị audit nhãn loại, 5 câu OOV); không phải việc của M2 |
+| WS1 — benchmark 6 người nói, 900 câu chuẩn | **Đã chốt** cho 7c19bf8 fold 4 và Linear L18 (giữ câu, bỏ chấm âm nghi ngờ). Zero-VN 6-spk: 662 câu; 900 câu chờ chép checkpoint từ Drive |
 | WS2 — GMU / so762 / EpaDB / Buckeye với Zero-VN đã chọn | **Đã chốt** |
 | GMU — một giao thức duy nhất (theo câu) cho mọi mô hình | **Đã chốt** (`l2arctic_all` chạy lại theo câu) |
 | WS3 — thiên lệch tốc độ nói | **Đã chốt** |
@@ -241,8 +265,8 @@ Quy ước số: chỉ số trong [0, 1] ghi 3 chữ số thập phân; PER ghi 
 | Kiểm tra | Kết quả |
 |---|---|
 | `ruff check .` | sạch |
-| `mypy` (gốc; `modules/m4`: `mypy src`) | sạch, 73 file; m4 53 file |
-| `pytest scripts/tests tools/tests` (env m3) | 67 passed |
+| `mypy` (gốc; `modules/m4`: `mypy src`) | sạch, 74 file; m4 53 file |
+| `pytest scripts/tests tools/tests` (env m3) | 69 passed |
 | `pytest modules/m3/tests` (env m3) | 149 passed, 8 skipped |
 | `pytest modules/m4/tests` | 318 passed |
 | `pytest modules/m2/tests` (env m2) | 604 passed, 3 skipped |
@@ -277,8 +301,4 @@ Lượt này có sửa `apps/services/` và `apps/demo/` (commit riêng, phần 
    python scripts/multidataset/eval_paper1_annotations.py iaa <package> <out>
    ```
    Sau đó chạy `system`.
-6. **WS1 — bản chuẩn 900 câu (chờ quyết định chính sách nhãn).** Kiểm kê:
-   ```
-   python scripts/multidataset/l2arctic_6spk_standard_inventory.py <l2arctic_release_v5.0> <out>
-   ```
-   238 câu thiếu là do audit nhãn (233) và OOV của M2 (5), không phải thiếu alignment; xem mục WS1.
+6. **WS1 — Zero-VN 6-spk trên 900 câu.** Khi đã có 3 checkpoint đã chọn trên máy: `export_finetuned_local.py --sets l2arctic_6spk_std900`, rồi `score-npz ... --standard-900 .tmp/tier2/ws1/std900` (lệnh đầy đủ ở mục WS1).

@@ -117,3 +117,44 @@ def test_iaa_label_parser():
     assert ep.parse_label("sil,AH,a") == ("insertion", "", "AH", "I")
     with pytest.raises(ValueError):
         ep.parse_label("TH,T")
+
+
+def _textgrid(labels: list[str]) -> str:
+    body = "".join(f'intervals [{i + 1}]:\nxmin = {i}\nxmax = {i + 1}\ntext = "{lab}"\n'
+                   for i, lab in enumerate(labels))  # fmt: skip
+    return f'item [1]:\n    name = "phones"\n{body}'
+
+
+def test_masked_labels_keep_the_utterance_and_mark_uncertain_phones():
+    import l2arctic_6spk_masked as lm
+
+    known = {"DH", "AH", "K", "AE", "T", "S", "Z"}
+    labels = ["sil", "DH", "AH0,err,s", "K", "AE1", "T,D*,s", "S,Z,s", "sil,AX,a", "T,sil,d", ""]
+    phones, masked = lm.masked_labels(_textgrid(labels), known)
+    assert phones == ["DH", "<unk>", "K", "AE", "<unk>", "Z", "<unk>"]
+    assert masked == 3
+    # a clean annotation parses exactly as the audit does: no mask
+    assert lm.masked_labels(_textgrid(["DH", "AH0", "S,Z,s"]), known) == (["DH", "AH", "Z"], 0)
+
+
+def test_drop_masked_leaves_unknown_phones_unscored():
+    from types import SimpleNamespace
+
+    import eval_l2arctic_6spk as six
+
+    utts = [SimpleNamespace(sample_id="a", phones=["K", "<unk>"]),
+            SimpleNamespace(sample_id="b", phones=["K", "AE"])]  # fmt: skip
+    rows = {
+        "phones": [{"sample_id": "a", "realized_phone": "K"},
+                   {"sample_id": "a", "realized_phone": "<unk>"},
+                   {"sample_id": "b", "realized_phone": ""}],
+        "gaps": [{"sample_id": "a", "realized": "<unk>"}, {"sample_id": "a", "realized": ""},
+                 {"sample_id": "b", "realized": "AH|<unk>"}],
+        "per_counts": [{"sample_id": "a"}, {"sample_id": "b"}],
+    }  # fmt: skip
+    info = six.drop_masked(rows, utts)
+    assert [r["realized_phone"] for r in rows["phones"]] == ["K", ""]
+    assert [r["realized"] for r in rows["gaps"]] == [""]
+    assert [r["sample_id"] for r in rows["per_counts"]] == ["b"]
+    assert info == {"rows_dropped": {"phones": 1, "gaps": 2, "per_counts": 1},
+                    "utterances_without_per": 1}  # fmt: skip

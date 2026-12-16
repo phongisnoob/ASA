@@ -10,6 +10,10 @@ Sets (split roles of the unified manifest):
                 and stitched on the paragraph timeline; `<sid>__start` holds each frame's start
   so762_test    test_speechocean762
   buckeye_test  test_buckeye_native
+  l2arctic_6spk_std900
+                the utterances that complete the standard 900 L2-ARCTIC 6-speaker test
+                (l2arctic_6spk_masked.py prepare DIR, read from --std900 DIR), for
+                eval_l2arctic_6spk.py score-npz --standard-900
   --check N     first N epadb_dev utterances, compared with the Colab (GPU, fp16) export
 
     python scripts/multidataset/export_finetuned_local.py \\
@@ -62,6 +66,8 @@ def main() -> None:
     p.add_argument("--sets", default="gmu,so762_test,buckeye_test")
     p.add_argument("--check", type=int, default=0)
     p.add_argument("--device", default="cpu", help="cpu or cuda (float32 either way)")
+    p.add_argument("--std900", type=Path, default=REPO / ".tmp/tier2/ws1/std900",
+                   help="l2arctic_6spk_masked.py prepare output (set l2arctic_6spk_std900)")
     args = p.parse_args()
     repo, revision, weights_sha = PRETRAINED["espeak"]
     snapshot = Path(snapshot_download(repo, revision=revision, local_files_only=True))
@@ -116,6 +122,12 @@ def main() -> None:
                     starts.append(c["start_sample"] / RATE + 0.02 * np.arange(len(lp)))
                 arrays[sid] = np.concatenate(lps).astype(np.float16)
                 arrays[f"{sid}__start"] = np.concatenate(starts)
+        elif name == "l2arctic_6spk_std900":
+            with (args.std900 / "masked_manifest.csv").open(encoding="utf-8") as s:
+                items = [rt.Item(r["sample_id"], name, r["speaker_id"], r["audio_path"], [], 0.0)
+                         for r in csv.DictReader(s)]  # fmt: skip
+            for item, lp in rt.log_probs_of(model, items, args.device, False):
+                arrays[item.sample_id] = lp.astype(np.float16)
         else:
             for item, lp in rt.log_probs_of(model, manifest_items(ROLES[name]), args.device, False):
                 arrays[item.sample_id] = lp.astype(np.float16)

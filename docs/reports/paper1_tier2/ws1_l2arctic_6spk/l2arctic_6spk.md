@@ -2,9 +2,9 @@
 
 Forced = uncertain counted as accepted; PER with silences stripped.
 
-Coverage: 662 of the standard 900 utterances. 233 are dropped by M3's label audit (uncertain
-`err` / starred / unsupported labels exclude the whole utterance) and 5 by M2 (out-of-vocabulary
-words `promoter's`, `tomfoolery`); per-utterance status in `standard_900_inventory.csv`.
+Coverage: 662 of the standard 900 utterances (233 dropped whole by M3's label audit, 5 skipped by
+M2 for out-of-vocabulary words; `standard_900_inventory.csv`). The full 900-utterance table, with
+uncertain phones left unscored, is `l2arctic_6spk_std900.md`.
 
 ### all
 
