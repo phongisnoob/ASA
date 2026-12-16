@@ -31,7 +31,17 @@ Thư mục này chỉ chứa số tổng hợp, không có dữ liệu thô pape
   - Fold 4 train trên PNV. PNV là người nói M4-calibration của split, nhưng 7c19bf8 fold 4 dùng artifact calibration riêng của nó: `development_data.speaker_ids` = HQTV, PNV, THV, `outer_test_speakers` = TLV. Không người nói test nào nằm trong phần train hay calibration của nó.
   - Riêng `audit_leakage.py --m3-root <asa-m3/outputs>` (không có split 6-spk): 0 vi phạm.
 
-**Tập test:** 667 câu đã kiểm chứng có sẵn local; 662 câu có alignment M2. Bản chuẩn 900 câu cần chạy lại M2 từ corpus gốc.
+**Tập test: 662 / 900 câu chuẩn.** Kiểm kê lại từ chính 6 file zip của `l2arctic_release_v5.0` (`scripts/multidataset/l2arctic_6spk_standard_inventory.py`, kết quả `ws1_l2arctic_6spk/standard_900_inventory.{csv,json}`; 2026-12-16) cho thấy 238 câu thiếu **không** phải do thiếu alignment M2:
+
+| Trạng thái | NJS | TLV | TNI | TXHC | YKWK | ZHAA | Tổng |
+|---|---|---|---|---|---|---|---|
+| Đã chấm (nhãn hợp lệ + alignment M2) | 127 | 118 | 103 | 96 | 101 | 117 | **662** |
+| Bị bộ audit nhãn của M3 loại cả câu | 21 | 32 | 46 | 53 | 48 | 33 | **233** |
+| Nhãn hợp lệ nhưng M2 loại vì từ OOV | 2 | 0 | 1 | 1 | 1 | 0 | **5** |
+
+- 233 câu bị loại vì annotation có nhãn không dùng được (đếm theo câu, một câu có thể có nhiều lý do): `Uncertain or noncanonical perceived phone` (`err`, `X*`) 169, `Unsupported perceived phone` (ví dụ `AX`) 71, `Unsupported actual-phone label` 3, nhãn đích ngoài inventory 1. Đây là chính sách "loại cả câu" của `asa_m3.dataset.audit_archive`, áp dụng giống nhau cho train và test.
+- 5 câu còn lại bị M2 (cấu hình MFA legacy, `m2_skip_oov.yaml`) bỏ vì từ không có trong từ điển phát âm: `promoter's` (`arctic_a0073`, 4 người nói) và `tomfoolery` (`NJS_arctic_a0299`).
+- Vì vậy chạy lại M2 không đưa tập test lên 900. Muốn đủ 900 cần **quyết định chính sách nhãn** (ví dụ giữ câu, chỉ bỏ chấm các âm có nhãn không chắc chắn) và thêm phát âm cho 2 từ OOV; sau đó phải trích lại đặc trưng tầng 18 cho 238 câu và export lại log-prob Zero-VN 6-spk trên Colab (checkpoint `.pt` không có trên máy, chỉ có `l2arctic_6spk.npz` của 662 câu). Bảng dưới giữ nguyên 662 câu.
 
 | Hệ (662 câu) | OP | PER % | ROC-AUC | Forced F1 | Forced FRR | Sel. F1 | Coverage |
 |---|---|---|---|---|---|---|---|
@@ -73,6 +83,16 @@ Cả 3 checkpoint đã được kiểm SHA-256 khớp với `selected_checkpoint
 - Trên GMU theo câu, PER của Zero-VN là 26.67%, so với 33.70% của 7c19bf8 cùng giao thức.
 - OP2 FRR vượt 5% trên GMU (6.0%) và so762 (8.0–10.3%). Calibration chỉ fit trên EpaDB dev nên không giữ được cam kết khi chuyển sang tập khác. Đây là kết quả về khả năng chuyển miền, cần nêu rõ trong bài.
 - Đối chiếu GMU 33.70% / 0.8157 với 35.9% / 0.804: hai con số khác nhau ở giao thức chấm GMU, theo câu hay theo đoạn. Chi tiết trong `../paper1_protocol_reconciliation.md`.
+- **Mọi số GMU trong Paper 1 đều theo câu** (WS4, `--gmu-cache .tmp/multidataset/gmu_sentences/stitched`). Đã chạy lại `l2arctic_all` theo câu (2026-12-16), cùng 3 checkpoint, cùng gold:
+
+| B GMU, theo câu | Run | PER % | ROC-AUC | OP1 sel. F1 | OP2 forced F1 | OP2 FRR |
+|---|---|---|---|---|---|---|
+| `7c19bf8` (12 LOSO) | 12 | 33.70 ± 0.85 | 0.816 | 0.721 | — | — |
+| v2 `joint_full` | 3 | 32.34 ± 1.02 | 0.812 | — | — | — |
+| `l2arctic_all` | 3 | 31.89 ± 0.67 | 0.810 ± 0.005 | 0.761 | 0.547 | 0.055 |
+| Zero-VN (WS2) | 3 | 26.67 ± 0.24 | 0.817 ± 0.000 | 0.726 | 0.528 ± 0.017 | 0.060 |
+
+  `l2arctic_all` theo đoạn văn (báo cáo 15/12) là 34.32 ± 0.85 / 0.802; bản theo câu thay thế nó trong mọi so sánh. "—": báo cáo gốc không ghi chỉ số này. Ba dòng đầu dùng calibration EpaDB dev hoặc VN của chính mô hình như ghi trong `../paper1_protocol_reconciliation.md`.
 
 ## WS3 — Kiểm tra thiên lệch tốc độ nói (`ws3_speed_bias/`)
 
@@ -133,21 +153,46 @@ Cùng 600 câu cho mọi hệ. Dual-Path dùng phát hiện của 7c19bf8 theo t
 | Dual-Path (Zero-VN) | 20.87 | 0.891 | 0.686 | 0.064 | 0.660 | 0.053 |
 | SharedTrunkSplitTop v1 (một encoder) | 24.63 [24.06; 25.23] ±0.35 | 0.886 [0.880; 0.892] ±0.001 | 0.683 | 0.071 | 0.503 ±0.058 | 0.028 |
 | SharedTrunk + luật Dual-Path (phát hiện 7c19bf8) | 24.63 | 0.891 | 0.686 | 0.064 | 0.660 | 0.053 |
-| DirectMDHead | — | **0.899** [0.894; 0.904] | 0.698 | 0.081 | 0.705 | **0.114** |
+| DirectMDHead (ngưỡng in-sample) | — | **0.899** [0.894; 0.904] | 0.698 | 0.081 | 0.705 | **0.114** |
+| DirectMDHead (ngưỡng OOF) | — | 0.899 | 0.701 | 0.092 | 0.636 | 0.038 |
+| DirectMDHead (OOF + calibration M4) | — | 0.899 | 0.658 | 0.049 | 0.498 ¹ | 0.019 ¹ |
 
 ### EpaDB test (353 câu)
 
 | Hệ | ROC-AUC | OP1 forced F1 | OP2 FRR |
 |---|---|---|---|
 | 7c19bf8 fold 4 (calib. EpaDB dev) | 0.770 [0.755; 0.785] | 0.542 | 0.028 |
-| DirectMDHead (train trên EpaDB dev) | 0.914 [0.906; 0.921] | 0.678 | 0.116 |
+| DirectMDHead (train trên EpaDB dev, ngưỡng in-sample) | 0.914 [0.906; 0.921] | 0.678 | 0.116 |
+| DirectMDHead (ngưỡng OOF, 5 fold người nói EpaDB dev) | 0.914 | 0.662 | 0.037 |
+| DirectMDHead (OOF + calibration M4) | 0.914 | 0.624 | 0.034 |
 | SharedTrunkSplitTop v1 (calib. EpaDB dev) | 0.876 ± 0.002 | 0.607 ± 0.008 | 0.025 |
 | Zero-VN (WS2, để đối chiếu) | 0.868 ± 0.001 | 0.593 ± 0.006 | 0.018 |
 
 Hai dòng cuối lấy từ `score_external_v3.py` (đúng checkpoint đã chọn, có pin SHA-256), chỉ có mean ± SD qua 3 seed, chưa có bootstrap CI như hai dòng đầu. PER EpaDB test của SharedTrunk: 20.75 ± 0.16% (Zero-VN: 15.20%).
 
+### DirectMDHead: ngưỡng OOF thay cho in-sample (2026-12-16)
+
+`ablate_single_encoder.py direct-md` giờ chọn điểm làm việc theo 3 cách, đều chỉ dùng người nói train; head được chấm luôn là head train trên toàn bộ người nói train (dòng in-sample tái lập giống hệt từng byte bản cũ):
+- **in-sample:** như trước (OP1 = F1 tối ưu, OP2 = FRR ≤ 5% trên chính dữ liệu train của head).
+- **OOF:** cùng quy tắc, trên logit out-of-fold theo người nói (leave-one-speaker-out trên 3 người nói train của mỗi fold VN; 5 fold người nói trên EpaDB dev).
+- **OOF + calibration M4:** `fit_calibration` `auto` OP1/OP2 của M4 (cùng cấu hình giao thức LOSO: CV theo người nói, dải uncertain được tune) fit trên logit OOF (điểm = −logit). Có dải uncertain, `p_error` và ECE.
+
+Bảng đầy đủ có CI: `ws4_ablation/directmd_oof_eval600.md`, `directmd_oof_epadb_test.md`.
+
+| Tập | DirectMD | OP1 forced F1 | OP1 sel. F1 | OP1 coverage | OP2 forced F1 | OP2 FRR [CI 95%] | OP2 ECE |
+|---|---|---|---|---|---|---|---|
+| eval_600 | in-sample | 0.698 | 0.698 | 1.000 | 0.705 | 0.114 [0.110; 0.120] | — |
+| eval_600 | OOF | 0.701 | 0.701 | 1.000 | 0.636 | **0.038** [0.036; 0.041] | — |
+| eval_600 | OOF + M4 cal. | 0.658 | 0.762 | 0.855 | 0.498 ¹ | **0.019** [0.016; 0.021] ¹ | 0.025 ¹ |
+| EpaDB test | in-sample | 0.678 | 0.678 | 1.000 | 0.666 | 0.116 [0.107; 0.124] | — |
+| EpaDB test | OOF | 0.662 | 0.662 | 1.000 | 0.613 | **0.037** [0.032; 0.041] | — |
+| EpaDB test | OOF + M4 cal. | 0.624 | 0.738 | 0.832 | 0.536 | **0.034** [0.029; 0.038] | 0.032 |
+
+¹ Calibration M4 OP2 không fit được ở 2/12 ô fold × seed của eval_600 (HQTV seed 42, PNV seed 62: không phương pháp nào giữ FRR ≤ 5% trong CV theo người nói trên logit OOF; `directmd_oof_calibration_failures.json`). Dòng đó chỉ tính trên 10 ô còn lại, nên không so ngang hàng với các dòng khác. EpaDB: 0 lỗi.
+
 **Diễn giải:**
-- DirectMDHead xếp hạng tốt hơn một chút trên eval_600 (+0.008 AUC). Nhưng ngưỡng của nó chọn in-sample trên người nói train, nên OP2 vượt FRR 5% (11.4%). Nó cũng không có vùng uncertain, không có xác suất đã calibrate, và không có chẩn đoán âm (PER).
+- DirectMDHead xếp hạng tốt hơn một chút trên eval_600 (+0.008 AUC). Với ngưỡng in-sample, OP2 vượt FRR 5% (11.4%); nguyên nhân là chọn ngưỡng in-sample, không phải mô hình: ngưỡng OOF đưa FRR về 3.8% (eval_600) và 3.7% (EpaDB), đổi lại forced F1 OP2 giảm (0.705 → 0.636).
+- Ở cùng FRR, DirectMD OOF vẫn kém 7c19bf8 trên eval_600 về OP2 forced F1 (0.636 ở FRR 3.8% so với 0.660 ở FRR 5.3%; hai điểm làm việc khác nhau nên chỉ so được chiều hướng). Calibration M4 cho DirectMD dải uncertain và xác suất (selective F1 OP1 0.762, coverage 0.855; ECE OP2 0.025–0.032). DirectMD vẫn không có chẩn đoán âm (PER).
 - Trên EpaDB, DirectMDHead được giám sát trực tiếp bằng nhãn EpaDB dev, còn 7c19bf8 chỉ được calibrate. Vì vậy so sánh này nghiêng về DirectMD, không phải phép so ngang hàng.
 - **SharedTrunkSplitTop v1** (Colab T4, `runs_trunk_v1/`, cả 3 run có `top_init: identity`):
   - Hội tụ bình thường: PER validation Stage 1 từ khoảng 37% (đầu warm-start) xuống 23.0–23.6%.
@@ -159,18 +204,52 @@ Hai dòng cuối lấy từ `score_external_v3.py` (đúng checkpoint đã chọ
   - Nguyên nhân: probe tuyến tính (800 câu L2-ARCTIC) đạt PER dev 24% trên tầng 18 nhưng 97% trên tầng 24 của XLS-R thô.
   - v1 khắc phục bằng `SharedTrunkSplitTop.identity_top()`: đặt về 0 các phép chiếu đầu ra của tầng 19–24 và reset layer norm cuối, nên nhánh chẩn đoán bắt đầu trên đặc trưng của 7c19bf8. Sau đó warm-start head 3 epoch (không dùng dữ liệu VN), rồi chạy công thức Zero-VN.
 
-## Cổng kiểm định (local)
+## WS5 — Insertion theo gap trên nhiều L1 (`ws5_insertion_multil1/`)
+
+> **Backbone: posterior của `7c19bf8` fold 4 (XLS-R 300M đóng băng, chỉ train trên HQTV, PNV, THV).** Đây là checkpoint duy nhất chưa từng thấy 20 người nói non-VN của L2-ARCTIC; Zero-VN, VN-Adapted, joint và `l2arctic_all` đều đã train trên họ nên `confirm_insertions_multil1.py` từ chối (rò rỉ người nói). Vì thế dòng EpaDB-test của WS5 **thấp hơn** bảng xác nhận 14/12 trên cùng EpaDB-test, vốn dùng posterior Zero-VN / VN-Adapted. Chênh lệch đến từ backbone, không từ chiến lược calibration.
+
+Combiner + calibrator `auto` tiền đăng ký của Phase 4, mức gap, mỗi L1 test được giữ ra ngoài; CI bootstrap theo cụm người nói:
+
+| Tập (backbone) | Chiến lược | Gap (+) | ROC-AUC | Forced F1 |
+|---|---|---|---|---|
+| 20 người nói non-VN L2-ARCTIC (`7c19bf8` fold 4) | vn_loso | 64.635 (456) | 0.803 [0.775; 0.830] | 0.190 [0.152; 0.236] |
+| 20 người nói non-VN L2-ARCTIC (`7c19bf8` fold 4) | l1_refit | 64.635 (456) | 0.799 [0.766; 0.840] | 0.190 [0.150; 0.237] |
+| EpaDB-test (`7c19bf8` fold 4) | vn_loso | 6.051 (38) | 0.675 [0.583; 0.759] | 0.032 [0.014; 0.051] |
+| EpaDB-test (`7c19bf8` fold 4) | l1_refit (EpaDB dev) | 6.051 (38) | 0.756 [0.681; 0.823] | 0.068 [0.023; 0.109] |
+| *EpaDB-test, 14/12 (Zero-VN)* | *vn_loso* | *38 gap +* | *0.856 [0.773; 0.925]* | *0.116 [0.029; 0.210]* |
+| *EpaDB-test, 14/12 (VN-Adapted)* | *epadb_dev* | *38 gap +* | *0.887 [0.817; 0.944]* | *0.425 [0.303; 0.528]* |
+
+- Hai dòng in nghiêng lấy từ `../m4_l1_calibration_insertion_confirm_2026-12-14.md` (bootstrap phân tầng theo người nói), chỉ để đối chiếu backbone; không so CI trực tiếp với các dòng trên.
+- Với cùng backbone, calibration trên VN (vn_loso) chuyển sang các L1 khác ngang với fit lại theo L1 (0.803 so với 0.799 AUC gộp). Trên EpaDB-test, fit lại trên EpaDB dev giúp (0.756 so với 0.675) nhưng F1 vẫn rất thấp.
+
+## Trạng thái các hạng mục (2026-12-16)
+
+| Hạng mục | Trạng thái |
+|---|---|
+| WS1 — benchmark 6 người nói, 3 hệ, 662 câu | **Đã chốt.** 900 câu chờ quyết định chính sách nhãn (233 câu bị audit nhãn loại, 5 câu OOV); không phải việc của M2 |
+| WS2 — GMU / so762 / EpaDB / Buckeye với Zero-VN đã chọn | **Đã chốt** |
+| GMU — một giao thức duy nhất (theo câu) cho mọi mô hình | **Đã chốt** (`l2arctic_all` chạy lại theo câu) |
+| WS3 — thiên lệch tốc độ nói | **Đã chốt** |
+| WS4 — chi phí, SharedTrunk v1, DirectMD (in-sample + OOF + calibration M4) | **Đã chốt** |
+| WS5 — insertion nhiều L1 (backbone `7c19bf8` fold 4, có chú thích) | **Đã chốt** |
+| WS6 — IAA và chấm hệ trên nhãn người P1S01–P1S20 | **Duy nhất còn chờ:** nhãn của người gán nhãn |
+
+Quy ước số: chỉ số trong [0, 1] ghi 3 chữ số thập phân; PER ghi % với 2 chữ số. Bảng đối chiếu giao thức GMU (`../paper1_protocol_reconciliation.md`) giữ 4 chữ số AUC như báo cáo gốc.
+
+## Cổng kiểm định (local, 2026-12-16)
 
 | Kiểm tra | Kết quả |
 |---|---|
-| `ruff check .` | sạch (đã sửa 2 lỗi có sẵn từ trước: I001 `run_m4_benchmarks.py`, mypy `eval_vn_textgrid_set.py`) |
-| `mypy` | sạch, 72 file |
-| `pytest scripts/tests tools/tests` (env m3) | 66 passed |
+| `ruff check .` | sạch |
+| `mypy` (gốc; `modules/m4`: `mypy src`) | sạch, 73 file; m4 53 file |
+| `pytest scripts/tests tools/tests` (env m3) | 67 passed |
 | `pytest modules/m3/tests` (env m3) | 149 passed, 8 skipped |
-| `pytest tests` (env svc) + `tests/unit/test_m3_colab_helpers.py` (env m3) | 75 + 12 passed |
+| `pytest modules/m4/tests` | 318 passed |
+| `pytest modules/m2/tests` (env m2) | 604 passed, 3 skipped |
+| `pytest tests` (env svc) + `tests/unit/test_m3_colab_helpers.py` (env m3) | 82 passed, 1 skipped + 12 passed |
 | `python scripts/audit_publication.py` | 0 finding |
 
-Không đụng tới `contracts/`, `apps/services/` hay `apps/demo/`.
+Lượt này có sửa `apps/services/` và `apps/demo/` (commit riêng, phần serving); không đụng `contracts/`, hành vi mặc định không đổi. Test bị skip trong env svc là kiểm tra chéo revision với gói `asa_m3`, gói này không có trong env đó.
 
 ## Checklist (chạy theo thứ tự)
 
@@ -198,4 +277,8 @@ Không đụng tới `contracts/`, `apps/services/` hay `apps/demo/`.
    python scripts/multidataset/eval_paper1_annotations.py iaa <package> <out>
    ```
    Sau đó chạy `system`.
-6. **WS1 — bản chuẩn 900 câu (tuỳ chọn).** Chạy M2 cho các câu còn thiếu alignment từ `l2arctic_release_v5.0`.
+6. **WS1 — bản chuẩn 900 câu (chờ quyết định chính sách nhãn).** Kiểm kê:
+   ```
+   python scripts/multidataset/l2arctic_6spk_standard_inventory.py <l2arctic_release_v5.0> <out>
+   ```
+   238 câu thiếu là do audit nhãn (233) và OOV của M2 (5), không phải thiếu alignment; xem mục WS1.

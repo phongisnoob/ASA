@@ -1,0 +1,45 @@
+{
+ "standard_test_utterances": 900,
+ "status_counts": {
+  "scored": 662,
+  "excluded_by_labels": 233,
+  "verified_no_m2": 5
+ },
+ "by_speaker": {
+  "NJS": {
+   "scored": 127,
+   "excluded_by_labels": 21,
+   "verified_no_m2": 2
+  },
+  "TLV": {
+   "scored": 118,
+   "excluded_by_labels": 32
+  },
+  "TNI": {
+   "scored": 103,
+   "excluded_by_labels": 46,
+   "verified_no_m2": 1
+  },
+  "TXHC": {
+   "scored": 96,
+   "excluded_by_labels": 53,
+   "verified_no_m2": 1
+  },
+  "YKWK": {
+   "scored": 101,
+   "excluded_by_labels": 48,
+   "verified_no_m2": 1
+  },
+  "ZHAA": {
+   "scored": 117,
+   "excluded_by_labels": 33
+  }
+ },
+ "excluded_by_reason": {
+  "Unsupported perceived phone": 71,
+  "Uncertain or noncanonical perceived phone": 169,
+  "Substitution target label is outside the canonical inventory": 1,
+  "Unsupported actual-phone label": 3
+ },
+ "note": "excluded_by_labels utterances are dropped by the label audit, not by M2; reaching 900 needs a label policy decision (and new layer-18 features plus Zero-VN log-prob exports for those utterances)"
+}

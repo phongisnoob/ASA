@@ -1,0 +1,901 @@
+sample_id,speaker_id,l1,status,audit_reasons,rejected_labels
+NJS_arctic_a0003,NJS,Spanish,scored,,
+NJS_arctic_a0005,NJS,Spanish,scored,,
+NJS_arctic_a0006,NJS,Spanish,excluded_by_labels,Unsupported perceived phone,"sil, AX, a"
+NJS_arctic_a0007,NJS,Spanish,scored,,
+NJS_arctic_a0008,NJS,Spanish,scored,,
+NJS_arctic_a0010,NJS,Spanish,scored,,
+NJS_arctic_a0011,NJS,Spanish,scored,,
+NJS_arctic_a0013,NJS,Spanish,scored,,
+NJS_arctic_a0018,NJS,Spanish,scored,,
+NJS_arctic_a0019,NJS,Spanish,scored,,
+NJS_arctic_a0020,NJS,Spanish,scored,,
+NJS_arctic_a0021,NJS,Spanish,scored,,
+NJS_arctic_a0022,NJS,Spanish,scored,,
+NJS_arctic_a0023,NJS,Spanish,scored,,
+NJS_arctic_a0024,NJS,Spanish,scored,,
+NJS_arctic_a0025,NJS,Spanish,scored,,
+NJS_arctic_a0026,NJS,Spanish,scored,,
+NJS_arctic_a0027,NJS,Spanish,scored,,
+NJS_arctic_a0028,NJS,Spanish,scored,,
+NJS_arctic_a0029,NJS,Spanish,scored,,
+NJS_arctic_a0030,NJS,Spanish,excluded_by_labels,Uncertain or noncanonical perceived phone,"HH, err, s"
+NJS_arctic_a0031,NJS,Spanish,excluded_by_labels,Unsupported perceived phone,"ER0, AX, s"
+NJS_arctic_a0032,NJS,Spanish,scored,,
+NJS_arctic_a0036,NJS,Spanish,scored,,
+NJS_arctic_a0037,NJS,Spanish,scored,,
+NJS_arctic_a0038,NJS,Spanish,scored,,
+NJS_arctic_a0039,NJS,Spanish,scored,,
+NJS_arctic_a0040,NJS,Spanish,scored,,
+NJS_arctic_a0041,NJS,Spanish,scored,,
+NJS_arctic_a0042,NJS,Spanish,scored,,
+NJS_arctic_a0045,NJS,Spanish,scored,,
+NJS_arctic_a0046,NJS,Spanish,excluded_by_labels,Unsupported perceived phone,"sil, AX, a"
+NJS_arctic_a0047,NJS,Spanish,scored,,
+NJS_arctic_a0048,NJS,Spanish,scored,,
+NJS_arctic_a0051,NJS,Spanish,scored,,
+NJS_arctic_a0052,NJS,Spanish,scored,,
+NJS_arctic_a0053,NJS,Spanish,scored,,
+NJS_arctic_a0054,NJS,Spanish,scored,,
+NJS_arctic_a0058,NJS,Spanish,scored,,
+NJS_arctic_a0059,NJS,Spanish,scored,,
+NJS_arctic_a0060,NJS,Spanish,scored,,
+NJS_arctic_a0062,NJS,Spanish,scored,,
+NJS_arctic_a0063,NJS,Spanish,scored,,
+NJS_arctic_a0064,NJS,Spanish,scored,,
+NJS_arctic_a0065,NJS,Spanish,scored,,
+NJS_arctic_a0067,NJS,Spanish,excluded_by_labels,Unsupported perceived phone,"IY1, AX, s"
+NJS_arctic_a0071,NJS,Spanish,scored,,
+NJS_arctic_a0073,NJS,Spanish,verified_no_m2,,
+NJS_arctic_a0075,NJS,Spanish,scored,,
+NJS_arctic_a0076,NJS,Spanish,scored,,
+NJS_arctic_a0077,NJS,Spanish,excluded_by_labels,Unsupported perceived phone,"sil, AX, a"
+NJS_arctic_a0078,NJS,Spanish,scored,,
+NJS_arctic_a0079,NJS,Spanish,scored,,
+NJS_arctic_a0081,NJS,Spanish,scored,,
+NJS_arctic_a0082,NJS,Spanish,scored,,
+NJS_arctic_a0085,NJS,Spanish,scored,,
+NJS_arctic_a0086,NJS,Spanish,scored,,
+NJS_arctic_a0088,NJS,Spanish,scored,,
+NJS_arctic_a0089,NJS,Spanish,scored,,
+NJS_arctic_a0090,NJS,Spanish,scored,,
+NJS_arctic_a0091,NJS,Spanish,scored,,
+NJS_arctic_a0092,NJS,Spanish,scored,,
+NJS_arctic_a0093,NJS,Spanish,scored,,
+NJS_arctic_a0094,NJS,Spanish,scored,,
+NJS_arctic_a0095,NJS,Spanish,scored,,
+NJS_arctic_a0096,NJS,Spanish,scored,,
+NJS_arctic_a0097,NJS,Spanish,scored,,
+NJS_arctic_a0098,NJS,Spanish,scored,,
+NJS_arctic_a0099,NJS,Spanish,scored,,
+NJS_arctic_a0100,NJS,Spanish,scored,,
+NJS_arctic_a0101,NJS,Spanish,scored,,
+NJS_arctic_a0102,NJS,Spanish,scored,,
+NJS_arctic_a0103,NJS,Spanish,excluded_by_labels,Uncertain or noncanonical perceived phone,"DH,err,s | sil,err,a"
+NJS_arctic_a0104,NJS,Spanish,excluded_by_labels,Uncertain or noncanonical perceived phone,"D,err,s"
+NJS_arctic_a0105,NJS,Spanish,scored,,
+NJS_arctic_a0106,NJS,Spanish,excluded_by_labels,Uncertain or noncanonical perceived phone,"R,err,s"
+NJS_arctic_a0107,NJS,Spanish,scored,,
+NJS_arctic_a0108,NJS,Spanish,scored,,
+NJS_arctic_a0109,NJS,Spanish,scored,,
+NJS_arctic_a0111,NJS,Spanish,scored,,
+NJS_arctic_a0112,NJS,Spanish,scored,,
+NJS_arctic_a0113,NJS,Spanish,scored,,
+NJS_arctic_a0115,NJS,Spanish,scored,,
+NJS_arctic_a0116,NJS,Spanish,scored,,
+NJS_arctic_a0117,NJS,Spanish,scored,,
+NJS_arctic_a0120,NJS,Spanish,scored,,
+NJS_arctic_a0121,NJS,Spanish,scored,,
+NJS_arctic_a0122,NJS,Spanish,scored,,
+NJS_arctic_a0123,NJS,Spanish,scored,,
+NJS_arctic_a0125,NJS,Spanish,scored,,
+NJS_arctic_a0126,NJS,Spanish,scored,,
+NJS_arctic_a0127,NJS,Spanish,excluded_by_labels,Uncertain or noncanonical perceived phone,"HH,HH*,s"
+NJS_arctic_a0128,NJS,Spanish,scored,,
+NJS_arctic_a0129,NJS,Spanish,scored,,
+NJS_arctic_a0130,NJS,Spanish,scored,,
+NJS_arctic_a0131,NJS,Spanish,excluded_by_labels,Uncertain or noncanonical perceived phone,"R,err,s "
+NJS_arctic_a0134,NJS,Spanish,scored,,
+NJS_arctic_a0136,NJS,Spanish,scored,,
+NJS_arctic_a0137,NJS,Spanish,scored,,
+NJS_arctic_a0139,NJS,Spanish,excluded_by_labels,Uncertain or noncanonical perceived phone,"R,err,s "
+NJS_arctic_a0145,NJS,Spanish,scored,,
+NJS_arctic_a0148,NJS,Spanish,scored,,
+NJS_arctic_a0154,NJS,Spanish,excluded_by_labels,Uncertain or noncanonical perceived phone,"HH,HH*,s"
+NJS_arctic_a0159,NJS,Spanish,scored,,
+NJS_arctic_a0170,NJS,Spanish,scored,,
+NJS_arctic_a0176,NJS,Spanish,scored,,
+NJS_arctic_a0178,NJS,Spanish,scored,,
+NJS_arctic_a0185,NJS,Spanish,scored,,
+NJS_arctic_a0191,NJS,Spanish,excluded_by_labels,Uncertain or noncanonical perceived phone,"R,R*,s"
+NJS_arctic_a0198,NJS,Spanish,excluded_by_labels,Uncertain or noncanonical perceived phone,"HH,HH*,s"
+NJS_arctic_a0210,NJS,Spanish,excluded_by_labels,Uncertain or noncanonical perceived phone,"HH,HH*,s"
+NJS_arctic_a0212,NJS,Spanish,scored,,
+NJS_arctic_a0227,NJS,Spanish,scored,,
+NJS_arctic_a0233,NJS,Spanish,scored,,
+NJS_arctic_a0254,NJS,Spanish,scored,,
+NJS_arctic_a0260,NJS,Spanish,scored,,
+NJS_arctic_a0265,NJS,Spanish,scored,,
+NJS_arctic_a0269,NJS,Spanish,scored,,
+NJS_arctic_a0271,NJS,Spanish,scored,,
+NJS_arctic_a0295,NJS,Spanish,scored,,
+NJS_arctic_a0298,NJS,Spanish,scored,,
+NJS_arctic_a0299,NJS,Spanish,verified_no_m2,,
+NJS_arctic_a0300,NJS,Spanish,scored,,
+NJS_arctic_a0303,NJS,Spanish,scored,,
+NJS_arctic_a0320,NJS,Spanish,scored,,
+NJS_arctic_a0363,NJS,Spanish,scored,,
+NJS_arctic_a0369,NJS,Spanish,excluded_by_labels,Uncertain or noncanonical perceived phone,"R,err,s"
+NJS_arctic_a0401,NJS,Spanish,excluded_by_labels,Uncertain or noncanonical perceived phone,"R,err,s "
+NJS_arctic_a0416,NJS,Spanish,scored,,
+NJS_arctic_a0441,NJS,Spanish,scored,,
+NJS_arctic_a0487,NJS,Spanish,scored,,
+NJS_arctic_a0500,NJS,Spanish,scored,,
+NJS_arctic_a0548,NJS,Spanish,scored,,
+NJS_arctic_a0556,NJS,Spanish,scored,,
+NJS_arctic_b0019,NJS,Spanish,scored,,
+NJS_arctic_b0042,NJS,Spanish,scored,,
+NJS_arctic_b0070,NJS,Spanish,scored,,
+NJS_arctic_b0150,NJS,Spanish,scored,,
+NJS_arctic_b0187,NJS,Spanish,scored,,
+NJS_arctic_b0269,NJS,Spanish,scored,,
+NJS_arctic_b0279,NJS,Spanish,scored,,
+NJS_arctic_b0298,NJS,Spanish,scored,,
+NJS_arctic_b0304,NJS,Spanish,excluded_by_labels,Uncertain or noncanonical perceived phone,"HH,HH*,s"
+NJS_arctic_b0413,NJS,Spanish,excluded_by_labels,Uncertain or noncanonical perceived phone,"HH,HH*,s"
+NJS_arctic_b0434,NJS,Spanish,scored,,
+NJS_arctic_b0461,NJS,Spanish,excluded_by_labels,Uncertain or noncanonical perceived phone,"R,err,s "
+NJS_arctic_b0494,NJS,Spanish,scored,,
+NJS_arctic_b0503,NJS,Spanish,scored,,
+NJS_arctic_b0534,NJS,Spanish,scored,,
+NJS_arctic_b0538,NJS,Spanish,scored,,
+TLV_arctic_a0003,TLV,Vietnamese,scored,,
+TLV_arctic_a0005,TLV,Vietnamese,excluded_by_labels,Uncertain or noncanonical perceived phone,"AO0,OW*,s"
+TLV_arctic_a0006,TLV,Vietnamese,scored,,
+TLV_arctic_a0007,TLV,Vietnamese,excluded_by_labels,Uncertain or noncanonical perceived phone,"P,P*,s"
+TLV_arctic_a0008,TLV,Vietnamese,scored,,
+TLV_arctic_a0010,TLV,Vietnamese,excluded_by_labels,Uncertain or noncanonical perceived phone,"AY1,AA*,s | AH0,OW*,s | EY1,EY*,s"
+TLV_arctic_a0011,TLV,Vietnamese,scored,,
+TLV_arctic_a0013,TLV,Vietnamese,excluded_by_labels,Uncertain or noncanonical perceived phone,"AE1,EY*,s | EH1,EY*,s"
+TLV_arctic_a0018,TLV,Vietnamese,scored,,
+TLV_arctic_a0019,TLV,Vietnamese,scored,,
+TLV_arctic_a0020,TLV,Vietnamese,scored,,
+TLV_arctic_a0021,TLV,Vietnamese,scored,,
+TLV_arctic_a0022,TLV,Vietnamese,excluded_by_labels,Uncertain or noncanonical perceived phone,"EY1,EY*,s"
+TLV_arctic_a0023,TLV,Vietnamese,excluded_by_labels,Uncertain or noncanonical perceived phone,"AH0,OW*,s"
+TLV_arctic_a0024,TLV,Vietnamese,scored,,
+TLV_arctic_a0025,TLV,Vietnamese,scored,,
+TLV_arctic_a0026,TLV,Vietnamese,scored,,
+TLV_arctic_a0027,TLV,Vietnamese,scored,,
+TLV_arctic_a0028,TLV,Vietnamese,scored,,
+TLV_arctic_a0029,TLV,Vietnamese,scored,,
+TLV_arctic_a0030,TLV,Vietnamese,scored,,
+TLV_arctic_a0031,TLV,Vietnamese,scored,,
+TLV_arctic_a0032,TLV,Vietnamese,scored,,
+TLV_arctic_a0036,TLV,Vietnamese,scored,,
+TLV_arctic_a0037,TLV,Vietnamese,scored,,
+TLV_arctic_a0038,TLV,Vietnamese,scored,,
+TLV_arctic_a0039,TLV,Vietnamese,scored,,
+TLV_arctic_a0040,TLV,Vietnamese,scored,,
+TLV_arctic_a0041,TLV,Vietnamese,excluded_by_labels,Uncertain or noncanonical perceived phone,"AY1,AA*,s"
+TLV_arctic_a0042,TLV,Vietnamese,scored,,
+TLV_arctic_a0045,TLV,Vietnamese,scored,,
+TLV_arctic_a0046,TLV,Vietnamese,scored,,
+TLV_arctic_a0047,TLV,Vietnamese,scored,,
+TLV_arctic_a0048,TLV,Vietnamese,excluded_by_labels,Uncertain or noncanonical perceived phone,"IY0,EH*,s"
+TLV_arctic_a0051,TLV,Vietnamese,scored,,
+TLV_arctic_a0052,TLV,Vietnamese,scored,,
+TLV_arctic_a0053,TLV,Vietnamese,scored,,
+TLV_arctic_a0054,TLV,Vietnamese,scored,,
+TLV_arctic_a0058,TLV,Vietnamese,scored,,
+TLV_arctic_a0059,TLV,Vietnamese,scored,,
+TLV_arctic_a0060,TLV,Vietnamese,scored,,
+TLV_arctic_a0062,TLV,Vietnamese,scored,,
+TLV_arctic_a0063,TLV,Vietnamese,excluded_by_labels,Uncertain or noncanonical perceived phone,"AE1,AA*,s"
+TLV_arctic_a0064,TLV,Vietnamese,excluded_by_labels,Uncertain or noncanonical perceived phone,"AE1,AA*,s | EH1,EY*,s"
+TLV_arctic_a0065,TLV,Vietnamese,excluded_by_labels,Uncertain or noncanonical perceived phone,"AO1,AO*,s"
+TLV_arctic_a0067,TLV,Vietnamese,scored,,
+TLV_arctic_a0071,TLV,Vietnamese,excluded_by_labels,Uncertain or noncanonical perceived phone,"AH0,OW*,s"
+TLV_arctic_a0073,TLV,Vietnamese,excluded_by_labels,Uncertain or noncanonical perceived phone,"AH0,OW*,s"
+TLV_arctic_a0075,TLV,Vietnamese,scored,,
+TLV_arctic_a0076,TLV,Vietnamese,scored,,
+TLV_arctic_a0077,TLV,Vietnamese,scored,,
+TLV_arctic_a0078,TLV,Vietnamese,scored,,
+TLV_arctic_a0079,TLV,Vietnamese,excluded_by_labels,Uncertain or noncanonical perceived phone,"AH0,AA*,s"
+TLV_arctic_a0081,TLV,Vietnamese,scored,,
+TLV_arctic_a0082,TLV,Vietnamese,scored,,
+TLV_arctic_a0085,TLV,Vietnamese,excluded_by_labels,Uncertain or noncanonical perceived phone,"AH0,OW*,s"
+TLV_arctic_a0086,TLV,Vietnamese,excluded_by_labels,Uncertain or noncanonical perceived phone,"AH0,OW*,s"
+TLV_arctic_a0088,TLV,Vietnamese,excluded_by_labels,Uncertain or noncanonical perceived phone,"EY1,EH*,s | AE1,AA*,s | D,err,s"
+TLV_arctic_a0089,TLV,Vietnamese,scored,,
+TLV_arctic_a0090,TLV,Vietnamese,scored,,
+TLV_arctic_a0091,TLV,Vietnamese,excluded_by_labels,Uncertain or noncanonical perceived phone,"Z,Z*,s"
+TLV_arctic_a0092,TLV,Vietnamese,excluded_by_labels,Uncertain or noncanonical perceived phone,"T,T*,s"
+TLV_arctic_a0093,TLV,Vietnamese,scored,,
+TLV_arctic_a0094,TLV,Vietnamese,scored,,
+TLV_arctic_a0095,TLV,Vietnamese,excluded_by_labels,Uncertain or noncanonical perceived phone,"AH1,AA*,s"
+TLV_arctic_a0096,TLV,Vietnamese,scored,,
+TLV_arctic_a0097,TLV,Vietnamese,scored,,
+TLV_arctic_a0098,TLV,Vietnamese,scored,,
+TLV_arctic_a0099,TLV,Vietnamese,scored,,
+TLV_arctic_a0100,TLV,Vietnamese,scored,,
+TLV_arctic_a0101,TLV,Vietnamese,scored,,
+TLV_arctic_a0102,TLV,Vietnamese,scored,,
+TLV_arctic_a0103,TLV,Vietnamese,excluded_by_labels,Uncertain or noncanonical perceived phone,"AA1,OW*,s"
+TLV_arctic_a0104,TLV,Vietnamese,scored,,
+TLV_arctic_a0105,TLV,Vietnamese,excluded_by_labels,Uncertain or noncanonical perceived phone,"AH0,OW*,s"
+TLV_arctic_a0106,TLV,Vietnamese,scored,,
+TLV_arctic_a0107,TLV,Vietnamese,scored,,
+TLV_arctic_a0108,TLV,Vietnamese,scored,,
+TLV_arctic_a0109,TLV,Vietnamese,scored,,
+TLV_arctic_a0111,TLV,Vietnamese,scored,,
+TLV_arctic_a0112,TLV,Vietnamese,scored,,
+TLV_arctic_a0113,TLV,Vietnamese,scored,,
+TLV_arctic_a0115,TLV,Vietnamese,scored,,
+TLV_arctic_a0116,TLV,Vietnamese,scored,,
+TLV_arctic_a0117,TLV,Vietnamese,scored,,
+TLV_arctic_a0120,TLV,Vietnamese,scored,,
+TLV_arctic_a0121,TLV,Vietnamese,scored,,
+TLV_arctic_a0122,TLV,Vietnamese,scored,,
+TLV_arctic_a0123,TLV,Vietnamese,scored,,
+TLV_arctic_a0125,TLV,Vietnamese,scored,,
+TLV_arctic_a0126,TLV,Vietnamese,scored,,
+TLV_arctic_a0127,TLV,Vietnamese,scored,,
+TLV_arctic_a0128,TLV,Vietnamese,scored,,
+TLV_arctic_a0129,TLV,Vietnamese,scored,,
+TLV_arctic_a0130,TLV,Vietnamese,scored,,
+TLV_arctic_a0131,TLV,Vietnamese,scored,,
+TLV_arctic_a0134,TLV,Vietnamese,scored,,
+TLV_arctic_a0136,TLV,Vietnamese,excluded_by_labels,Uncertain or noncanonical perceived phone,"ER1,UH*,s"
+TLV_arctic_a0137,TLV,Vietnamese,scored,,
+TLV_arctic_a0139,TLV,Vietnamese,scored,,
+TLV_arctic_a0168,TLV,Vietnamese,excluded_by_labels,Uncertain or noncanonical perceived phone,"T,T*,s"
+TLV_arctic_a0178,TLV,Vietnamese,scored,,
+TLV_arctic_a0209,TLV,Vietnamese,excluded_by_labels,Uncertain or noncanonical perceived phone,"S,R*,s"
+TLV_arctic_a0225,TLV,Vietnamese,excluded_by_labels,Uncertain or noncanonical perceived phone,"T,T*,s"
+TLV_arctic_a0260,TLV,Vietnamese,scored,,
+TLV_arctic_a0271,TLV,Vietnamese,scored,,
+TLV_arctic_a0364,TLV,Vietnamese,scored,,
+TLV_arctic_a0375,TLV,Vietnamese,scored,,
+TLV_arctic_a0378,TLV,Vietnamese,excluded_by_labels,Uncertain or noncanonical perceived phone,"sil,ERR,a"
+TLV_arctic_a0434,TLV,Vietnamese,scored,,
+TLV_arctic_a0459,TLV,Vietnamese,scored,,
+TLV_arctic_a0475,TLV,Vietnamese,scored,,
+TLV_arctic_a0515,TLV,Vietnamese,scored,,
+TLV_arctic_a0519,TLV,Vietnamese,scored,,
+TLV_arctic_a0542,TLV,Vietnamese,scored,,
+TLV_arctic_b0019,TLV,Vietnamese,excluded_by_labels,Uncertain or noncanonical perceived phone,"L,L*,s"
+TLV_arctic_b0048,TLV,Vietnamese,scored,,
+TLV_arctic_b0074,TLV,Vietnamese,excluded_by_labels,Uncertain or noncanonical perceived phone,"ER0,ER*,s"
+TLV_arctic_b0075,TLV,Vietnamese,scored,,
+TLV_arctic_b0106,TLV,Vietnamese,scored,,
+TLV_arctic_b0140,TLV,Vietnamese,scored,,
+TLV_arctic_b0165,TLV,Vietnamese,scored,,
+TLV_arctic_b0189,TLV,Vietnamese,scored,,
+TLV_arctic_b0192,TLV,Vietnamese,scored,,
+TLV_arctic_b0201,TLV,Vietnamese,scored,,
+TLV_arctic_b0251,TLV,Vietnamese,scored,,
+TLV_arctic_b0288,TLV,Vietnamese,scored,,
+TLV_arctic_b0304,TLV,Vietnamese,excluded_by_labels,Uncertain or noncanonical perceived phone,"V,V*,s"
+TLV_arctic_b0315,TLV,Vietnamese,scored,,
+TLV_arctic_b0320,TLV,Vietnamese,scored,,
+TLV_arctic_b0323,TLV,Vietnamese,scored,,
+TLV_arctic_b0342,TLV,Vietnamese,scored,,
+TLV_arctic_b0355,TLV,Vietnamese,scored,,
+TLV_arctic_b0358,TLV,Vietnamese,scored,,
+TLV_arctic_b0380,TLV,Vietnamese,scored,,
+TLV_arctic_b0386,TLV,Vietnamese,scored,,
+TLV_arctic_b0393,TLV,Vietnamese,scored,,
+TLV_arctic_b0415,TLV,Vietnamese,scored,,
+TLV_arctic_b0416,TLV,Vietnamese,scored,,
+TLV_arctic_b0422,TLV,Vietnamese,scored,,
+TLV_arctic_b0425,TLV,Vietnamese,excluded_by_labels,Uncertain or noncanonical perceived phone,"ER0,AO*,s"
+TLV_arctic_b0465,TLV,Vietnamese,scored,,
+TLV_arctic_b0469,TLV,Vietnamese,excluded_by_labels,Uncertain or noncanonical perceived phone,"L,L*,s"
+TLV_arctic_b0481,TLV,Vietnamese,scored,,
+TLV_arctic_b0488,TLV,Vietnamese,scored,,
+TLV_arctic_b0503,TLV,Vietnamese,scored,,
+TLV_arctic_b0509,TLV,Vietnamese,scored,,
+TLV_arctic_b0518,TLV,Vietnamese,scored,,
+TLV_arctic_b0527,TLV,Vietnamese,scored,,
+TLV_arctic_b0534,TLV,Vietnamese,scored,,
+TNI_arctic_a0003,TNI,Hindi,scored,,
+TNI_arctic_a0005,TNI,Hindi,excluded_by_labels,Unsupported perceived phone,"ER0, AX, s"
+TNI_arctic_a0006,TNI,Hindi,excluded_by_labels,Unsupported perceived phone,"ER0,AX,s"
+TNI_arctic_a0007,TNI,Hindi,scored,,
+TNI_arctic_a0008,TNI,Hindi,scored,,
+TNI_arctic_a0010,TNI,Hindi,scored,,
+TNI_arctic_a0011,TNI,Hindi,scored,,
+TNI_arctic_a0013,TNI,Hindi,scored,,
+TNI_arctic_a0018,TNI,Hindi,scored,,
+TNI_arctic_a0019,TNI,Hindi,scored,,
+TNI_arctic_a0020,TNI,Hindi,scored,,
+TNI_arctic_a0021,TNI,Hindi,scored,,
+TNI_arctic_a0022,TNI,Hindi,excluded_by_labels,Unsupported perceived phone,"ER,AX,s"
+TNI_arctic_a0023,TNI,Hindi,scored,,
+TNI_arctic_a0024,TNI,Hindi,scored,,
+TNI_arctic_a0025,TNI,Hindi,scored,,
+TNI_arctic_a0026,TNI,Hindi,scored,,
+TNI_arctic_a0027,TNI,Hindi,excluded_by_labels,Unsupported perceived phone,"ER,AX,s"
+TNI_arctic_a0028,TNI,Hindi,scored,,
+TNI_arctic_a0029,TNI,Hindi,scored,,
+TNI_arctic_a0030,TNI,Hindi,scored,,
+TNI_arctic_a0031,TNI,Hindi,excluded_by_labels,Substitution target label is outside the canonical inventory,"AX,EH,s"
+TNI_arctic_a0032,TNI,Hindi,scored,,
+TNI_arctic_a0036,TNI,Hindi,scored,,
+TNI_arctic_a0037,TNI,Hindi,scored,,
+TNI_arctic_a0038,TNI,Hindi,scored,,
+TNI_arctic_a0039,TNI,Hindi,scored,,
+TNI_arctic_a0040,TNI,Hindi,scored,,
+TNI_arctic_a0041,TNI,Hindi,scored,,
+TNI_arctic_a0042,TNI,Hindi,scored,,
+TNI_arctic_a0045,TNI,Hindi,scored,,
+TNI_arctic_a0046,TNI,Hindi,excluded_by_labels,Unsupported perceived phone,"ER0,AX,s"
+TNI_arctic_a0047,TNI,Hindi,scored,,
+TNI_arctic_a0048,TNI,Hindi,excluded_by_labels,Unsupported perceived phone,"ER0,AX,s"
+TNI_arctic_a0051,TNI,Hindi,scored,,
+TNI_arctic_a0052,TNI,Hindi,scored,,
+TNI_arctic_a0053,TNI,Hindi,scored,,
+TNI_arctic_a0054,TNI,Hindi,scored,,
+TNI_arctic_a0058,TNI,Hindi,scored,,
+TNI_arctic_a0059,TNI,Hindi,scored,,
+TNI_arctic_a0060,TNI,Hindi,scored,,
+TNI_arctic_a0062,TNI,Hindi,scored,,
+TNI_arctic_a0063,TNI,Hindi,scored,,
+TNI_arctic_a0064,TNI,Hindi,scored,,
+TNI_arctic_a0065,TNI,Hindi,scored,,
+TNI_arctic_a0067,TNI,Hindi,scored,,
+TNI_arctic_a0071,TNI,Hindi,scored,,
+TNI_arctic_a0073,TNI,Hindi,verified_no_m2,,
+TNI_arctic_a0075,TNI,Hindi,scored,,
+TNI_arctic_a0076,TNI,Hindi,scored,,
+TNI_arctic_a0077,TNI,Hindi,scored,,
+TNI_arctic_a0078,TNI,Hindi,scored,,
+TNI_arctic_a0079,TNI,Hindi,scored,,
+TNI_arctic_a0081,TNI,Hindi,scored,,
+TNI_arctic_a0082,TNI,Hindi,scored,,
+TNI_arctic_a0085,TNI,Hindi,scored,,
+TNI_arctic_a0086,TNI,Hindi,scored,,
+TNI_arctic_a0088,TNI,Hindi,scored,,
+TNI_arctic_a0089,TNI,Hindi,scored,,
+TNI_arctic_a0090,TNI,Hindi,scored,,
+TNI_arctic_a0091,TNI,Hindi,scored,,
+TNI_arctic_a0092,TNI,Hindi,scored,,
+TNI_arctic_a0093,TNI,Hindi,scored,,
+TNI_arctic_a0094,TNI,Hindi,scored,,
+TNI_arctic_a0095,TNI,Hindi,scored,,
+TNI_arctic_a0096,TNI,Hindi,scored,,
+TNI_arctic_a0097,TNI,Hindi,excluded_by_labels,Unsupported perceived phone,"AE1, AX, s | ER0, AX, s"
+TNI_arctic_a0098,TNI,Hindi,scored,,
+TNI_arctic_a0099,TNI,Hindi,scored,,
+TNI_arctic_a0100,TNI,Hindi,scored,,
+TNI_arctic_a0101,TNI,Hindi,scored,,
+TNI_arctic_a0102,TNI,Hindi,scored,,
+TNI_arctic_a0103,TNI,Hindi,scored,,
+TNI_arctic_a0104,TNI,Hindi,scored,,
+TNI_arctic_a0105,TNI,Hindi,scored,,
+TNI_arctic_a0106,TNI,Hindi,scored,,
+TNI_arctic_a0107,TNI,Hindi,scored,,
+TNI_arctic_a0108,TNI,Hindi,scored,,
+TNI_arctic_a0109,TNI,Hindi,scored,,
+TNI_arctic_a0111,TNI,Hindi,scored,,
+TNI_arctic_a0112,TNI,Hindi,scored,,
+TNI_arctic_a0113,TNI,Hindi,scored,,
+TNI_arctic_a0115,TNI,Hindi,scored,,
+TNI_arctic_a0116,TNI,Hindi,scored,,
+TNI_arctic_a0117,TNI,Hindi,scored,,
+TNI_arctic_a0120,TNI,Hindi,scored,,
+TNI_arctic_a0121,TNI,Hindi,scored,,
+TNI_arctic_a0122,TNI,Hindi,scored,,
+TNI_arctic_a0123,TNI,Hindi,scored,,
+TNI_arctic_a0125,TNI,Hindi,scored,,
+TNI_arctic_a0126,TNI,Hindi,scored,,
+TNI_arctic_a0127,TNI,Hindi,scored,,
+TNI_arctic_a0128,TNI,Hindi,scored,,
+TNI_arctic_a0129,TNI,Hindi,scored,,
+TNI_arctic_a0130,TNI,Hindi,scored,,
+TNI_arctic_a0131,TNI,Hindi,scored,,
+TNI_arctic_a0134,TNI,Hindi,scored,,
+TNI_arctic_a0136,TNI,Hindi,scored,,
+TNI_arctic_a0137,TNI,Hindi,scored,,
+TNI_arctic_a0139,TNI,Hindi,scored,,
+TNI_arctic_a0144,TNI,Hindi,excluded_by_labels,Uncertain or noncanonical perceived phone,"T,err,s"
+TNI_arctic_a0159,TNI,Hindi,excluded_by_labels,Uncertain or noncanonical perceived phone,"D,err,s | L,err,s"
+TNI_arctic_a0168,TNI,Hindi,scored,,
+TNI_arctic_a0178,TNI,Hindi,excluded_by_labels,Uncertain or noncanonical perceived phone,"R,err,s  | ER1,err,s | R,err,s  | D,err,s "
+TNI_arctic_a0188,TNI,Hindi,excluded_by_labels,Uncertain or noncanonical perceived phone,"R,err,s "
+TNI_arctic_a0191,TNI,Hindi,scored,,
+TNI_arctic_a0199,TNI,Hindi,excluded_by_labels,Uncertain or noncanonical perceived phone,"R,err,s "
+TNI_arctic_a0208,TNI,Hindi,excluded_by_labels,Uncertain or noncanonical perceived phone,"D,err,s  | ER1,err,s | R,err,s "
+TNI_arctic_a0214,TNI,Hindi,excluded_by_labels,Uncertain or noncanonical perceived phone,"D,err,s  | ER1,err,s"
+TNI_arctic_a0246,TNI,Hindi,excluded_by_labels,Uncertain or noncanonical perceived phone,"D,err,s  | ER1,err,s "
+TNI_arctic_a0255,TNI,Hindi,excluded_by_labels,Uncertain or noncanonical perceived phone,"T,err,s "
+TNI_arctic_a0266,TNI,Hindi,excluded_by_labels,Uncertain or noncanonical perceived phone,"L,err,s  | R,err,s  | R,err,s "
+TNI_arctic_a0269,TNI,Hindi,excluded_by_labels,Uncertain or noncanonical perceived phone,"R,err,s  | T,err,s  | L,err,s "
+TNI_arctic_a0272,TNI,Hindi,scored,,
+TNI_arctic_a0282,TNI,Hindi,excluded_by_labels,Uncertain or noncanonical perceived phone,"T,err,s "
+TNI_arctic_a0292,TNI,Hindi,scored,,
+TNI_arctic_a0301,TNI,Hindi,excluded_by_labels,Uncertain or noncanonical perceived phone,"T,err,s  | AH0,err,s"
+TNI_arctic_a0303,TNI,Hindi,excluded_by_labels,Uncertain or noncanonical perceived phone,"T,err,s  | R,err,s  | R,err,s "
+TNI_arctic_a0365,TNI,Hindi,excluded_by_labels,Uncertain or noncanonical perceived phone,"ER0,err,s  | T,err,s "
+TNI_arctic_a0384,TNI,Hindi,excluded_by_labels,Uncertain or noncanonical perceived phone,"L,err,s  | R,err,s "
+TNI_arctic_a0405,TNI,Hindi,excluded_by_labels,Uncertain or noncanonical perceived phone,"D,err,s "
+TNI_arctic_a0410,TNI,Hindi,excluded_by_labels,Uncertain or noncanonical perceived phone,"T,err,s "
+TNI_arctic_a0411,TNI,Hindi,excluded_by_labels,Uncertain or noncanonical perceived phone,"R,err,s "
+TNI_arctic_a0416,TNI,Hindi,excluded_by_labels,Uncertain or noncanonical perceived phone,"D,err,s  | L,err,s  | ER1,err,s "
+TNI_arctic_a0424,TNI,Hindi,scored,,
+TNI_arctic_b0002,TNI,Hindi,excluded_by_labels,Uncertain or noncanonical perceived phone,"L,err,s "
+TNI_arctic_b0017,TNI,Hindi,excluded_by_labels,Uncertain or noncanonical perceived phone,"T,err,s  | D,err,s "
+TNI_arctic_b0038,TNI,Hindi,excluded_by_labels,Uncertain or noncanonical perceived phone,"ER1,err,s "
+TNI_arctic_b0047,TNI,Hindi,excluded_by_labels,Uncertain or noncanonical perceived phone,"N,err,s"
+TNI_arctic_b0057,TNI,Hindi,scored,,
+TNI_arctic_b0061,TNI,Hindi,excluded_by_labels,Uncertain or noncanonical perceived phone,"T,err,s  | T,err,s  | T,err,s "
+TNI_arctic_b0073,TNI,Hindi,excluded_by_labels,Uncertain or noncanonical perceived phone,"L,err,s "
+TNI_arctic_b0081,TNI,Hindi,excluded_by_labels,Uncertain or noncanonical perceived phone,"R,err,s "
+TNI_arctic_b0089,TNI,Hindi,excluded_by_labels,Uncertain or noncanonical perceived phone,"T,err,s  | L,err,s "
+TNI_arctic_b0104,TNI,Hindi,scored,,
+TNI_arctic_b0118,TNI,Hindi,scored,,
+TNI_arctic_b0136,TNI,Hindi,scored,,
+TNI_arctic_b0141,TNI,Hindi,scored,,
+TNI_arctic_b0158,TNI,Hindi,excluded_by_labels,Uncertain or noncanonical perceived phone,"D,err,s "
+TNI_arctic_b0160,TNI,Hindi,excluded_by_labels,Uncertain or noncanonical perceived phone,"D,err,s "
+TNI_arctic_b0171,TNI,Hindi,excluded_by_labels,Uncertain or noncanonical perceived phone,"R,err,s  | R,err,s  | R,err,s "
+TNI_arctic_b0197,TNI,Hindi,excluded_by_labels,Uncertain or noncanonical perceived phone,"R,err,s  | R,err,s  | D,err,s  | T,err,s "
+TNI_arctic_b0215,TNI,Hindi,scored,,
+TNI_arctic_b0315,TNI,Hindi,excluded_by_labels,Uncertain or noncanonical perceived phone,"L,err,s "
+TNI_arctic_b0317,TNI,Hindi,excluded_by_labels,Uncertain or noncanonical perceived phone,"T,err,s "
+TNI_arctic_b0321,TNI,Hindi,excluded_by_labels,Uncertain or noncanonical perceived phone,"ER1,err,s  | T,err,s "
+TNI_arctic_b0371,TNI,Hindi,excluded_by_labels,Uncertain or noncanonical perceived phone,"L,err,s  | L,err,s "
+TNI_arctic_b0396,TNI,Hindi,scored,,
+TNI_arctic_b0411,TNI,Hindi,excluded_by_labels,Uncertain or noncanonical perceived phone,"R,err,s  | T,err,s  | T,err,s "
+TNI_arctic_b0433,TNI,Hindi,excluded_by_labels,Uncertain or noncanonical perceived phone,"L,err,s  | L,err,s "
+TXHC_arctic_a0003,TXHC,Mandarin,scored,,
+TXHC_arctic_a0005,TXHC,Mandarin,scored,,
+TXHC_arctic_a0006,TXHC,Mandarin,excluded_by_labels,Unsupported actual-phone label,spn
+TXHC_arctic_a0007,TXHC,Mandarin,scored,,
+TXHC_arctic_a0008,TXHC,Mandarin,scored,,
+TXHC_arctic_a0010,TXHC,Mandarin,scored,,
+TXHC_arctic_a0011,TXHC,Mandarin,excluded_by_labels,Uncertain or noncanonical perceived phone,"AW1,AA*,s"
+TXHC_arctic_a0013,TXHC,Mandarin,scored,,
+TXHC_arctic_a0018,TXHC,Mandarin,excluded_by_labels,Uncertain or noncanonical perceived phone,"JH,err,s"
+TXHC_arctic_a0019,TXHC,Mandarin,excluded_by_labels,Uncertain or noncanonical perceived phone,"R,R*,s"
+TXHC_arctic_a0020,TXHC,Mandarin,scored,,
+TXHC_arctic_a0021,TXHC,Mandarin,scored,,
+TXHC_arctic_a0022,TXHC,Mandarin,excluded_by_labels,Uncertain or noncanonical perceived phone,"AH1,AA*,s"
+TXHC_arctic_a0023,TXHC,Mandarin,scored,,
+TXHC_arctic_a0024,TXHC,Mandarin,scored,,
+TXHC_arctic_a0025,TXHC,Mandarin,excluded_by_labels,Uncertain or noncanonical perceived phone,"AH1,AA*,s"
+TXHC_arctic_a0026,TXHC,Mandarin,excluded_by_labels,Uncertain or noncanonical perceived phone,"AE,AA*,s"
+TXHC_arctic_a0027,TXHC,Mandarin,scored,,
+TXHC_arctic_a0028,TXHC,Mandarin,scored,,
+TXHC_arctic_a0029,TXHC,Mandarin,scored,,
+TXHC_arctic_a0030,TXHC,Mandarin,scored,,
+TXHC_arctic_a0031,TXHC,Mandarin,excluded_by_labels,Uncertain or noncanonical perceived phone,"AH1,AA*,s"
+TXHC_arctic_a0032,TXHC,Mandarin,excluded_by_labels,Uncertain or noncanonical perceived phone,"AH1,AA*,s"
+TXHC_arctic_a0036,TXHC,Mandarin,scored,,
+TXHC_arctic_a0037,TXHC,Mandarin,excluded_by_labels,Uncertain or noncanonical perceived phone,"AH1,AA*,s"
+TXHC_arctic_a0038,TXHC,Mandarin,excluded_by_labels,Uncertain or noncanonical perceived phone,"AO1,OW*,s"
+TXHC_arctic_a0039,TXHC,Mandarin,scored,,
+TXHC_arctic_a0040,TXHC,Mandarin,excluded_by_labels,Uncertain or noncanonical perceived phone,"AH1,AA*,s"
+TXHC_arctic_a0041,TXHC,Mandarin,scored,,
+TXHC_arctic_a0042,TXHC,Mandarin,scored,,
+TXHC_arctic_a0045,TXHC,Mandarin,scored,,
+TXHC_arctic_a0046,TXHC,Mandarin,excluded_by_labels,Uncertain or noncanonical perceived phone,"AH1,AA*,s"
+TXHC_arctic_a0047,TXHC,Mandarin,scored,,
+TXHC_arctic_a0048,TXHC,Mandarin,scored,,
+TXHC_arctic_a0051,TXHC,Mandarin,excluded_by_labels,Uncertain or noncanonical perceived phone,"AO1,AA*,s"
+TXHC_arctic_a0052,TXHC,Mandarin,scored,,
+TXHC_arctic_a0053,TXHC,Mandarin,excluded_by_labels,Uncertain or noncanonical perceived phone,"AH1,AA*,s"
+TXHC_arctic_a0054,TXHC,Mandarin,excluded_by_labels,Uncertain or noncanonical perceived phone,"R,R*,s"
+TXHC_arctic_a0058,TXHC,Mandarin,scored,,
+TXHC_arctic_a0059,TXHC,Mandarin,scored,,
+TXHC_arctic_a0060,TXHC,Mandarin,excluded_by_labels,Uncertain or noncanonical perceived phone,"AE1,AA*,s"
+TXHC_arctic_a0062,TXHC,Mandarin,excluded_by_labels,Uncertain or noncanonical perceived phone,"AH1,AA*,s"
+TXHC_arctic_a0063,TXHC,Mandarin,excluded_by_labels,Uncertain or noncanonical perceived phone,"AE1,AA*,s"
+TXHC_arctic_a0064,TXHC,Mandarin,excluded_by_labels,Uncertain or noncanonical perceived phone,"AE1,AA*1,s "
+TXHC_arctic_a0065,TXHC,Mandarin,scored,,
+TXHC_arctic_a0067,TXHC,Mandarin,excluded_by_labels,Uncertain or noncanonical perceived phone,"L,err,s"
+TXHC_arctic_a0071,TXHC,Mandarin,scored,,
+TXHC_arctic_a0073,TXHC,Mandarin,verified_no_m2,,
+TXHC_arctic_a0075,TXHC,Mandarin,excluded_by_labels,Uncertain or noncanonical perceived phone,"AH1,AA*,s"
+TXHC_arctic_a0076,TXHC,Mandarin,excluded_by_labels,Uncertain or noncanonical perceived phone,"AH1,AA*,s"
+TXHC_arctic_a0077,TXHC,Mandarin,scored,,
+TXHC_arctic_a0078,TXHC,Mandarin,scored,,
+TXHC_arctic_a0079,TXHC,Mandarin,scored,,
+TXHC_arctic_a0081,TXHC,Mandarin,scored,,
+TXHC_arctic_a0082,TXHC,Mandarin,scored,,
+TXHC_arctic_a0085,TXHC,Mandarin,scored,,
+TXHC_arctic_a0086,TXHC,Mandarin,scored,,
+TXHC_arctic_a0088,TXHC,Mandarin,excluded_by_labels,Unsupported perceived phone; Uncertain or noncanonical perceived phone,"sil, AX, a | sil, err, a | Z, err, s"
+TXHC_arctic_a0089,TXHC,Mandarin,scored,,
+TXHC_arctic_a0090,TXHC,Mandarin,scored,,
+TXHC_arctic_a0091,TXHC,Mandarin,excluded_by_labels,Uncertain or noncanonical perceived phone,"TH, err, s"
+TXHC_arctic_a0092,TXHC,Mandarin,excluded_by_labels,Uncertain or noncanonical perceived phone,"D, err, s"
+TXHC_arctic_a0093,TXHC,Mandarin,scored,,
+TXHC_arctic_a0094,TXHC,Mandarin,excluded_by_labels,Uncertain or noncanonical perceived phone,"D, err, s"
+TXHC_arctic_a0095,TXHC,Mandarin,excluded_by_labels,Unsupported perceived phone,"sil, AX, a"
+TXHC_arctic_a0096,TXHC,Mandarin,scored,,
+TXHC_arctic_a0097,TXHC,Mandarin,excluded_by_labels,Uncertain or noncanonical perceived phone; Unsupported perceived phone,"N, err, s | ER0, AX, s | ER0, AX, s | IY1, err, s | R,ZH*,s"
+TXHC_arctic_a0098,TXHC,Mandarin,scored,,
+TXHC_arctic_a0099,TXHC,Mandarin,scored,,
+TXHC_arctic_a0100,TXHC,Mandarin,excluded_by_labels,Uncertain or noncanonical perceived phone,"P, B*, s"
+TXHC_arctic_a0101,TXHC,Mandarin,scored,,
+TXHC_arctic_a0102,TXHC,Mandarin,excluded_by_labels,Uncertain or noncanonical perceived phone,"UW1, UW*, s"
+TXHC_arctic_a0103,TXHC,Mandarin,scored,,
+TXHC_arctic_a0104,TXHC,Mandarin,excluded_by_labels,Unsupported perceived phone,"ER0, AX, s"
+TXHC_arctic_a0105,TXHC,Mandarin,scored,,
+TXHC_arctic_a0106,TXHC,Mandarin,scored,,
+TXHC_arctic_a0107,TXHC,Mandarin,excluded_by_labels,Uncertain or noncanonical perceived phone,"UW1, err, s"
+TXHC_arctic_a0108,TXHC,Mandarin,scored,,
+TXHC_arctic_a0109,TXHC,Mandarin,excluded_by_labels,Unsupported perceived phone,"sil, AX, a"
+TXHC_arctic_a0111,TXHC,Mandarin,excluded_by_labels,Unsupported perceived phone,"D, AX, s | D, AX, s"
+TXHC_arctic_a0112,TXHC,Mandarin,scored,,
+TXHC_arctic_a0113,TXHC,Mandarin,scored,,
+TXHC_arctic_a0115,TXHC,Mandarin,scored,,
+TXHC_arctic_a0116,TXHC,Mandarin,scored,,
+TXHC_arctic_a0117,TXHC,Mandarin,scored,,
+TXHC_arctic_a0120,TXHC,Mandarin,scored,,
+TXHC_arctic_a0121,TXHC,Mandarin,excluded_by_labels,Unsupported perceived phone,"sil, AX, a | R, AX, s"
+TXHC_arctic_a0122,TXHC,Mandarin,excluded_by_labels,Uncertain or noncanonical perceived phone; Unsupported perceived phone,"P, err, s | ER0, AX, s"
+TXHC_arctic_a0123,TXHC,Mandarin,excluded_by_labels,Unsupported perceived phone,"sil, AX, a"
+TXHC_arctic_a0125,TXHC,Mandarin,excluded_by_labels,Unsupported perceived phone,"sil, AX, a"
+TXHC_arctic_a0126,TXHC,Mandarin,scored,,
+TXHC_arctic_a0127,TXHC,Mandarin,excluded_by_labels,Unsupported perceived phone; Uncertain or noncanonical perceived phone,"sil, AX, a | T, err, s"
+TXHC_arctic_a0128,TXHC,Mandarin,excluded_by_labels,Uncertain or noncanonical perceived phone,"AO1, err, s"
+TXHC_arctic_a0129,TXHC,Mandarin,scored,,
+TXHC_arctic_a0130,TXHC,Mandarin,scored,,
+TXHC_arctic_a0131,TXHC,Mandarin,scored,,
+TXHC_arctic_a0134,TXHC,Mandarin,excluded_by_labels,Unsupported perceived phone,"sil, AX, a"
+TXHC_arctic_a0136,TXHC,Mandarin,excluded_by_labels,Unsupported perceived phone,"ER0, AX, s"
+TXHC_arctic_a0137,TXHC,Mandarin,excluded_by_labels,Unsupported perceived phone,"sil, AX, a"
+TXHC_arctic_a0139,TXHC,Mandarin,excluded_by_labels,Unsupported perceived phone; Uncertain or noncanonical perceived phone,"AA1, AX, s | D, AX, s | sil, AX, a | DH, err, s | sil, AX, a"
+TXHC_arctic_a0225,TXHC,Mandarin,scored,,
+TXHC_arctic_a0245,TXHC,Mandarin,scored,,
+TXHC_arctic_a0335,TXHC,Mandarin,scored,,
+TXHC_arctic_a0434,TXHC,Mandarin,scored,,
+TXHC_arctic_a0459,TXHC,Mandarin,scored,,
+TXHC_arctic_a0515,TXHC,Mandarin,scored,,
+TXHC_arctic_a0519,TXHC,Mandarin,scored,,
+TXHC_arctic_a0536,TXHC,Mandarin,scored,,
+TXHC_arctic_a0549,TXHC,Mandarin,scored,,
+TXHC_arctic_a0571,TXHC,Mandarin,scored,,
+TXHC_arctic_a0575,TXHC,Mandarin,scored,,
+TXHC_arctic_a0576,TXHC,Mandarin,scored,,
+TXHC_arctic_b0004,TXHC,Mandarin,scored,,
+TXHC_arctic_b0026,TXHC,Mandarin,scored,,
+TXHC_arctic_b0048,TXHC,Mandarin,scored,,
+TXHC_arctic_b0074,TXHC,Mandarin,scored,,
+TXHC_arctic_b0075,TXHC,Mandarin,scored,,
+TXHC_arctic_b0140,TXHC,Mandarin,scored,,
+TXHC_arctic_b0142,TXHC,Mandarin,scored,,
+TXHC_arctic_b0165,TXHC,Mandarin,scored,,
+TXHC_arctic_b0185,TXHC,Mandarin,scored,,
+TXHC_arctic_b0189,TXHC,Mandarin,scored,,
+TXHC_arctic_b0203,TXHC,Mandarin,scored,,
+TXHC_arctic_b0251,TXHC,Mandarin,scored,,
+TXHC_arctic_b0282,TXHC,Mandarin,scored,,
+TXHC_arctic_b0288,TXHC,Mandarin,scored,,
+TXHC_arctic_b0323,TXHC,Mandarin,excluded_by_labels,Uncertain or noncanonical perceived phone,"R,R*,s"
+TXHC_arctic_b0358,TXHC,Mandarin,scored,,
+TXHC_arctic_b0366,TXHC,Mandarin,scored,,
+TXHC_arctic_b0380,TXHC,Mandarin,scored,,
+TXHC_arctic_b0385,TXHC,Mandarin,scored,,
+TXHC_arctic_b0393,TXHC,Mandarin,scored,,
+TXHC_arctic_b0400,TXHC,Mandarin,excluded_by_labels,Uncertain or noncanonical perceived phone,"AE1,AA*,s"
+TXHC_arctic_b0402,TXHC,Mandarin,scored,,
+TXHC_arctic_b0415,TXHC,Mandarin,scored,,
+TXHC_arctic_b0416,TXHC,Mandarin,scored,,
+TXHC_arctic_b0418,TXHC,Mandarin,excluded_by_labels,Unsupported actual-phone label,W`
+TXHC_arctic_b0422,TXHC,Mandarin,excluded_by_labels,Uncertain or noncanonical perceived phone,"W,W*,s"
+TXHC_arctic_b0430,TXHC,Mandarin,excluded_by_labels,Uncertain or noncanonical perceived phone,"DH,DH*,s"
+TXHC_arctic_b0456,TXHC,Mandarin,scored,,
+TXHC_arctic_b0461,TXHC,Mandarin,scored,,
+TXHC_arctic_b0465,TXHC,Mandarin,scored,,
+TXHC_arctic_b0476,TXHC,Mandarin,scored,,
+TXHC_arctic_b0479,TXHC,Mandarin,scored,,
+TXHC_arctic_b0481,TXHC,Mandarin,scored,,
+TXHC_arctic_b0483,TXHC,Mandarin,scored,,
+TXHC_arctic_b0488,TXHC,Mandarin,excluded_by_labels,Uncertain or noncanonical perceived phone; Unsupported actual-phone label,"L,L*,s | V``"
+TXHC_arctic_b0509,TXHC,Mandarin,scored,,
+TXHC_arctic_b0527,TXHC,Mandarin,excluded_by_labels,Uncertain or noncanonical perceived phone,"V,V*,s"
+TXHC_arctic_b0531,TXHC,Mandarin,excluded_by_labels,Uncertain or noncanonical perceived phone,"N,N*,s | D,D*,s"
+YKWK_arctic_a0003,YKWK,Korean,scored,,
+YKWK_arctic_a0005,YKWK,Korean,scored,,
+YKWK_arctic_a0006,YKWK,Korean,scored,,
+YKWK_arctic_a0007,YKWK,Korean,scored,,
+YKWK_arctic_a0008,YKWK,Korean,scored,,
+YKWK_arctic_a0010,YKWK,Korean,scored,,
+YKWK_arctic_a0011,YKWK,Korean,scored,,
+YKWK_arctic_a0013,YKWK,Korean,scored,,
+YKWK_arctic_a0018,YKWK,Korean,scored,,
+YKWK_arctic_a0019,YKWK,Korean,scored,,
+YKWK_arctic_a0020,YKWK,Korean,scored,,
+YKWK_arctic_a0021,YKWK,Korean,scored,,
+YKWK_arctic_a0022,YKWK,Korean,scored,,
+YKWK_arctic_a0023,YKWK,Korean,scored,,
+YKWK_arctic_a0024,YKWK,Korean,scored,,
+YKWK_arctic_a0025,YKWK,Korean,scored,,
+YKWK_arctic_a0026,YKWK,Korean,scored,,
+YKWK_arctic_a0027,YKWK,Korean,scored,,
+YKWK_arctic_a0028,YKWK,Korean,scored,,
+YKWK_arctic_a0029,YKWK,Korean,scored,,
+YKWK_arctic_a0030,YKWK,Korean,scored,,
+YKWK_arctic_a0031,YKWK,Korean,excluded_by_labels,Uncertain or noncanonical perceived phone,"AA1,err,s"
+YKWK_arctic_a0032,YKWK,Korean,excluded_by_labels,Uncertain or noncanonical perceived phone,"AO1,err,s"
+YKWK_arctic_a0036,YKWK,Korean,scored,,
+YKWK_arctic_a0037,YKWK,Korean,scored,,
+YKWK_arctic_a0038,YKWK,Korean,scored,,
+YKWK_arctic_a0039,YKWK,Korean,scored,,
+YKWK_arctic_a0040,YKWK,Korean,scored,,
+YKWK_arctic_a0041,YKWK,Korean,scored,,
+YKWK_arctic_a0042,YKWK,Korean,scored,,
+YKWK_arctic_a0045,YKWK,Korean,scored,,
+YKWK_arctic_a0046,YKWK,Korean,scored,,
+YKWK_arctic_a0047,YKWK,Korean,scored,,
+YKWK_arctic_a0048,YKWK,Korean,scored,,
+YKWK_arctic_a0051,YKWK,Korean,scored,,
+YKWK_arctic_a0052,YKWK,Korean,excluded_by_labels,Uncertain or noncanonical perceived phone,"T, err, s"
+YKWK_arctic_a0053,YKWK,Korean,excluded_by_labels,Unsupported perceived phone,"ER0, AX, s"
+YKWK_arctic_a0054,YKWK,Korean,excluded_by_labels,Uncertain or noncanonical perceived phone,"Z, err, s"
+YKWK_arctic_a0058,YKWK,Korean,excluded_by_labels,Unsupported perceived phone; Uncertain or noncanonical perceived phone,"ER0, AX, s | R,R*,s"
+YKWK_arctic_a0059,YKWK,Korean,scored,,
+YKWK_arctic_a0060,YKWK,Korean,excluded_by_labels,Unsupported perceived phone,"ER0, AX, s"
+YKWK_arctic_a0062,YKWK,Korean,scored,,
+YKWK_arctic_a0063,YKWK,Korean,excluded_by_labels,Uncertain or noncanonical perceived phone,"T, err, s"
+YKWK_arctic_a0064,YKWK,Korean,excluded_by_labels,Unsupported perceived phone,"AO1, AX, s"
+YKWK_arctic_a0065,YKWK,Korean,excluded_by_labels,Unsupported perceived phone,"ER1, AX, s"
+YKWK_arctic_a0067,YKWK,Korean,excluded_by_labels,Unsupported perceived phone,"R, AX, s | UW1, AX, s"
+YKWK_arctic_a0071,YKWK,Korean,scored,,
+YKWK_arctic_a0073,YKWK,Korean,verified_no_m2,,
+YKWK_arctic_a0075,YKWK,Korean,scored,,
+YKWK_arctic_a0076,YKWK,Korean,scored,,
+YKWK_arctic_a0077,YKWK,Korean,excluded_by_labels,Uncertain or noncanonical perceived phone,"T, err, s"
+YKWK_arctic_a0078,YKWK,Korean,scored,,
+YKWK_arctic_a0079,YKWK,Korean,excluded_by_labels,Uncertain or noncanonical perceived phone,"T, err, s"
+YKWK_arctic_a0081,YKWK,Korean,scored,,
+YKWK_arctic_a0082,YKWK,Korean,scored,,
+YKWK_arctic_a0085,YKWK,Korean,scored,,
+YKWK_arctic_a0086,YKWK,Korean,scored,,
+YKWK_arctic_a0088,YKWK,Korean,scored,,
+YKWK_arctic_a0089,YKWK,Korean,scored,,
+YKWK_arctic_a0090,YKWK,Korean,scored,,
+YKWK_arctic_a0091,YKWK,Korean,scored,,
+YKWK_arctic_a0092,YKWK,Korean,excluded_by_labels,Uncertain or noncanonical perceived phone,"AO1, err, s"
+YKWK_arctic_a0093,YKWK,Korean,excluded_by_labels,Uncertain or noncanonical perceived phone,"F, err, s"
+YKWK_arctic_a0094,YKWK,Korean,excluded_by_labels,Uncertain or noncanonical perceived phone,"R, err, s"
+YKWK_arctic_a0095,YKWK,Korean,excluded_by_labels,Uncertain or noncanonical perceived phone,"AH0, err, s | S, err, s | T, err, s"
+YKWK_arctic_a0096,YKWK,Korean,scored,,
+YKWK_arctic_a0097,YKWK,Korean,excluded_by_labels,Uncertain or noncanonical perceived phone,"B, err, s"
+YKWK_arctic_a0098,YKWK,Korean,scored,,
+YKWK_arctic_a0099,YKWK,Korean,scored,,
+YKWK_arctic_a0100,YKWK,Korean,scored,,
+YKWK_arctic_a0101,YKWK,Korean,scored,,
+YKWK_arctic_a0102,YKWK,Korean,scored,,
+YKWK_arctic_a0103,YKWK,Korean,scored,,
+YKWK_arctic_a0104,YKWK,Korean,scored,,
+YKWK_arctic_a0105,YKWK,Korean,excluded_by_labels,Unsupported perceived phone; Uncertain or noncanonical perceived phone,"ER0, AX, s | IY1, err, s"
+YKWK_arctic_a0106,YKWK,Korean,scored,,
+YKWK_arctic_a0107,YKWK,Korean,scored,,
+YKWK_arctic_a0108,YKWK,Korean,scored,,
+YKWK_arctic_a0109,YKWK,Korean,scored,,
+YKWK_arctic_a0111,YKWK,Korean,scored,,
+YKWK_arctic_a0112,YKWK,Korean,scored,,
+YKWK_arctic_a0113,YKWK,Korean,scored,,
+YKWK_arctic_a0115,YKWK,Korean,scored,,
+YKWK_arctic_a0116,YKWK,Korean,scored,,
+YKWK_arctic_a0117,YKWK,Korean,scored,,
+YKWK_arctic_a0120,YKWK,Korean,scored,,
+YKWK_arctic_a0121,YKWK,Korean,scored,,
+YKWK_arctic_a0122,YKWK,Korean,scored,,
+YKWK_arctic_a0123,YKWK,Korean,excluded_by_labels,Unsupported perceived phone,"sil, AX, a"
+YKWK_arctic_a0125,YKWK,Korean,scored,,
+YKWK_arctic_a0126,YKWK,Korean,scored,,
+YKWK_arctic_a0127,YKWK,Korean,scored,,
+YKWK_arctic_a0128,YKWK,Korean,scored,,
+YKWK_arctic_a0129,YKWK,Korean,excluded_by_labels,Unsupported perceived phone,"ER1, AX, s"
+YKWK_arctic_a0130,YKWK,Korean,scored,,
+YKWK_arctic_a0131,YKWK,Korean,excluded_by_labels,Unsupported perceived phone; Uncertain or noncanonical perceived phone,"sil, AX, a | ER0, AX, s | R,err, s"
+YKWK_arctic_a0134,YKWK,Korean,excluded_by_labels,Uncertain or noncanonical perceived phone,"P, err, s"
+YKWK_arctic_a0136,YKWK,Korean,scored,,
+YKWK_arctic_a0137,YKWK,Korean,scored,,
+YKWK_arctic_a0139,YKWK,Korean,scored,,
+YKWK_arctic_a0143,YKWK,Korean,excluded_by_labels,Unsupported perceived phone,"ER0, AX, s"
+YKWK_arctic_a0144,YKWK,Korean,excluded_by_labels,Unsupported perceived phone; Uncertain or noncanonical perceived phone,"IH0, AX, s | Z, err, s"
+YKWK_arctic_a0145,YKWK,Korean,excluded_by_labels,Unsupported perceived phone; Uncertain or noncanonical perceived phone,"R, AX, s | R, err, s"
+YKWK_arctic_a0148,YKWK,Korean,excluded_by_labels,Unsupported perceived phone,"sil, AX, a"
+YKWK_arctic_a0168,YKWK,Korean,excluded_by_labels,Unsupported perceived phone,"sil, AX, a | sil, AX, a"
+YKWK_arctic_a0178,YKWK,Korean,excluded_by_labels,Unsupported perceived phone,"sil, AX, a"
+YKWK_arctic_a0209,YKWK,Korean,scored,,
+YKWK_arctic_a0233,YKWK,Korean,excluded_by_labels,Unsupported perceived phone,"ER0, AX, s"
+YKWK_arctic_a0258,YKWK,Korean,scored,,
+YKWK_arctic_a0260,YKWK,Korean,excluded_by_labels,Uncertain or noncanonical perceived phone,"HH, err, s"
+YKWK_arctic_a0271,YKWK,Korean,scored,,
+YKWK_arctic_a0272,YKWK,Korean,scored,,
+YKWK_arctic_a0303,YKWK,Korean,scored,,
+YKWK_arctic_a0345,YKWK,Korean,scored,,
+YKWK_arctic_a0364,YKWK,Korean,scored,,
+YKWK_arctic_a0365,YKWK,Korean,excluded_by_labels,Unsupported perceived phone,"sil, AX, a"
+YKWK_arctic_a0369,YKWK,Korean,excluded_by_labels,Unsupported perceived phone,"ER0, AX, s | ER0, AX, s"
+YKWK_arctic_a0375,YKWK,Korean,scored,,
+YKWK_arctic_a0378,YKWK,Korean,scored,,
+YKWK_arctic_a0379,YKWK,Korean,scored,,
+YKWK_arctic_a0384,YKWK,Korean,excluded_by_labels,Unsupported perceived phone,"ER1, AX, s"
+YKWK_arctic_a0416,YKWK,Korean,excluded_by_labels,Unsupported perceived phone,"ER1, AX, s"
+YKWK_arctic_a0442,YKWK,Korean,excluded_by_labels,Unsupported perceived phone,"sil, AX, a"
+YKWK_arctic_a0475,YKWK,Korean,excluded_by_labels,Unsupported perceived phone,"sil, AX, a"
+YKWK_arctic_a0495,YKWK,Korean,scored,,
+YKWK_arctic_a0542,YKWK,Korean,scored,,
+YKWK_arctic_b0019,YKWK,Korean,scored,,
+YKWK_arctic_b0022,YKWK,Korean,excluded_by_labels,Unsupported perceived phone,"sil, AX, a"
+YKWK_arctic_b0047,YKWK,Korean,excluded_by_labels,Unsupported perceived phone,"sil, AX, a"
+YKWK_arctic_b0068,YKWK,Korean,scored,,
+YKWK_arctic_b0106,YKWK,Korean,excluded_by_labels,Unsupported perceived phone,"AO1, AX, s"
+YKWK_arctic_b0143,YKWK,Korean,scored,,
+YKWK_arctic_b0192,YKWK,Korean,scored,,
+YKWK_arctic_b0197,YKWK,Korean,scored,,
+YKWK_arctic_b0201,YKWK,Korean,excluded_by_labels,Unsupported perceived phone,"ER0, AX, s | ER0, AX, s"
+YKWK_arctic_b0215,YKWK,Korean,excluded_by_labels,Unsupported perceived phone,"ER0, AX, s"
+YKWK_arctic_b0225,YKWK,Korean,excluded_by_labels,Unsupported perceived phone,"sil, AX, a"
+YKWK_arctic_b0238,YKWK,Korean,scored,,
+YKWK_arctic_b0266,YKWK,Korean,excluded_by_labels,Unsupported perceived phone,"ER0, AX, s"
+YKWK_arctic_b0304,YKWK,Korean,scored,,
+YKWK_arctic_b0315,YKWK,Korean,excluded_by_labels,Unsupported perceived phone,"R, AX, s"
+YKWK_arctic_b0320,YKWK,Korean,scored,,
+YKWK_arctic_b0342,YKWK,Korean,scored,,
+YKWK_arctic_b0355,YKWK,Korean,excluded_by_labels,Uncertain or noncanonical perceived phone,"AH1, err, s"
+YKWK_arctic_b0386,YKWK,Korean,excluded_by_labels,Unsupported perceived phone,"sil, AX, a"
+YKWK_arctic_b0425,YKWK,Korean,excluded_by_labels,Unsupported perceived phone,"ER0, AX, s | ER0, AX, s"
+YKWK_arctic_b0469,YKWK,Korean,scored,,
+YKWK_arctic_b0503,YKWK,Korean,scored,,
+YKWK_arctic_b0518,YKWK,Korean,scored,,
+YKWK_arctic_b0530,YKWK,Korean,scored,,
+ZHAA_arctic_a0003,ZHAA,Arabic,scored,,
+ZHAA_arctic_a0005,ZHAA,Arabic,scored,,
+ZHAA_arctic_a0006,ZHAA,Arabic,scored,,
+ZHAA_arctic_a0007,ZHAA,Arabic,scored,,
+ZHAA_arctic_a0008,ZHAA,Arabic,scored,,
+ZHAA_arctic_a0010,ZHAA,Arabic,scored,,
+ZHAA_arctic_a0011,ZHAA,Arabic,scored,,
+ZHAA_arctic_a0013,ZHAA,Arabic,excluded_by_labels,Uncertain or noncanonical perceived phone,"EH1,EH*,s | P,P*,s"
+ZHAA_arctic_a0018,ZHAA,Arabic,scored,,
+ZHAA_arctic_a0019,ZHAA,Arabic,scored,,
+ZHAA_arctic_a0020,ZHAA,Arabic,scored,,
+ZHAA_arctic_a0021,ZHAA,Arabic,scored,,
+ZHAA_arctic_a0022,ZHAA,Arabic,excluded_by_labels,Uncertain or noncanonical perceived phone,"ER0,ER*,s | ER0,ER*,s"
+ZHAA_arctic_a0023,ZHAA,Arabic,scored,,
+ZHAA_arctic_a0024,ZHAA,Arabic,excluded_by_labels,Uncertain or noncanonical perceived phone,"P,P*,s"
+ZHAA_arctic_a0025,ZHAA,Arabic,scored,,
+ZHAA_arctic_a0026,ZHAA,Arabic,scored,,
+ZHAA_arctic_a0027,ZHAA,Arabic,scored,,
+ZHAA_arctic_a0028,ZHAA,Arabic,scored,,
+ZHAA_arctic_a0029,ZHAA,Arabic,excluded_by_labels,Uncertain or noncanonical perceived phone,"ER0,ER*,s"
+ZHAA_arctic_a0030,ZHAA,Arabic,scored,,
+ZHAA_arctic_a0031,ZHAA,Arabic,scored,,
+ZHAA_arctic_a0032,ZHAA,Arabic,scored,,
+ZHAA_arctic_a0036,ZHAA,Arabic,scored,,
+ZHAA_arctic_a0037,ZHAA,Arabic,scored,,
+ZHAA_arctic_a0038,ZHAA,Arabic,excluded_by_labels,Uncertain or noncanonical perceived phone,"AO1,OW*,s"
+ZHAA_arctic_a0039,ZHAA,Arabic,scored,,
+ZHAA_arctic_a0040,ZHAA,Arabic,scored,,
+ZHAA_arctic_a0041,ZHAA,Arabic,scored,,
+ZHAA_arctic_a0042,ZHAA,Arabic,excluded_by_labels,Uncertain or noncanonical perceived phone,"P,P*,s"
+ZHAA_arctic_a0045,ZHAA,Arabic,scored,,
+ZHAA_arctic_a0046,ZHAA,Arabic,scored,,
+ZHAA_arctic_a0047,ZHAA,Arabic,scored,,
+ZHAA_arctic_a0048,ZHAA,Arabic,scored,,
+ZHAA_arctic_a0051,ZHAA,Arabic,scored,,
+ZHAA_arctic_a0052,ZHAA,Arabic,scored,,
+ZHAA_arctic_a0053,ZHAA,Arabic,scored,,
+ZHAA_arctic_a0054,ZHAA,Arabic,scored,,
+ZHAA_arctic_a0058,ZHAA,Arabic,scored,,
+ZHAA_arctic_a0059,ZHAA,Arabic,scored,,
+ZHAA_arctic_a0060,ZHAA,Arabic,excluded_by_labels,Uncertain or noncanonical perceived phone,"ER0,ER*,s"
+ZHAA_arctic_a0062,ZHAA,Arabic,scored,,
+ZHAA_arctic_a0063,ZHAA,Arabic,scored,,
+ZHAA_arctic_a0064,ZHAA,Arabic,excluded_by_labels,Uncertain or noncanonical perceived phone,"P,P*,s"
+ZHAA_arctic_a0065,ZHAA,Arabic,scored,,
+ZHAA_arctic_a0067,ZHAA,Arabic,excluded_by_labels,Uncertain or noncanonical perceived phone,"K,K*,s"
+ZHAA_arctic_a0071,ZHAA,Arabic,scored,,
+ZHAA_arctic_a0073,ZHAA,Arabic,excluded_by_labels,Uncertain or noncanonical perceived phone,"P,P*,s"
+ZHAA_arctic_a0075,ZHAA,Arabic,scored,,
+ZHAA_arctic_a0076,ZHAA,Arabic,scored,,
+ZHAA_arctic_a0077,ZHAA,Arabic,scored,,
+ZHAA_arctic_a0078,ZHAA,Arabic,scored,,
+ZHAA_arctic_a0079,ZHAA,Arabic,scored,,
+ZHAA_arctic_a0081,ZHAA,Arabic,scored,,
+ZHAA_arctic_a0082,ZHAA,Arabic,scored,,
+ZHAA_arctic_a0085,ZHAA,Arabic,scored,,
+ZHAA_arctic_a0086,ZHAA,Arabic,excluded_by_labels,Unsupported perceived phone,"EH1, AX, s"
+ZHAA_arctic_a0088,ZHAA,Arabic,excluded_by_labels,Unsupported perceived phone,"AE1, AX, s"
+ZHAA_arctic_a0089,ZHAA,Arabic,scored,,
+ZHAA_arctic_a0090,ZHAA,Arabic,scored,,
+ZHAA_arctic_a0091,ZHAA,Arabic,scored,,
+ZHAA_arctic_a0092,ZHAA,Arabic,scored,,
+ZHAA_arctic_a0093,ZHAA,Arabic,excluded_by_labels,Uncertain or noncanonical perceived phone,"R,R*,s"
+ZHAA_arctic_a0094,ZHAA,Arabic,excluded_by_labels,Unsupported perceived phone,"ER0, AX, s"
+ZHAA_arctic_a0095,ZHAA,Arabic,scored,,
+ZHAA_arctic_a0096,ZHAA,Arabic,scored,,
+ZHAA_arctic_a0097,ZHAA,Arabic,scored,,
+ZHAA_arctic_a0098,ZHAA,Arabic,scored,,
+ZHAA_arctic_a0099,ZHAA,Arabic,scored,,
+ZHAA_arctic_a0100,ZHAA,Arabic,excluded_by_labels,Unsupported perceived phone,"sil, AX, a"
+ZHAA_arctic_a0101,ZHAA,Arabic,scored,,
+ZHAA_arctic_a0102,ZHAA,Arabic,scored,,
+ZHAA_arctic_a0103,ZHAA,Arabic,scored,,
+ZHAA_arctic_a0104,ZHAA,Arabic,scored,,
+ZHAA_arctic_a0105,ZHAA,Arabic,excluded_by_labels,Unsupported perceived phone,"ER0, AX, s"
+ZHAA_arctic_a0106,ZHAA,Arabic,excluded_by_labels,Unsupported perceived phone,"sil, AX, a"
+ZHAA_arctic_a0107,ZHAA,Arabic,scored,,
+ZHAA_arctic_a0108,ZHAA,Arabic,excluded_by_labels,Uncertain or noncanonical perceived phone,"T,T*,s"
+ZHAA_arctic_a0109,ZHAA,Arabic,excluded_by_labels,Unsupported perceived phone,"UW1, AX, s"
+ZHAA_arctic_a0111,ZHAA,Arabic,scored,,
+ZHAA_arctic_a0112,ZHAA,Arabic,scored,,
+ZHAA_arctic_a0113,ZHAA,Arabic,excluded_by_labels,Unsupported perceived phone,"UW1, AX, s"
+ZHAA_arctic_a0115,ZHAA,Arabic,excluded_by_labels,Unsupported perceived phone,"sil, AX, a"
+ZHAA_arctic_a0116,ZHAA,Arabic,scored,,
+ZHAA_arctic_a0117,ZHAA,Arabic,scored,,
+ZHAA_arctic_a0120,ZHAA,Arabic,scored,,
+ZHAA_arctic_a0121,ZHAA,Arabic,scored,,
+ZHAA_arctic_a0122,ZHAA,Arabic,scored,,
+ZHAA_arctic_a0123,ZHAA,Arabic,excluded_by_labels,Unsupported perceived phone,"sil, AX, a"
+ZHAA_arctic_a0125,ZHAA,Arabic,scored,,
+ZHAA_arctic_a0126,ZHAA,Arabic,scored,,
+ZHAA_arctic_a0127,ZHAA,Arabic,scored,,
+ZHAA_arctic_a0128,ZHAA,Arabic,scored,,
+ZHAA_arctic_a0129,ZHAA,Arabic,scored,,
+ZHAA_arctic_a0130,ZHAA,Arabic,excluded_by_labels,Unsupported perceived phone,"ER0, AX, s"
+ZHAA_arctic_a0131,ZHAA,Arabic,excluded_by_labels,Uncertain or noncanonical perceived phone,"R,R*,s"
+ZHAA_arctic_a0134,ZHAA,Arabic,scored,,
+ZHAA_arctic_a0136,ZHAA,Arabic,scored,,
+ZHAA_arctic_a0137,ZHAA,Arabic,scored,,
+ZHAA_arctic_a0139,ZHAA,Arabic,excluded_by_labels,Uncertain or noncanonical perceived phone,"R,R*,s"
+ZHAA_arctic_a0159,ZHAA,Arabic,scored,,
+ZHAA_arctic_a0214,ZHAA,Arabic,excluded_by_labels,Uncertain or noncanonical perceived phone,"D,D*,s"
+ZHAA_arctic_a0257,ZHAA,Arabic,scored,,
+ZHAA_arctic_a0300,ZHAA,Arabic,scored,,
+ZHAA_arctic_a0379,ZHAA,Arabic,excluded_by_labels,Uncertain or noncanonical perceived phone,"D,D*,s"
+ZHAA_arctic_a0426,ZHAA,Arabic,excluded_by_labels,Uncertain or noncanonical perceived phone,"T,T*,s"
+ZHAA_arctic_a0441,ZHAA,Arabic,scored,,
+ZHAA_arctic_a0461,ZHAA,Arabic,scored,,
+ZHAA_arctic_a0500,ZHAA,Arabic,scored,,
+ZHAA_arctic_a0501,ZHAA,Arabic,scored,,
+ZHAA_arctic_a0529,ZHAA,Arabic,scored,,
+ZHAA_arctic_a0548,ZHAA,Arabic,scored,,
+ZHAA_arctic_b0016,ZHAA,Arabic,scored,,
+ZHAA_arctic_b0068,ZHAA,Arabic,scored,,
+ZHAA_arctic_b0083,ZHAA,Arabic,scored,,
+ZHAA_arctic_b0103,ZHAA,Arabic,scored,,
+ZHAA_arctic_b0106,ZHAA,Arabic,excluded_by_labels,Uncertain or noncanonical perceived phone,"R,R*,s"
+ZHAA_arctic_b0126,ZHAA,Arabic,scored,,
+ZHAA_arctic_b0146,ZHAA,Arabic,scored,,
+ZHAA_arctic_b0150,ZHAA,Arabic,scored,,
+ZHAA_arctic_b0158,ZHAA,Arabic,scored,,
+ZHAA_arctic_b0307,ZHAA,Arabic,scored,,
+ZHAA_arctic_b0310,ZHAA,Arabic,scored,,
+ZHAA_arctic_b0324,ZHAA,Arabic,excluded_by_labels,Uncertain or noncanonical perceived phone,"R,R*,s"
+ZHAA_arctic_b0340,ZHAA,Arabic,scored,,
+ZHAA_arctic_b0348,ZHAA,Arabic,scored,,
+ZHAA_arctic_b0367,ZHAA,Arabic,scored,,
+ZHAA_arctic_b0413,ZHAA,Arabic,scored,,
+ZHAA_arctic_b0424,ZHAA,Arabic,scored,,
+ZHAA_arctic_b0425,ZHAA,Arabic,excluded_by_labels,Uncertain or noncanonical perceived phone,"G,G*,s"
+ZHAA_arctic_b0428,ZHAA,Arabic,excluded_by_labels,Uncertain or noncanonical perceived phone,"R,R*,s"
+ZHAA_arctic_b0432,ZHAA,Arabic,scored,,
+ZHAA_arctic_b0433,ZHAA,Arabic,excluded_by_labels,Uncertain or noncanonical perceived phone,"UH1,UH*,s | ER1,ER*,s"
+ZHAA_arctic_b0434,ZHAA,Arabic,scored,,
+ZHAA_arctic_b0438,ZHAA,Arabic,scored,,
+ZHAA_arctic_b0444,ZHAA,Arabic,scored,,
+ZHAA_arctic_b0452,ZHAA,Arabic,scored,,
+ZHAA_arctic_b0455,ZHAA,Arabic,scored,,
+ZHAA_arctic_b0461,ZHAA,Arabic,scored,,
+ZHAA_arctic_b0469,ZHAA,Arabic,scored,,
+ZHAA_arctic_b0490,ZHAA,Arabic,scored,,
+ZHAA_arctic_b0492,ZHAA,Arabic,scored,,
+ZHAA_arctic_b0494,ZHAA,Arabic,scored,,
+ZHAA_arctic_b0495,ZHAA,Arabic,scored,,
+ZHAA_arctic_b0503,ZHAA,Arabic,scored,,
+ZHAA_arctic_b0504,ZHAA,Arabic,scored,,
+ZHAA_arctic_b0506,ZHAA,Arabic,scored,,
+ZHAA_arctic_b0518,ZHAA,Arabic,scored,,
+ZHAA_arctic_b0534,ZHAA,Arabic,scored,,
+ZHAA_arctic_b0538,ZHAA,Arabic,scored,,

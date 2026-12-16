@@ -2,6 +2,10 @@
 
 Forced = uncertain counted as accepted; PER with silences stripped.
 
+Coverage: 662 of the standard 900 utterances. 233 are dropped by M3's label audit (uncertain
+`err` / starred / unsupported labels exclude the whole utterance) and 5 by M2 (out-of-vocabulary
+words `promoter's`, `tomfoolery`); per-utterance status in `standard_900_inventory.csv`.
+
 ### all
 
 | System | OP | PER % | ROC-AUC | Forced P | Forced R | Forced F1 | Forced FRR | Forced FAR | Sel. F1 | Sel. FRR | Coverage | ECE |

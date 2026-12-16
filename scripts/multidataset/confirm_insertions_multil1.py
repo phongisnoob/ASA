@@ -238,8 +238,14 @@ def summarise(records: list[dict], n_boot: int = 1000) -> dict:
     return out
 
 
+BACKBONE_NOTE = ("Backbone: posteriors of 7c19bf8 fold 4 (frozen XLS-R 300M, layer-18 linear head, "
+                 "trained on HQTV, PNV, THV only), the only checkpoint that never saw the 20 "
+                 "non-VN L2-ARCTIC speakers; fine-tuned backbones (Zero-VN, VN-Adapted) are "
+                 "refused here, so these numbers are not comparable with tables that use them.")
+
+
 def markdown(res: dict) -> str:
-    lines = []
+    lines = [BACKBONE_NOTE, ""]
     for g, cfgs in res["metrics"].items():
         lines += [f"### {g}", "", "| Strategy | Speakers | Gaps (+) | ROC-AUC | PR-AUC | "
                   "Forced F1 | Exact F1 | Sel. F1 | Coverage |", "|" + "---|" * 9]  # fmt: skip

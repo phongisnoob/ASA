@@ -19,11 +19,19 @@ Systems compared on eval_600 (4-fold VN LOSO) and EpaDB test:
 compute      parameters (total / trainable), peak memory (CUDA max allocated, or CPU RSS growth)
              and mean inference latency (ms/utterance) for 3 s and 10 s inputs, batch 1.
 direct-md    LOSO on eval_600: for each held-out VN speaker and seed, train on the other three
-             (BCE, positive weight = negatives/positives); thresholds from the training speakers
-             only: OP1 = F1-optimal, OP2 = FRR <= 5% (forced = selective: no uncertain band, no
-             calibrated probability, so no ECE); EpaDB test: trained on EpaDB dev (M3-unseen).
-             Rows in the rescore format; `log_margin` is minus the logit so ranking metrics
-             read the same way as M4's.
+             (BCE, positive weight = negatives/positives); EpaDB test: trained on EpaDB dev
+             (M3-unseen). Three ways to set the operating points, all on training speakers only:
+               direct_md            OP1 = F1-optimal, OP2 = FRR <= 5%, chosen in-sample on the
+                                    head's own training data (optimistic; forced = selective)
+               direct_md_oof        the same rules on speaker-grouped out-of-fold logits
+                                    (leave-one-speaker-out over the 3 VN training speakers;
+                                    5 speaker-grouped folds of EpaDB dev)
+               direct_md_oof_m4cal  M4's own `auto` OP1/OP2 calibration (fit_calibration, LOSO
+                                    protocol settings: grouped CV, tuned uncertain band) fitted
+                                    on those out-of-fold logits: uncertain band, p_error, ECE
+             The scored head is always the one trained on all training speakers. Rows in the
+             rescore format; `log_margin` is minus the logit so ranking metrics read the same
+             way as M4's.
 train-trunk  Trains SharedTrunkSplitTop's diagnosis branch and exports [frames, 40] log-probs
              of export_sets.csv per epoch in colab_finetune_encoder.py's layout, so
              score_finetuned_m4.py select/score + build_dual_path.py (detection =
@@ -234,6 +242,7 @@ def md_examples(utts: list[dict]) -> list[dict]:
         out.append({"sample_id": u["sample_id"], "speaker": u["speaker"], "x": x,
                     "seg": np.array([seg[pi][:2] for pi, _ in rows]),
                     "phone": np.array([p2i.get(seg[pi][2], 0) for pi, _ in rows]),
+                    "phone_name": [seg[pi][2] for pi, _ in rows],
                     "y": np.array([lab != "correct" for _, lab in rows], np.float32),
                     "rows": rows})  # fmt: skip
     return out
@@ -298,6 +307,77 @@ def thresholds(head, train: list[dict]) -> dict[str, float]:
     return {"OP1": f1_threshold(lg, y), "OP2": frr_threshold(lg, y)}
 
 
+def speaker_folds(utts: list[dict], k: int) -> list[set[str]]:
+    """k speaker-disjoint folds (one per speaker when there are at most k), in a fixed order."""
+    speakers = sorted({u["speaker"] for u in utts},
+                      key=lambda s: hashlib.sha256(f"asa-directmd-oof:{s}".encode()).hexdigest())
+    k = min(k, len(speakers))
+    return [set(speakers[i::k]) for i in range(k)]  # fmt: skip
+
+
+def oof_logits(train: list[dict], folds: list[set[str]], seed: int, epochs: int) -> list:
+    """Logits of every training utterance from a head that never saw its speaker."""
+    out: dict[str, np.ndarray] = {}
+    for fold in folds:
+        fit = [u for u in train if u["speaker"] not in fold]
+        held = [u for u in train if u["speaker"] in fold]
+        head = train_md(fit, seed, epochs)
+        out.update(zip((u["sample_id"] for u in held), md_logits(head, held), strict=True))
+    return [out[u["sample_id"]] for u in train]
+
+
+def logit_thresholds(logits: list[np.ndarray], train: list[dict]) -> dict[str, float]:
+    lg = np.concatenate(logits)
+    y = np.concatenate([u["y"] for u in train])
+    return {"OP1": f1_threshold(lg, y), "OP2": frr_threshold(lg, y)}
+
+
+def m4_calibration(logits: list[np.ndarray], train: list[dict], seed: int,
+                   failures: dict[str, str]) -> dict:  # fmt: skip
+    """M4's OP1/OP2 `auto` artifacts on DirectMD scores (score = -logit, higher = correct)."""
+    from dataclasses import replace
+
+    import run_m4_benchmarks as bench
+
+    from asa_m4.calibration.calibrator import CalibrationExamples, fit_calibration
+    from asa_m4.evaluation.loso_runner import OPERATING_POINTS, _calibration_settings
+    from asa_m4.exceptions import CalibrationError
+
+    ex = CalibrationExamples(
+        [u["speaker"] for u in train for _ in u["rows"]],
+        [ph for u in train for ph in u["phone_name"]],
+        -np.concatenate(logits).astype(np.float64),
+        np.concatenate([u["y"] for u in train]).astype(int),
+    )
+    settings = _calibration_settings({}, smoke=False)
+    arts = {}
+    for op, (objective, _) in OPERATING_POINTS.items():
+        try:
+            arts[op] = fit_calibration(
+                ex, replace(settings, method="auto", objective=objective, seed=seed),
+                inventory_info=bench.INVENTORY.describe(),
+                dev_info={"speaker_ids": sorted(set(ex.speaker_ids)),
+                          "score": "minus DirectMDHead logit, speaker-grouped out-of-fold"})
+        except CalibrationError as exc:
+            failures[f"seed{seed}:{op}"] = str(exc)
+    return arts  # fmt: skip
+
+
+def md_rows_calibrated(head, arts: dict, utts: list[dict], seed: int) -> list[dict]:
+    rows = []
+    for u, lg in zip(utts, md_logits(head, utts), strict=True):
+        for (pi, lab), ph, v in zip(u["rows"], u["phone_name"], lg, strict=True):
+            for op, art in arts.items():
+                verdict = art.verdict(ph, -float(v))
+                decision = {"error": "substitution"}.get(verdict.verdict, verdict.verdict)
+                p_error = "" if verdict.p_error is None else verdict.p_error
+                rows.append({"speaker_id": u["speaker"], "seed": seed, "op": op,
+                             "sample_id": u["sample_id"], "phone_index": pi, "label": lab,
+                             "log_margin": -float(v), "decision": decision,
+                             "p_error": p_error})  # fmt: skip
+    return rows
+
+
 def md_rows(head, thr: dict[str, float], utts: list[dict], seed: int) -> list[dict]:
     rows = []
     for u, lg in zip(utts, md_logits(head, utts), strict=True):
@@ -346,25 +426,46 @@ def load_epadb(role: str) -> list[dict]:
     return out
 
 
-def direct_md(out: Path, epochs: int, skip_vn: bool = False) -> None:
+def direct_md(out: Path, epochs: int, skip_vn: bool = False, oof: bool = True) -> None:
+    """In-sample, out-of-fold and out-of-fold + M4-calibrated DirectMD rows (see the docstring)."""
+    names = ("direct_md", "direct_md_oof", "direct_md_oof_m4cal") if oof else ("direct_md",)
+    failures: dict[str, str] = {}
+
+    def run(train: list[dict], test: list[dict], folds: list[set[str]], seed: int,
+            rows: dict[str, list[dict]], tag: str) -> None:  # fmt: skip
+        assert not {u["speaker"] for u in train} & {u["speaker"] for u in test}
+        head = train_md(train, seed, epochs)
+        rows["direct_md"] += md_rows(head, thresholds(head, train), test, seed)
+        if not oof:
+            return
+        lg = oof_logits(train, folds, seed, epochs)
+        rows["direct_md_oof"] += md_rows(head, logit_thresholds(lg, train), test, seed)
+        fails: dict[str, str] = {}
+        arts = m4_calibration(lg, train, seed, fails)
+        failures.update({f"{tag}:{k}": v for k, v in fails.items()})
+        rows["direct_md_oof_m4cal"] += md_rows_calibrated(head, arts, test, seed)
+
     vn = [] if skip_vn else md_examples(load_vn())
-    rows: list[dict] = []
+    rows: dict[str, list[dict]] = {n: [] for n in names}
     for spk in VN if vn else ():
         train = [u for u in vn if u["speaker"] != spk]
         test = [u for u in vn if u["speaker"] == spk]
         for seed in SEEDS:
-            head = train_md(train, seed, epochs)
-            rows += md_rows(head, thresholds(head, train), test, seed)
+            run(train, test, speaker_folds(train, len(VN)), seed, rows, f"vn:{spk}")
             print(f"direct-md held out {spk} seed {seed}", flush=True)
-    if rows:
-        tr.write_csv(out / "direct_md__vn_loso" / "phones.csv", rows)
+    for name, r in rows.items():
+        if r:
+            tr.write_csv(out / f"{name}__vn_loso" / "phones.csv", r)
     dev, test = md_examples(load_epadb("m4_calibration_dev")), md_examples(load_epadb("test_epadb"))
-    assert not {u["speaker"] for u in dev} & {u["speaker"] for u in test}
-    rows = []
+    rows = {n: [] for n in names}
     for seed in SEEDS:
-        head = train_md(dev, seed, epochs)
-        rows += md_rows(head, thresholds(head, dev), test, seed)
-    tr.write_csv(out / "direct_md__epadb_test" / "phones.csv", rows)
+        run(dev, test, speaker_folds(dev, 5), seed, rows, "epadb")
+        print(f"direct-md EpaDB seed {seed}", flush=True)
+    for name, r in rows.items():
+        tr.write_csv(out / f"{name}__epadb_test" / "phones.csv", r)
+    if oof:
+        tr.dump(out / "direct_md_oof_calibration_failures.json", failures)
+        print("calibration failures:", json.dumps(failures, indent=1), flush=True)
 
 
 def baseline_epadb(out: Path) -> None:
@@ -593,6 +694,7 @@ def smoke(out: Path) -> None:
                 x[5 * j: 5 * j + 5, 0] += 3 * y[j]
             utts.append({"sample_id": f"{spk}_arctic_{k:04d}", "speaker": spk, "x": x, "seg": seg,
                          "phone": np.arange(12) % 40, "y": y,
+                         "phone_name": [("AA", "IY", "T", "S")[j % 4] for j in range(12)],
                          "rows": [(j, "substitution" if y[j] else "correct")
                                   for j in range(12)]})  # fmt: skip
     head = train_md([u for u in utts if u["speaker"] != "TLV"], 42, epochs=15)
@@ -600,7 +702,19 @@ def smoke(out: Path) -> None:
     lg = np.concatenate(md_logits(head, test))
     auc = tm.weighted_auc(np.concatenate([u["y"] for u in test]), lg)[0]
     assert auc > 0.9, auc
-    print("synthetic smoke test passed: DirectMD AUC", round(auc, 3))
+    # out-of-fold operating points: every training speaker scored by a head that never saw it
+    train = [u for u in utts if u["speaker"] != "TLV"]
+    folds = speaker_folds(train, len(VN))
+    assert sorted(len(f) for f in folds) == [1, 1, 1]
+    oof = oof_logits(train, folds, 42, epochs=15)
+    thr = logit_thresholds(oof, train)
+    failures: dict[str, str] = {}
+    arts = m4_calibration(oof, train, 42, failures)
+    assert set(arts) | {k.split(":")[1] for k in failures} == {"OP1", "OP2"}, failures
+    rows = md_rows(head, thr, test, 42) + md_rows_calibrated(head, arts, test, 42)
+    assert {r["decision"] for r in rows} <= {"correct", "substitution", "uncertain"}
+    print("synthetic smoke test passed: DirectMD AUC", round(auc, 3),
+          "OOF calibration", sorted(arts), failures or "")  # fmt: skip
 
 
 def main() -> None:
@@ -617,6 +731,8 @@ def main() -> None:
     d.add_argument("out", type=Path)
     d.add_argument("--epochs", type=int, default=8)
     d.add_argument("--skip-vn", action="store_true", help="only the EpaDB part")
+    d.add_argument("--in-sample-only", action="store_true",
+                   help="only the in-sample thresholds (the pre-OOF table)")
     b = sub.add_parser("baseline-epadb", help="7c19bf8 fold-4 on EpaDB test (dev-calibrated)")
     b.add_argument("out", type=Path)
     t = sub.add_parser("train-trunk")
@@ -648,7 +764,7 @@ def main() -> None:
     elif a.cmd == "compute":
         compute(a.out, a.xlsr, a.device, False, a.repeats)
     elif a.cmd == "direct-md":
-        direct_md(a.out, a.epochs, a.skip_vn)
+        direct_md(a.out, a.epochs, a.skip_vn, oof=not a.in_sample_only)
     elif a.cmd == "baseline-epadb":
         baseline_epadb(a.out)
     elif a.cmd == "train-trunk":

@@ -1,3 +1,17 @@
+# WS5 — Insertion theo gap trên nhiều L1 (`confirm_insertions_multil1.py`)
+
+> **Backbone của mọi bảng dưới đây: posterior của `7c19bf8` fold 4 (XLS-R 300M đóng băng, đầu
+> tuyến tính tầng 18, seed 42/52/62, chỉ train trên HQTV, PNV, THV).** Đây là checkpoint duy nhất
+> chưa từng thấy 20 người nói non-VN của L2-ARCTIC; Zero-VN, VN-Adapted, joint và `l2arctic_all`
+> đều đã train trên họ nên bị script từ chối (rò rỉ người nói). Vì vậy dòng EpaDB-test ở đây
+> (vn_loso: AUC 0.675, forced F1 0.032) **thấp hơn** bảng xác nhận 14/12 trên cùng EpaDB-test,
+> vốn dùng posterior Zero-VN (AUC 0.856, F1 0.116) và VN-Adapted (AUC 0.887, F1 0.425)
+> (`../../m4_l1_calibration_insertion_confirm_2026-12-14.md`). Chênh lệch đó là do backbone,
+> không phải do chiến lược calibration; so sánh giữa các chiến lược trong file này vẫn ngang hàng
+> vì cùng một backbone.
+
+Backbone: posteriors of 7c19bf8 fold 4 (frozen XLS-R 300M, layer-18 linear head, trained on HQTV, PNV, THV only), the only checkpoint that never saw the 20 non-VN L2-ARCTIC speakers; fine-tuned backbones (Zero-VN, VN-Adapted) are refused here, so these numbers are not comparable with tables that use them.
+
 ### pooled_l2arctic
 
 | Strategy | Speakers | Gaps (+) | ROC-AUC | PR-AUC | Forced F1 | Exact F1 | Sel. F1 | Coverage |

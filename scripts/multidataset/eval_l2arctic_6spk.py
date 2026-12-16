@@ -17,8 +17,9 @@ score   M3 posteriors -> M4 (each head's own OP1/OP2 artifacts) on the test utte
         the rescore format (tier2_produce.py). Every checkpoint's train/validation speakers are
         read from the checkpoint and the run is refused if any test speaker is among them.
         Test utterances: the verified rows (manual L2-ARCTIC annotation, no `*`/err label) of the
-        6 speakers in training/joint_full_split.csv that have an M2 alignment; the standard 900
-        (150 per speaker) needs the raw corpus, which only the Colab package has.
+        6 speakers in training/joint_full_split.csv that have an M2 alignment (662 of the
+        standard 900: the label audit drops 233 utterances whole and M2 skips 5 for OOV words;
+        l2arctic_6spk_standard_inventory.py lists each one).
         Preset `7c19bf8_fold4`: the 3 LOSO checkpoints that held TLV out (trained on HQTV, PNV,
         THV only), each with its saved VN-dev artifacts. No other existing checkpoint is leak-free
         here: every Stage-1, joint, Zero-VN, VN-Adapted and l2arctic_all run trained on the 5

@@ -1,8 +1,8 @@
 {
   "status": "pass",
   "root": ".",
-  "files_scanned": 618,
-  "total_bytes": 7719253,
+  "files_scanned": 626,
+  "total_bytes": 7864633,
   "findings": [],
   "files": [
     {
@@ -51,7 +51,7 @@
     },
     {
       "path": "apps/demo/app.py",
-      "bytes": 38421
+      "bytes": 39106
     },
     {
       "path": "apps/demo/demo.css",
@@ -91,7 +91,7 @@
     },
     {
       "path": "apps/services/m2_api.py",
-      "bytes": 28660
+      "bytes": 28909
     },
     {
       "path": "apps/services/m2_service.yaml",
@@ -99,11 +99,11 @@
     },
     {
       "path": "apps/services/m3_api.py",
-      "bytes": 10082
+      "bytes": 11382
     },
     {
       "path": "apps/services/m4_api.py",
-      "bytes": 12867
+      "bytes": 13238
     },
     {
       "path": "apps/services/mfa_worker.py",
@@ -867,7 +867,7 @@
     },
     {
       "path": "docs/reports/paper1_protocol_reconciliation.md",
-      "bytes": 2193
+      "bytes": 3126
     },
     {
       "path": "docs/reports/paper1_text_fix_measurements.md",
@@ -875,7 +875,7 @@
     },
     {
       "path": "docs/reports/paper1_tier2/README.md",
-      "bytes": 16029
+      "bytes": 24910
     },
     {
       "path": "docs/reports/paper1_tier2/ws1_l2arctic_6spk/l2arctic_6spk.json",
@@ -883,7 +883,15 @@
     },
     {
       "path": "docs/reports/paper1_tier2/ws1_l2arctic_6spk/l2arctic_6spk.md",
-      "bytes": 40663
+      "bytes": 40717
+    },
+    {
+      "path": "docs/reports/paper1_tier2/ws1_l2arctic_6spk/standard_900_inventory.csv",
+      "bytes": 50314
+    },
+    {
+      "path": "docs/reports/paper1_tier2/ws1_l2arctic_6spk/standard_900_inventory.json",
+      "bytes": 1096
     },
     {
       "path": "docs/reports/paper1_tier2/ws1_l2arctic_6spk/zero_vn_6spk_selection.json",
@@ -938,6 +946,26 @@
       "bytes": 401
     },
     {
+      "path": "docs/reports/paper1_tier2/ws4_ablation/directmd_oof_calibration_failures.json",
+      "bytes": 200
+    },
+    {
+      "path": "docs/reports/paper1_tier2/ws4_ablation/directmd_oof_epadb_test.json",
+      "bytes": 27553
+    },
+    {
+      "path": "docs/reports/paper1_tier2/ws4_ablation/directmd_oof_epadb_test.md",
+      "bytes": 2873
+    },
+    {
+      "path": "docs/reports/paper1_tier2/ws4_ablation/directmd_oof_eval600.json",
+      "bytes": 27621
+    },
+    {
+      "path": "docs/reports/paper1_tier2/ws4_ablation/directmd_oof_eval600.md",
+      "bytes": 2873
+    },
+    {
       "path": "docs/reports/paper1_tier2/ws4_ablation/trunk_v0_failed_selection.json",
       "bytes": 14342
     },
@@ -963,7 +991,7 @@
     },
     {
       "path": "docs/reports/paper1_tier2/ws5_insertion_multil1/insertion_multil1.md",
-      "bytes": 8973
+      "bytes": 10189
     },
     {
       "path": "docs/reports/v3_dual_path_retrain_2026-12-15.md",
@@ -1847,7 +1875,7 @@
     },
     {
       "path": "modules/m4/src/asa_m4/detection/insertion_scorer.py",
-      "bytes": 9814
+      "bytes": 10791
     },
     {
       "path": "modules/m4/src/asa_m4/detection/phone_scorer.py",
@@ -1931,7 +1959,7 @@
     },
     {
       "path": "modules/m4/src/asa_m4/pipeline.py",
-      "bytes": 25539
+      "bytes": 25543
     },
     {
       "path": "modules/m4/src/asa_m4/reporting/__init__.py",
@@ -2047,7 +2075,7 @@
     },
     {
       "path": "modules/m4/tests/unit/test_insertion_scoring_hook.py",
-      "bytes": 4005
+      "bytes": 4976
     },
     {
       "path": "modules/m4/tests/unit/test_inventory_and_ctc.py",
@@ -2179,7 +2207,7 @@
     },
     {
       "path": "scripts/multidataset/ablate_single_encoder.py",
-      "bytes": 33099
+      "bytes": 38840
     },
     {
       "path": "scripts/multidataset/audit_leakage.py",
@@ -2219,7 +2247,7 @@
     },
     {
       "path": "scripts/multidataset/confirm_insertions_multil1.py",
-      "bytes": 15446
+      "bytes": 15550
     },
     {
       "path": "scripts/multidataset/confirm_insertions_v3.py",
@@ -2239,7 +2267,7 @@
     },
     {
       "path": "scripts/multidataset/eval_l2arctic_6spk.py",
-      "bytes": 23797
+      "bytes": 23415
     },
     {
       "path": "scripts/multidataset/eval_paper1_annotations.py",
@@ -2260,6 +2288,10 @@
     {
       "path": "scripts/multidataset/fetch_gmu_vietnamese.py",
       "bytes": 3688
+    },
+    {
+      "path": "scripts/multidataset/l2arctic_6spk_standard_inventory.py",
+      "bytes": 5086
     },
     {
       "path": "scripts/multidataset/make_l2arctic_all_split.py",
@@ -2347,7 +2379,7 @@
     },
     {
       "path": "scripts/tests/test_paper1_tier2.py",
-      "bytes": 5632
+      "bytes": 5578
     },
     {
       "path": "tests/integration/test_demo_validation.py",
@@ -2359,7 +2391,7 @@
     },
     {
       "path": "tests/integration/test_serving_tier1.py",
-      "bytes": 26125
+      "bytes": 29955
     },
     {
       "path": "tests/integration/test_supported_interfaces.py",
@@ -2367,7 +2399,7 @@
     },
     {
       "path": "tests/integration/test_timeline_sync.py",
-      "bytes": 5599
+      "bytes": 8483
     },
     {
       "path": "tests/unit/test_demo_api_errors.py",

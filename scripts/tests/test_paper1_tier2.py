@@ -94,7 +94,8 @@ def test_6spk_split_has_no_overlap_and_audit_passes(tmp_path):
 
 
 @pytest.mark.parametrize("script", ["eval_paper1_annotations.py", "audit_speed_bias.py",
-                                    "confirm_insertions_multil1.py"])  # fmt: skip
+                                    "confirm_insertions_multil1.py",
+                                    "ablate_single_encoder.py"])  # fmt: skip
 def test_synthetic_smoke(script, tmp_path):
     env = {**os.environ, "PYTHONIOENCODING": "utf-8"}
     run = subprocess.run([sys.executable, str(REPO / "scripts/multidataset" / script),

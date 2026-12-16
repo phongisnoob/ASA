@@ -22,6 +22,20 @@ Kiểm chứng từ output trên máy (`.tmp/multidataset/m4_v2/ws4_gmu/{paragra
 | v2 `joint_full` | đoạn văn | 3 | 33,49 ± 0,83 | 0,8058 |
 | v2 `joint_full` | câu (WS4) | 3 | 32,34 ± 1,02 | 0,8117 |
 | `l2arctic_all` | đoạn văn | 3 | 34,32 ± 0,85 | 0,8019 |
+| `l2arctic_all` | câu (WS4) | 3 | 31,89 ± 0,67 | 0,8097 |
 | v3 Zero-VN proxy (1 seed) | câu (WS4, export CPU) | 1 | 26,48 | 0,8178 |
 
-**Quy ước cho Paper 1:** B GMU luôn chấm **theo câu** (WS4) — khớp cách app chấm từng câu — và ghi rõ protocol trong mọi bảng. Hàng `l2arctic_all` của báo cáo 15/12 (đoạn văn) chưa có số theo câu; cần chạy lại `run_m4_benchmarks.py ... --benchmarks external_l2arctic_all --gmu-cache .tmp/multidataset/gmu_sentences/stitched` trước khi so với bảng 11/12. Bảng 15/12 vẫn đúng trong nội bộ (cả ba cột cùng protocol đoạn văn).
+**Quy ước cho Paper 1:** B GMU luôn chấm **theo câu** (WS4) — khớp cách app chấm từng câu — và ghi rõ protocol trong mọi bảng. Bảng 15/12 vẫn đúng trong nội bộ (cả ba cột cùng protocol đoạn văn), nhưng không dùng để so với các bảng theo câu.
+
+**`l2arctic_all` theo câu (chạy lại 2026-12-16):** `run_m4_benchmarks.py <như v3> --cal-profile epadb_only --benchmarks external_l2arctic_all --external-sets B_gmu --gmu-cache .tmp/multidataset/gmu_sentences/stitched`. Cùng 3 checkpoint (SHA `5ba43bfb…`, `37a893b7…`, `e9f28d44…`, như bản đoạn văn), cùng gold GMU (1.765 / 529 / 142 / 66), 0 lỗi calibration.
+
+| `l2arctic_all`, B GMU | Đoạn văn (15/12) | Câu (WS4) |
+|---|---|---|
+| PER M3 % (TB ± SD quần thể, 3 seed) | 34,32 ± 0,85 | 31,89 ± 0,67 |
+| ROC-AUC | 0,8019 ± 0,0056 | 0,8097 ± 0,0046 |
+| OP1 selective F1 / forced F1 | 0,7537 / 0,6214 | 0,7606 / 0,6262 |
+| OP1 FRR | 0,1005 | 0,0925 |
+| OP2 forced F1 / FRR / coverage | 0,5404 / 0,0550 / 0,7898 | 0,5471 / 0,0546 / 0,8001 |
+| OP2 ECE | 0,0320 | 0,0397 |
+
+Theo câu, `l2arctic_all` (31,89%) nằm giữa v2 `joint_full` (32,34%) và Zero-VN (26,67%, WS2, 3 seed), và tốt hơn `7c19bf8` (33,70%). Chiều hướng giống hai mô hình kia: chấm theo câu giảm PER 1,2–2,4 điểm và tăng AUC 0,006–0,012.
