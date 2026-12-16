@@ -303,7 +303,11 @@ SENTENCE_END = re.compile(r"[.!?]+[\"')\]]*(?=\s|$)")
 NON_FINAL_ABBREVIATIONS = frozenset({"mr", "mrs", "ms", "dr", "prof", "st", "vs", "e.g", "i.e"})
 # These can end a sentence ("... in the U.S. Then"), mostly do not ("the U.S. army"): a
 # sentence ends after them only when the next word starts with a capital letter.
-MAYBE_FINAL_ABBREVIATIONS = frozenset({"sr", "jr", "etc", "u.s", "u.k", "a.m", "p.m"})
+MAYBE_FINAL_ABBREVIATIONS = frozenset(
+    {"sr", "jr", "etc", "u.s", "u.k", "a.m", "p.m", "u.s.a", "ph.d", "b.a", "m.a", "d.c"}
+)
+# Any other dotted abbreviation of short letter groups ("B.Sc.", "N.Y.C.") is read the same way.
+DOTTED_ABBREVIATION = re.compile(r"(?:[a-z]{1,2}\.)+[a-z]{1,3}")
 # A long transcript without sentence punctuation is split at pauses of the first alignment.
 PAUSE_SPLIT_MIN_SECONDS = 20.0
 PAUSE_SPLIT_MIN_WORDS = 30
@@ -322,7 +326,7 @@ def _ends_sentence(text: str, match: re.Match[str]) -> bool:
     word = before[-1].lstrip("\"'([").lower() if before else ""
     if word in NON_FINAL_ABBREVIATIONS or (len(word) == 1 and word.isalpha()):
         return False
-    if word in MAYBE_FINAL_ABBREVIATIONS:
+    if word in MAYBE_FINAL_ABBREVIATIONS or DOTTED_ABBREVIATION.fullmatch(word):
         following = text[match.end() :].lstrip()
         return not following or following[0].isupper()
     return True

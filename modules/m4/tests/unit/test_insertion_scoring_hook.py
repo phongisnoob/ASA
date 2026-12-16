@@ -90,3 +90,26 @@ def test_insertion_scoring_can_be_enabled_from_yaml(tmp_path):
     yaml_file = tmp_path / "m4.yaml"
     yaml_file.write_text(f"insertion_scoring:\n  combiner_path: '{path.as_posix()}'\n", "utf-8")
     assert load_config(yaml_file).insertion_scoring.combiner_path == path.as_posix()
+
+
+def test_combiner_is_read_from_disk_once_per_file_version(tmp_path, cfg, monkeypatch):
+    from asa_m4.detection import insertion_scorer
+
+    reads: list[Path] = []
+    real = insertion_scorer.load_combiner
+
+    def counting(path):
+        reads.append(Path(path))
+        return real(path)
+
+    monkeypatch.setattr(insertion_scorer, "load_combiner", counting)
+    path = _combiner(tmp_path / "combiner.json", FEATURES)
+    on = replace(cfg, insertion_scoring=InsertionScoringConfig(str(path)))
+    sample = build_sample(insertions={1: "AH"})
+    first = [run(sample, tmp_path / f"u{i}", on)["insertion_gap_scores"] for i in range(3)]
+    assert len(reads) == 1
+    assert first[0] == first[1] == first[2]
+    # a changed file on disk is read again
+    _combiner(path, FEATURES, l2=2.5)
+    run(sample, tmp_path / "after", on)
+    assert len(reads) == 2

@@ -70,6 +70,24 @@ def test_maybe_final_abbreviation_ends_a_sentence_before_a_capital() -> None:
     assert [s["text"] for s in segments] == ["We moved to the U.S.", "Then we stayed."]
 
 
+def test_multi_dot_abbreviations_do_not_end_a_sentence_before_lowercase() -> None:
+    text = "A Ph.D. student was in the U.S.A. today and a B.Sc. holder from D.C. too."
+    record = _words_record(text, _even_times(len(text.split())))
+    assert [s for s in m2_api._sentence_spans(text) if s[0] < s[1]] == [(0, len(text))]
+    assert m2_api.sentence_segments(text, record, 6.0) == []  # one sentence: no cuts
+
+
+def test_multi_dot_abbreviation_ends_a_sentence_before_a_capital() -> None:
+    text = "She finished her Ph.D. Then she moved to the U.S.A. We followed."
+    times = _even_times(len(text.split()), pauses={4: 0.6, 10: 0.6})
+    segments = m2_api.sentence_segments(text, _words_record(text, times), 8.0)
+    assert [s["text"] for s in segments] == [
+        "She finished her Ph.D.",
+        "Then she moved to the U.S.A.",
+        "We followed.",
+    ]
+
+
 def test_long_unpunctuated_transcript_is_split_at_pauses() -> None:
     words = [f"w{k}" for k in range(60)]
     text = " ".join(words)
@@ -675,3 +693,49 @@ def test_m4_health_reports_every_calibration_artifact(
 
 def test_m4_health_without_a_map_is_unchanged(m4_service: tuple[Path, list]) -> None:
     assert "calibration_map" not in m4_api.health()
+
+
+# ---- A3 guards ------------------------------------------------------------------------------
+
+
+def test_v3_checkpoint_without_model_revision_names_the_revision_to_set(monkeypatch) -> None:
+    monkeypatch.setattr(m3_api, "REVISION_FROM_ENV", "")
+    monkeypatch.setattr(m3_api, "ENCODER_REVISION", m3_api.PINNED_REVISION)
+    espeak = {"resolved_model_revision": m3_api.V3_ESPEAK_REVISION}
+    message = m3_api._revision_mismatch(espeak)
+    assert message is not None
+    assert "ASA_M3_MODEL_REVISION=2c733782da5604684829819a5eb744c193fe9398" in message
+    assert "eSpeak" in message and "not set" in message
+    # the frozen XLS-R checkpoints (7c19bf8) keep the default revision without a message
+    assert m3_api._revision_mismatch({"resolved_model_revision": m3_api.PINNED_REVISION}) is None
+    # a wrong explicit revision is named too
+    monkeypatch.setattr(m3_api, "REVISION_FROM_ENV", "deadbeef")
+    monkeypatch.setattr(m3_api, "ENCODER_REVISION", "deadbeef")
+    message = m3_api._revision_mismatch(espeak)
+    assert message is not None and "ASA_M3_MODEL_REVISION=deadbeef does not match" in message
+    monkeypatch.setattr(m3_api, "ENCODER_REVISION", m3_api.V3_ESPEAK_REVISION)
+    assert m3_api._revision_mismatch(espeak) is None
+
+
+def test_calibration_that_keeps_changing_is_a_503_not_a_recursion(tmp_path, monkeypatch) -> None:
+    path = tmp_path / "calibration.json"
+    path.write_text("{}", "utf-8")
+    calls: list[int] = []
+
+    def inspect(p: Path) -> dict:
+        calls.append(1)
+        return {"status": "loaded"}  # validated, but never the version on disk at lookup
+
+    monkeypatch.setattr(m4_api, "_inspect_calibration", inspect)
+    monkeypatch.setattr(m4_api, "_ARTIFACT_CACHE", {})
+    with pytest.raises(HTTPException) as caught:
+        m4_api._loaded_artifact(path)
+    assert caught.value.status_code == 503
+    assert "kept changing" in str(caught.value.detail)
+    assert len(calls) == m4_api.ARTIFACT_LOAD_ATTEMPTS == 3
+
+
+def test_service_espeak_revision_matches_the_m3_package() -> None:
+    artifacts = pytest.importorskip("asa_m3.artifacts")
+    assert m3_api.V3_ESPEAK_REVISION == artifacts.V3_ESPEAK_REVISION
+    assert m3_api.PINNED_REVISION == artifacts.XLSR_REVISION

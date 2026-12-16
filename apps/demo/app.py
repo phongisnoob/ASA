@@ -441,12 +441,17 @@ def merge_sentences(
     """Join per-sentence M3/M4 outputs into one result on the whole recording's time axis.
 
     Times move by each sentence's offset; phone and word indices continue across sentences.
+    Opt-in ``insertion_gap_scores`` move the same way: gap ``-1`` of sentence ``k > 0`` becomes
+    ``phone_shift - 1``, the same index as the final gap of sentence ``k - 1``, so a gap is
+    identified by ``(sentence_index, after_phone_index)``. The key is only written when at least
+    one sentence has it.
     """
     versions = {result.get("calibration", {}).get("calibration_version") for result in m4_results}
     if len(versions) != 1:
         raise RuntimeError("Sentences were scored with different M4 calibration artifacts")
     phones: list[dict[str, Any]] = []
     insertions: list[dict[str, Any]] = []
+    gap_scores: list[dict[str, Any]] = []
     words: list[dict[str, Any]] = []
     flags: list[dict[str, Any]] = []
     frames: list[dict[str, Any]] = []
@@ -470,6 +475,10 @@ def merge_sentences(
         insertions += [
             {**_shifted(c, offset, shifts), "sentence_index": k}
             for c in m4.get("insertion_candidates", [])
+        ]
+        gap_scores += [
+            {**_shifted(g, offset, shifts), "sentence_index": k}
+            for g in m4.get("insertion_gap_scores", [])
         ]
         words += [{**_shifted(w, 0.0, shifts), "sentence_index": k} for w in m4["word_results"]]
         flags += [{**flag, "sentence_index": k} for flag in m4.get("quality_flags", [])]
@@ -528,6 +537,9 @@ def merge_sentences(
         "quality_flags": flags,
         "sentences": sentences,
     }
+    m4_result.pop("insertion_gap_scores", None)
+    if any("insertion_gap_scores" in m4 for m4 in m4_results):
+        m4_result["insertion_gap_scores"] = gap_scores
     m3_data = {
         **m3_results[0],
         "sample_id": m2_data["sample_id"],

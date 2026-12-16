@@ -26,6 +26,7 @@ speaker-grouped cross-validation, so no speaker is scored by a model fitted on i
 from __future__ import annotations
 
 import json
+import threading
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -221,6 +222,31 @@ def load_combiner(path: str | Path) -> tuple[LogisticCombiner, tuple[str, ...]]:
     if not (np.isfinite(mean).all() and np.isfinite(weights).all() and (scale > 0).all()):
         raise ConfigError("Insertion combiner values must be finite with positive scales")
     return LogisticCombiner(float(data.get("l2", 1.0)), mean, scale, weights), features
+
+
+_COMBINER_LOCK = threading.Lock()
+_COMBINER_CACHE: dict[str, tuple[tuple[int, int], tuple[LogisticCombiner, tuple[str, ...]]]] = {}
+
+
+def cached_combiner(path: str | Path) -> tuple[LogisticCombiner, tuple[str, ...]]:
+    """:func:`load_combiner` read once per file version (resolved path, mtime, size).
+
+    The analysis scores every utterance with the same combiner; a changed file is read again.
+    Read errors are not cached.
+    """
+    resolved = Path(path).resolve()
+    try:
+        stat = resolved.stat()
+    except OSError:
+        return load_combiner(path)  # raises the usual ConfigError
+    version = (stat.st_mtime_ns, stat.st_size)
+    with _COMBINER_LOCK:
+        cached = _COMBINER_CACHE.get(str(resolved))
+        if cached is not None and cached[0] == version:
+            return cached[1]
+        loaded = load_combiner(resolved)
+        _COMBINER_CACHE[str(resolved)] = (version, loaded)
+        return loaded
 
 
 def score_gaps(

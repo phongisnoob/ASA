@@ -38,8 +38,30 @@ XLSR_DIR = _repo_path(
     or str(ASA_ROOT / "local-models/m3/models/xls-r-300m")
 )
 PINNED_REVISION = "1a640f32ac3e39899438a2931f9924c02f080a54"
+# base snapshot of the v3 eSpeak fine-tuned checkpoints (asa_m3.artifacts.V3_ESPEAK_REVISION)
+V3_ESPEAK_REVISION = "2c733782da5604684829819a5eb744c193fe9398"
 # A v3 fine-tuned checkpoint runs on its own pinned base snapshot (ASA_M3_MODEL_REVISION).
-ENCODER_REVISION = os.environ.get("ASA_M3_MODEL_REVISION", "").strip() or PINNED_REVISION
+REVISION_FROM_ENV = os.environ.get("ASA_M3_MODEL_REVISION", "").strip()
+ENCODER_REVISION = REVISION_FROM_ENV or PINNED_REVISION
+
+
+def _revision_mismatch(metadata: dict) -> str | None:
+    """Explain how to set ASA_M3_MODEL_REVISION when the checkpoint needs another encoder."""
+    wanted = metadata.get("resolved_model_revision")
+    if not isinstance(wanted, str) or wanted == ENCODER_REVISION:
+        return None
+    model = "the eSpeak phoneme model" if wanted == V3_ESPEAK_REVISION else "an encoder"
+    if REVISION_FROM_ENV:
+        return (
+            f"ASA_M3_MODEL_REVISION={REVISION_FROM_ENV} does not match the selected checkpoint, "
+            f"which was fine-tuned from {model} revision {wanted}; set "
+            f"ASA_M3_MODEL_REVISION={wanted}"
+        )
+    return (
+        f"the selected checkpoint was fine-tuned from {model} revision {wanted}, but "
+        f"ASA_M3_MODEL_REVISION is not set (default {PINNED_REVISION}); set "
+        f"ASA_M3_MODEL_REVISION={wanted} and point ASA_M3_XLSR_DIR at that snapshot"
+    )
 
 
 @lru_cache(maxsize=4)
@@ -83,9 +105,13 @@ def readiness() -> list[str]:
         try:
             from asa_m3.artifacts import verify_checkpoint_metadata
 
-            verify_checkpoint_metadata(CHECKPOINT)
+            checked = verify_checkpoint_metadata(CHECKPOINT)
         except (OSError, ValueError, TypeError, json.JSONDecodeError) as exc:
             missing.append(f"selected checkpoint metadata/hash is invalid: {exc}")
+        else:
+            mismatch = _revision_mismatch(checked.get("metadata", {}))
+            if mismatch:
+                missing.append(mismatch)
     if not XLSR_DIR.is_dir():
         missing.append(f"local XLS-R snapshot directory is missing: {XLSR_DIR}")
     else:

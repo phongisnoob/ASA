@@ -16,7 +16,7 @@ from .calibration.scope import check_calibration_scope
 from .config import M4Config, config_hash, config_to_dict
 from .detection.deletion_detector import find_deletion_candidates
 from .detection.insertion_detector import find_insertion_candidates
-from .detection.insertion_scorer import AlignedPhone, load_combiner, score_gaps
+from .detection.insertion_scorer import AlignedPhone, cached_combiner, score_gaps
 from .detection.phone_scorer import PhoneScore, score_phones
 from .detection.substitution_detector import find_substitution_candidates
 from .diagnosis.error_classifier import PhoneDecision, classify_phone
@@ -540,7 +540,7 @@ def _insertion_gap_scores(
 ) -> list[dict[str, Any]]:
     """Opt-in v3 insertion scorer: one uncalibrated combiner score per inter-phone gap."""
     assert cfg.insertion_scoring.combiner_path is not None
-    combiner, features = load_combiner(cfg.insertion_scoring.combiner_path)
+    combiner, features = cached_combiner(cfg.insertion_scoring.combiner_path)
     phones = [
         AlignedPhone(
             iv.phone_index,

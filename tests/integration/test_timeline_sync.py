@@ -148,3 +148,68 @@ def test_timeline_record_matches_the_merged_m4_phone_table() -> None:
     assert "sentence-by-sentence" in timeline["alignment_metadata"]["notes"][-1]
     svg = demo_app._render_alignment(timeline)
     assert "AY" in svg and f"{drawn[-1]['end_time']:.2f}s" in svg
+
+
+def _gap_rows(n_phones: int, duration: float) -> list[dict]:
+    """One opt-in insertion gap score per gap of a sentence: -1 .. n_phones - 1."""
+    step = duration / (n_phones + 1)
+    return [
+        {
+            "after_phone_index": gap,
+            "start_time": round((gap + 1) * step, 6),
+            "end_time": round((gap + 2) * step, 6),
+            "insertion_score": 0.1,
+            "predicted_phone": None,
+        }
+        for gap in range(-1, n_phones)
+    ]
+
+
+def _two_sentence_parts() -> tuple[list[dict], list[dict]]:
+    first = _sentence([("hi", [("HH", 0.1, 0.2), ("AY", 0.2, 0.4)])], 0.1)
+    second = _sentence([("go", [("G", 0.2, 0.3), ("OW", 0.3, 0.5)])], 0.2)
+    parts = [
+        {"m2_record": first, "offset_seconds": 0.0, "text": "Hi."},
+        {"m2_record": second, "offset_seconds": 0.75, "text": "Go."},
+    ]
+    return parts, [_m4_like(first), _m4_like(second)]
+
+
+def test_merged_insertion_gap_scores_move_with_each_sentence() -> None:
+    parts, m4 = _two_sentence_parts()
+    m4[0]["insertion_gap_scores"] = _gap_rows(2, 0.6)
+    m4[1]["insertion_gap_scores"] = _gap_rows(2, 0.6)
+    _, merged = demo_app.merge_sentences(
+        {"sample_id": "demo_1"}, parts, [{"frame_max_posteriors": []}] * 2, m4
+    )
+    gaps = merged["insertion_gap_scores"]
+    assert [(g["sentence_index"], g["after_phone_index"]) for g in gaps] == [
+        (0, -1), (0, 0), (0, 1), (1, 1), (1, 2), (1, 3),
+    ]  # fmt: skip
+    # the (sentence, gap) pair is unique even where two sentences meet
+    assert len({(g["sentence_index"], g["after_phone_index"]) for g in gaps}) == len(gaps)
+    second = gaps[3:]
+    assert [g["start_time"] for g in second] == [
+        round(r["start_time"] + 0.75, 6) for r in _gap_rows(2, 0.6)
+    ]
+    assert all(g["end_time"] >= g["start_time"] for g in gaps)
+    # every gap index points at a merged phone (or the recording start)
+    n_phones = len(merged["phone_results"])
+    assert all(-1 <= g["after_phone_index"] < n_phones for g in gaps)
+
+
+def test_merged_result_has_no_gap_scores_when_no_sentence_has_them() -> None:
+    parts, m4 = _two_sentence_parts()
+    _, merged = demo_app.merge_sentences(
+        {"sample_id": "demo_1"}, parts, [{"frame_max_posteriors": []}] * 2, m4
+    )
+    assert "insertion_gap_scores" not in merged
+
+
+def test_merged_gap_scores_from_only_some_sentences() -> None:
+    parts, m4 = _two_sentence_parts()
+    m4[1]["insertion_gap_scores"] = _gap_rows(2, 0.6)
+    _, merged = demo_app.merge_sentences(
+        {"sample_id": "demo_1"}, parts, [{"frame_max_posteriors": []}] * 2, m4
+    )
+    assert [g["after_phone_index"] for g in merged["insertion_gap_scores"]] == [1, 2, 3]

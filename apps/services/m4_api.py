@@ -166,20 +166,32 @@ def select_calibration(speaker_l1: str | None) -> Path | None:
     return _calibration_path()
 
 
+ARTIFACT_LOAD_ATTEMPTS = 3
+
+
 def _loaded_artifact(path: Path) -> Any:
-    if not path.is_file():
-        raise HTTPException(status_code=503, detail=f"calibration artifact is missing: {path}")
-    inspection = _inspect_calibration(path)
-    if inspection["status"] != "loaded":
-        raise HTTPException(
-            status_code=422, detail=f"asa-m4 failed: {inspection.get('error', 'invalid artifact')}"
-        )
-    stat = path.stat()
-    with _CACHE_LOCK:
-        artifact = _ARTIFACT_CACHE.get((str(path), stat.st_mtime_ns, stat.st_size))
-    if artifact is None:  # the file changed between the two reads; validate the new version
-        return _loaded_artifact(path)
-    return artifact
+    for _ in range(ARTIFACT_LOAD_ATTEMPTS):
+        if not path.is_file():
+            raise HTTPException(status_code=503, detail=f"calibration artifact is missing: {path}")
+        inspection = _inspect_calibration(path)
+        if inspection["status"] != "loaded":
+            raise HTTPException(
+                status_code=422,
+                detail=f"asa-m4 failed: {inspection.get('error', 'invalid artifact')}",
+            )
+        stat = path.stat()
+        with _CACHE_LOCK:
+            artifact = _ARTIFACT_CACHE.get((str(path), stat.st_mtime_ns, stat.st_size))
+        if artifact is not None:
+            return artifact
+        # the file changed between the two reads; validate the new version
+    raise HTTPException(
+        status_code=503,
+        detail=(
+            f"calibration artifact kept changing while it was read ({ARTIFACT_LOAD_ATTEMPTS} "
+            f"attempts): {path}; retry once it is fully written"
+        ),
+    )
 
 
 def _run_analysis(
