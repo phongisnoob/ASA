@@ -45,7 +45,11 @@ from asa_m3.metrics import align_counts  # noqa: E402
 from asa_m4.adapters.m2_adapter import load_m2  # noqa: E402
 from asa_m4.adapters.m3_adapter import load_m3  # noqa: E402
 from asa_m4.config import EvaluationSettings, load_config  # noqa: E402
-from asa_m4.diagnosis.sequence_aligner import DecodedToken, TargetToken, align_sequences  # noqa: E402
+from asa_m4.diagnosis.sequence_aligner import (  # noqa: E402
+    DecodedToken,
+    TargetToken,
+    align_sequences,
+)
 from asa_m4.evaluation.disjoint_calibration import fit_disjoint_calibration  # noqa: E402
 from asa_m4.evaluation.evaluator import evaluate  # noqa: E402
 from asa_m4.evaluation.gold import GoldRow, GoldTable, load_gold  # noqa: E402

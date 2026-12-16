@@ -1,0 +1,641 @@
+[
+ {
+  "regime": "trunk",
+  "seed": 42,
+  "fold": null,
+  "runs": [
+   "trunk_seed_42"
+  ],
+  "candidates": [
+   {
+    "run": "trunk_seed_42",
+    "epoch": 1,
+    "temperature": 1.0,
+    "roc_auc": 0.5003056046240704,
+    "pr_auc": 0.22403695197823342,
+    "per": 100.0
+   },
+   {
+    "run": "trunk_seed_42",
+    "epoch": 2,
+    "temperature": 1.0,
+    "roc_auc": 0.5107407247835002,
+    "pr_auc": 0.22612417620394193,
+    "per": 100.0
+   },
+   {
+    "run": "trunk_seed_42",
+    "epoch": 3,
+    "temperature": 1.0,
+    "roc_auc": 0.5252657091759109,
+    "pr_auc": 0.235403050259127,
+    "per": 100.0
+   },
+   {
+    "run": "trunk_seed_42",
+    "epoch": 4,
+    "temperature": 1.0,
+    "roc_auc": 0.5342545401400164,
+    "pr_auc": 0.24161950188227527,
+    "per": 100.0
+   },
+   {
+    "run": "trunk_seed_42",
+    "epoch": 5,
+    "temperature": 1.0,
+    "roc_auc": 0.555011155519173,
+    "pr_auc": 0.2589857892567457,
+    "per": 100.0
+   },
+   {
+    "run": "trunk_seed_42",
+    "epoch": 6,
+    "temperature": 1.0,
+    "roc_auc": 0.5698831394950997,
+    "pr_auc": 0.28408016613474896,
+    "per": 99.94418604651163
+   },
+   {
+    "run": "trunk_seed_42",
+    "epoch": 7,
+    "temperature": 1.0,
+    "roc_auc": 0.5750416695178501,
+    "pr_auc": 0.282647173443827,
+    "per": 99.72093023255815
+   },
+   {
+    "run": "trunk_seed_42",
+    "epoch": 8,
+    "temperature": 1.0,
+    "roc_auc": 0.5735871435703913,
+    "pr_auc": 0.27403055994897835,
+    "per": 99.83255813953488
+   },
+   {
+    "run": "trunk_seed_42",
+    "epoch": 9,
+    "temperature": 1.0,
+    "roc_auc": 0.5883288179035734,
+    "pr_auc": 0.28001070496863456,
+    "per": 99.64651162790697
+   },
+   {
+    "run": "trunk_seed_42",
+    "epoch": 10,
+    "temperature": 1.0,
+    "roc_auc": 0.6269870636527757,
+    "pr_auc": 0.3006198244247399,
+    "per": 99.94418604651163
+   },
+   {
+    "run": "trunk_seed_42",
+    "epoch": 11,
+    "temperature": 1.0,
+    "roc_auc": 0.6398883518808095,
+    "pr_auc": 0.31201284053602885,
+    "per": 99.85116279069767
+   },
+   {
+    "run": "trunk_seed_42",
+    "epoch": 12,
+    "temperature": 1.0,
+    "roc_auc": 0.6625339290828313,
+    "pr_auc": 0.33707336529682835,
+    "per": 99.72093023255815
+   },
+   {
+    "run": "trunk_seed_42",
+    "epoch": 13,
+    "temperature": 1.0,
+    "roc_auc": 0.6770498319280167,
+    "pr_auc": 0.34900588321593545,
+    "per": 99.94418604651163
+   },
+   {
+    "run": "trunk_seed_42",
+    "epoch": 14,
+    "temperature": 1.0,
+    "roc_auc": 0.7045673424182597,
+    "pr_auc": 0.38193591516372605,
+    "per": 99.18139534883721
+   },
+   {
+    "run": "trunk_seed_42",
+    "epoch": 15,
+    "temperature": 1.0,
+    "roc_auc": 0.7325815924218502,
+    "pr_auc": 0.40913361431755607,
+    "per": 97.91627906976744
+   }
+  ],
+  "picked": {
+   "run": "trunk_seed_42",
+   "epoch": 15,
+   "temperature": 1.0,
+   "roc_auc": 0.7325815924218502,
+   "pr_auc": 0.40913361431755607,
+   "per": 97.91627906976744
+  },
+  "temperature_grid": [
+   {
+    "run": "trunk_seed_42",
+    "epoch": 15,
+    "temperature": 0.5,
+    "roc_auc": 0.7337968301598605,
+    "pr_auc": 0.402211384383562,
+    "per": 97.91627906976744
+   },
+   {
+    "run": "trunk_seed_42",
+    "epoch": 15,
+    "temperature": 0.75,
+    "roc_auc": 0.7341651608194174,
+    "pr_auc": 0.40741315942039663,
+    "per": 97.91627906976744
+   },
+   {
+    "run": "trunk_seed_42",
+    "epoch": 15,
+    "temperature": 1.0,
+    "roc_auc": 0.7325815924218502,
+    "pr_auc": 0.40913361431755607,
+    "per": 97.91627906976744
+   },
+   {
+    "run": "trunk_seed_42",
+    "epoch": 15,
+    "temperature": 1.25,
+    "roc_auc": 0.7303935731368678,
+    "pr_auc": 0.40863711742787934,
+    "per": 97.91627906976744
+   },
+   {
+    "run": "trunk_seed_42",
+    "epoch": 15,
+    "temperature": 1.5,
+    "roc_auc": 0.7274893788137219,
+    "pr_auc": 0.40711145229477985,
+    "per": 97.91627906976744
+   },
+   {
+    "run": "trunk_seed_42",
+    "epoch": 15,
+    "temperature": 2.0,
+    "roc_auc": 0.7222041295273625,
+    "pr_auc": 0.40281705545383306,
+    "per": 97.91627906976744
+   },
+   {
+    "run": "trunk_seed_42",
+    "epoch": 15,
+    "temperature": 2.5,
+    "roc_auc": 0.718715759398979,
+    "pr_auc": 0.39949990164185534,
+    "per": 97.91627906976744
+   },
+   {
+    "run": "trunk_seed_42",
+    "epoch": 15,
+    "temperature": 3.0,
+    "roc_auc": 0.7163235109008135,
+    "pr_auc": 0.3967543064033987,
+    "per": 97.91627906976744
+   },
+   {
+    "run": "trunk_seed_42",
+    "epoch": 15,
+    "temperature": 4.0,
+    "roc_auc": 0.713363982499225,
+    "pr_auc": 0.39322163221887674,
+    "per": 97.91627906976744
+   }
+  ],
+  "temperature": 0.75
+ },
+ {
+  "regime": "trunk",
+  "seed": 52,
+  "fold": null,
+  "runs": [
+   "trunk_seed_52"
+  ],
+  "candidates": [
+   {
+    "run": "trunk_seed_52",
+    "epoch": 1,
+    "temperature": 1.0,
+    "roc_auc": 0.5137315106034456,
+    "pr_auc": 0.23314512176810384,
+    "per": 100.0
+   },
+   {
+    "run": "trunk_seed_52",
+    "epoch": 2,
+    "temperature": 1.0,
+    "roc_auc": 0.5154128640327645,
+    "pr_auc": 0.23093228214596273,
+    "per": 100.0
+   },
+   {
+    "run": "trunk_seed_52",
+    "epoch": 3,
+    "temperature": 1.0,
+    "roc_auc": 0.5303251869742734,
+    "pr_auc": 0.24173667170226926,
+    "per": 100.0
+   },
+   {
+    "run": "trunk_seed_52",
+    "epoch": 4,
+    "temperature": 1.0,
+    "roc_auc": 0.5292544091967772,
+    "pr_auc": 0.23688856984359047,
+    "per": 100.0
+   },
+   {
+    "run": "trunk_seed_52",
+    "epoch": 5,
+    "temperature": 1.0,
+    "roc_auc": 0.5496207292440182,
+    "pr_auc": 0.2673988594882878,
+    "per": 100.0
+   },
+   {
+    "run": "trunk_seed_52",
+    "epoch": 6,
+    "temperature": 1.0,
+    "roc_auc": 0.5558394771056306,
+    "pr_auc": 0.2667871214497636,
+    "per": 99.94418604651163
+   },
+   {
+    "run": "trunk_seed_52",
+    "epoch": 7,
+    "temperature": 1.0,
+    "roc_auc": 0.5708170604678983,
+    "pr_auc": 0.27745350777082023,
+    "per": 99.86976744186046
+   },
+   {
+    "run": "trunk_seed_52",
+    "epoch": 8,
+    "temperature": 1.0,
+    "roc_auc": 0.5761094905125287,
+    "pr_auc": 0.27302191111807017,
+    "per": 99.7953488372093
+   },
+   {
+    "run": "trunk_seed_52",
+    "epoch": 9,
+    "temperature": 1.0,
+    "roc_auc": 0.5902887425140595,
+    "pr_auc": 0.28908105017339086,
+    "per": 99.70232558139534
+   },
+   {
+    "run": "trunk_seed_52",
+    "epoch": 10,
+    "temperature": 1.0,
+    "roc_auc": 0.6303732135751813,
+    "pr_auc": 0.30969220372600015,
+    "per": 99.66511627906976
+   },
+   {
+    "run": "trunk_seed_52",
+    "epoch": 11,
+    "temperature": 1.0,
+    "roc_auc": 0.637725042852231,
+    "pr_auc": 0.30889306288277923,
+    "per": 100.0
+   },
+   {
+    "run": "trunk_seed_52",
+    "epoch": 12,
+    "temperature": 1.0,
+    "roc_auc": 0.6495836427395353,
+    "pr_auc": 0.3189328042381921,
+    "per": 99.98139534883721
+   },
+   {
+    "run": "trunk_seed_52",
+    "epoch": 13,
+    "temperature": 1.0,
+    "roc_auc": 0.684831239508701,
+    "pr_auc": 0.36193423150472337,
+    "per": 99.98139534883721
+   },
+   {
+    "run": "trunk_seed_52",
+    "epoch": 14,
+    "temperature": 1.0,
+    "roc_auc": 0.7037956221028808,
+    "pr_auc": 0.3843996846170772,
+    "per": 98.58604651162791
+   },
+   {
+    "run": "trunk_seed_52",
+    "epoch": 15,
+    "temperature": 1.0,
+    "roc_auc": 0.7289787525586732,
+    "pr_auc": 0.40623656560429455,
+    "per": 98.53023255813953
+   }
+  ],
+  "picked": {
+   "run": "trunk_seed_52",
+   "epoch": 15,
+   "temperature": 1.0,
+   "roc_auc": 0.7289787525586732,
+   "pr_auc": 0.40623656560429455,
+   "per": 98.53023255813953
+  },
+  "temperature_grid": [
+   {
+    "run": "trunk_seed_52",
+    "epoch": 15,
+    "temperature": 0.5,
+    "roc_auc": 0.7298649426088455,
+    "pr_auc": 0.3983418195856357,
+    "per": 98.53023255813953
+   },
+   {
+    "run": "trunk_seed_52",
+    "epoch": 15,
+    "temperature": 0.75,
+    "roc_auc": 0.7303063480437503,
+    "pr_auc": 0.40439237566814457,
+    "per": 98.53023255813953
+   },
+   {
+    "run": "trunk_seed_52",
+    "epoch": 15,
+    "temperature": 1.0,
+    "roc_auc": 0.7289787525586732,
+    "pr_auc": 0.40623656560429455,
+    "per": 98.53023255813953
+   },
+   {
+    "run": "trunk_seed_52",
+    "epoch": 15,
+    "temperature": 1.25,
+    "roc_auc": 0.7265391955354269,
+    "pr_auc": 0.40631028099752353,
+    "per": 98.53023255813953
+   },
+   {
+    "run": "trunk_seed_52",
+    "epoch": 15,
+    "temperature": 1.5,
+    "roc_auc": 0.7238483119726895,
+    "pr_auc": 0.40468847518552936,
+    "per": 98.53023255813953
+   },
+   {
+    "run": "trunk_seed_52",
+    "epoch": 15,
+    "temperature": 2.0,
+    "roc_auc": 0.7189020367164842,
+    "pr_auc": 0.40108645311003654,
+    "per": 98.53023255813953
+   },
+   {
+    "run": "trunk_seed_52",
+    "epoch": 15,
+    "temperature": 2.5,
+    "roc_auc": 0.715380297182017,
+    "pr_auc": 0.3976592692680488,
+    "per": 98.53023255813953
+   },
+   {
+    "run": "trunk_seed_52",
+    "epoch": 15,
+    "temperature": 3.0,
+    "roc_auc": 0.713097872045646,
+    "pr_auc": 0.39508727410546174,
+    "per": 98.53023255813953
+   },
+   {
+    "run": "trunk_seed_52",
+    "epoch": 15,
+    "temperature": 4.0,
+    "roc_auc": 0.7101945225175907,
+    "pr_auc": 0.39152858479391495,
+    "per": 98.53023255813953
+   }
+  ],
+  "temperature": 0.75
+ },
+ {
+  "regime": "trunk",
+  "seed": 62,
+  "fold": null,
+  "runs": [
+   "trunk_seed_62"
+  ],
+  "candidates": [
+   {
+    "run": "trunk_seed_62",
+    "epoch": 1,
+    "temperature": 1.0,
+    "roc_auc": 0.5161949330880048,
+    "pr_auc": 0.23453858601104174,
+    "per": 99.96279069767442
+   },
+   {
+    "run": "trunk_seed_62",
+    "epoch": 2,
+    "temperature": 1.0,
+    "roc_auc": 0.5050449050830476,
+    "pr_auc": 0.22795750829464873,
+    "per": 100.0
+   },
+   {
+    "run": "trunk_seed_62",
+    "epoch": 3,
+    "temperature": 1.0,
+    "roc_auc": 0.5252929538175868,
+    "pr_auc": 0.2344822917133659,
+    "per": 100.0
+   },
+   {
+    "run": "trunk_seed_62",
+    "epoch": 4,
+    "temperature": 1.0,
+    "roc_auc": 0.5310419956087551,
+    "pr_auc": 0.24117828645898629,
+    "per": 100.0
+   },
+   {
+    "run": "trunk_seed_62",
+    "epoch": 5,
+    "temperature": 1.0,
+    "roc_auc": 0.5353232059297857,
+    "pr_auc": 0.244199905294067,
+    "per": 99.96279069767442
+   },
+   {
+    "run": "trunk_seed_62",
+    "epoch": 6,
+    "temperature": 1.0,
+    "roc_auc": 0.5543336298564102,
+    "pr_auc": 0.2548664433510011,
+    "per": 99.92558139534884
+   },
+   {
+    "run": "trunk_seed_62",
+    "epoch": 7,
+    "temperature": 1.0,
+    "roc_auc": 0.5722671512411307,
+    "pr_auc": 0.27657687032170003,
+    "per": 99.72093023255815
+   },
+   {
+    "run": "trunk_seed_62",
+    "epoch": 8,
+    "temperature": 1.0,
+    "roc_auc": 0.5757035664714345,
+    "pr_auc": 0.2758205967089528,
+    "per": 99.57209302325582
+   },
+   {
+    "run": "trunk_seed_62",
+    "epoch": 9,
+    "temperature": 1.0,
+    "roc_auc": 0.5892255678923799,
+    "pr_auc": 0.27640278100754395,
+    "per": 99.7953488372093
+   },
+   {
+    "run": "trunk_seed_62",
+    "epoch": 10,
+    "temperature": 1.0,
+    "roc_auc": 0.6247154096538114,
+    "pr_auc": 0.3095159493179828,
+    "per": 99.05116279069767
+   },
+   {
+    "run": "trunk_seed_62",
+    "epoch": 11,
+    "temperature": 1.0,
+    "roc_auc": 0.6544604335995282,
+    "pr_auc": 0.32501034494751607,
+    "per": 98.64186046511628
+   },
+   {
+    "run": "trunk_seed_62",
+    "epoch": 12,
+    "temperature": 1.0,
+    "roc_auc": 0.6593610899208342,
+    "pr_auc": 0.33467572001786056,
+    "per": 99.51627906976744
+   },
+   {
+    "run": "trunk_seed_62",
+    "epoch": 13,
+    "temperature": 1.0,
+    "roc_auc": 0.6821540838661878,
+    "pr_auc": 0.35364138992309074,
+    "per": 99.64651162790697
+   },
+   {
+    "run": "trunk_seed_62",
+    "epoch": 14,
+    "temperature": 1.0,
+    "roc_auc": 0.6807331385235854,
+    "pr_auc": 0.3558419481811916,
+    "per": 99.92558139534884
+   },
+   {
+    "run": "trunk_seed_62",
+    "epoch": 15,
+    "temperature": 1.0,
+    "roc_auc": 0.7097290404226003,
+    "pr_auc": 0.3901485108498689,
+    "per": 99.62790697674419
+   }
+  ],
+  "picked": {
+   "run": "trunk_seed_62",
+   "epoch": 11,
+   "temperature": 1.0,
+   "roc_auc": 0.6544604335995282,
+   "pr_auc": 0.32501034494751607,
+   "per": 98.64186046511628
+  },
+  "temperature_grid": [
+   {
+    "run": "trunk_seed_62",
+    "epoch": 11,
+    "temperature": 0.5,
+    "roc_auc": 0.659274287225262,
+    "pr_auc": 0.3299100338761185,
+    "per": 98.64186046511628
+   },
+   {
+    "run": "trunk_seed_62",
+    "epoch": 11,
+    "temperature": 0.75,
+    "roc_auc": 0.6577730863490406,
+    "pr_auc": 0.32802999161964486,
+    "per": 98.64186046511628
+   },
+   {
+    "run": "trunk_seed_62",
+    "epoch": 11,
+    "temperature": 1.0,
+    "roc_auc": 0.6544604335995282,
+    "pr_auc": 0.32501034494751607,
+    "per": 98.64186046511628
+   },
+   {
+    "run": "trunk_seed_62",
+    "epoch": 11,
+    "temperature": 1.25,
+    "roc_auc": 0.6513908706373726,
+    "pr_auc": 0.3214674469858746,
+    "per": 98.64186046511628
+   },
+   {
+    "run": "trunk_seed_62",
+    "epoch": 11,
+    "temperature": 1.5,
+    "roc_auc": 0.6486911167261825,
+    "pr_auc": 0.31850927394063167,
+    "per": 98.64186046511628
+   },
+   {
+    "run": "trunk_seed_62",
+    "epoch": 11,
+    "temperature": 2.0,
+    "roc_auc": 0.645002318962524,
+    "pr_auc": 0.31395901772391216,
+    "per": 98.64186046511628
+   },
+   {
+    "run": "trunk_seed_62",
+    "epoch": 11,
+    "temperature": 2.5,
+    "roc_auc": 0.6425302373282848,
+    "pr_auc": 0.31083601476541944,
+    "per": 98.64186046511628
+   },
+   {
+    "run": "trunk_seed_62",
+    "epoch": 11,
+    "temperature": 3.0,
+    "roc_auc": 0.6409272386436308,
+    "pr_auc": 0.3085744427075281,
+    "per": 98.64186046511628
+   },
+   {
+    "run": "trunk_seed_62",
+    "epoch": 11,
+    "temperature": 4.0,
+    "roc_auc": 0.63877871352914,
+    "pr_auc": 0.30559847674973606,
+    "per": 98.64186046511628
+   }
+  ],
+  "temperature": 0.5
+ }
+]

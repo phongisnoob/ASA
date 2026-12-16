@@ -1,8 +1,8 @@
 {
   "status": "pass",
   "root": ".",
-  "files_scanned": 581,
-  "total_bytes": 6849099,
+  "files_scanned": 614,
+  "total_bytes": 7681292,
   "findings": [],
   "files": [
     {
@@ -142,6 +142,10 @@
       "bytes": 3047
     },
     {
+      "path": "data/splits/l2arctic_6spk_standard.json",
+      "bytes": 2005
+    },
+    {
       "path": "data/splits/multi_dataset/dataset_counts.json",
       "bytes": 3931
     },
@@ -215,7 +219,7 @@
     },
     {
       "path": "docs/paper1_annotation_guide.md",
-      "bytes": 4994
+      "bytes": 5532
     },
     {
       "path": "docs/reports/README.md",
@@ -862,8 +866,88 @@
       "bytes": 12342
     },
     {
+      "path": "docs/reports/paper1_protocol_reconciliation.md",
+      "bytes": 2193
+    },
+    {
       "path": "docs/reports/paper1_text_fix_measurements.md",
       "bytes": 2875
+    },
+    {
+      "path": "docs/reports/paper1_tier2/README.md",
+      "bytes": 15252
+    },
+    {
+      "path": "docs/reports/paper1_tier2/ws1_l2arctic_6spk/l2arctic_6spk.json",
+      "bytes": 365513
+    },
+    {
+      "path": "docs/reports/paper1_tier2/ws1_l2arctic_6spk/l2arctic_6spk.md",
+      "bytes": 40663
+    },
+    {
+      "path": "docs/reports/paper1_tier2/ws1_l2arctic_6spk/zero_vn_6spk_selection.json",
+      "bytes": 9398
+    },
+    {
+      "path": "docs/reports/paper1_tier2/ws2_external/external_metrics.csv",
+      "bytes": 36426
+    },
+    {
+      "path": "docs/reports/paper1_tier2/ws2_external/external_summary.json",
+      "bytes": 19727
+    },
+    {
+      "path": "docs/reports/paper1_tier2/ws3_speed_bias/speed_bias.json",
+      "bytes": 27855
+    },
+    {
+      "path": "docs/reports/paper1_tier2/ws3_speed_bias/speed_bias.md",
+      "bytes": 3782
+    },
+    {
+      "path": "docs/reports/paper1_tier2/ws4_ablation/ablation_epadb_test.json",
+      "bytes": 13944
+    },
+    {
+      "path": "docs/reports/paper1_tier2/ws4_ablation/ablation_epadb_test.md",
+      "bytes": 1576
+    },
+    {
+      "path": "docs/reports/paper1_tier2/ws4_ablation/ablation_eval600.json",
+      "bytes": 21219
+    },
+    {
+      "path": "docs/reports/paper1_tier2/ws4_ablation/ablation_eval600.md",
+      "bytes": 2262
+    },
+    {
+      "path": "docs/reports/paper1_tier2/ws4_ablation/compute.csv",
+      "bytes": 513
+    },
+    {
+      "path": "docs/reports/paper1_tier2/ws4_ablation/compute.md",
+      "bytes": 411
+    },
+    {
+      "path": "docs/reports/paper1_tier2/ws4_ablation/compute_t4/compute.csv",
+      "bytes": 508
+    },
+    {
+      "path": "docs/reports/paper1_tier2/ws4_ablation/compute_t4/compute.md",
+      "bytes": 401
+    },
+    {
+      "path": "docs/reports/paper1_tier2/ws4_ablation/trunk_v0_failed_selection.json",
+      "bytes": 14342
+    },
+    {
+      "path": "docs/reports/paper1_tier2/ws5_insertion_multil1/insertion_multil1.json",
+      "bytes": 72548
+    },
+    {
+      "path": "docs/reports/paper1_tier2/ws5_insertion_multil1/insertion_multil1.md",
+      "bytes": 8973
     },
     {
       "path": "docs/reports/v3_dual_path_retrain_2026-12-15.md",
@@ -1510,6 +1594,10 @@
       "bytes": 18212
     },
     {
+      "path": "modules/m3/src/asa_m3/single_encoder.py",
+      "bytes": 7703
+    },
+    {
       "path": "modules/m3/src/asa_m3/textgrid.py",
       "bytes": 1533
     },
@@ -1552,6 +1640,10 @@
     {
       "path": "modules/m3/tests/test_raw_training.py",
       "bytes": 6864
+    },
+    {
+      "path": "modules/m3/tests/test_single_encoder.py",
+      "bytes": 5073
     },
     {
       "path": "modules/m3/tests/test_stage1.py",
@@ -1982,6 +2074,10 @@
       "bytes": 58970
     },
     {
+      "path": "notebooks/paper1_tier2_colab.ipynb",
+      "bytes": 8561
+    },
+    {
       "path": "notebooks/v3_dual_path_retrain_colab.ipynb",
       "bytes": 17549
     },
@@ -2066,8 +2162,16 @@
       "bytes": 7703
     },
     {
+      "path": "scripts/multidataset/ablate_single_encoder.py",
+      "bytes": 30610
+    },
+    {
       "path": "scripts/multidataset/audit_leakage.py",
-      "bytes": 2859
+      "bytes": 5327
+    },
+    {
+      "path": "scripts/multidataset/audit_speed_bias.py",
+      "bytes": 19913
     },
     {
       "path": "scripts/multidataset/build_dual_path.py",
@@ -2083,7 +2187,7 @@
     },
     {
       "path": "scripts/multidataset/build_paper1_annotation_package.py",
-      "bytes": 3216
+      "bytes": 3255
     },
     {
       "path": "scripts/multidataset/calibrate_by_l1.py",
@@ -2096,6 +2200,10 @@
     {
       "path": "scripts/multidataset/colab_finetune_encoder.py",
       "bytes": 7550
+    },
+    {
+      "path": "scripts/multidataset/confirm_insertions_multil1.py",
+      "bytes": 15446
     },
     {
       "path": "scripts/multidataset/confirm_insertions_v3.py",
@@ -2114,8 +2222,16 @@
       "bytes": 4909
     },
     {
+      "path": "scripts/multidataset/eval_l2arctic_6spk.py",
+      "bytes": 23797
+    },
+    {
+      "path": "scripts/multidataset/eval_paper1_annotations.py",
+      "bytes": 19498
+    },
+    {
       "path": "scripts/multidataset/eval_vn_textgrid_set.py",
-      "bytes": 11526
+      "bytes": 11539
     },
     {
       "path": "scripts/multidataset/evaluate_dual_path_retrain.sh",
@@ -2123,7 +2239,7 @@
     },
     {
       "path": "scripts/multidataset/export_finetuned_local.py",
-      "bytes": 6056
+      "bytes": 6336
     },
     {
       "path": "scripts/multidataset/fetch_gmu_vietnamese.py",
@@ -2147,7 +2263,7 @@
     },
     {
       "path": "scripts/multidataset/run_m4_benchmarks.py",
-      "bytes": 29411
+      "bytes": 29432
     },
     {
       "path": "scripts/multidataset/score_eval600.py",
@@ -2155,11 +2271,11 @@
     },
     {
       "path": "scripts/multidataset/score_external_v3.py",
-      "bytes": 9801
+      "bytes": 12353
     },
     {
       "path": "scripts/multidataset/score_finetuned_m4.py",
-      "bytes": 17322
+      "bytes": 18387
     },
     {
       "path": "scripts/multidataset/score_insertions_v3.py",
@@ -2190,6 +2306,18 @@
       "bytes": 6071
     },
     {
+      "path": "scripts/multidataset/tier2_metrics.py",
+      "bytes": 12580
+    },
+    {
+      "path": "scripts/multidataset/tier2_produce.py",
+      "bytes": 10362
+    },
+    {
+      "path": "scripts/multidataset/tier2_report.py",
+      "bytes": 6531
+    },
+    {
       "path": "scripts/multidataset/train_m3_multidataset.py",
       "bytes": 16765
     },
@@ -2200,6 +2328,10 @@
     {
       "path": "scripts/tests/test_demo_cli.py",
       "bytes": 33113
+    },
+    {
+      "path": "scripts/tests/test_paper1_tier2.py",
+      "bytes": 5632
     },
     {
       "path": "tests/integration/test_demo_validation.py",

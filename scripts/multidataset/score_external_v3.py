@@ -4,10 +4,20 @@ Buckeye native test), from exported log-probabilities.
     python scripts/multidataset/score_external_v3.py --out .tmp/v3/external \\
         --report docs/reports/m3_m4_v3_encoder_finetune_2026-12-11/phase5
 
+Paper 1 run (retrained Dual-Path checkpoints, commit f739827, exports from Drive):
+
+    ASA_V3_RUNS=.tmp/v3_retrain_dl/runs python scripts/multidataset/score_external_v3.py \
+        --selection .tmp/v3_retrain/m4ft/selection.json \
+        --pins docs/reports/v3_dual_path_retrain_2026-12-15/selected_checkpoints.json \
+        --out .tmp/v3_retrain/external --report docs/reports/paper1_tier2/external
+
 Units
-  zero_vn      the three Phase 3 Zero-VN-Train checkpoints (selection.json, fitted T): D only
+  zero_vn      the three Zero-VN-Train checkpoints chosen by selection.json (fitted T): every
+               benchmark whose export exists next to the run (epadb_test, gmu, so762_test,
+               buckeye_test .npz, written by export_finetuned_local.py); D only otherwise.
+               Reported as mean +- SD over the 3 seeds (external_summary.json).
   vn_adapted   the twelve Phase 3 VN-Adapted checkpoints (fold x seed, fitted T): D only
-  zero_vn_proxy_e15
+  zero_vn_proxy_e15   (only with --allow-proxy; never in a Paper 1 table)
                Zero-VN-Train seed 42 epoch 15, the only checkpoint still on disk after the Colab VM
                was reclaimed (its selected epoch was 12); exported on CPU by
                export_finetuned_local.py: B, C, D and Buckeye. T is fitted on EpaDB dev with the
@@ -51,7 +61,21 @@ TESTS = {
 }
 
 
-def units(selection: list[dict], src: ft.Sources, work: Path) -> list[dict]:
+BUCKEYE = "buckeye_test"
+
+
+def available_tests(run: str, epoch: int) -> list[str]:
+    """Benchmarks whose exported log-probabilities exist for this checkpoint."""
+    folder = ft.RUNS / run / "export" / f"epoch_{epoch:02d}"
+    have = {p.stem for p in folder.glob("*.npz")}
+    return [name for name, (set_name, _) in TESTS.items() if set_name in have] + (
+        [BUCKEYE] if BUCKEYE in have else []
+    )
+
+
+def units(
+    selection: list[dict], src: ft.Sources, work: Path, allow_proxy: bool = False
+) -> list[dict]:
     out = [
         {
             "label": u["regime"],
@@ -60,11 +84,15 @@ def units(selection: list[dict], src: ft.Sources, work: Path) -> list[dict]:
             "seed": u["seed"],
             "temperature": u["temperature"],
             "train": ft.training_speakers(u),
-            "tests": ["D_epadb"],
+            "tests": available_tests(u["picked"]["run"], u["picked"]["epoch"])
+            if u["regime"] == "zero_vn"
+            else ["D_epadb"],
             "fold": u["fold"],
         }
         for u in selection
     ]
+    if not allow_proxy:
+        return out
     grid = [
         ft.dev_scores(src, PROXY["run"], PROXY["epoch"], t, work / "proxy_T") for t in ft.T_GRID
     ]
@@ -77,7 +105,7 @@ def units(selection: list[dict], src: ft.Sources, work: Path) -> list[dict]:
             "temperature": fit["temperature"],
             "temperature_grid": grid,
             "train": ft.training_speakers({"fold": None}),
-            "tests": list(TESTS),
+            "tests": [*TESTS, BUCKEYE],
             "fold": None,
         }
     )
@@ -93,18 +121,25 @@ def per(src: ft.Sources, decoded: dict) -> float:
     return float(100 * counts[:3].sum() / counts[3])
 
 
-def run_unit(src: ft.Sources, u: dict, work: Path, artifacts_dir: Path) -> tuple[list, dict]:
+def run_unit(
+    src: ft.Sources, u: dict, work: Path, artifacts_dir: Path, pins: dict | None = None
+) -> tuple[list, dict]:
     data, rows = src.data, []
     golds = {name: data.gold[key] for name, (_, key) in TESTS.items() if name in u["tests"]}
     test_speakers = {r.speaker_id for g in golds.values() for r in g}
     t = u["temperature"]
-    pinned = {
+    default_pin = {
         "zero_vn": lambda: V3_ZERO_VN_CHECKPOINT_SHA256[u["seed"]],
         "vn_adapted": lambda: V3_VN_ADAPTED_CHECKPOINT_SHA256[
             (bench.FOLD_SPEAKER[u["fold"] or 0], u["seed"])
         ],
         "zero_vn_proxy_e15": lambda: V3_ZERO_VN_PROXY_CHECKPOINT_SHA256,
-    }[u["label"]]()
+    }[u["label"]]
+    if pins is not None and u["label"] != "zero_vn_proxy_e15":
+        key = f"{u['label']}_s{u['seed']}" + (f"_f{u['fold']}" if u["fold"] else "")
+        pinned = pins[key]["sha256"]
+    else:
+        pinned = default_pin()
     assert ft.checkpoint_sha(u["run"], u["epoch"]) == pinned, (u["label"], u["run"], u["epoch"])
     dev_rec, _ = ft.m3_records(src, u["run"], u["epoch"], "epadb_dev", data.dev_ids, t, work, {})
     dev_raw = {
@@ -175,7 +210,7 @@ def run_unit(src: ft.Sources, u: dict, work: Path, artifacts_dir: Path) -> tuple
                         sub = [r for r in gold if age.get(r.sample_id) == group]
                         row = bench.score(name, preds, sub, artifact, op, tag, u["seed"])
                         rows.append({**row, "group": group})
-    if "B_gmu" in u["tests"]:
+    if BUCKEYE in u["tests"]:
         sids = sorted(s for s, r in data.rows.items() if r["split_role"] == "test_buckeye_native")
         path = ft.RUNS / u["run"] / "export" / f"epoch_{u['epoch']:02d}" / "buckeye_test.npz"
         with np.load(path) as z:
@@ -199,24 +234,42 @@ def main() -> None:
     p.add_argument("--selection", type=Path, default=REPO / ".tmp/v3/m4ft/selection.json")
     p.add_argument("--out", type=Path, required=True)
     p.add_argument("--report", type=Path, required=True)
+    p.add_argument(
+        "--pins",
+        type=Path,
+        help="selected_checkpoints.json of a retrain: SHA-256 pins of the selected checkpoints "
+        "(default: the Phase 3 pins in asa_m4.evaluation.loso_runner)",
+    )
+    p.add_argument(
+        "--allow-proxy",
+        action="store_true",
+        help="also score the CPU proxy zero_vn_proxy_e15 (diagnostic only, not for Paper 1)",
+    )
     args = p.parse_args()
+    pins = json.loads(args.pins.read_text(encoding="utf-8")) if args.pins else None
     args.report.mkdir(parents=True, exist_ok=True)
     src = ft.Sources()
     selection = json.loads(args.selection.read_text(encoding="utf-8"))
     rows, extra = [], []
-    for u in units(selection, src, args.out / "work"):
-        r, info = run_unit(src, u, args.out / "work", args.out / "artifacts")
+    for u in units(selection, src, args.out / "work", args.allow_proxy):
+        r, info = run_unit(src, u, args.out / "work", args.out / "artifacts", pins)
         rows += r
         extra.append({**info, "temperature_grid": u.get("temperature_grid")})
     with (args.report / "external_metrics.csv").open("w", encoding="utf-8", newline="") as s:
         w = csv.DictWriter(s, fieldnames=list(rows[0]), lineterminator="\n")
         w.writeheader()
         w.writerows(rows)
+    labels = ("zero_vn", "vn_adapted") + (("zero_vn_proxy_e15",) if args.allow_proxy else ())
     summary = {
         label: bench.summarise([r for r in rows if r["held_out_speaker"].startswith(label)
                                 and (label != "zero_vn" or "proxy" not in r["held_out_speaker"])])
-        for label in ("zero_vn", "vn_adapted", "zero_vn_proxy_e15")
+        for label in labels
     }  # fmt: skip
+    for key in ("B_gmu_m3_per", "D_epadb_m3_per", "buckeye_test_m3_per"):
+        vals = [x[key] for x in extra if x["label"] == "zero_vn" and key in x]
+        if vals:
+            summary["zero_vn"][f"{key}_mean_sd"] = [float(np.mean(vals)), float(np.std(vals)),
+                                                    len(vals)]  # fmt: skip
     (args.report / "external_summary.json").write_text(
         json.dumps({"summary": summary, "units": extra}, indent=1), encoding="utf-8"
     )

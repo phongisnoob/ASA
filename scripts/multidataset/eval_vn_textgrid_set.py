@@ -157,8 +157,9 @@ def main() -> None:
                     starts = np.asarray(v["frame_start_seconds"])
                     ends = np.asarray(v["frame_end_seconds"])
                 with torch.inference_mode():
-                    probs = torch.softmax(F.linear(F.layer_norm(x, x.shape[-1:]), w, b), dim=-1)
-                    probs = probs.numpy()
+                    probs = torch.softmax(
+                        F.linear(F.layer_norm(x, x.shape[-1:]), w, b), dim=-1
+                    ).numpy()
                 audio = Path(canon[sid]["audio_path"])
                 paths = export_m4(
                     sid, canon[sid]["speaker_id"], audio, 16000, probs, starts, ends, m3_inventory,

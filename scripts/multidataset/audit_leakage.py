@@ -7,27 +7,76 @@ Vietnamese speaker. Also checks the manifest itself: no speaker has two roles, a
 speechocean762 row reaches M3 training. Stage-2 splits are the Vietnamese L2-ARCTIC fold files
 (no dataset column); their Stage-1 start point is audited as its own run. Prints one line per
 run; exits 1 on any overlap.
+
+--split-json SPLIT.json (e.g. data/splits/l2arctic_6spk_standard.json) audits a speaker-role split
+file instead: every profile's roles (test, m3_train, m3_validation, m4_calibration) must be
+pairwise disjoint, and, with --m3-root, no run's train/validation speaker may be a test or
+M4-calibration speaker of the default profile. --m3-root is optional with --split-json.
 """
 
 from __future__ import annotations
 
 import argparse
 import csv
+import json
 import sys
 from collections import defaultdict
+from itertools import combinations
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
 FOLD_SPEAKER = {"1": "HQTV", "2": "PNV", "3": "THV", "4": "TLV"}
 
 
+def split_violations(split: dict) -> list[str]:
+    """Pairwise role overlaps of every profile of a speaker-role split file."""
+    out = []
+    profiles = {"top": {k: split[k] for k in ("m3_train", "m3_validation", "m4_calibration")}}
+    profiles.update(split.get("profiles", {}))
+    for name, roles in profiles.items():
+        roles = {**roles, "test": list(split["test"])}
+        for (ra, a), (rb, b) in combinations(sorted(roles.items()), 2):
+            both = sorted(set(a) & set(b))
+            if both:
+                out.append(f"{name}: {ra} & {rb} share {both}")
+    return out
+
+
+def audit_split(path: Path, m3_root: Path | None) -> int:
+    split = json.loads(path.read_text(encoding="utf-8"))
+    bad = split_violations(split)
+    for line in bad:
+        print("VIOLATION", line)
+    held = set(split["test"]) | set(split["m4_calibration"])
+    print(f"{path.name}: test={len(split['test'])} m3_train={len(split['m3_train'])} "
+          f"m3_validation={len(split['m3_validation'])} "
+          f"m4_calibration={len(split['m4_calibration'])} role_overlaps={len(bad)}")
+    root = m3_root or Path(".")
+    for csv_path in sorted(root.glob("**/verified_split.csv")) if m3_root else []:
+        with csv_path.open(encoding="utf-8", newline="") as stream:
+            seen = {r["speaker_id"] for r in csv.DictReader(stream)
+                    if r["split"] in ("train", "validation")
+                    and r.get("dataset", "l2arctic") == "l2arctic"}
+        leak = sorted(seen & held)
+        bad += leak
+        print(f"{csv_path.parent.relative_to(root).as_posix()}: held-out speakers in "
+              f"train/validation={leak}")
+    print(f"TOTAL violations: {len(bad)}")
+    return len(bad)
+
+
 def main() -> None:
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("--m3-root", type=Path, required=True)
+    p.add_argument("--m3-root", type=Path)
+    p.add_argument("--split-json", type=Path)
     p.add_argument(
         "--manifest", type=Path, default=REPO / "data/manifests/multi_dataset/unified_manifest.csv"
     )
     args = p.parse_args()
+    if args.split_json:
+        sys.exit(1 if audit_split(args.split_json, args.m3_root) else 0)
+    if args.m3_root is None:
+        p.error("--m3-root is required without --split-json")
     roles: dict[str, set[str]] = defaultdict(set)
     with args.manifest.open(encoding="utf-8", newline="") as stream:
         for r in csv.DictReader(stream):

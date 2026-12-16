@@ -61,6 +61,7 @@ def main() -> None:
     p.add_argument("--ckpt", type=Path, required=True)
     p.add_argument("--sets", default="gmu,so762_test,buckeye_test")
     p.add_argument("--check", type=int, default=0)
+    p.add_argument("--device", default="cpu", help="cpu or cuda (float32 either way)")
     args = p.parse_args()
     repo, revision, weights_sha = PRETRAINED["espeak"]
     snapshot = Path(snapshot_download(repo, revision=revision, local_files_only=True))
@@ -68,6 +69,7 @@ def main() -> None:
     model = rt.build_model(snapshot, rt.RawTrainingConfig())
     state = torch.load(args.ckpt, map_location="cpu")
     model.load_state_dict({k: v.float() if v.is_floating_point() else v for k, v in state.items()})
+    model.to(args.device)
     torch.set_grad_enabled(False)
     ckpt_sha = sha256(args.ckpt)
     pinned = json.loads((args.ckpt.parent / "checkpoints_sha256.json").read_text(encoding="utf-8"))
@@ -80,7 +82,7 @@ def main() -> None:
         with np.load(out / "epadb_dev.npz") as ref:
             dev = [i for i in manifest_items("m4_calibration_dev") if i.sample_id in ref.files]
             items = dev[: args.check]
-            for item, lp in rt.log_probs_of(model, items, "cpu", False):
+            for item, lp in rt.log_probs_of(model, items, args.device, False):
                 r = ref[item.sample_id].astype(np.float32)
                 assert r.shape == lp.shape, (item.sample_id, r.shape, lp.shape)
                 diffs.append(
@@ -108,14 +110,14 @@ def main() -> None:
                 ]
                 lps, starts = [], []
                 for (_item, lp), c in zip(
-                    rt.log_probs_of(model, clips, "cpu", False), entry["clips"], strict=True
+                    rt.log_probs_of(model, clips, args.device, False), entry["clips"], strict=True
                 ):
                     lps.append(lp)
                     starts.append(c["start_sample"] / RATE + 0.02 * np.arange(len(lp)))
                 arrays[sid] = np.concatenate(lps).astype(np.float16)
                 arrays[f"{sid}__start"] = np.concatenate(starts)
         else:
-            for item, lp in rt.log_probs_of(model, manifest_items(ROLES[name]), "cpu", False):
+            for item, lp in rt.log_probs_of(model, manifest_items(ROLES[name]), args.device, False):
                 arrays[item.sample_id] = lp.astype(np.float16)
         np.savez_compressed(out / f"{name}.npz", **arrays)  # type: ignore[arg-type]
         log["sets"][name] = {
@@ -125,7 +127,7 @@ def main() -> None:
         }
         print(name, log["sets"][name], flush=True)
     log.update(
-        device="cpu (float32)",
+        device=f"{args.device} (float32)",
         torch=torch.__version__,
         pretrained={"repo": repo, "revision": revision, "weights_sha256": weights_sha},
     )

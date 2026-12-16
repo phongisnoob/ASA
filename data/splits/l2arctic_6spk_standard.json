@@ -1,0 +1,122 @@
+{
+ "name": "l2arctic_6spk_standard",
+ "version": 1,
+ "rule": "test fixed; M4 calibration = per L1 min sha256('asa-paper1-l2arctic-6spk-v1:<speaker>') outside LXC/YDCK; M3 validation = LXC, YDCK; M3 train = rest",
+ "test": {
+  "NJS": "Spanish",
+  "TLV": "Vietnamese",
+  "TNI": "Hindi",
+  "TXHC": "Mandarin",
+  "YKWK": "Korean",
+  "ZHAA": "Arabic"
+ },
+ "m3_train": [
+  "ABA",
+  "ASI",
+  "BWC",
+  "ERMS",
+  "HJK",
+  "HQTV",
+  "MBMPS",
+  "SVBI",
+  "THV",
+  "YBAA"
+ ],
+ "m3_validation": [
+  "LXC",
+  "YDCK"
+ ],
+ "m4_calibration": [
+  "EBVS",
+  "HKK",
+  "NCC",
+  "PNV",
+  "RRBI",
+  "SKA"
+ ],
+ "profiles": {
+  "default": {
+   "m3_train": [
+    "ABA",
+    "ASI",
+    "BWC",
+    "ERMS",
+    "HJK",
+    "HQTV",
+    "MBMPS",
+    "SVBI",
+    "THV",
+    "YBAA"
+   ],
+   "m3_validation": [
+    "LXC",
+    "YDCK"
+   ],
+   "m4_calibration": [
+    "EBVS",
+    "HKK",
+    "NCC",
+    "PNV",
+    "RRBI",
+    "SKA"
+   ]
+  },
+  "m3_train_epadb_cal": {
+   "m3_train": [
+    "ABA",
+    "ASI",
+    "BWC",
+    "EBVS",
+    "ERMS",
+    "HJK",
+    "HKK",
+    "HQTV",
+    "MBMPS",
+    "NCC",
+    "PNV",
+    "RRBI",
+    "SKA",
+    "SVBI",
+    "THV",
+    "YBAA"
+   ],
+   "m3_validation": [
+    "LXC",
+    "YDCK"
+   ],
+   "m4_calibration": [
+    "epadb:m4_calibration_dev"
+   ]
+  }
+ },
+ "l1": {
+  "ABA": "Arabic",
+  "ASI": "Hindi",
+  "BWC": "Mandarin",
+  "EBVS": "Spanish",
+  "ERMS": "Spanish",
+  "HJK": "Korean",
+  "HKK": "Korean",
+  "HQTV": "Vietnamese",
+  "LXC": "Mandarin",
+  "MBMPS": "Spanish",
+  "NCC": "Mandarin",
+  "NJS": "Spanish",
+  "PNV": "Vietnamese",
+  "RRBI": "Hindi",
+  "SKA": "Arabic",
+  "SVBI": "Hindi",
+  "THV": "Vietnamese",
+  "TLV": "Vietnamese",
+  "TNI": "Hindi",
+  "TXHC": "Mandarin",
+  "YBAA": "Arabic",
+  "YDCK": "Korean",
+  "YKWK": "Korean",
+  "ZHAA": "Arabic"
+ },
+ "standard_test_utterances": 900,
+ "leak_free_existing_checkpoints": [
+  "7c19bf8 fold_4 (held out TLV), seeds 42/52/62"
+ ]
+}

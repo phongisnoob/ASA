@@ -56,8 +56,8 @@ Danh sách đầy đủ kèm ví dụ nằm trong README của L2-ARCTIC, mục 
 
 ## Kiểm tra chéo
 
-- Người gán nhãn thứ hai kiểm tra lại toàn bộ 8 bản thu của **P1S01–P1S04**, và ghi tên vào cột `second_check`.
-- Những chỗ hai người không đồng ý thì thảo luận và chốt một nhãn. Ghi số chỗ phải sửa vào `list.csv`, để báo cáo mức đồng thuận.
+- Người gán nhãn thứ hai gán nhãn **độc lập** toàn bộ 8 bản thu của **P1S01–P1S04**: mở TextGrid khởi đầu trong `textgrids/` (không mở bản của người thứ nhất), gán nhãn theo đúng hướng dẫn này và lưu vào `annotated_second/<tên>.TextGrid`. Ghi tên vào cột `second_check`.
+- Khi cả hai bản đã lưu, chép 8 file của người thứ nhất từ `annotated/` sang `annotated_first/` **trước khi** thảo luận. Sau đó hai người mới so sánh, thảo luận và chốt nhãn cuối trong `annotated/`. Không sửa `annotated_first/` và `annotated_second/`: mức đồng thuận (Cohen's κ) được tính từ hai bản độc lập này bằng `scripts/multidataset/eval_paper1_annotations.py iaa`.
 - Không xem kết quả của mô hình trong suốt quá trình gán nhãn.
 
 ## Sau khi gán nhãn xong

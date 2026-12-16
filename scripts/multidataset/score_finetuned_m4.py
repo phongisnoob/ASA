@@ -20,6 +20,10 @@ score   For each unit's checkpoint, at its fitted T and at T = 1 (ablation): OP1
         score_eval600.py's format to <rescore>/<regime>[_T1]__<calibration>/.
 
 No VN speaker is used for any choice here except, in `vn_loso`, the three non-held-out speakers.
+
+--units trunk  The Paper 1 single-encoder ablation (`trunk_seed_<s>`, ablate_single_encoder.py
+        train-trunk): trained on the same Stage-1 split as Zero-VN-Train (no VN speaker), so it
+        is selected and scored exactly as Zero-VN-Train, `vn_loso` included.
 """
 
 from __future__ import annotations
@@ -53,13 +57,20 @@ from asa_m4.evaluation.evaluator import evaluate  # noqa: E402
 RUNS = Path(os.environ.get("ASA_V3_RUNS") or REPO / ".tmp/v3_finetune/runs")
 PKG = REPO / ".tmp/v3_finetune/pkg"
 ESPEAK_REVISION = "2c733782da5604684829819a5eb744c193fe9398"
+XLSR_REVISION = "1a640f32ac3e39899438a2931f9924c02f080a54"  # facebook/wav2vec2-xls-r-300m
 LAMBDAS = ("0.1", "1.0")
 PER_SLACK = 0.5
+VN_FREE = ("zero_vn", "trunk")  # regimes that never trained on a VN speaker
 T_GRID = (0.5, 0.75, 1.0, 1.25, 1.5, 2.0, 2.5, 3.0, 4.0)
 FRAME_STEP, FRAME_WIN = 0.02, 0.025
 
 
-def units() -> list[dict]:
+def units(kind: str = "v3") -> list[dict]:
+    if kind == "trunk":
+        return [
+            {"regime": "trunk", "seed": s, "fold": None, "runs": [f"trunk_seed_{s}"]}
+            for s in bench.SEEDS
+        ]
     out = [
         {"regime": "zero_vn", "seed": s, "fold": None, "runs": [f"espeak_seed_{s}"]}
         for s in bench.SEEDS
@@ -206,20 +217,24 @@ def dev_scores(src: Sources, run: str, epoch: int, temperature: float, work: Pat
     }
 
 
-def select(src: Sources, out: Path) -> None:
+def pick_checkpoint(src: Sources, runs: list[str], work: Path) -> tuple:
+    """The pre-registered rule on EpaDB dev: (candidates, pick, temperature grid, fitted T row)."""
+    cands = [
+        dev_scores(src, run, epoch, 1.0, work) for run in runs for epoch in exported_epochs(run)
+    ]
+    best_per = min(c["per"] for c in cands)
+    kept = [c for c in cands if c["per"] <= best_per + PER_SLACK]
+    pick = max(kept, key=lambda c: (c["roc_auc"], c["pr_auc"], -c["per"]))
+    grid = [dev_scores(src, pick["run"], pick["epoch"], t, work) for t in T_GRID]
+    fit = max(grid, key=lambda g: (round(g["roc_auc"], 6), -abs(np.log(g["temperature"]))))
+    return cands, pick, grid, fit
+
+
+def select(src: Sources, out: Path, kind: str = "v3") -> None:
     work = out / "work"
     result = []
-    for unit in units():
-        cands = [
-            dev_scores(src, run, epoch, 1.0, work)
-            for run in unit["runs"]
-            for epoch in exported_epochs(run)
-        ]
-        best_per = min(c["per"] for c in cands)
-        kept = [c for c in cands if c["per"] <= best_per + PER_SLACK]
-        pick = max(kept, key=lambda c: (c["roc_auc"], c["pr_auc"], -c["per"]))
-        grid = [dev_scores(src, pick["run"], pick["epoch"], t, work) for t in T_GRID]
-        fit = max(grid, key=lambda g: (round(g["roc_auc"], 6), -abs(np.log(g["temperature"]))))
+    for unit in units(kind):
+        cands, pick, grid, fit = pick_checkpoint(src, unit["runs"], work)
         result.append(
             {
                 **unit,
@@ -276,7 +291,7 @@ def score(src: Sources, out: Path, rescore: Path) -> None:
                     if r["label"] == "insertion"
                 }
                 cals = {"epadb_only": (src.data.dev_rows, dev_raw)}
-                if regime == "zero_vn":
+                if regime in VN_FREE:
                     others = [s600.as_gold(r) for r in src.gold if r["speaker_id"] != speaker]
                     cals["vn_loso"] = (others, vn_raw)
                 for cal, (rows, raw) in cals.items():
@@ -299,7 +314,9 @@ def score(src: Sources, out: Path, rescore: Path) -> None:
                             "m3_run": run,
                             "m3_epoch": epoch,
                             "m3_temperature": temperature,
-                            "m3_encoder_revision": ESPEAK_REVISION,
+                            "m3_encoder_revision": (
+                                XLSR_REVISION if regime == "trunk" else ESPEAK_REVISION
+                            ),
                             "calibration_profile": cal,
                             "outer_fold_speaker": speaker,
                             "outer_seed": seed,
@@ -370,11 +387,12 @@ def main() -> None:
     p.add_argument("stage", choices=("select", "score"))
     p.add_argument("--out", type=Path, required=True)
     p.add_argument("--rescore", type=Path, default=REPO / ".tmp/v3/rescore")
+    p.add_argument("--units", choices=("v3", "trunk"), default="v3")
     args = p.parse_args()
     args.out.mkdir(parents=True, exist_ok=True)
     src = Sources()
     if args.stage == "select":
-        select(src, args.out)
+        select(src, args.out, args.units)
     else:
         score(src, args.out, args.rescore)
 

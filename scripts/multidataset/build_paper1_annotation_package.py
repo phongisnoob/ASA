@@ -30,7 +30,7 @@ def main() -> None:
     items = json.loads(selection.read_text(encoding="utf-8"))["items"]
     with open(src / "metadata.csv", encoding="utf-8") as f:
         meta = {r["attempt_id"]: r for r in csv.DictReader(f)}
-    for sub in ("audio", "textgrids", "annotated"):
+    for sub in ("audio", "textgrids", "annotated", "annotated_first", "annotated_second"):
         (pkg / sub).mkdir(parents=True, exist_ok=True)
     work, ingest = [], []
     for it in items:
