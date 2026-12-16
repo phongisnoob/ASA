@@ -58,6 +58,13 @@ RUNS = Path(os.environ.get("ASA_V3_RUNS") or REPO / ".tmp/v3_finetune/runs")
 PKG = REPO / ".tmp/v3_finetune/pkg"
 ESPEAK_REVISION = "2c733782da5604684829819a5eb744c193fe9398"
 XLSR_REVISION = "1a640f32ac3e39899438a2931f9924c02f080a54"  # facebook/wav2vec2-xls-r-300m
+
+
+def encoder_revision(run: str) -> str:
+    """The pretrained encoder a run started from: XLS-R for trunk runs, espeak otherwise."""
+    return XLSR_REVISION if run.startswith("trunk_") else ESPEAK_REVISION
+
+
 LAMBDAS = ("0.1", "1.0")
 PER_SLACK = 0.5
 VN_FREE = ("zero_vn", "trunk")  # regimes that never trained on a VN speaker
@@ -168,7 +175,7 @@ def m3_records(
             speaker, audio, audio_sha = src.audio(sid)
             paths = export_m4(
                 sid, speaker, audio, 16000, probs, starts, starts + FRAME_WIN,
-                bench.M3_INVENTORY, work, "asa-m3-wav2vec2-ctc-finetuned", ESPEAK_REVISION,
+                bench.M3_INVENTORY, work, "asa-m3-wav2vec2-ctc-finetuned", encoder_revision(run),
                 {
                     "canonical_audio_sha256": audio_sha,
                     "canonical_audio_path": str(audio),
@@ -180,7 +187,7 @@ def m3_records(
                     "run": run,
                     "epoch": epoch,
                     "temperature": temperature,
-                    "resolved_model_revision": ESPEAK_REVISION,
+                    "resolved_model_revision": encoder_revision(run),
                     **scope,
                 },
             )  # fmt: skip
@@ -314,9 +321,7 @@ def score(src: Sources, out: Path, rescore: Path) -> None:
                             "m3_run": run,
                             "m3_epoch": epoch,
                             "m3_temperature": temperature,
-                            "m3_encoder_revision": (
-                                XLSR_REVISION if regime == "trunk" else ESPEAK_REVISION
-                            ),
+                            "m3_encoder_revision": encoder_revision(run),
                             "calibration_profile": cal,
                             "outer_fold_speaker": speaker,
                             "outer_seed": seed,

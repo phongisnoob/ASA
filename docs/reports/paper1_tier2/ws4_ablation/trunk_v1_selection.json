@@ -1,0 +1,401 @@
+[
+ {
+  "regime": "trunk",
+  "seed": 42,
+  "fold": null,
+  "runs": [
+   "trunk_seed_42"
+  ],
+  "candidates": [
+   {
+    "run": "trunk_seed_42",
+    "epoch": 9,
+    "temperature": 1.0,
+    "roc_auc": 0.8692098800475451,
+    "pr_auc": 0.5864735067410352,
+    "per": 23.53488372093023
+   },
+   {
+    "run": "trunk_seed_42",
+    "epoch": 11,
+    "temperature": 1.0,
+    "roc_auc": 0.8689220161203799,
+    "pr_auc": 0.5875950688930691,
+    "per": 23.64651162790698
+   },
+   {
+    "run": "trunk_seed_42",
+    "epoch": 12,
+    "temperature": 1.0,
+    "roc_auc": 0.8694058725085937,
+    "pr_auc": 0.5897480609701101,
+    "per": 23.53488372093023
+   },
+   {
+    "run": "trunk_seed_42",
+    "epoch": 14,
+    "temperature": 1.0,
+    "roc_auc": 0.8686947662409744,
+    "pr_auc": 0.5863104916518274,
+    "per": 23.441860465116278
+   },
+   {
+    "run": "trunk_seed_42",
+    "epoch": 15,
+    "temperature": 1.0,
+    "roc_auc": 0.8698764233741285,
+    "pr_auc": 0.5877320170482037,
+    "per": 23.404651162790696
+   }
+  ],
+  "picked": {
+   "run": "trunk_seed_42",
+   "epoch": 15,
+   "temperature": 1.0,
+   "roc_auc": 0.8698764233741285,
+   "pr_auc": 0.5877320170482037,
+   "per": 23.404651162790696
+  },
+  "temperature_grid": [
+   {
+    "run": "trunk_seed_42",
+    "epoch": 15,
+    "temperature": 0.5,
+    "roc_auc": 0.8627748646427066,
+    "pr_auc": 0.5822647824783213,
+    "per": 23.404651162790696
+   },
+   {
+    "run": "trunk_seed_42",
+    "epoch": 15,
+    "temperature": 0.75,
+    "roc_auc": 0.866276540293769,
+    "pr_auc": 0.5845614700232294,
+    "per": 23.404651162790696
+   },
+   {
+    "run": "trunk_seed_42",
+    "epoch": 15,
+    "temperature": 1.0,
+    "roc_auc": 0.8698764233741285,
+    "pr_auc": 0.5877320170482037,
+    "per": 23.404651162790696
+   },
+   {
+    "run": "trunk_seed_42",
+    "epoch": 15,
+    "temperature": 1.25,
+    "roc_auc": 0.8730503185299889,
+    "pr_auc": 0.5906718841722476,
+    "per": 23.404651162790696
+   },
+   {
+    "run": "trunk_seed_42",
+    "epoch": 15,
+    "temperature": 1.5,
+    "roc_auc": 0.8756706617026507,
+    "pr_auc": 0.5926629356254582,
+    "per": 23.404651162790696
+   },
+   {
+    "run": "trunk_seed_42",
+    "epoch": 15,
+    "temperature": 2.0,
+    "roc_auc": 0.8782910048753124,
+    "pr_auc": 0.5941307203223288,
+    "per": 23.404651162790696
+   },
+   {
+    "run": "trunk_seed_42",
+    "epoch": 15,
+    "temperature": 2.5,
+    "roc_auc": 0.8788734910903686,
+    "pr_auc": 0.5935169539876699,
+    "per": 23.404651162790696
+   },
+   {
+    "run": "trunk_seed_42",
+    "epoch": 15,
+    "temperature": 3.0,
+    "roc_auc": 0.8786895369593628,
+    "pr_auc": 0.5924220787791832,
+    "per": 23.404651162790696
+   },
+   {
+    "run": "trunk_seed_42",
+    "epoch": 15,
+    "temperature": 4.0,
+    "roc_auc": 0.8778052476981446,
+    "pr_auc": 0.5909305695047424,
+    "per": 23.404651162790696
+   }
+  ],
+  "temperature": 2.5
+ },
+ {
+  "regime": "trunk",
+  "seed": 52,
+  "fold": null,
+  "runs": [
+   "trunk_seed_52"
+  ],
+  "candidates": [
+   {
+    "run": "trunk_seed_52",
+    "epoch": 11,
+    "temperature": 1.0,
+    "roc_auc": 0.8684396381235749,
+    "pr_auc": 0.5896888504538652,
+    "per": 23.851162790697675
+   },
+   {
+    "run": "trunk_seed_52",
+    "epoch": 12,
+    "temperature": 1.0,
+    "roc_auc": 0.8687722761905486,
+    "pr_auc": 0.5878823196209835,
+    "per": 24.22325581395349
+   },
+   {
+    "run": "trunk_seed_52",
+    "epoch": 13,
+    "temperature": 1.0,
+    "roc_auc": 0.8691969969224115,
+    "pr_auc": 0.5874788622808617,
+    "per": 24.29767441860465
+   },
+   {
+    "run": "trunk_seed_52",
+    "epoch": 14,
+    "temperature": 1.0,
+    "roc_auc": 0.8692759852633944,
+    "pr_auc": 0.5886203325267527,
+    "per": 24.148837209302325
+   },
+   {
+    "run": "trunk_seed_52",
+    "epoch": 15,
+    "temperature": 1.0,
+    "roc_auc": 0.8693575079896496,
+    "pr_auc": 0.5897628212369793,
+    "per": 24.111627906976743
+   }
+  ],
+  "picked": {
+   "run": "trunk_seed_52",
+   "epoch": 15,
+   "temperature": 1.0,
+   "roc_auc": 0.8693575079896496,
+   "pr_auc": 0.5897628212369793,
+   "per": 24.111627906976743
+  },
+  "temperature_grid": [
+   {
+    "run": "trunk_seed_52",
+    "epoch": 15,
+    "temperature": 0.5,
+    "roc_auc": 0.8629250269700832,
+    "pr_auc": 0.584252929236889,
+    "per": 24.111627906976743
+   },
+   {
+    "run": "trunk_seed_52",
+    "epoch": 15,
+    "temperature": 0.75,
+    "roc_auc": 0.8659409454439778,
+    "pr_auc": 0.5869691386581949,
+    "per": 24.111627906976743
+   },
+   {
+    "run": "trunk_seed_52",
+    "epoch": 15,
+    "temperature": 1.0,
+    "roc_auc": 0.8693575079896496,
+    "pr_auc": 0.5897628212369793,
+    "per": 24.111627906976743
+   },
+   {
+    "run": "trunk_seed_52",
+    "epoch": 15,
+    "temperature": 1.25,
+    "roc_auc": 0.8723020412783777,
+    "pr_auc": 0.5924979855151321,
+    "per": 24.111627906976743
+   },
+   {
+    "run": "trunk_seed_52",
+    "epoch": 15,
+    "temperature": 1.5,
+    "roc_auc": 0.8745137148259005,
+    "pr_auc": 0.5936969489734409,
+    "per": 24.111627906976743
+   },
+   {
+    "run": "trunk_seed_52",
+    "epoch": 15,
+    "temperature": 2.0,
+    "roc_auc": 0.876836901325399,
+    "pr_auc": 0.5943708112661453,
+    "per": 24.111627906976743
+   },
+   {
+    "run": "trunk_seed_52",
+    "epoch": 15,
+    "temperature": 2.5,
+    "roc_auc": 0.8773779925810095,
+    "pr_auc": 0.5933230926894113,
+    "per": 24.111627906976743
+   },
+   {
+    "run": "trunk_seed_52",
+    "epoch": 15,
+    "temperature": 3.0,
+    "roc_auc": 0.8773028058179348,
+    "pr_auc": 0.5921367621743756,
+    "per": 24.111627906976743
+   },
+   {
+    "run": "trunk_seed_52",
+    "epoch": 15,
+    "temperature": 4.0,
+    "roc_auc": 0.8763967630831304,
+    "pr_auc": 0.5903046786033829,
+    "per": 24.111627906976743
+   }
+  ],
+  "temperature": 2.5
+ },
+ {
+  "regime": "trunk",
+  "seed": 62,
+  "fold": null,
+  "runs": [
+   "trunk_seed_62"
+  ],
+  "candidates": [
+   {
+    "run": "trunk_seed_62",
+    "epoch": 6,
+    "temperature": 1.0,
+    "roc_auc": 0.8723643449163189,
+    "pr_auc": 0.5941733429324002,
+    "per": 24.483720930232558
+   },
+   {
+    "run": "trunk_seed_62",
+    "epoch": 8,
+    "temperature": 1.0,
+    "roc_auc": 0.8708145683223806,
+    "pr_auc": 0.5930630878384245,
+    "per": 24.35348837209302
+   },
+   {
+    "run": "trunk_seed_62",
+    "epoch": 11,
+    "temperature": 1.0,
+    "roc_auc": 0.8707292440182172,
+    "pr_auc": 0.5911118140268714,
+    "per": 24.074418604651164
+   },
+   {
+    "run": "trunk_seed_62",
+    "epoch": 14,
+    "temperature": 1.0,
+    "roc_auc": 0.8732646852842608,
+    "pr_auc": 0.5967266124629439,
+    "per": 23.72093023255814
+   },
+   {
+    "run": "trunk_seed_62",
+    "epoch": 15,
+    "temperature": 1.0,
+    "roc_auc": 0.8720792265731986,
+    "pr_auc": 0.5938854795861874,
+    "per": 23.72093023255814
+   }
+  ],
+  "picked": {
+   "run": "trunk_seed_62",
+   "epoch": 14,
+   "temperature": 1.0,
+   "roc_auc": 0.8732646852842608,
+   "pr_auc": 0.5967266124629439,
+   "per": 23.72093023255814
+  },
+  "temperature_grid": [
+   {
+    "run": "trunk_seed_62",
+    "epoch": 14,
+    "temperature": 0.5,
+    "roc_auc": 0.8672972639621397,
+    "pr_auc": 0.5911537223813551,
+    "per": 23.72093023255814
+   },
+   {
+    "run": "trunk_seed_62",
+    "epoch": 14,
+    "temperature": 0.75,
+    "roc_auc": 0.8702394740643683,
+    "pr_auc": 0.5932467293759461,
+    "per": 23.72093023255814
+   },
+   {
+    "run": "trunk_seed_62",
+    "epoch": 14,
+    "temperature": 1.0,
+    "roc_auc": 0.8732646852842608,
+    "pr_auc": 0.5967266124629439,
+    "per": 23.72093023255814
+   },
+   {
+    "run": "trunk_seed_62",
+    "epoch": 14,
+    "temperature": 1.25,
+    "roc_auc": 0.8760079461426233,
+    "pr_auc": 0.5996673888700483,
+    "per": 23.72093023255814
+   },
+   {
+    "run": "trunk_seed_62",
+    "epoch": 14,
+    "temperature": 1.5,
+    "roc_auc": 0.8782227876717362,
+    "pr_auc": 0.6017882622577828,
+    "per": 23.72093023255814
+   },
+   {
+    "run": "trunk_seed_62",
+    "epoch": 14,
+    "temperature": 2.0,
+    "roc_auc": 0.8807778704236394,
+    "pr_auc": 0.6034164196170173,
+    "per": 23.72093023255814
+   },
+   {
+    "run": "trunk_seed_62",
+    "epoch": 14,
+    "temperature": 2.5,
+    "roc_auc": 0.8815664866408328,
+    "pr_auc": 0.6031364865146279,
+    "per": 23.72093023255814
+   },
+   {
+    "run": "trunk_seed_62",
+    "epoch": 14,
+    "temperature": 3.0,
+    "roc_auc": 0.8815453667635647,
+    "pr_auc": 0.6025177772954908,
+    "per": 23.72093023255814
+   },
+   {
+    "run": "trunk_seed_62",
+    "epoch": 14,
+    "temperature": 4.0,
+    "roc_auc": 0.8807244371341509,
+    "pr_auc": 0.6012674220789993,
+    "per": 23.72093023255814
+   }
+  ],
+  "temperature": 2.5
+ }
+]

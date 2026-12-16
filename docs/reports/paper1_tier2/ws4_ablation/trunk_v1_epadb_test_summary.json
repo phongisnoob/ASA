@@ -1,0 +1,88 @@
+{
+ "summary": {
+  "trunk": {
+   "D_epadb|all|OP1": {
+    "runs": 3,
+    "roc_auc": 0.8763655624174839,
+    "roc_auc_sd": 0.001989408632008301,
+    "pr_auc": 0.5762989712077314,
+    "pr_auc_sd": 0.005941430698354212,
+    "selective_f1": 0.7633588193660066,
+    "selective_f1_sd": 0.003636187879000573,
+    "forced_f1": 0.6068150795902597,
+    "forced_f1_sd": 0.007913751082315219,
+    "aurc": 0.05441884458126076,
+    "aurc_sd": 0.002850837588946237,
+    "coverage": 0.7566397566397567,
+    "coverage_sd": 0.010000259472147669,
+    "far": 0.4627170582226762,
+    "far_sd": 0.014660572108689818,
+    "frr": 0.04838595747686657,
+    "frr_sd": 0.0026030268803684782
+   },
+   "D_epadb|all|OP2": {
+    "runs": 3,
+    "roc_auc": 0.8763655624174839,
+    "roc_auc_sd": 0.001989408632008301,
+    "pr_auc": 0.5762989712077314,
+    "pr_auc_sd": 0.005941430698354212,
+    "selective_f1": 0.5782660113530689,
+    "selective_f1_sd": 0.01116208624259735,
+    "forced_f1": 0.43663678910144077,
+    "forced_f1_sd": 0.017488683813045216,
+    "aurc": 0.028787620220950116,
+    "aurc_sd": 0.0004306009198219175,
+    "coverage": 0.8711828711828712,
+    "coverage_sd": 0.002486080421302878,
+    "far": 0.686414708886619,
+    "far_sd": 0.019505870735311518,
+    "frr": 0.025217207035388853,
+    "frr_sd": 0.0026125933473061997,
+    "ece": 0.00800806834051087,
+    "ece_sd": 0.0007180377435935985,
+    "brier": 0.09678287067622623,
+    "brier_sd": 0.0009288866623366962
+   },
+   "D_epadb_m3_per_mean_sd": [
+    20.748719759844604,
+    0.15595551591608417,
+    3
+   ]
+  }
+ },
+ "units": [
+  {
+   "label": "trunk",
+   "fold": null,
+   "seed": 42,
+   "run": "trunk_seed_42",
+   "epoch": 15,
+   "temperature": 2.5,
+   "checkpoint_sha256": "a1d9a9bd08f53c155ff8d96daa72ce031540c9cf98891bf04016fe5fd306cde1",
+   "D_epadb_m3_per": 20.589793395726648,
+   "temperature_grid": null
+  },
+  {
+   "label": "trunk",
+   "fold": null,
+   "seed": 52,
+   "run": "trunk_seed_52",
+   "epoch": 15,
+   "temperature": 2.5,
+   "checkpoint_sha256": "981281f8d0931098eddd4cfb08d2dced7cd9ac4a87a911d68edf2dc5fea9e8dd",
+   "D_epadb_m3_per": 20.96062157866855,
+   "temperature_grid": null
+  },
+  {
+   "label": "trunk",
+   "fold": null,
+   "seed": 62,
+   "run": "trunk_seed_62",
+   "epoch": 14,
+   "temperature": 2.5,
+   "checkpoint_sha256": "425c36ffa05cb447a5676c19c5a4f7481aac1a7286f3c6a461bc31dd9fd3f264",
+   "D_epadb_m3_per": 20.695744305138618,
+   "temperature_grid": null
+  }
+ ]
+}

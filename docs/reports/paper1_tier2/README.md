@@ -127,6 +127,8 @@ Cùng 600 câu cho mọi hệ. Dual-Path dùng phát hiện của 7c19bf8 theo t
 |---|---|---|---|---|---|---|
 | 7c19bf8 | 24.71 | 0.891 [0.885; 0.897] | 0.686 | 0.064 | 0.660 | 0.053 |
 | Dual-Path (Zero-VN) | 20.87 | 0.891 | 0.686 | 0.064 | 0.660 | 0.053 |
+| SharedTrunkSplitTop v1 (một encoder) | 24.63 [24.06; 25.23] ±0.35 | 0.886 [0.880; 0.892] ±0.001 | 0.683 | 0.071 | 0.503 ±0.058 | 0.028 |
+| SharedTrunk + luật Dual-Path (phát hiện 7c19bf8) | 24.63 | 0.891 | 0.686 | 0.064 | 0.660 | 0.053 |
 | DirectMDHead | — | **0.899** [0.894; 0.904] | 0.698 | 0.081 | 0.705 | **0.114** |
 
 ### EpaDB test (353 câu)
@@ -135,19 +137,23 @@ Cùng 600 câu cho mọi hệ. Dual-Path dùng phát hiện của 7c19bf8 theo t
 |---|---|---|---|
 | 7c19bf8 fold 4 (calib. EpaDB dev) | 0.770 [0.755; 0.785] | 0.542 | 0.028 |
 | DirectMDHead (train trên EpaDB dev) | 0.914 [0.906; 0.921] | 0.678 | 0.116 |
+| SharedTrunkSplitTop v1 (calib. EpaDB dev) | 0.876 ± 0.002 | 0.607 ± 0.008 | 0.025 |
+| Zero-VN (WS2, để đối chiếu) | 0.868 ± 0.001 | 0.593 ± 0.006 | 0.018 |
+
+Hai dòng cuối lấy từ `score_external_v3.py` (đúng checkpoint đã chọn, có pin SHA-256), chỉ có mean ± SD qua 3 seed, chưa có bootstrap CI như hai dòng đầu. PER EpaDB test của SharedTrunk: 20.75 ± 0.16% (Zero-VN: 15.20%).
 
 **Diễn giải:**
 - DirectMDHead xếp hạng tốt hơn một chút trên eval_600 (+0.008 AUC). Nhưng ngưỡng của nó chọn in-sample trên người nói train, nên OP2 vượt FRR 5% (11.4%). Nó cũng không có vùng uncertain, không có xác suất đã calibrate, và không có chẩn đoán âm (PER).
 - Trên EpaDB, DirectMDHead được giám sát trực tiếp bằng nhãn EpaDB dev, còn 7c19bf8 chỉ được calibrate. Vì vậy so sánh này nghiêng về DirectMD, không phải phép so ngang hàng.
-- **SharedTrunkSplitTop: lượt Colab (v0) thất bại, không dùng được.**
-  - Colab chạy `repo.tgz` cũ, tức trainer v0: không padding mask, LR cố định, không warmup.
-  - Cả 3 seed không hội tụ: PER EpaDB dev 97.9–98.6% ở epoch được chọn, dev AUC 0.65–0.73 (`trunk_v0_failed_selection.json`). Đây là run hỏng, không phải kết quả ablation, nên không đưa vào bảng.
-  - Chẩn đoán: probe tuyến tính (Adam 1e-3, 10 epoch, 800 câu L2-ARCTIC train / 80 câu validation) đạt PER dev **24%** trên tầng 18 nhưng **97%** trên tầng 24 của XLS-R thô. Các tầng trên đã pretrain của XLS-R là điểm khởi đầu tồi cho đầu CTC; chỉ warm-start đầu ra (4 epoch, chỉ train head) vẫn ở mức 98%.
-  - **v1 (mặc định hiện tại của `train-trunk`):**
-    - `SharedTrunkSplitTop.identity_top()` đặt về 0 phép chiếu đầu ra của attention và FFN ở tầng 19–24, và reset layer norm cuối. Khi đó nhánh chẩn đoán lúc khởi tạo cho đúng đặc trưng của 7c19bf8: tầng 18 với layer norm không tham số. Có test kiểm chứng.
-    - Warm-start riêng head chẩn đoán 3 epoch (tầng trên đóng băng, Adam 1e-3), không dùng dữ liệu VN. Sau đó chạy đúng công thức Zero-VN, với điểm neo L2-SP đặt tại điểm khởi tạo này.
-    - Chạy thử local (800 câu): PER dev 56% → 31% sau warm-start, 28% sau 4 epoch công thức chính.
-  - Cần chạy lại trên Colab (ô 5, ghi vào `runs_trunk_v1/`); ô 2 giờ luôn clone nhánh này thay vì dùng `repo.tgz` cũ.
+- **SharedTrunkSplitTop v1** (Colab T4, `runs_trunk_v1/`, cả 3 run có `top_init: identity`):
+  - Hội tụ bình thường: PER validation Stage 1 từ khoảng 37% (đầu warm-start) xuống 23.0–23.6%.
+  - Epoch và T chọn theo đúng quy tắc tiền đăng ký trên EpaDB dev (`score_finetuned_m4.py select --units trunk`): seed 42 → epoch 15, 52 → 15, 62 → 14, T = 2.5 (`trunk_v1_selection.json`; pin SHA-256 trong `trunk_v1_selected_checkpoints.json`). Calibration `vn_loso` giống Zero-VN.
+  - **Kết quả:** một encoder dùng chung không thay được hai encoder. Trên eval_600, SharedTrunk có PER 24.63%, ngang 7c19bf8 (24.71%) và kém xa Zero-VN (20.87%). AUC của nó (0.886) cũng thấp hơn 7c19bf8 một chút (CI chồng nhau một phần). Khi dùng phát hiện của 7c19bf8 (luật Dual-Path), MDD về lại đúng như 7c19bf8, nhưng PER không cải thiện.
+  - Với công thức này (tầng 1–18 đóng băng, 6 tầng trên train được), gộp Dual-Path thành một encoder 315.5 M tham số không giữ được lợi ích PER. Lợi ích PER của Dual-Path đến từ encoder Zero-VN fine-tune toàn bộ (khởi tạo espeak), không đến từ việc có thêm 6 tầng trên train được. Cái giá là khoảng 2× VRAM và độ trễ (bảng T4).
+  - Trên EpaDB test, SharedTrunk xếp hạng ngang Zero-VN (AUC 0.876 so với 0.868), nhưng PER kém hơn nhiều (20.75% so với 15.20%).
+- Lượt v0 (repo.tgz cũ) không hội tụ, được giữ lại làm hồ sơ (`trunk_v0_failed_selection.json`).
+  - Nguyên nhân: probe tuyến tính (800 câu L2-ARCTIC) đạt PER dev 24% trên tầng 18 nhưng 97% trên tầng 24 của XLS-R thô.
+  - v1 khắc phục bằng `SharedTrunkSplitTop.identity_top()`: đặt về 0 các phép chiếu đầu ra của tầng 19–24 và reset layer norm cuối, nên nhánh chẩn đoán bắt đầu trên đặc trưng của 7c19bf8. Sau đó warm-start head 3 epoch (không dùng dữ liệu VN), rồi chạy công thức Zero-VN.
 
 ## Cổng kiểm định (local)
 
@@ -156,7 +162,7 @@ Cùng 600 câu cho mọi hệ. Dual-Path dùng phát hiện của 7c19bf8 theo t
 | `ruff check .` | sạch (đã sửa 2 lỗi có sẵn từ trước: I001 `run_m4_benchmarks.py`, mypy `eval_vn_textgrid_set.py`) |
 | `mypy` | sạch, 72 file |
 | `pytest scripts/tests tools/tests` (env m3) | 66 passed |
-| `pytest modules/m3/tests` (env m3) | passed |
+| `pytest modules/m3/tests` (env m3) | 149 passed, 8 skipped |
 | `pytest tests` (env svc) + `tests/unit/test_m3_colab_helpers.py` (env m3) | 75 + 12 passed |
 | `python scripts/audit_publication.py` | 0 finding |
 
@@ -177,10 +183,12 @@ Không đụng tới `contracts/`, `apps/services/` hay `apps/demo/`.
    python scripts/multidataset/eval_l2arctic_6spk.py select-npz <runs> <out> --run 42=espeak6spk_seed_42 --run 52=espeak6spk_seed_52 --run 62=espeak6spk_seed_62
    python scripts/multidataset/eval_l2arctic_6spk.py score-npz .tmp/tier2/ws1/zero_vn_6spk --run 42=<run>:11:1.5 --run 52=<run>:13:1.5 --run 62=<run>:12:1.5 --train-split .tmp/tier2/ws1/pkg6/stage1_6spk_split.csv
    ```
-4. **WS4 — SharedTrunkSplitTop v1: cần chạy lại** trên Colab (ô 1–4 rồi ô 5). Khi có `runs_trunk_v1/` (tải về một thư mục runs riêng):
-   1. `ASA_V3_RUNS=<runs> python scripts/multidataset/score_finetuned_m4.py select --units trunk --out <out>`, rồi `score`.
-   2. `build_dual_path.py` với phát hiện = `baseline_7c19bf8`.
-   3. `ablate_single_encoder.py report ... --system SharedTrunk=<rescore>`.
+4. **WS4 — SharedTrunkSplitTop v1:** đã xong (2026-12-16).
+   ```
+   ASA_V3_RUNS=<runs_trunk_v1> python scripts/multidataset/score_finetuned_m4.py select --units trunk --out <out>   # rồi: score --out <out> --rescore <rescore>
+   python scripts/multidataset/build_dual_path.py --detection baseline_7c19bf8__vn_loso --finetuned trunk__vn_loso --name dual_trunk__vn_loso --rescore <rescore>
+   python scripts/multidataset/score_external_v3.py --selection <out>/selection.json --pins <out>/selected_checkpoints.json --out <ext> --report <ext>/report
+   ```
 5. **WS6 — IAA.** Khi đã có `annotated_first/` và `annotated_second/`:
    ```
    python scripts/multidataset/eval_paper1_annotations.py iaa <package> <out>

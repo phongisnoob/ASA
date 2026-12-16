@@ -1,8 +1,8 @@
 {
   "status": "pass",
   "root": ".",
-  "files_scanned": 614,
-  "total_bytes": 7685167,
+  "files_scanned": 618,
+  "total_bytes": 7718579,
   "findings": [],
   "files": [
     {
@@ -875,7 +875,7 @@
     },
     {
       "path": "docs/reports/paper1_tier2/README.md",
-      "bytes": 14110
+      "bytes": 15355
     },
     {
       "path": "docs/reports/paper1_tier2/ws1_l2arctic_6spk/l2arctic_6spk.json",
@@ -915,11 +915,11 @@
     },
     {
       "path": "docs/reports/paper1_tier2/ws4_ablation/ablation_eval600.json",
-      "bytes": 21219
+      "bytes": 35792
     },
     {
       "path": "docs/reports/paper1_tier2/ws4_ablation/ablation_eval600.md",
-      "bytes": 2262
+      "bytes": 3632
     },
     {
       "path": "docs/reports/paper1_tier2/ws4_ablation/compute.csv",
@@ -940,6 +940,22 @@
     {
       "path": "docs/reports/paper1_tier2/ws4_ablation/trunk_v0_failed_selection.json",
       "bytes": 14342
+    },
+    {
+      "path": "docs/reports/paper1_tier2/ws4_ablation/trunk_v1_epadb_test_metrics.csv",
+      "bytes": 3708
+    },
+    {
+      "path": "docs/reports/paper1_tier2/ws4_ablation/trunk_v1_epadb_test_summary.json",
+      "bytes": 2518
+    },
+    {
+      "path": "docs/reports/paper1_tier2/ws4_ablation/trunk_v1_selected_checkpoints.json",
+      "bytes": 507
+    },
+    {
+      "path": "docs/reports/paper1_tier2/ws4_ablation/trunk_v1_selection.json",
+      "bytes": 8940
     },
     {
       "path": "docs/reports/paper1_tier2/ws5_insertion_multil1/insertion_multil1.json",
@@ -2271,11 +2287,11 @@
     },
     {
       "path": "scripts/multidataset/score_external_v3.py",
-      "bytes": 12353
+      "bytes": 12775
     },
     {
       "path": "scripts/multidataset/score_finetuned_m4.py",
-      "bytes": 18387
+      "bytes": 18516
     },
     {
       "path": "scripts/multidataset/score_insertions_v3.py",

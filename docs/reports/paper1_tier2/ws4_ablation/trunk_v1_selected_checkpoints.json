@@ -1,0 +1,20 @@
+{
+ "trunk_s42": {
+  "run": "trunk_seed_42",
+  "epoch": 15,
+  "temperature": 2.5,
+  "sha256": "a1d9a9bd08f53c155ff8d96daa72ce031540c9cf98891bf04016fe5fd306cde1"
+ },
+ "trunk_s52": {
+  "run": "trunk_seed_52",
+  "epoch": 15,
+  "temperature": 2.5,
+  "sha256": "981281f8d0931098eddd4cfb08d2dced7cd9ac4a87a911d68edf2dc5fea9e8dd"
+ },
+ "trunk_s62": {
+  "run": "trunk_seed_62",
+  "epoch": 14,
+  "temperature": 2.5,
+  "sha256": "425c36ffa05cb447a5676c19c5a4f7481aac1a7286f3c6a461bc31dd9fd3f264"
+ }
+}

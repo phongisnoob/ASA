@@ -17,6 +17,8 @@ Units
                buckeye_test .npz, written by export_finetuned_local.py); D only otherwise.
                Reported as mean +- SD over the 3 seeds (external_summary.json).
   vn_adapted   the twelve Phase 3 VN-Adapted checkpoints (fold x seed, fitted T): D only
+  trunk        SharedTrunkSplitTop runs (score_finetuned_m4.py select --units trunk): D only;
+               needs --pins (keys trunk_s<seed>)
   zero_vn_proxy_e15   (only with --allow-proxy; never in a Paper 1 table)
                Zero-VN-Train seed 42 epoch 15, the only checkpoint still on disk after the Colab VM
                was reclaimed (its selected epoch was 12); exported on CPU by
@@ -128,18 +130,20 @@ def run_unit(
     golds = {name: data.gold[key] for name, (_, key) in TESTS.items() if name in u["tests"]}
     test_speakers = {r.speaker_id for g in golds.values() for r in g}
     t = u["temperature"]
-    default_pin = {
+    default_pin = {  # trunk (ablate_single_encoder.py) runs have no default: pass --pins
         "zero_vn": lambda: V3_ZERO_VN_CHECKPOINT_SHA256[u["seed"]],
         "vn_adapted": lambda: V3_VN_ADAPTED_CHECKPOINT_SHA256[
             (bench.FOLD_SPEAKER[u["fold"] or 0], u["seed"])
         ],
         "zero_vn_proxy_e15": lambda: V3_ZERO_VN_PROXY_CHECKPOINT_SHA256,
-    }[u["label"]]
+    }.get(u["label"])
     if pins is not None and u["label"] != "zero_vn_proxy_e15":
         key = f"{u['label']}_s{u['seed']}" + (f"_f{u['fold']}" if u["fold"] else "")
         pinned = pins[key]["sha256"]
-    else:
+    elif default_pin is not None:
         pinned = default_pin()
+    else:
+        raise SystemExit(f"{u['label']}: no default SHA-256 pin, pass --pins")
     assert ft.checkpoint_sha(u["run"], u["epoch"]) == pinned, (u["label"], u["run"], u["epoch"])
     dev_rec, _ = ft.m3_records(src, u["run"], u["epoch"], "epadb_dev", data.dev_ids, t, work, {})
     dev_raw = {
@@ -161,7 +165,7 @@ def run_unit(
             "m3_run": u["run"],
             "m3_epoch": u["epoch"],
             "m3_temperature": t,
-            "m3_encoder_revision": ft.ESPEAK_REVISION,
+            "m3_encoder_revision": ft.encoder_revision(u["run"]),
             "calibration_profile": "epadb_only",
         },
         failures=failures,
@@ -259,16 +263,19 @@ def main() -> None:
         w = csv.DictWriter(s, fieldnames=list(rows[0]), lineterminator="\n")
         w.writeheader()
         w.writerows(rows)
-    labels = ("zero_vn", "vn_adapted") + (("zero_vn_proxy_e15",) if args.allow_proxy else ())
+    labels = tuple(dict.fromkeys(u["regime"] for u in selection)) + (
+        ("zero_vn_proxy_e15",) if args.allow_proxy else ()
+    )
     summary = {
         label: bench.summarise([r for r in rows if r["held_out_speaker"].startswith(label)
                                 and (label != "zero_vn" or "proxy" not in r["held_out_speaker"])])
         for label in labels
     }  # fmt: skip
-    for key in ("B_gmu_m3_per", "D_epadb_m3_per", "buckeye_test_m3_per"):
-        vals = [x[key] for x in extra if x["label"] == "zero_vn" and key in x]
-        if vals:
-            summary["zero_vn"][f"{key}_mean_sd"] = [float(np.mean(vals)), float(np.std(vals)),
+    for label in labels:
+        for key in ("B_gmu_m3_per", "D_epadb_m3_per", "buckeye_test_m3_per"):
+            vals = [x[key] for x in extra if x["label"] == label and key in x]
+            if vals:
+                summary[label][f"{key}_mean_sd"] = [float(np.mean(vals)), float(np.std(vals)),
                                                     len(vals)]  # fmt: skip
     (args.report / "external_summary.json").write_text(
         json.dumps({"summary": summary, "units": extra}, indent=1), encoding="utf-8"
