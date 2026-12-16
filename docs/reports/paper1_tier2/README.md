@@ -26,6 +26,10 @@ Thư mục này chỉ chứa số tổng hợp, không có dữ liệu thô pape
 **Rò rỉ phát hiện được:**
 - Zero-VN, VN-Adapted, joint, joint_full và l2arctic_all đều đã train trên 5 người nói test không phải VN. Không checkpoint nào trong số đó được báo cáo trên benchmark này; `eval_l2arctic_6spk.py` từ chối chúng.
 - Trong các checkpoint hiện có, chỉ 7c19bf8 fold 4 (train trên HQTV, PNV, THV) là sạch.
+- `audit_leakage.py --m3-root <asa-m3/outputs> --split-json …` báo 18 chồng lấn giữa các run LOSO VN và vai trò của split 6-spk. Tất cả đều đúng như dự kiến:
+  - Fold 1–3 train trên TLV (người nói test), nên bị loại khỏi WS1.
+  - Fold 4 train trên PNV. PNV là người nói M4-calibration của split, nhưng 7c19bf8 fold 4 dùng artifact calibration riêng của nó: `development_data.speaker_ids` = HQTV, PNV, THV, `outer_test_speakers` = TLV. Không người nói test nào nằm trong phần train hay calibration của nó.
+  - Riêng `audit_leakage.py --m3-root <asa-m3/outputs>` (không có split 6-spk): 0 vi phạm.
 
 **Tập test:** 667 câu đã kiểm chứng có sẵn local; 662 câu có alignment M2. Bản chuẩn 900 câu cần chạy lại M2 từ corpus gốc.
 

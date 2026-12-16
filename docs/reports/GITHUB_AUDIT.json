@@ -2,7 +2,7 @@
   "status": "pass",
   "root": ".",
   "files_scanned": 618,
-  "total_bytes": 7718579,
+  "total_bytes": 7719253,
   "findings": [],
   "files": [
     {
@@ -875,7 +875,7 @@
     },
     {
       "path": "docs/reports/paper1_tier2/README.md",
-      "bytes": 15355
+      "bytes": 16029
     },
     {
       "path": "docs/reports/paper1_tier2/ws1_l2arctic_6spk/l2arctic_6spk.json",
