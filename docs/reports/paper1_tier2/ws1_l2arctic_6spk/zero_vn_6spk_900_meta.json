@@ -1,0 +1,145 @@
+{
+ "verified_rows": 667,
+ "scored": 900,
+ "skipped": {
+  "no_m2_alignment": 5
+ },
+ "standard_900_added": 238,
+ "with_masked_phones": 233,
+ "masking": {
+  "rows_dropped": {
+   "phones": 1668,
+   "per_counts": 699,
+   "gaps": 81
+  },
+  "utterances_without_per": 233
+ },
+ "heads": [
+  {
+   "seed": 42,
+   "epoch": 11,
+   "temperature": 1.5,
+   "export": {
+    "checkpoint": "espeak6spk_seed_42/epoch_11.pt",
+    "checkpoint_sha256": "d0e6094b1d317302dacc2a130cce23f2f5182c0f318b80e7d978841af837313b",
+    "device": "cuda",
+    "gpu": "NVIDIA GeForce RTX 3050 Laptop GPU",
+    "inference_dtype": "float32",
+    "stored_dtype": "float32",
+    "versions": {
+     "python": "3.14.4",
+     "torch": "2.11.0+cu128",
+     "transformers": "4.57.6",
+     "numpy": "2.5.2"
+    },
+    "pretrained": {
+     "repo": "facebook/wav2vec2-xlsr-53-espeak-cv-ft",
+     "revision": "2c733782da5604684829819a5eb744c193fe9398",
+     "weights_sha256": "04366b6c8d24099ef313cf02f0e58d26f5dddfda16edbfc8eb2c713d94a9f551"
+    },
+    "sets": {
+     "l2arctic_6spk": {
+      "n": 1335,
+      "seconds": 146,
+      "npz_sha256": "fb62cfe4220385445881551f24c9e81a964f6b0325ae4352e30b3abf4a6a22d5"
+     },
+     "l2arctic_6spk_std900": {
+      "n": 238,
+      "seconds": 24,
+      "npz_sha256": "045ee92923786b994462f7a434fca3f3c1b4510d2583344af967748ad8d0b019"
+     }
+    },
+    "check_vs_colab_fp16": {
+     "n": 1335,
+     "frames": 235767,
+     "max_abs_prob_diff": 0.43582683801651,
+     "argmax_agreement": 0.998273719392451
+    }
+   }
+  },
+  {
+   "seed": 52,
+   "epoch": 13,
+   "temperature": 1.5,
+   "export": {
+    "checkpoint": "espeak6spk_seed_52/epoch_13.pt",
+    "checkpoint_sha256": "bfa6931ad67eb7a9d84a64a245e1332923f0c8cbaf3aee72863e7441a50213c6",
+    "device": "cuda",
+    "gpu": "NVIDIA GeForce RTX 3050 Laptop GPU",
+    "inference_dtype": "float32",
+    "stored_dtype": "float32",
+    "versions": {
+     "python": "3.14.4",
+     "torch": "2.11.0+cu128",
+     "transformers": "4.57.6",
+     "numpy": "2.5.2"
+    },
+    "pretrained": {
+     "repo": "facebook/wav2vec2-xlsr-53-espeak-cv-ft",
+     "revision": "2c733782da5604684829819a5eb744c193fe9398",
+     "weights_sha256": "04366b6c8d24099ef313cf02f0e58d26f5dddfda16edbfc8eb2c713d94a9f551"
+    },
+    "sets": {
+     "l2arctic_6spk": {
+      "n": 1335,
+      "seconds": 119,
+      "npz_sha256": "c617664a03f5c0d7c61be60ca38ee3ef93f953e24963b373049e3b3f7f4ba8c5"
+     },
+     "l2arctic_6spk_std900": {
+      "n": 238,
+      "seconds": 19,
+      "npz_sha256": "02366a8ba3f7c7674076fb0a5c7e734643cab029f789af7388b4c7f2d752cf72"
+     }
+    },
+    "check_vs_colab_fp16": {
+     "n": 1335,
+     "frames": 235767,
+     "max_abs_prob_diff": 0.47533318400382996,
+     "argmax_agreement": 0.998235546111203
+    }
+   }
+  },
+  {
+   "seed": 62,
+   "epoch": 12,
+   "temperature": 1.5,
+   "export": {
+    "checkpoint": "espeak6spk_seed_62/epoch_12.pt",
+    "checkpoint_sha256": "e3531ec7f9bee47327851f9bdb46c682af867385282df1ffc3f79f13c6dd96fc",
+    "device": "cuda",
+    "gpu": "NVIDIA GeForce RTX 3050 Laptop GPU",
+    "inference_dtype": "float32",
+    "stored_dtype": "float32",
+    "versions": {
+     "python": "3.14.4",
+     "torch": "2.11.0+cu128",
+     "transformers": "4.57.6",
+     "numpy": "2.5.2"
+    },
+    "pretrained": {
+     "repo": "facebook/wav2vec2-xlsr-53-espeak-cv-ft",
+     "revision": "2c733782da5604684829819a5eb744c193fe9398",
+     "weights_sha256": "04366b6c8d24099ef313cf02f0e58d26f5dddfda16edbfc8eb2c713d94a9f551"
+    },
+    "sets": {
+     "l2arctic_6spk": {
+      "n": 1335,
+      "seconds": 108,
+      "npz_sha256": "65892c99eb5b23b3a4ca6304182e75c9e9ec58c594c15b1120289ead2a1cfef5"
+     },
+     "l2arctic_6spk_std900": {
+      "n": 238,
+      "seconds": 19,
+      "npz_sha256": "c27b52225b52deedbe9a578602cbc7f59432163150e080d6b4d94dbb37415762"
+     }
+    },
+    "check_vs_colab_fp16": {
+     "n": 1335,
+     "frames": 235767,
+     "max_abs_prob_diff": 0.4340960383415222,
+     "argmax_agreement": 0.9981464751216244
+    }
+   }
+  }
+ ]
+}

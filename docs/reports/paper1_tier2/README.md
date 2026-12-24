@@ -54,18 +54,15 @@ Cách hoàn tất (`scripts/multidataset/l2arctic_6spk_masked.py`, `eval_l2arcti
 | 7c19bf8 fold 4 (chỉ train VN) | OP2 | 26.77 | 0.835 | 0.487 | **0.079** [0.075; 0.082] | 0.587 | 0.785 |
 | Linear L18, train theo split 6-spk | OP1 | 21.83 [21.28; 22.39] | 0.839 [0.833; 0.846] | 0.508 | 0.056 | 0.630 | 0.775 |
 | Linear L18, train theo split 6-spk | OP2 | 21.83 | 0.839 | 0.445 | **0.035** [0.032; 0.037] | 0.576 | 0.852 |
-| Zero-VN 6-spk | — | chưa chạy | | | | | |
+| Zero-VN 6-spk (float32) | OP1 | **16.70** [16.12; 17.24] | 0.811 [0.803; 0.818] | 0.435 | 0.045 | 0.585 | 0.762 |
+| Zero-VN 6-spk (float32) | OP2 | 16.70 | 0.811 | 0.361 | **0.029** [0.026; 0.031] | 0.440 | 0.913 |
 
 - Insertion theo gap, 900 câu (30.694 gap, 197 dương): 7c19bf8 fold 4 AUC 0.761 [0.723; 0.797], forced F1 0.162; Linear 6-spk AUC 0.761 [0.724; 0.798], forced F1 0.162.
 - So với 662 câu: AUC thấp hơn khoảng 0.005 ở cả hai hệ, PER gần như không đổi (+0.04 / +0.06), FRR OP2 giữ nguyên (7.9% so với 7.8%; 3.5% so với 3.4%). Kết luận của WS1 không đổi: calibration chỉ trên VN phá cam kết FRR ≤ 5% của OP2, còn calibration trên người nói đa L1 giữ được cam kết đó.
-- **Zero-VN 6-spk trên 900 câu chưa chạy:** cần log-prob của 238 câu mới, mà checkpoint `.pt` (epoch 11/13/12 của 3 seed) chỉ có trên Drive. Chép 3 file vào `.tmp/tier2/colab/runs/espeak6spk_seed_{42,52,62}/` rồi chạy:
-  ```
-  python scripts/multidataset/export_finetuned_local.py --ckpt <run>/epoch_XX.pt --sets l2arctic_6spk_std900
-  python scripts/multidataset/eval_l2arctic_6spk.py score-npz <out> --run 42=<run>:11:1.5 --run 52=<run>:13:1.5 --run 62=<run>:12:1.5 --train-split .tmp/tier2/ws1/pkg6/stage1_6spk_split.csv --standard-900 .tmp/tier2/ws1/std900
-  ```
-  Export này chạy trên CPU (float32), còn 662 câu cũ được export trên Colab (GPU, fp16), nên cần ghi rõ khi báo cáo.
+- **Zero-VN 6-spk trên 900 câu** (2026-12-24): log-prob của mọi câu test và câu M4-calibration đều export lại bằng float32 (`scripts/multidataset/paper1_step1/ws1_export_zero_vn_float32.py`; SHA-256 checkpoint ghim trong `zero_vn_6spk_checkpoints_sha256.json`). Audit người nói: 0 vi phạm. PR-AUC 0.428 [0.410; 0.445]. Insertion: AUC 0.764, PR-AUC 0.034, forced F1 0.295. So sánh fp16 / float32 trên 662 câu: `zero_vn_fp16_vs_float32_662.json`.
+- FRR OP2 của 7c19bf8 fold 4 dao động mạnh giữa các seed (12.4% / 5.8% / 5.4%, `op2_frr_per_seed.json`); CI ở bảng trên không phản ánh độ dao động này.
 
-Bảng 662 câu dưới đây giữ lại để đối chiếu (Zero-VN chỉ có trên tập này):
+Bảng 662 câu dưới đây giữ lại để đối chiếu (Zero-VN ở đây dùng export fp16 trên Colab):
 
 | Hệ (662 câu) | OP | PER % | ROC-AUC | Forced F1 | Forced FRR | Sel. F1 | Coverage |
 |---|---|---|---|---|---|---|---|
@@ -106,6 +103,7 @@ Cả 3 checkpoint đã được kiểm SHA-256 khớp với `selected_checkpoint
 
 - Trên GMU theo câu, PER của Zero-VN là 26.67%, so với 33.70% của 7c19bf8 cùng giao thức.
 - OP2 FRR vượt 5% trên GMU (6.0%) và so762 (8.0–10.3%). Calibration chỉ fit trên EpaDB dev nên không giữ được cam kết khi chuyển sang tập khác. Đây là kết quả về khả năng chuyển miền, cần nêu rõ trong bài.
+- Bootstrap CI (2026-12-24, `ws2_external/external_bootstrap_ci.md`, `gmu_sentence/gmu_bootstrap_ci.md`): trên GMU, OP2 FRR là 0.060 [0.038; 0.086] nên chưa thể nói là vượt 5%; trên so762 thì vượt rõ. GMU chỉ có 1 đoạn mỗi người nói nên dùng bootstrap `cluster`.
 - Đối chiếu GMU 33.70% / 0.8157 với 35.9% / 0.804: hai con số khác nhau ở giao thức chấm GMU, theo câu hay theo đoạn. Chi tiết trong `../paper1_protocol_reconciliation.md`.
 - **Mọi số GMU trong Paper 1 đều theo câu** (WS4, `--gmu-cache .tmp/multidataset/gmu_sentences/stitched`). Đã chạy lại `l2arctic_all` theo câu (2026-12-16), cùng 3 checkpoint, cùng gold:
 
@@ -192,7 +190,7 @@ Cùng 600 câu cho mọi hệ. Dual-Path dùng phát hiện của 7c19bf8 theo t
 | SharedTrunkSplitTop v1 (calib. EpaDB dev) | 0.876 ± 0.002 | 0.607 ± 0.008 | 0.025 |
 | Zero-VN (WS2, để đối chiếu) | 0.868 ± 0.001 | 0.593 ± 0.006 | 0.018 |
 
-Hai dòng cuối lấy từ `score_external_v3.py` (đúng checkpoint đã chọn, có pin SHA-256), chỉ có mean ± SD qua 3 seed, chưa có bootstrap CI như hai dòng đầu. PER EpaDB test của SharedTrunk: 20.75 ± 0.16% (Zero-VN: 15.20%).
+Hai dòng cuối lấy từ `score_external_v3.py` (đúng checkpoint đã chọn, có pin SHA-256), mean ± SD qua 3 seed; bootstrap CI và hiệu paired ở `ws4_ablation/trunk_zero_vn_epadb_test_ci.md`. PER EpaDB test của SharedTrunk: 20.75 ± 0.16% (Zero-VN: 15.20%).
 
 ### DirectMDHead: ngưỡng OOF thay cho in-sample (2026-12-16)
 
@@ -213,6 +211,8 @@ Bảng đầy đủ có CI: `ws4_ablation/directmd_oof_eval600.md`, `directmd_oo
 | EpaDB test | OOF + M4 cal. | 0.624 | 0.738 | 0.832 | 0.536 | **0.034** [0.029; 0.038] | 0.032 |
 
 ¹ Calibration M4 OP2 không fit được ở 2/12 ô fold × seed của eval_600 (HQTV seed 42, PNV seed 62: không phương pháp nào giữ FRR ≤ 5% trong CV theo người nói trên logit OOF; `directmd_oof_calibration_failures.json`). Dòng đó chỉ tính trên 10 ô còn lại, nên không so ngang hàng với các dòng khác. EpaDB: 0 lỗi.
+
+**Bản đủ 12/12 ô (2026-12-24):** hai ô lỗi lùi sang ngưỡng Clopper-Pearson một phía 95% trên logit OOF của người nói train (`scripts/multidataset/paper1_step1/ws4_directmd_fallback.py`, `ws4_ablation/directmd_oof_fallback.md`). OP2 forced F1 0.521 [0.509; 0.534], FRR 0.021 [0.019; 0.023], coverage 0.903. EpaDB không ô nào phải lùi. Luật này là post hoc: được thêm sau khi đã biết 2 ô lỗi. Hai ô đó nhạy với số luồng CPU: train lại với 1 luồng thì M4 hội tụ; số ở đây dùng bản 6 luồng, trùng từng bit với head đã công bố.
 
 **Diễn giải:**
 - DirectMDHead xếp hạng tốt hơn một chút trên eval_600 (+0.008 AUC). Với ngưỡng in-sample, OP2 vượt FRR 5% (11.4%); nguyên nhân là chọn ngưỡng in-sample, không phải mô hình: ngưỡng OOF đưa FRR về 3.8% (eval_600) và 3.7% (EpaDB), đổi lại forced F1 OP2 giảm (0.705 → 0.636).
@@ -245,12 +245,13 @@ Combiner + calibrator `auto` tiền đăng ký của Phase 4, mức gap, mỗi L
 
 - Hai dòng in nghiêng lấy từ `../m4_l1_calibration_insertion_confirm_2026-12-14.md` (bootstrap phân tầng theo người nói), chỉ để đối chiếu backbone; không so CI trực tiếp với các dòng trên.
 - Với cùng backbone, calibration trên VN (vn_loso) chuyển sang các L1 khác ngang với fit lại theo L1 (0.803 so với 0.799 AUC gộp). Trên EpaDB-test, fit lại trên EpaDB dev giúp (0.756 so với 0.675) nhưng F1 vẫn rất thấp.
+- PR-AUC (2026-12-24, `insertion_pr_auc_ci.json`), vn_loso: 0.107 [0.085; 0.144] trên L2-ARCTIC non-VN, 0.017 [0.012; 0.028] trên EpaDB-test.
 
 ## Trạng thái các hạng mục (2026-12-16)
 
 | Hạng mục | Trạng thái |
 |---|---|
-| WS1 — benchmark 6 người nói, 900 câu chuẩn | **Đã chốt** cho 7c19bf8 fold 4 và Linear L18 (giữ câu, bỏ chấm âm nghi ngờ). Zero-VN 6-spk: 662 câu; 900 câu chờ chép checkpoint từ Drive |
+| WS1 — benchmark 6 người nói, 900 câu chuẩn | **Đã chốt** cho 7c19bf8 fold 4 và Linear L18 (giữ câu, bỏ chấm âm nghi ngờ). Zero-VN 6-spk: đủ 900 câu, float32 (2026-12-24) |
 | WS2 — GMU / so762 / EpaDB / Buckeye với Zero-VN đã chọn | **Đã chốt** |
 | GMU — một giao thức duy nhất (theo câu) cho mọi mô hình | **Đã chốt** (`l2arctic_all` chạy lại theo câu) |
 | WS3 — thiên lệch tốc độ nói | **Đã chốt** |
@@ -301,4 +302,4 @@ Lượt này có sửa `apps/services/` và `apps/demo/` (commit riêng, phần 
    python scripts/multidataset/eval_paper1_annotations.py iaa <package> <out>
    ```
    Sau đó chạy `system`.
-6. **WS1 — Zero-VN 6-spk trên 900 câu.** Khi đã có 3 checkpoint đã chọn trên máy: `export_finetuned_local.py --sets l2arctic_6spk_std900`, rồi `score-npz ... --standard-900 .tmp/tier2/ws1/std900` (lệnh đầy đủ ở mục WS1).
+6. **WS1 — Zero-VN 6-spk trên 900 câu:** đã xong (2026-12-24), script trong `scripts/multidataset/paper1_step1/`.

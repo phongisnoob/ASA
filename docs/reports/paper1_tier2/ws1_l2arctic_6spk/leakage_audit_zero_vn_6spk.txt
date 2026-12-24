@@ -1,0 +1,4 @@
+train: l2arctic speakers=['ABA', 'ASI', 'BWC', 'ERMS', 'HJK', 'MBMPS', 'SVBI', 'YBAA'] overlap_test=[] overlap_m4_calibration=[]
+validation: l2arctic speakers=['LXC', 'YDCK'] overlap_test=[] overlap_m4_calibration=[]
+test & m4_calibration=[]
+TOTAL violations: 0
