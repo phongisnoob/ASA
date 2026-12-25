@@ -1303,7 +1303,7 @@ def figure_case(ctx: dict, case: dict, path: Path) -> None:
             cell.set_text_props(fontweight="bold")
     note = (
         "Mass and leakage: Integrated Gradients (silent-wave baseline). Chance = share of frames "
-        "in that region.\nR_TC = |Δp| masking the phone / |Δp| masking everything else "
+        "in that region.\nR_TC = |Δlogit| masking the phone / |Δlogit| masking everything else "
         "(pink noise). Δp_error = p(original) − p(changed background)."
     )
     box.text(0, 0.0, note, fontsize=9, color=INK2, va="center", transform=box.transAxes)
@@ -1315,10 +1315,10 @@ def case_numbers(r: dict) -> list[str]:
     swap = r["raw"]["swap"]
     return [
         fmt(f["p_error"], 3),
-        f"{fmt(f[f'mass_exact__{a}'])} ({fmt(c['exact'])})",
+        f"{fmt(f[f'mass_exact__{a}'])} ({fmt(c['exact'], 3)})",
         f"{fmt(f[f'mass_coart40__{a}'])} ({fmt(c['coart40'])})",
         f"{fmt(f[f'leakage__{a}'])} ({fmt(c['silence'])})",
-        fmt(f["r_tc_p__pink_noise"]),
+        fmt(f["r_tc_logit__pink_noise"]),  # logit scale, as in the text and the tables
         f"{swap['same_native']['d_p']:+.3f}",
         f"{swap['cross_10db']['d_p']:+.3f}",
     ]

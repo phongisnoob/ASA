@@ -22,7 +22,7 @@ def fresh_copy(module: nn.Module, seed: int) -> nn.Module:
         torch.manual_seed(seed)
         for m in out.modules():
             if callable(getattr(m, "reset_parameters", None)):
-                m.reset_parameters()  # type: ignore[operator]
+                m.reset_parameters()
     return out.to(device).requires_grad_(False).eval()
 
 

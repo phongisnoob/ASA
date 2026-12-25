@@ -6,7 +6,7 @@
 
 1. **Quyết định hiếm khi phụ thuộc vào nền.** Khi giữ nguyên lời nói và thay mọi khoảng lặng bằng khoảng lặng của người khác, chỉ {{~epadb.linear_l18.population_silence_swap.same_native.all.flip_rate_op2:pct}}% đến {{~l2arctic.linear_l18.population_silence_swap.same_native.all.flip_rate_op2:pct}}% quyết định bị đảo. Riêng `/s/` trên L2-ARCTIC là {{~l2arctic.directmd.population_silence_swap.same_native.s.flip_rate_op2:pct}}% (`DirectMDHead`) và {{~l2arctic.linear_l18.population_silence_swap.same_native.s.flip_rate_op2:pct}}% (`7c19bf8`). Không hệ nào chạm ngưỡng "rò rỉ từ nền" đã chốt trước.
 2. **Nhưng nền không vô hại.** Tính riêng trên các âm đang bị báo lỗi, {{~l2arctic.linear_l18.population_silence_swap.same_native.all.newly_accepted_among_flagged_op2:pct}}% đến {{~epadb.directmd.population_silence_swap.same_native.all.newly_accepted_among_flagged_op2:pct}}% cảnh báo biến mất khi đổi nền. Các ca đảo tập trung ở âm nằm sát khoảng lặng.
-3. **Model không chỉ nghe đoạn `/s/`.** Attribution tập trung ở âm đích, nhưng che phần lời nói ở xa cũng làm điểm đổi gần bằng, có khi hơn, che chính âm đích. Phụ thuộc ngoài đoạn âm chủ yếu đến từ **ngữ cảnh lời nói**, không phải tiếng ồn.
+3. **Model không chỉ nghe đoạn `/s/`.** Attribution tập trung ở âm đích, nhưng che phần lời nói còn lại của câu cũng làm điểm đổi gần bằng, có khi hơn, che chính âm đích. Phụ thuộc ngoài đoạn âm chủ yếu đến từ **ngữ cảnh lời nói**, không phải tiếng ồn.
 4. **Trong dữ liệu cũng không thấy shortcut đáng kể từ khoảng lặng.** Bộ đoán chỉ nghe khoảng lặng đạt AUC {{probe.corpora.l2arctic.acoustic.auc:.2f}} trên L2-ARCTIC và {{probe.corpora.epadb.acoustic.auc:.2f}} trên EpaDB, gần như đoán mò (0,5).
 
 **Mức chắc chắn:** theo quy tắc chốt trước khi xem số, chỉ `7c19bf8` trên EpaDB đạt kết luận "dựa vào đoạn âm đích" (và đồng thời "dựa vào ngữ cảnh lời nói"). Ba trường hợp còn lại là **"chưa kết luận"**: chúng hụt ngưỡng nền "sạch" một khoảng nhỏ, và còn cách xa ngưỡng "rò rỉ" (5% quyết định bị đảo). Chúng tôi không nới ngưỡng sau khi thấy số.
@@ -66,14 +66,14 @@ Trung bình |Δlogit| khi che từng vùng bằng nhiễu hồng:
 | Chỉ số | L2-ARCTIC, DirectMD | L2-ARCTIC, 7c19bf8 | EpaDB, DirectMD | EpaDB, 7c19bf8 |
 |---|---|---|---|---|
 | Che âm đích | {{~l2arctic.directmd.metrics.target_abs_d_logit__pink_noise:.2f}} {{~l2arctic.directmd.metrics.target_abs_d_logit__pink_noise:ci2}} | {{~l2arctic.linear_l18.metrics.target_abs_d_logit__pink_noise:.2f}} {{~l2arctic.linear_l18.metrics.target_abs_d_logit__pink_noise:ci2}} | {{~epadb.directmd.metrics.target_abs_d_logit__pink_noise:.2f}} {{~epadb.directmd.metrics.target_abs_d_logit__pink_noise:ci2}} | {{~epadb.linear_l18.metrics.target_abs_d_logit__pink_noise:.2f}} {{~epadb.linear_l18.metrics.target_abs_d_logit__pink_noise:ci2}} |
-| Che lời nói cách âm đích trên 100 ms | {{~l2arctic.directmd.metrics.other_speech_abs_d_logit__pink_noise:.2f}} {{~l2arctic.directmd.metrics.other_speech_abs_d_logit__pink_noise:ci2}} | {{~l2arctic.linear_l18.metrics.other_speech_abs_d_logit__pink_noise:.2f}} {{~l2arctic.linear_l18.metrics.other_speech_abs_d_logit__pink_noise:ci2}} | {{~epadb.directmd.metrics.other_speech_abs_d_logit__pink_noise:.2f}} {{~epadb.directmd.metrics.other_speech_abs_d_logit__pink_noise:ci2}} | {{~epadb.linear_l18.metrics.other_speech_abs_d_logit__pink_noise:.2f}} {{~epadb.linear_l18.metrics.other_speech_abs_d_logit__pink_noise:ci2}} |
+| Che mọi lời nói ngoài âm đích | {{~l2arctic.directmd.metrics.other_speech_abs_d_logit__pink_noise:.2f}} {{~l2arctic.directmd.metrics.other_speech_abs_d_logit__pink_noise:ci2}} | {{~l2arctic.linear_l18.metrics.other_speech_abs_d_logit__pink_noise:.2f}} {{~l2arctic.linear_l18.metrics.other_speech_abs_d_logit__pink_noise:ci2}} | {{~epadb.directmd.metrics.other_speech_abs_d_logit__pink_noise:.2f}} {{~epadb.directmd.metrics.other_speech_abs_d_logit__pink_noise:ci2}} | {{~epadb.linear_l18.metrics.other_speech_abs_d_logit__pink_noise:.2f}} {{~epadb.linear_l18.metrics.other_speech_abs_d_logit__pink_noise:ci2}} |
 | Che khoảng lặng | {{~l2arctic.directmd.metrics.silence_abs_d_logit__pink_noise:.2f}} {{~l2arctic.directmd.metrics.silence_abs_d_logit__pink_noise:ci2}} | {{~l2arctic.linear_l18.metrics.silence_abs_d_logit__pink_noise:.2f}} {{~l2arctic.linear_l18.metrics.silence_abs_d_logit__pink_noise:ci2}} | {{~epadb.directmd.metrics.silence_abs_d_logit__pink_noise:.2f}} {{~epadb.directmd.metrics.silence_abs_d_logit__pink_noise:ci2}} | {{~epadb.linear_l18.metrics.silence_abs_d_logit__pink_noise:.2f}} {{~epadb.linear_l18.metrics.silence_abs_d_logit__pink_noise:ci2}} |
 | Tỉ lệ ca khoảng lặng tác động mạnh hơn âm đích | {{~l2arctic.directmd.metrics.silence_exceeds_target__pink_noise:pct}}% {{~l2arctic.directmd.metrics.silence_exceeds_target__pink_noise:pctci}} | {{~l2arctic.linear_l18.metrics.silence_exceeds_target__pink_noise:pct}}% {{~l2arctic.linear_l18.metrics.silence_exceeds_target__pink_noise:pctci}} | {{~epadb.directmd.metrics.silence_exceeds_target__pink_noise:pct}}% {{~epadb.directmd.metrics.silence_exceeds_target__pink_noise:pctci}} | {{~epadb.linear_l18.metrics.silence_exceeds_target__pink_noise:pct}}% {{~epadb.linear_l18.metrics.silence_exceeds_target__pink_noise:pctci}} |
-| Tỉ lệ ca lời nói xa tác động mạnh hơn âm đích | {{~l2arctic.directmd.metrics.other_speech_exceeds_target__pink_noise:pct}}% {{~l2arctic.directmd.metrics.other_speech_exceeds_target__pink_noise:pctci}} | {{~l2arctic.linear_l18.metrics.other_speech_exceeds_target__pink_noise:pct}}% {{~l2arctic.linear_l18.metrics.other_speech_exceeds_target__pink_noise:pctci}} | {{~epadb.directmd.metrics.other_speech_exceeds_target__pink_noise:pct}}% {{~epadb.directmd.metrics.other_speech_exceeds_target__pink_noise:pctci}} | {{~epadb.linear_l18.metrics.other_speech_exceeds_target__pink_noise:pct}}% {{~epadb.linear_l18.metrics.other_speech_exceeds_target__pink_noise:pctci}} |
+| Tỉ lệ ca lời nói ngoài âm đích tác động mạnh hơn âm đích | {{~l2arctic.directmd.metrics.other_speech_exceeds_target__pink_noise:pct}}% {{~l2arctic.directmd.metrics.other_speech_exceeds_target__pink_noise:pctci}} | {{~l2arctic.linear_l18.metrics.other_speech_exceeds_target__pink_noise:pct}}% {{~l2arctic.linear_l18.metrics.other_speech_exceeds_target__pink_noise:pctci}} | {{~epadb.directmd.metrics.other_speech_exceeds_target__pink_noise:pct}}% {{~epadb.directmd.metrics.other_speech_exceeds_target__pink_noise:pctci}} | {{~epadb.linear_l18.metrics.other_speech_exceeds_target__pink_noise:pct}}% {{~epadb.linear_l18.metrics.other_speech_exceeds_target__pink_noise:pctci}} |
 | R_TC trung vị (logit) | {{~l2arctic.directmd.metrics.r_tc_logit__pink_noise.median:.2f}} | {{~l2arctic.linear_l18.metrics.r_tc_logit__pink_noise.median:.2f}} | {{~epadb.directmd.metrics.r_tc_logit__pink_noise.median:.2f}} | {{~epadb.linear_l18.metrics.r_tc_logit__pink_noise.median:.2f}} |
 
 - **Khoảng lặng yếu hơn hẳn:** tác động trung bình chỉ bằng một phần nhỏ của âm đích. Dù vậy vẫn có một số ít ca khoảng lặng mạnh hơn âm đích.
-- **Lời nói xa ngang tầm âm đích.** Vùng này dài hơn âm đích rất nhiều, và ngữ cảnh có thể hữu ích chính đáng (đồng cấu âm, nhịp nói). Đây không phải bằng chứng của shortcut tiếng ồn, nhưng cho thấy điểm của một âm **không** phải là điểm của riêng đoạn âm đó.
+- **Lời nói ngoài âm đích ngang tầm âm đích.** Vùng này dài hơn âm đích rất nhiều, và ngữ cảnh có thể hữu ích chính đáng (đồng cấu âm, nhịp nói). Đây không phải bằng chứng của shortcut tiếng ồn, nhưng cho thấy điểm của một âm **không** phải là điểm của riêng đoạn âm đó.
 
 ### 3.4. Riêng âm /s/
 
@@ -86,12 +86,12 @@ Trung bình |Δlogit| khi che từng vùng bằng nhiễu hồng:
 | Attribution ở khoảng lặng (IG) | {{case_study.models.directmd.leakage__ig_zero:.2f}} | {{case_study.models.linear_l18.leakage__ig_zero:.2f}} |
 | Tỉ trọng khoảng lặng trong câu (mức ngẫu nhiên) | {{case_study.models.directmd.chance_silence:.2f}} | {{case_study.models.linear_l18.chance_silence:.2f}} |
 | \|Δlogit\| khi che /s/ | {{case_study.models.directmd.target_abs_d_logit__pink_noise:.2f}} | {{case_study.models.linear_l18.target_abs_d_logit__pink_noise:.2f}} |
-| \|Δlogit\| khi che lời nói xa | {{case_study.models.directmd.other_speech_abs_d_logit__pink_noise:.2f}} | {{case_study.models.linear_l18.other_speech_abs_d_logit__pink_noise:.2f}} |
+| \|Δlogit\| khi che mọi lời nói ngoài âm đích | {{case_study.models.directmd.other_speech_abs_d_logit__pink_noise:.2f}} | {{case_study.models.linear_l18.other_speech_abs_d_logit__pink_noise:.2f}} |
 | \|Δlogit\| khi che khoảng lặng | {{case_study.models.directmd.silence_abs_d_logit__pink_noise:.2f}} | {{case_study.models.linear_l18.silence_abs_d_logit__pink_noise:.2f}} |
 | p gốc trừ p khi khoảng lặng lấy từ người khác | {{case_study.models.directmd.swap_d_p__same_native:+.3f}} | {{case_study.models.linear_l18.swap_d_p__same_native:+.3f}} |
 | p gốc trừ p khi nền là nhiễu 10 dB | {{case_study.models.directmd.swap_d_p__cross_10db:+.3f}} | {{case_study.models.linear_l18.swap_d_p__cross_10db:+.3f}} |
 
-- Trong ca này, attribution đạt đỉnh tại hoặc sát `/s/`, và đổi nền không làm đảo quyết định của hệ nào. Nhưng với `7c19bf8`, che lời nói xa tác động mạnh hơn che chính `/s/`.
+- Trong ca này, attribution đạt đỉnh tại hoặc sát `/s/`, và đổi nền không làm đảo quyết định của hệ nào. Nhưng với `7c19bf8`, che lời nói xung quanh tác động mạnh hơn che chính `/s/`.
 - **Dải tần (Hình 2).** Trung bình trên {{~l2arctic.directmd.by_phone_group.s.tf_in_segment_d_logit__band0.n}} âm `/s/` của L2-ARCTIC, dải 0–1 kHz bên trong đoạn đẩy điểm về "sai" mạnh nhất: {{~l2arctic.directmd.by_phone_group.s.tf_in_segment_d_logit__band0:.2f}} {{~l2arctic.directmd.by_phone_group.s.tf_in_segment_d_logit__band0:ci2}} ở DirectMD và {{~l2arctic.linear_l18.by_phone_group.s.tf_in_segment_d_logit__band0:.2f}} {{~l2arctic.linear_l18.by_phone_group.s.tf_in_segment_d_logit__band0:ci2}} ở 7c19bf8. Dải 4–8 kHz, nơi có năng lượng xát của `/s/`, có tác động rõ ở 7c19bf8 ({{~l2arctic.linear_l18.by_phone_group.s.tf_in_segment_d_logit__band3:.2f}} {{~l2arctic.linear_l18.by_phone_group.s.tf_in_segment_d_logit__band3:ci2}}) nhưng chưa rõ ở DirectMD ({{~l2arctic.directmd.by_phone_group.s.tf_in_segment_d_logit__band3:.2f}} {{~l2arctic.directmd.by_phone_group.s.tf_in_segment_d_logit__band3:ci2}}).
 - **Cách hiểu hợp lý, chưa kiểm chứng:** nửa số `/s/` lỗi được báo đúng trong mẫu là âm bị nuốt. Khi đó đoạn chứa giọng hữu thanh tần số thấp thay cho tiếng xát, và đó là dấu hiệu đúng của lỗi.
 - **EpaDB chỉ có {{meta.s_errors_annotated.epadb}} lỗi `/s/`** (L2-ARCTIC có {{meta.s_errors_annotated.l2arctic}}), nên không kết luận định lượng về `/s/` trên bộ này.
@@ -168,7 +168,7 @@ AUC tính trong từng người nói; 0,5 là đoán mò. Hai hàng đầu là p
 ### Slide 3. Một ca /s/: model nhìn đúng chỗ, nhưng không chỉ nhìn chỗ đó
 - Attribution đạt đỉnh tại hoặc sát `/s/` ở cả hai hệ.
 - Đổi nền không làm đảo quyết định.
-- Với `7c19bf8`, che lời nói xa tác động mạnh hơn che `/s/`.
+- Với `7c19bf8`, che lời nói xung quanh tác động mạnh hơn che `/s/`.
 - **Dán:** `figures/fig1_case_study_s_phoneme.png`; dự phòng `figures/fig2_time_freq_s_heatmap.png`.
 
 ### Slide 4. Đổi nền chỉ đảo {{~epadb.linear_l18.population_silence_swap.same_native.all.flip_rate_op2:pct}}–{{~l2arctic.linear_l18.population_silence_swap.same_native.all.flip_rate_op2:pct}}% quyết định
@@ -180,7 +180,7 @@ AUC tính trong từng người nói; 0,5 là đoán mò. Hai hàng đầu là p
 ### Slide 5. Model dựa vào âm đích và cả lời nói xung quanh
 - Mass tại âm đích gấp {{~epadb.linear_l18.metrics.mass_coart40_lift__ig_zero:.1f}} đến {{~l2arctic.directmd.metrics.mass_coart40_lift__ig_zero:.1f}} lần ngẫu nhiên.
 - Che khoảng lặng tác động yếu hơn hẳn che âm đích.
-- Che lời nói xa tác động ngang tầm che âm đích.
+- Che lời nói xung quanh tác động ngang tầm che âm đích.
 - **Dán:** `figures/fig3_aggregate_audit_l2arctic_epadb.png` và ba hàng đầu của bảng mục 3.3.
 
 ### Slide 6. Kết luận: chưa thấy shortcut tiếng ồn, nhưng chưa thể loại trừ

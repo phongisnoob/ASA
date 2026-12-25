@@ -16,10 +16,8 @@ from __future__ import annotations
 
 import argparse
 import csv
-import hashlib
 import json
 import os
-import pickle
 import sys
 import time
 from collections import defaultdict
@@ -63,7 +61,8 @@ ZV_ARTIFACTS = {
 }
 PINS = REPO / "docs/reports/v3_dual_path_retrain_2026-12-15/selected_checkpoints.json"
 GOLD = REPO / ".tmp/v3/rescore/gold_with_insertions.csv"
-KEYS = {"l18": ("directmd_s42", "linear_s42", "linear_s52", "linear_s62"), "zerovn": ("zerovn_s42",)}
+KEYS = {"l18": ("directmd_s42", "linear_s42", "linear_s52", "linear_s62"),
+        "zerovn": ("zerovn_s42",)}  # fmt: skip
 DEEP_KEYS = {"l18": ("directmd_s42", "linear_s42"), "zerovn": ("zerovn_s42",)}
 
 
