@@ -7,6 +7,7 @@
 1. **Quyết định hiếm khi phụ thuộc vào nền.** Khi giữ nguyên lời nói và thay mọi khoảng lặng bằng khoảng lặng của người khác, chỉ {{~epadb.linear_l18.population_silence_swap.same_native.all.flip_rate_op2:pct}}% đến {{~l2arctic.linear_l18.population_silence_swap.same_native.all.flip_rate_op2:pct}}% quyết định bị đảo. Riêng `/s/` trên L2-ARCTIC là {{~l2arctic.directmd.population_silence_swap.same_native.s.flip_rate_op2:pct}}% (`DirectMDHead`) và {{~l2arctic.linear_l18.population_silence_swap.same_native.s.flip_rate_op2:pct}}% (`7c19bf8`). Không hệ nào chạm ngưỡng "rò rỉ từ nền" đã chốt trước.
 2. **Nhưng nền không vô hại.** Tính riêng trên các âm đang bị báo lỗi, {{~l2arctic.linear_l18.population_silence_swap.same_native.all.newly_accepted_among_flagged_op2:pct}}% đến {{~epadb.directmd.population_silence_swap.same_native.all.newly_accepted_among_flagged_op2:pct}}% cảnh báo biến mất khi đổi nền. Các ca đảo tập trung ở âm nằm sát khoảng lặng.
 3. **Model không chỉ nghe đoạn `/s/`.** Attribution tập trung ở âm đích, nhưng che phần lời nói ở xa cũng làm điểm đổi gần bằng, có khi hơn, che chính âm đích. Phụ thuộc ngoài đoạn âm chủ yếu đến từ **ngữ cảnh lời nói**, không phải tiếng ồn.
+4. **Trong dữ liệu cũng không thấy shortcut đáng kể từ khoảng lặng.** Bộ đoán chỉ nghe khoảng lặng đạt AUC {{probe.corpora.l2arctic.acoustic.auc:.2f}} trên L2-ARCTIC và {{probe.corpora.epadb.acoustic.auc:.2f}} trên EpaDB, gần như đoán mò (0,5).
 
 **Mức chắc chắn:** theo quy tắc chốt trước khi xem số, chỉ `7c19bf8` trên EpaDB đạt kết luận "dựa vào đoạn âm đích" (và đồng thời "dựa vào ngữ cảnh lời nói"). Ba trường hợp còn lại là **"chưa kết luận"**: chúng hụt ngưỡng nền "sạch" một khoảng nhỏ, và còn cách xa ngưỡng "rò rỉ" (5% quyết định bị đảo). Chúng tôi không nới ngưỡng sau khi thấy số.
 
@@ -115,9 +116,28 @@ Không ô nào là `background`. Điều kiện để nền "sạch" là cận t
 - **Không hệ nào ít nhạy với nền hơn một cách nhất quán.** Hiệu tỉ lệ đảo (DirectMD trừ 7c19bf8, điểm %) là {{paired_directmd_minus_linear_l18.l2arctic.population_silence_swap.same_native.all.flip_rate_op2:pct}} {{paired_directmd_minus_linear_l18.l2arctic.population_silence_swap.same_native.all.flip_rate_op2:pctci}} trên L2-ARCTIC, nhưng {{paired_directmd_minus_linear_l18.epadb.population_silence_swap.same_native.all.flip_rate_op2:pct}} {{paired_directmd_minus_linear_l18.epadb.population_silence_swap.same_native.all.flip_rate_op2:pctci}} trên EpaDB.
 - **DirectMD tập trung vào âm đích hơn một chút.** Hiệu mass ±40 ms là {{paired_directmd_minus_linear_l18.l2arctic.deep.mass_coart40__ig_zero:.3f}} {{paired_directmd_minus_linear_l18.l2arctic.deep.mass_coart40__ig_zero:ci}} và {{paired_directmd_minus_linear_l18.epadb.deep.mass_coart40__ig_zero:.3f}} {{paired_directmd_minus_linear_l18.epadb.deep.mass_coart40__ig_zero:ci}}. Occlusion không cho thấy lợi thế này trên EpaDB, nên đây là khác biệt nhỏ, phụ thuộc phương pháp.
 
+### 3.7. Chỉ nghe khoảng lặng, có đoán được nhãn không?
+
+Đây là phép thử bổ sung: huấn luyện một bộ đoán lỗi phát âm **chỉ** từ khoảng lặng, trên chính dữ liệu dùng để huấn luyện và đánh giá `DirectMDHead`. Nếu khoảng lặng không mang thông tin về nhãn thì model không có shortcut nào từ đó để học. Thiết kế và quy tắc ở mục 7 của `02_method_design_on_asa.md`, được commit trước khi có số.
+
+AUC tính trong từng người nói; 0,5 là đoán mò. Hai hàng đầu là phép thử chính, p đã hiệu chỉnh Holm; các hàng sau để tham khảo, p chưa hiệu chỉnh.
+
+| Bộ đoán chỉ được biết | L2-ARCTIC, AUC | p | EpaDB, AUC | p | Kết luận |
+|---|---|---|---|---|---|
+| Âm thanh của khoảng lặng | {{probe.corpora.l2arctic.acoustic.auc:.3f}} {{probe.corpora.l2arctic.acoustic.auc:ci}} | {{probe.corpora.l2arctic.acoustic.p_holm:.3f}} | {{probe.corpora.epadb.acoustic.auc:.3f}} {{probe.corpora.epadb.acoustic.auc:ci}} | {{probe.corpora.epadb.acoustic.p_holm:.3f}} | không đáng kể ở cả hai bộ |
+| Độ dài khoảng lặng | {{probe.corpora.l2arctic.duration.auc:.3f}} {{probe.corpora.l2arctic.duration.auc:ci}} | {{probe.corpora.l2arctic.duration.p_holm:.3f}} | {{probe.corpora.epadb.duration.auc:.3f}} {{probe.corpora.epadb.duration.auc:ci}} | {{probe.corpora.epadb.duration.p_holm:.3f}} | không đáng kể ở cả hai bộ |
+| Khoảng lặng chưa gọt mép | {{probe.corpora.l2arctic.acoustic_raw.auc:.3f}} {{probe.corpora.l2arctic.acoustic_raw.auc:ci}} | {{probe.corpora.l2arctic.acoustic_raw.p_perm:.3f}} | {{probe.corpora.epadb.acoustic_raw.auc:.3f}} {{probe.corpora.epadb.acoustic_raw.auc:ci}} | {{probe.corpora.epadb.acoustic_raw.p_perm:.3f}} | — |
+| Đối chứng dương: lời nói của câu | {{probe.corpora.l2arctic.speech.auc:.3f}} {{probe.corpora.l2arctic.speech.auc:ci}} | {{probe.corpora.l2arctic.speech.p_perm:.3f}} | {{probe.corpora.epadb.speech.auc:.3f}} {{probe.corpora.epadb.speech.auc:ci}} | {{probe.corpora.epadb.speech.p_perm:.3f}} | — |
+| Trần, nếu biết trước tỉ lệ lỗi thật của câu | {{probe.corpora.l2arctic.acoustic.auc_ceiling_utterance_score:.3f}} | — | {{probe.corpora.epadb.acoustic.auc_ceiling_utterance_score:.3f}} | — | — |
+
+- **Khoảng lặng gần như không giúp đoán nhãn.** Cả bốn phép thử chính đều "không đáng kể": cận trên CI đều dưới 0,55.
+- **Thêm khoảng lặng vào bộ đoán đã biết âm vị cũng không có lợi:** AUC đổi {{probe.corpora.l2arctic.acoustic.gain_over_phone:+.5f}} trên L2-ARCTIC và {{probe.corpora.epadb.acoustic.gain_over_phone:+.4f}} trên EpaDB.
+- **Không phải bằng 0 tuyệt đối.** Trên L2-ARCTIC, CI của âm thanh khoảng lặng nằm sát trên 0,5. Khoảng lặng chưa gọt mép cho p nhỏ trên cả hai bộ, nhưng mép đó có thể dính đuôi lời nói. Nếu có tín hiệu thì nó rất nhỏ.
+- **Phép thử có độ nhạy vừa phải.** Cùng cách làm đó nhận ra tín hiệu khi được nghe lời nói, nhưng AUC của đối chứng cũng chỉ hơi cao hơn 0,5.
+
 ## 4. Giới hạn cần nói với thầy
 
-1. **Audit đo độ nhạy, không đo tương quan nền–nhãn.** Nó cho biết đổi nền có đổi quyết định không, chưa chứng minh dữ liệu huấn luyện không có shortcut. Phép thử còn thiếu: dự đoán nhãn chỉ từ khoảng lặng.
+1. **Phép thử chỉ-khoảng-lặng (mục 3.7) có phạm vi hẹp.** Nó chỉ xét khác biệt giữa các câu của cùng một người, nên không loại trừ việc đoán theo người nói hay thiết bị thu. Nó cũng không thấy được tiếng ồn nằm chồng lên lời nói. {{probe.corpora.l2arctic.acoustic.missing_share:pct}}% câu L2-ARCTIC còn quá ít khoảng lặng sau khi lọc và được gán giá trị trung bình.
 2. **Chỉ đổi khoảng lặng.** Tiếng ồn chồng lên chính lời nói, như trong lớp học, chưa được thử.
 3. **Dữ liệu hẹp:** L2-ARCTIC thu sạch và chỉ có 4 người nói tiếng Việt; chỉ dùng một seed. `7c19bf8` trên EpaDB còn là chuyển miền.
 4. **Tín hiệu bị che là không tự nhiên.** Một phần thay đổi điểm có thể do model gặp âm thanh lạ, nhất là khi che cả vùng lời nói dài.
@@ -127,8 +147,8 @@ Không ô nào là `background`. Điều kiện để nền "sạch" là cận t
 
 ## 5. Việc nên làm tiếp
 
-1. Huấn luyện một bộ phân loại chỉ nhìn khoảng lặng. Nếu nó đoán được nhãn trên mức ngẫu nhiên thì dữ liệu có shortcut.
-2. Thử nhiễu lớp học chồng lên cả lời nói, ở nhiều mức SNR.
+1. Thử nhiễu lớp học chồng lên cả lời nói, ở nhiều mức SNR.
+2. Kiểm tra shortcut theo người nói và thiết bị thu, trên bộ có nhiều người nói hơn.
 3. Khi triển khai, gắn cờ các âm sát khoảng lặng, nhất là `/θ, ð/` và `/t, d, k/` cuối từ, để chấm thận trọng hơn.
 
 ## 6. Dàn ý 6 slide
@@ -165,9 +185,9 @@ Không ô nào là `background`. Điều kiện để nền "sạch" là cận t
 
 ### Slide 6. Kết luận: chưa thấy shortcut tiếng ồn, nhưng chưa thể loại trừ
 - Không hệ nào chạm ngưỡng rò rỉ; một trường hợp đạt "dựa vào âm đích", ba trường hợp chưa kết luận.
-- Chưa kiểm: nền có tương quan với nhãn không, và nhiễu chồng lên lời nói.
-- Bước tiếp: bộ phân loại chỉ nhìn khoảng lặng, và thử nhiễu lớp học.
-- **Dán:** bảng mục 3.5.
+- Bộ đoán chỉ nghe khoảng lặng gần như đoán mò: AUC {{probe.corpora.l2arctic.acoustic.auc:.2f}} và {{probe.corpora.epadb.acoustic.auc:.2f}}.
+- Chưa kiểm, cũng là bước tiếp: nhiễu lớp học chồng lên lời nói, shortcut theo người nói.
+- **Dán:** bảng mục 3.5 và hai hàng đầu của bảng mục 3.7.
 
 ## 7. Chạy lại và đối chiếu
 
@@ -176,7 +196,11 @@ Không ô nào là `background`. Điều kiện để nền "sạch" là cận t
 ```
 
 ```powershell
+.venv-xai/Scripts/python.exe scripts/xai/silence_probe.py
+```
+
+```powershell
 .venv-xai/Scripts/python.exe scripts/xai/render_report.py --check
 ```
 
-File này được sinh từ `03_template.md` và `results/xai_audit_summary.json`. Muốn sửa chữ thì sửa template rồi chạy `render_report.py`; không sửa số bằng tay.
+File này được sinh từ `03_template.md`, `results/xai_audit_summary.json` và `results/silence_probe.json`. Muốn sửa chữ thì sửa template rồi chạy `render_report.py`; không sửa số bằng tay.

@@ -7,6 +7,7 @@
 1. **Quyết định hiếm khi phụ thuộc vào nền.** Khi giữ nguyên lời nói và thay mọi khoảng lặng bằng khoảng lặng của người khác, chỉ 1,0% đến 2,0% quyết định bị đảo. Riêng `/s/` trên L2-ARCTIC là 1,0% (`DirectMDHead`) và 1,1% (`7c19bf8`). Không hệ nào chạm ngưỡng "rò rỉ từ nền" đã chốt trước.
 2. **Nhưng nền không vô hại.** Tính riêng trên các âm đang bị báo lỗi, 4,2% đến 10,4% cảnh báo biến mất khi đổi nền. Các ca đảo tập trung ở âm nằm sát khoảng lặng.
 3. **Model không chỉ nghe đoạn `/s/`.** Attribution tập trung ở âm đích, nhưng che phần lời nói ở xa cũng làm điểm đổi gần bằng, có khi hơn, che chính âm đích. Phụ thuộc ngoài đoạn âm chủ yếu đến từ **ngữ cảnh lời nói**, không phải tiếng ồn.
+4. **Trong dữ liệu cũng không thấy shortcut đáng kể từ khoảng lặng.** Bộ đoán chỉ nghe khoảng lặng đạt AUC 0,51 trên L2-ARCTIC và 0,48 trên EpaDB, gần như đoán mò (0,5).
 
 **Mức chắc chắn:** theo quy tắc chốt trước khi xem số, chỉ `7c19bf8` trên EpaDB đạt kết luận "dựa vào đoạn âm đích" (và đồng thời "dựa vào ngữ cảnh lời nói"). Ba trường hợp còn lại là **"chưa kết luận"**: chúng hụt ngưỡng nền "sạch" một khoảng nhỏ, và còn cách xa ngưỡng "rò rỉ" (5% quyết định bị đảo). Chúng tôi không nới ngưỡng sau khi thấy số.
 
@@ -115,9 +116,28 @@ Không ô nào là `background`. Điều kiện để nền "sạch" là cận t
 - **Không hệ nào ít nhạy với nền hơn một cách nhất quán.** Hiệu tỉ lệ đảo (DirectMD trừ 7c19bf8, điểm %) là -0,5 [-0,7; -0,2] trên L2-ARCTIC, nhưng 0,5 [0,1; 0,8] trên EpaDB.
 - **DirectMD tập trung vào âm đích hơn một chút.** Hiệu mass ±40 ms là 0,035 [0,011; 0,060] và 0,044 [0,023; 0,067]. Occlusion không cho thấy lợi thế này trên EpaDB, nên đây là khác biệt nhỏ, phụ thuộc phương pháp.
 
+### 3.7. Chỉ nghe khoảng lặng, có đoán được nhãn không?
+
+Đây là phép thử bổ sung: huấn luyện một bộ đoán lỗi phát âm **chỉ** từ khoảng lặng, trên chính dữ liệu dùng để huấn luyện và đánh giá `DirectMDHead`. Nếu khoảng lặng không mang thông tin về nhãn thì model không có shortcut nào từ đó để học. Thiết kế và quy tắc ở mục 7 của `02_method_design_on_asa.md`, được commit trước khi có số.
+
+AUC tính trong từng người nói; 0,5 là đoán mò. Hai hàng đầu là phép thử chính, p đã hiệu chỉnh Holm; các hàng sau để tham khảo, p chưa hiệu chỉnh.
+
+| Bộ đoán chỉ được biết | L2-ARCTIC, AUC | p | EpaDB, AUC | p | Kết luận |
+|---|---|---|---|---|---|
+| Âm thanh của khoảng lặng | 0,511 [0,502; 0,520] | 0,219 | 0,484 [0,466; 0,503] | 0,920 | không đáng kể ở cả hai bộ |
+| Độ dài khoảng lặng | 0,506 [0,497; 0,515] | 0,438 | 0,516 [0,493; 0,536] | 0,219 | không đáng kể ở cả hai bộ |
+| Khoảng lặng chưa gọt mép | 0,510 [0,500; 0,519] | 0,035 | 0,521 [0,501; 0,540] | 0,020 | — |
+| Đối chứng dương: lời nói của câu | 0,555 [0,545; 0,564] | 0,005 | 0,576 [0,555; 0,590] | 0,005 | — |
+| Trần, nếu biết trước tỉ lệ lỗi thật của câu | 0,616 | — | 0,669 | — | — |
+
+- **Khoảng lặng gần như không giúp đoán nhãn.** Cả bốn phép thử chính đều "không đáng kể": cận trên CI đều dưới 0,55.
+- **Thêm khoảng lặng vào bộ đoán đã biết âm vị cũng không có lợi:** AUC đổi -0,00002 trên L2-ARCTIC và -0,0060 trên EpaDB.
+- **Không phải bằng 0 tuyệt đối.** Trên L2-ARCTIC, CI của âm thanh khoảng lặng nằm sát trên 0,5. Khoảng lặng chưa gọt mép cho p nhỏ trên cả hai bộ, nhưng mép đó có thể dính đuôi lời nói. Nếu có tín hiệu thì nó rất nhỏ.
+- **Phép thử có độ nhạy vừa phải.** Cùng cách làm đó nhận ra tín hiệu khi được nghe lời nói, nhưng AUC của đối chứng cũng chỉ hơi cao hơn 0,5.
+
 ## 4. Giới hạn cần nói với thầy
 
-1. **Audit đo độ nhạy, không đo tương quan nền–nhãn.** Nó cho biết đổi nền có đổi quyết định không, chưa chứng minh dữ liệu huấn luyện không có shortcut. Phép thử còn thiếu: dự đoán nhãn chỉ từ khoảng lặng.
+1. **Phép thử chỉ-khoảng-lặng (mục 3.7) có phạm vi hẹp.** Nó chỉ xét khác biệt giữa các câu của cùng một người, nên không loại trừ việc đoán theo người nói hay thiết bị thu. Nó cũng không thấy được tiếng ồn nằm chồng lên lời nói. 28,8% câu L2-ARCTIC còn quá ít khoảng lặng sau khi lọc và được gán giá trị trung bình.
 2. **Chỉ đổi khoảng lặng.** Tiếng ồn chồng lên chính lời nói, như trong lớp học, chưa được thử.
 3. **Dữ liệu hẹp:** L2-ARCTIC thu sạch và chỉ có 4 người nói tiếng Việt; chỉ dùng một seed. `7c19bf8` trên EpaDB còn là chuyển miền.
 4. **Tín hiệu bị che là không tự nhiên.** Một phần thay đổi điểm có thể do model gặp âm thanh lạ, nhất là khi che cả vùng lời nói dài.
@@ -127,8 +147,8 @@ Không ô nào là `background`. Điều kiện để nền "sạch" là cận t
 
 ## 5. Việc nên làm tiếp
 
-1. Huấn luyện một bộ phân loại chỉ nhìn khoảng lặng. Nếu nó đoán được nhãn trên mức ngẫu nhiên thì dữ liệu có shortcut.
-2. Thử nhiễu lớp học chồng lên cả lời nói, ở nhiều mức SNR.
+1. Thử nhiễu lớp học chồng lên cả lời nói, ở nhiều mức SNR.
+2. Kiểm tra shortcut theo người nói và thiết bị thu, trên bộ có nhiều người nói hơn.
 3. Khi triển khai, gắn cờ các âm sát khoảng lặng, nhất là `/θ, ð/` và `/t, d, k/` cuối từ, để chấm thận trọng hơn.
 
 ## 6. Dàn ý 6 slide
@@ -165,9 +185,9 @@ Không ô nào là `background`. Điều kiện để nền "sạch" là cận t
 
 ### Slide 6. Kết luận: chưa thấy shortcut tiếng ồn, nhưng chưa thể loại trừ
 - Không hệ nào chạm ngưỡng rò rỉ; một trường hợp đạt "dựa vào âm đích", ba trường hợp chưa kết luận.
-- Chưa kiểm: nền có tương quan với nhãn không, và nhiễu chồng lên lời nói.
-- Bước tiếp: bộ phân loại chỉ nhìn khoảng lặng, và thử nhiễu lớp học.
-- **Dán:** bảng mục 3.5.
+- Bộ đoán chỉ nghe khoảng lặng gần như đoán mò: AUC 0,51 và 0,48.
+- Chưa kiểm, cũng là bước tiếp: nhiễu lớp học chồng lên lời nói, shortcut theo người nói.
+- **Dán:** bảng mục 3.5 và hai hàng đầu của bảng mục 3.7.
 
 ## 7. Chạy lại và đối chiếu
 
@@ -176,7 +196,11 @@ Không ô nào là `background`. Điều kiện để nền "sạch" là cận t
 ```
 
 ```powershell
+.venv-xai/Scripts/python.exe scripts/xai/silence_probe.py
+```
+
+```powershell
 .venv-xai/Scripts/python.exe scripts/xai/render_report.py --check
 ```
 
-File này được sinh từ `03_template.md` và `results/xai_audit_summary.json`. Muốn sửa chữ thì sửa template rồi chạy `render_report.py`; không sửa số bằng tay.
+File này được sinh từ `03_template.md`, `results/xai_audit_summary.json` và `results/silence_probe.json`. Muốn sửa chữ thì sửa template rồi chạy `render_report.py`; không sửa số bằng tay.

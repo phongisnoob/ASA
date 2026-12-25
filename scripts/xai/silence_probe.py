@@ -5,8 +5,10 @@ python scripts/xai/silence_probe.py      # -> docs/reports/xai_audit/results/sil
 
 from __future__ import annotations
 
+import os
 import sys
 from concurrent.futures import ProcessPoolExecutor
+from functools import lru_cache
 from pathlib import Path
 
 import numpy as np
@@ -263,9 +265,14 @@ def make_folds(feats: dict, corpus: str, feature_set: str, perm_seed: int | None
             for k in np.unique(d["speaker"])]  # fmt: skip
 
 
+@lru_cache(maxsize=1)
+def features() -> dict:
+    return dict(np.load(FEATURES))
+
+
 def null_auc(job: tuple) -> float:
     corpus, feature_set, k = job
-    folds = make_folds(dict(np.load(FEATURES)), corpus, feature_set, k)
+    folds = make_folds(features(), corpus, feature_set, k)
     return macro_auc(folds, probe(folds))
 
 
@@ -275,7 +282,7 @@ def cell(point: float, draws: np.ndarray) -> dict:
 
 def observed(job: tuple) -> dict:
     corpus, feature_set = job
-    folds = make_folds(dict(np.load(FEATURES)), corpus, feature_set)
+    folds = make_folds(features(), corpus, feature_set)
     alone, joint = probe(folds), probe(folds, with_phone=True)
     prior = [phone_offset(a["phone"], a["y"], b["phone"]) for a, b in folds]
     rate = [(np.bincount(b["utt"], b["y"]) / np.bincount(b["utt"]))[b["utt"]] for _, b in folds]
@@ -302,7 +309,7 @@ def main() -> None:
         build_features()
     cells = [(c, s) for c in rd.CORPORA for s in SETS]
     jobs = [(c, s, k) for c, s in cells for k in range(N_PERM)]
-    with ProcessPoolExecutor(6) as pool:
+    with ProcessPoolExecutor(max(1, (os.cpu_count() or 2) - 4)) as pool:
         obs = pool.map(observed, cells)
         null = np.array(list(pool.map(null_auc, jobs, chunksize=10))).reshape(len(cells), N_PERM)
         res: dict = {c: {} for c in rd.CORPORA}

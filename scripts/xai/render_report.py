@@ -4,7 +4,7 @@ python scripts/xai/render_report.py           # template -> report
 python scripts/xai/render_report.py --check   # every quoted number vs. the JSON; exit 1 on any gap
 
 Template tokens: {{path}}, {{path:format}}, {{path:ci}} (95% CI, 3 decimals; ci2: 2), {{path:pct}}, {{path:pctci}}.
-A path is dotted from the JSON root; "~" at its start stands for "corpora.". Decimals typed by hand
+A path is dotted from the JSON root ("probe." = results/silence_probe.json); "~" at its start stands for "corpora.". Decimals typed by hand
 are refused unless they are in the CONSTANTS (design thresholds, not results).
 """
 
@@ -20,7 +20,7 @@ OUT = Path(__file__).resolve().parents[2] / "docs/reports/xai_audit"
 TEMPLATE, REPORT = OUT / "03_template.md", OUT / "03_demo_findings_and_slides.md"
 SUMMARY = OUT / "results/xai_audit_summary.json"
 TOKEN = re.compile(r"\{\{([^}:]+)(?::([^}]+))?\}\}")
-CONSTANTS = {"0,02", "0,05", "0,5", "1,2", "1,28", "2,5"}
+CONSTANTS = {"0,02", "0,05", "0,5", "0,55", "1,2", "1,28", "2,5"}
 
 
 def lookup(data, path: str):
@@ -54,6 +54,7 @@ def main() -> None:
     p.add_argument("--check", action="store_true")
     args = p.parse_args()
     data = json.loads(SUMMARY.read_text(encoding="utf-8"))
+    data["probe"] = json.loads((OUT / "results/silence_probe.json").read_text(encoding="utf-8"))
     template = TEMPLATE.read_text(encoding="utf-8")
     prose = re.sub(r"(?m)^#+ \d+\.\d+\.|mục \d+\.\d+", "", TOKEN.sub("", template))  # section numbers
     typed = {n for n in re.findall(r"(?<![\w.,/])\d+[.,]\d+(?![\w/]|\.\d)", prose)
