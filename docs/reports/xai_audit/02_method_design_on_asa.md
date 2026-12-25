@@ -471,3 +471,91 @@ Phép này lấp lỗ hổng ở mục 6, điểm 5. Câu hỏi: **trong dữ li
 - **Chưa kết luận:** còn lại.
 
 Nếu đối chứng dương `speech` cũng không vượt ngẫu nhiên thì phép thử không đủ nhạy, và kết quả âm không được dùng làm bằng chứng. Tín hiệu từ `duration` có thể phản ánh độ trôi chảy của người nói, nên không tự động là lỗi thu âm hay tiếng ồn.
+
+---
+
+## 8. Phụ lục v2 cho Paper 2 (chốt trước khi chạy)
+
+Viết và commit ngày 2026-12-25, trước mọi phép đo v2. Chỉ suy luận, không huấn luyện, không dùng dữ liệu HANU. Seed 42 cho mọi phép ngẫu nhiên. Các mục không nhắc lại ở đây giữ như mục 3–5.
+
+### 8.1 Đính chính v1
+
+`other_speech` ở mục 4.4 là **mọi** lời nói ngoài âm đích, gồm cả hai âm liền kề. Báo cáo v1 lại ghi nhãn "lời nói cách âm đích trên 100 ms". Nhãn đó sai, nên v1 **chưa** chứng minh được sự phụ thuộc vào lời nói ở xa. Từ v2, phần ngoài âm đích được chia thành ba vùng rời nhau: `near_speech` (lời nói cách biên âm đích ≤ 100 ms), `far_speech` (> 100 ms) và `silence`.
+
+### 8.2 Mô hình và trọng số có trên máy
+
+| Hệ | Encoder | Trọng số | Ngưỡng OP2 |
+|---|---|---|---|
+| `DirectMDHead` | XLS-R 300M đóng băng, tầng 18 | chỉ seed 42 | ngưỡng OOF đã công bố |
+| `7c19bf8` | như trên | seed 42, 52, 62 | artifact M4 của từng seed |
+| `Zero-VN` | fine-tune toàn bộ, 24 tầng, nhiệt độ T = 1,5 | seed 42 epoch 12, khớp SHA-256 đã ghim | L2-ARCTIC: `zero_vn__vn_loso`; EpaDB: `external/zero_vn` |
+
+- **DirectMDHead seed 52 và 62 không có trọng số.** Lần chạy gốc chỉ lưu điểm từng âm. Dựng lại nghĩa là huấn luyện, trái ràng buộc của v2, nên phần nhiễu của hai seed này ghi `SKIPPED_NO_LOCAL_CKPT`. Thay vào đó báo cáo: (a) recall, FRR và mức bất đồng quyết định giữa ba seed trên âm thanh sạch, từ các dòng đã công bố; (b) đủ ba seed của `7c19bf8` dưới đổi nền và nhiễu.
+- **So Zero-VN với 7c19bf8 không tách riêng được tác dụng của fine-tune:** hai hệ còn khác trọng số khởi tạo (xlsr-53-espeak so với xls-r-300m), số tầng, dữ liệu huấn luyện và nhiệt độ. Kết luận chỉ được viết là "hệ fine-tune này khác hệ đóng băng này".
+
+### 8.3 Nhiễu cộng chồng lên lời nói
+
+- **Pink:** phổ 1/f, sinh từ nhiễu trắng, seed = SHA-256 của (42, mã câu).
+- **Babble:** tổng 4 câu của **4 người nói khác nhau**, khác người nói đích và khác câu đích. Mỗi câu được cắt lặng hai đầu, chuẩn hóa RMS, lặp cho đủ dài từ một điểm bắt đầu ngẫu nhiên. L2-ARCTIC lấy từ các câu của cả 24 người trong corpus, vì tập VN chỉ còn 3 người khác; loại luôn câu cùng nội dung ARCTIC. EpaDB lấy từ 50 người của corpus.
+- **SNR** 20, 15, 10 dB, tính bằng RMS của các mẫu nằm trong đoạn âm vị (không tính `sil`/`sp`), cho cả tiếng nói và nhiễu.
+- **Phạm vi:** `full` ở cả ba mức. Ở 10 dB thêm `speech_only` và `silence_only`: cùng nhiễu, cùng độ khuếch đại, chỉ khác chỗ được cộng.
+- Ranh giới âm vị giữ nguyên như trên âm thanh sạch. Vì vậy phép đo **không** gồm lỗi alignment do nhiễu và là cận dưới của suy giảm khi triển khai.
+
+**Chỉ số**, trên mọi âm có nhãn, CI 95% từ bootstrap theo câu phân tầng theo người nói (B = 1000):
+
+- `Flip Rate`.
+- `Alert Disappearance`: tỉ lệ thôi bị báo lỗi, trong các âm bị báo lỗi khi sạch.
+- `New False Alert`: tỉ lệ bị báo lỗi mới, trong các âm nhãn đúng và không bị báo lỗi khi sạch.
+- Thay đổi ROC-AUC, PR-AUC, recall OP2, FRR OP2.
+
+**Quy tắc** cho từng hệ, bộ, loại nhiễu, mức SNR:
+
+- **Bền:** cận dưới ΔROC-AUC > −0,02, CI của Δrecall nằm trọn trong ±5 điểm %, và cận trên ΔFRR < +2,5 điểm %.
+- **Dễ hỏng:** cận trên ΔROC-AUC < −0,02, hoặc CI Δrecall nằm trọn ngoài ±5 điểm %, hoặc cận dưới ΔFRR > +2,5 điểm %.
+- **Chưa kết luận:** còn lại.
+
+Che lấp âm vị là nguồn chính của suy giảm nếu Flip Rate của `speech_only` trừ `silence_only` (bắt cặp) có CI > 0; ngược lại nếu CI < 0.
+
+### 8.4 Phân tầng Correct / Substitution / Deletion
+
+Nhãn lấy từ chú thích gốc. Đổi nền, nhiễu và phân tích sâu đều báo cáo theo ba nhóm. Với nhóm C, "phát hiện" là báo nhầm. Với D không có âm nào được phát ra, và đoạn M2 thường rất ngắn (trung vị 40 ms), nên "âm đích" ở đó chỉ là chỗ alignment đặt âm.
+
+### 8.5 Mẫu sâu n = 200 mỗi bộ
+
+- Chọn theo **nhãn và nhóm âm**, không nhìn quyết định của model nào. Ba nhãn C/S/D chia đều (67/67/66). Trong mỗi nhãn chia đều cho `/s/`, `/θ, ð/`, `/t, d, k/` cuối từ, và âm khác; nhóm nào thiếu thì phần dư chuyển sang nhóm còn lại. Tối đa 3 âm mỗi câu. Bỏ âm không có tâm khung nào trong đoạn.
+- EpaDB chỉ có 4 lỗi `/s/`, 75 lỗi D: không kết luận riêng cho `/s/` ở EpaDB.
+- **Attribution chính:** IG, baseline im lặng, trên khung CNN, như v1. Comprehensiveness (trừ xếp hạng ngẫu nhiên) và Sufficiency trên cả 200 ca.
+- **Che vùng:** pink noise −40 dBFS lên `target`, `near_speech`, `far_speech`, `silence`, `outside`. `R_TC` = `|Δlogit|` của `target` chia cho của `outside`, **luôn trên thang logit**, tóm tắt bằng trung vị.
+- **Dưới babble 10 dB:** đo lại Mass_in (±40 ms) và Pointing bằng occlusion cửa sổ 40 ms, bước 40 ms, so bắt cặp với cùng phép occlusion trên âm thanh sạch. Dùng occlusion thay IG ở đây vì chi phí.
+
+### 8.6 Adebayo: khởi tạo lại lũy tiến
+
+- n = 30 mỗi bộ: 10 ca mỗi nhãn, rút ngẫu nhiên từ mẫu sâu.
+- Khởi tạo lại bằng phân phối mặc định của từng lớp (`reset_parameters`), **không** hoán vị trọng số, từ đầu ra trở xuống, giữ nguyên các lớp đã khởi tạo lại trước đó:
+  - `DirectMDHead`: linear cuối → phần còn lại của head → tầng encoder 18 → tầng 17–15.
+  - `7c19bf8`: linear CTC → tầng 18 → tầng 17–15.
+  - `Zero-VN`: linear CTC → tầng 24 → tầng 23–21.
+- Báo cáo Spearman ρ giữa `|attribution|` gốc và sau khởi tạo lại, cho IG và occlusion (bước 40 ms), kèm Δρ = 1 − |ρ|. Đạt nếu trung bình |ρ| của IG ở bước cuối < 0,5 (cổng G1 cũ).
+- Bước chỉ khởi tạo lại head được dự đoán là **chưa** đủ làm |ρ| giảm mạnh, vì phần lớn cấu trúc bản đồ do encoder và chỗ gộp khung quyết định. Kết quả đó được báo cáo như vậy, không coi là lỗi.
+
+### 8.7 `/s/` theo dải tần, L2-ARCTIC
+
+- Mọi lỗi `/s/` có nhãn: 82 S, 73 D; đối chứng 30 `/s/` đúng, rút ngẫu nhiên.
+- Thay một dải (0–1, 1–2, 2–4, 4–8 kHz) **bên trong đoạn âm đích** bằng pink noise −40 dBFS. STFT 256 mẫu, bước 64. `Δlogit` = gốc − đã che; dương nghĩa là dải đó đẩy điểm về phía "sai".
+- S chia tiếp theo âm thực tế: hữu thanh (Z, ZH, D, R, N) và vô thanh (SH, T, K, CH).
+- **H3a:** `Δlogit` dải 0–1 kHz ở (S hữu thanh ∪ D) lớn hơn ở S vô thanh. **H3b:** ở S vô thanh, dải 4–8 kHz lớn hơn dải 0–1 kHz. Mỗi giả thuyết được ủng hộ nếu CI 95% của hiệu > 0, bị bác nếu CI < 0, còn lại là chưa kết luận. Xét riêng từng hệ, không hiệu chỉnh đa so sánh.
+
+### 8.8 Zero-VN so với 7c19bf8
+
+Bắt cặp trên cùng 200 âm: log R_TC, tỉ lệ `far_speech` mạnh hơn `target`, silence leakage; trên toàn bộ âm: alert disappearance và ΔROC-AUC. Chỉ nói "tăng" hoặc "giảm" khi CI của hiệu không chứa 0.
+
+### 8.9 Kết luận chung v2
+
+Giữ nguyên bảng E1–E5 và cách gộp ở mục 5.6, với E3–E5 tính trên mẫu mới và G1 theo mục 8.6. Riêng quy tắc "dựa vào ngữ cảnh lời nói" được báo cáo cho hai vùng: mọi lời nói ngoài âm đích (như v1) và riêng `far_speech`.
+
+### 8.10 Tính tất định
+
+- `torch.use_deterministic_algorithms(True, warn_only=False)`, `CUBLAS_WORKSPACE_CONFIG=:4096:8`, FP32.
+- Card đồ họa này đôi khi trả sai một hàng mà không báo lỗi (v1: 4 lần). Phép quần thể tính hai lần độc lập, không dùng cache, và chỉ nhận khi trùng từng bit; số lần phải tính lại được ghi trong JSON.
+- **Đối chứng không sửa gì:** sóng gốc được tính thêm lần nữa ở hàng khác trong lô. Yêu cầu flip = 0 và max |Δp| < 1e-6.
+- Phân tích sâu: phép che vùng, deletion/insertion và dải tần tính hai lần. Với occlusion, tính lại các cửa sổ có |Δ| lớn nhất. IG phải đạt completeness. Ngoài ra 20 ca ngẫu nhiên được tính lại toàn bộ.
