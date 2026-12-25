@@ -1,0 +1,88 @@
+{
+ "note": "Teacher thật (3 seed) train ở local bằng ft_teacher.train_teachers, đặc trưng tầng 18 của XLS-R đóng băng. HANU: mẫu ngẫu nhiên 500 câu train và 200 câu cal, random.Random(0). Nhãn lỗi = cả hai teacher >= p_error và không uncertain.",
+ "chosen_p_error": 0.5,
+ "phones": {
+  "labelled_val": 8414,
+  "hanu_train": 7992,
+  "hanu_cal": 3239
+ },
+ "max_p_dual": {
+  "labelled_val": 0.55,
+  "hanu_train": 0.5888,
+  "hanu_cal": 0.5888
+ },
+ "max_p_directmd": {
+  "labelled_val": 0.8787,
+  "hanu_train": 0.9652,
+  "hanu_cal": 0.9387
+ },
+ "error_threshold": [
+  {
+   "p_error": 0.35,
+   "labelled_val_n": 307,
+   "labelled_val_precision": 0.7785,
+   "hanu_train_n": 455,
+   "hanu_cal_n": 227
+  },
+  {
+   "p_error": 0.4,
+   "labelled_val_n": 253,
+   "labelled_val_precision": 0.7984,
+   "hanu_train_n": 357,
+   "hanu_cal_n": 189
+  },
+  {
+   "p_error": 0.45,
+   "labelled_val_n": 168,
+   "labelled_val_precision": 0.8333,
+   "hanu_train_n": 259,
+   "hanu_cal_n": 132
+  },
+  {
+   "p_error": 0.5,
+   "labelled_val_n": 86,
+   "labelled_val_precision": 0.8605,
+   "hanu_train_n": 168,
+   "hanu_cal_n": 89
+  },
+  {
+   "p_error": 0.55,
+   "labelled_val_n": 0,
+   "labelled_val_precision": null,
+   "hanu_train_n": 1,
+   "hanu_cal_n": 1
+  },
+  {
+   "p_error": 0.6,
+   "labelled_val_n": 0,
+   "labelled_val_precision": null,
+   "hanu_train_n": 0,
+   "hanu_cal_n": 0
+  },
+  {
+   "p_error": 0.7,
+   "labelled_val_n": 0,
+   "labelled_val_precision": null,
+   "hanu_train_n": 0,
+   "hanu_cal_n": 0
+  },
+  {
+   "p_error": 0.8,
+   "labelled_val_n": 0,
+   "labelled_val_precision": null,
+   "hanu_train_n": 0,
+   "hanu_cal_n": 0
+  },
+  {
+   "p_error": 0.9,
+   "labelled_val_n": 0,
+   "labelled_val_precision": null,
+   "hanu_train_n": 0,
+   "hanu_cal_n": 0
+  }
+ ],
+ "correct_at_0.05": {
+  "labelled_val_n": 2293,
+  "labelled_val_precision": 0.993
+ }
+}

@@ -1,0 +1,34 @@
+{
+ "note": "Bản rút gọn cho repo công khai: chỉ có số tổng hợp, đã bỏ danh sách bản thu và số liệu theo từng người nói.",
+ "seed": 42,
+ "rule": "Chia theo người nói. Ràng buộc cố định trước, phần còn lại lấy cách chia cân bằng nhất về số giờ, số đoạn và tầng trong các cách chia ngẫu nhiên có seed. Không dùng nhãn hay điểm mô hình.",
+ "limitations": [
+  "Chưa có nhãn người nên không phân tầng được theo tỷ lệ lỗi.",
+  "P1S01..P1S20 đều đọc nhiều bài, nên test có thể nhiều giờ hơn 15 %.",
+  "Mọi người đọc cùng văn bản: split không text-disjoint.",
+  "Khác split của 07-hanu-adaptation (95/28/35); hai thí nghiệm không dùng chung split."
+ ],
+ "sizes": {
+  "train": {
+   "speakers": 110,
+   "recordings": 892,
+   "segments": 18707,
+   "hours": 14.161,
+   "hours_share": 0.672
+  },
+  "cal": {
+   "speakers": 24,
+   "recordings": 200,
+   "segments": 4190,
+   "hours": 3.253,
+   "hours_share": 0.154
+  },
+  "test": {
+   "speakers": 24,
+   "recordings": 221,
+   "segments": 4792,
+   "hours": 3.644,
+   "hours_share": 0.173
+  }
+ }
+}

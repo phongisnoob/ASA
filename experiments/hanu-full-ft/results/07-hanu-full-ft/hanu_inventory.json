@@ -1,0 +1,66 @@
+{
+ "note": "Bản rút gọn cho repo công khai: chỉ có số tổng hợp, đã bỏ danh sách bản thu và số liệu theo từng người nói.",
+ "dataset": "HANU paper1-v1",
+ "corpus": {
+  "speakers": 158,
+  "recordings": 1344,
+  "qc_flagged": [
+   null,
+   null,
+   null,
+   null
+  ]
+ },
+ "audio": {
+  "duration": {
+   "n": 1344,
+   "total_h": 21.421,
+   "min_s": 3.12,
+   "median_s": 55.57,
+   "max_s": 117.18
+  },
+  "identical_wav_samples": {
+   "groups": [
+    {
+     "recordings": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+     ]
+    },
+    {
+     "recordings": [
+      null,
+      null
+     ]
+    }
+   ]
+  }
+ },
+ "pairing": {
+  "pairs": 1344
+ },
+ "speakers": {
+  "recordings_min": 1,
+  "recordings_median": 12.0,
+  "recordings_max": 12
+ },
+ "automatic_alignment": {
+  "note": "automatic canonical phones from the prompt text, NOT human labels",
+  "aligned_textgrids": 1315,
+  "canonical_phones": 455175
+ },
+ "usable": {
+  "recordings": 1313,
+  "speakers": 158,
+  "hours": 21.059
+ },
+ "human_labels": {
+  "in_dataset": 0
+ }
+}

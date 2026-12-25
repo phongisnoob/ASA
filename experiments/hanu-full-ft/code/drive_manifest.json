@@ -1,0 +1,24 @@
+{
+ "drive_root": "icisn2027-asa/doan-tuan-phong/",
+ "created": "2026-12-16",
+ "files": [
+  {
+   "path": "01-l2arctic-6spk-benchmark/zero_vn_6spk/espeak6spk_seed_42/epoch_11.pt",
+   "sha256": "d0e6094b1d317302dacc2a130cce23f2f5182c0f318b80e7d978841af837313b",
+   "bytes": 631105181,
+   "status": "chỉ có trên Drive riêng: ASA_Paper1_Tier2/runs/espeak6spk_seed_42/epoch_11.pt"
+  },
+  {
+   "path": "01-l2arctic-6spk-benchmark/zero_vn_6spk/espeak6spk_seed_52/epoch_13.pt",
+   "sha256": "bfa6931ad67eb7a9d84a64a245e1332923f0c8cbaf3aee72863e7441a50213c6",
+   "bytes": 631105181,
+   "status": "chỉ có trên Drive riêng: ASA_Paper1_Tier2/runs/espeak6spk_seed_52/epoch_13.pt"
+  },
+  {
+   "path": "01-l2arctic-6spk-benchmark/zero_vn_6spk/espeak6spk_seed_62/epoch_12.pt",
+   "sha256": "e3531ec7f9bee47327851f9bdb46c682af867385282df1ffc3f79f13c6dd96fc",
+   "bytes": 631105181,
+   "status": "chỉ có trên Drive riêng: ASA_Paper1_Tier2/runs/espeak6spk_seed_62/epoch_12.pt"
+  }
+ ]
+}

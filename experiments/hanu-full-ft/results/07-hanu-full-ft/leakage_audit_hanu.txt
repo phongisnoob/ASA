@@ -1,0 +1,76 @@
+Kiểm tra leakage của 07-hanu-full-ft (prepare_hanu_splits.py audit)
+Gói: hanu_full_splits_pack.tar.gz, 32188 hàng utterances.csv, 578524 hàng phones.csv
+
+## 1. Giữa các split HANU
+- train: 110 người, 892 bản thu, 18707 đoạn, 14.161 giờ
+- cal: 24 người, 200 bản thu, 4190 đoạn, 3.253 giờ
+- test: 24 người, 221 bản thu, 4792 đoạn, 3.644 giờ
+[OK] splits.json trong gói khác splits.json trong repo: 0
+[OK] người nói thiếu hoặc thừa so với metadata: 0
+[OK] người nói ở hơn một split: 0
+[OK] speaker_id gốc ở hơn một split: 0
+[OK] bản thu ở hơn một split: 0
+[OK] đoạn (sample_id) ở hơn một split: 0
+[OK] đường dẫn wav ở hơn một split: 0
+[OK] SHA-256 của đoạn ở hơn một split: 0
+[OK] SHA-256 của file gốc ở hơn một split: 0
+[OK] set trong gói khác splits.json: 0
+[OK] P1S01..P1S20 không ở test: 0
+[OK] người nói vòng gán nhãn sai split: 0
+[OK] đoạn từ bản thu đã loại: 0
+[OK] bản thu hợp lệ không có trong gói: 0
+[OK] hàng phones.csv của HANU có nhãn: 0
+
+## 2. HANU với L2-ARCTIC, GMU, EpaDB và các corpus khác
+Nguồn: unified_manifest.csv (buckeye 3872 câu, epadb 1434 câu, gmu 11 câu, l2arctic 2421 câu, speechocean762 5000 câu) và gói.
+[OK] mã HANU hoặc speaker_id gốc trùng ID người nói ngoài: 0
+[OK] sample_id HANU trùng sample_id ngoài: 0
+[OK] SHA-256 audio HANU (file gốc, đoạn) trùng audio ngoài: 0
+
+## 3. Tập huấn luyện có nhãn với các tập đánh giá và calibration (quan trọng nhất)
+- labelled_train: 35 người: epadb:spkr109, epadb:spkr110, epadb:spkr112, epadb:spkr114, epadb:spkr14, epadb:spkr15, epadb:spkr17, epadb:spkr18, epadb:spkr22, epadb:spkr25, epadb:spkr27, epadb:spkr30, epadb:spkr31, epadb:spkr33, epadb:spkr34, epadb:spkr35, epadb:spkr41, epadb:spkr42, epadb:spkr45, epadb:spkr46, epadb:spkr50, epadb:spkr52, epadb:spkr55, epadb:spkr57, epadb:spkr64, epadb:spkr65, epadb:spkr89, l2arctic:ABA, l2arctic:ASI, l2arctic:BWC, l2arctic:ERMS, l2arctic:HJK, l2arctic:MBMPS, l2arctic:SVBI, l2arctic:YBAA
+- labelled_val: 5 người: epadb:spkr29, epadb:spkr32, epadb:spkr56, l2arctic:LXC, l2arctic:YDCK
+[OK] người nói ở cả labelled_train và labelled_val: 0
+[OK] người nói labelled_* trùng eval_600 (4 người, 600 câu): 0
+[OK] người nói labelled_* trùng gmu (11 người, 44 câu): 0
+[OK] người nói labelled_* trùng l2arctic_6spk (6 người, 900 câu): 0
+[OK] người nói labelled_* trùng l2arctic_6spk_cal (6 người, 663 câu): 0
+[OK] người nói labelled_* trùng epadb_dev (10 người, 340 câu): 0
+[OK] người nói labelled_* trùng epadb_test (10 người, 353 câu): 0
+[OK] SHA-256 audio labelled_* trùng tập đánh giá hoặc calibration: 0
+[OK] labelled_* có người nói Việt: 0
+[OK] người nói calibration l2arctic_6spk_cal trùng l2arctic_6spk: 0
+[OK] người nói calibration epadb_dev trùng epadb_test: 0
+Ghi chú: TLV ở cả eval_600 và l2arctic_6spk. Đó là hai tập đánh giá, không phải leakage.
+
+## 4. Checkpoint zero_vn_6spk đã train trên đúng split này
+[OK] labelled_* khác các hàng l2arctic + epadb của stage1_6spk_split.csv: 0
+SHA-256 stage1_6spk_split.csv: f74aa6d86c7ddae98e57ad12155607945d40004391debb83a630ada677892cf3
+[OK] espeak6spk_seed_42: provenance.split_sha256 khác split trên: 0
+[OK] espeak6spk_seed_42/epoch_11.pt không khớp SHA-256 trong drive_manifest.json: 0
+[OK] espeak6spk_seed_52: provenance.split_sha256 khác split trên: 0
+[OK] espeak6spk_seed_52/epoch_13.pt không khớp SHA-256 trong drive_manifest.json: 0
+[OK] espeak6spk_seed_62: provenance.split_sha256 khác split trên: 0
+[OK] espeak6spk_seed_62/epoch_12.pt không khớp SHA-256 trong drive_manifest.json: 0
+Checkpoint còn học 36 người nói Buckeye (người Mỹ bản ngữ), không có trong gói.
+[OK] người nói Buckeye trùng tập đánh giá: 0
+
+## 5. Trùng văn bản (KHÔNG tính là vi phạm, phải nêu khi báo cáo)
+- HANU có 129 câu mẫu khác nhau, mọi người đọc cùng văn bản; 129 câu có người đọc ở cả ba split.
+- câu mẫu HANU trùng nguyên văn với l2arctic: 20/129
+- câu mẫu HANU trùng nguyên văn với gmu: 0/129
+- câu mẫu HANU trùng nguyên văn với epadb: 0/129
+- câu của eval_600 trùng văn bản với labelled_*: 150/153
+- câu của gmu trùng văn bản với labelled_*: 0/4
+- câu của l2arctic_6spk trùng văn bản với labelled_*: 249/304
+- câu của l2arctic_6spk_cal trùng văn bản với labelled_*: 223/250
+- câu của epadb_dev trùng văn bản với labelled_*: 59/64
+- câu của epadb_test trùng văn bản với labelled_*: 59/61
+
+## 6. KHÔNG kiểm tra được
+- Một người thật dùng hai speaker_id trong HANU, hoặc có mặt ở cả HANU và corpus ngoài: chỉ so ID và SHA-256, không so giọng nói.
+- Bản thu lại, cắt lại hoặc nén lại của cùng một audio: SHA-256 chỉ bắt bản giống hệt.
+- Dữ liệu pretrain của XLS-R và wav2vec2-xlsr-53-espeak-cv-ft.
+- provenance.json do chính lượt train ghi; ở đây chỉ đối chiếu SHA-256, không train lại.
+
+TỔNG SỐ VI PHẠM: 0

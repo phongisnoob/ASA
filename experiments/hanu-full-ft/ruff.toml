@@ -1,0 +1,8 @@
+# Mã thí nghiệm chép nguyên từ lần chạy đã báo cáo; dòng dài hơn chuẩn chung của repo.
+extend = "../../ruff.toml"
+line-length = 140
+extend-exclude = ["*.ipynb"]
+
+[lint]
+# `ft_run.py` và các file ft_* phải giữ nguyên từng byte: SHA-256 của chúng nằm trong run_meta.
+ignore = ["B006", "B023", "B905", "E402", "E501", "E731", "F401", "I001", "UP017"]
