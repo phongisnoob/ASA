@@ -438,3 +438,36 @@ Không qua cổng thì E3 và E4 bị bỏ, kết luận chỉ dựa trên E1, E
 10. **Tập người nói hẹp.** L2-ARCTIC ở đây chỉ gồm 4 người nói tiếng Việt. `7c19bf8` trên EpaDB còn là chuyển miền: head học trên người nói tiếng Việt, chấm người nói thuộc EpaDB. Khác biệt giữa hai corpus vì vậy trộn cả độ nhạy với nền lẫn lệch miền.
 11. **Thang `p_error` của hai hệ khác nhau.** Xem mục 3.2; không xếp hạng hai hệ chỉ bằng `|Δp|`.
 12. **Nhiều phép so sánh.** Hai hệ, hai corpus, nhiều chỉ số và điều kiện làm tăng khả năng gặp khác biệt ngẫu nhiên. Vì vậy E1 tại OP2 với điều kiện B2 được chỉ định trước là phép thử chính; các phép còn lại là phụ.
+
+---
+
+## 7. Bổ sung: đoán nhãn chỉ từ khoảng lặng (chốt trước khi chạy)
+
+Phép này lấp lỗ hổng ở mục 6, điểm 5. Câu hỏi: **trong dữ liệu, khoảng lặng có mang thông tin về nhãn đúng/sai không?** Nếu không, model không có shortcut nào từ khoảng lặng để học. Nếu có, dữ liệu *cho phép* shortcut, nhưng riêng phép này không chứng minh hai hệ đang dùng nó.
+
+**Đầu vào.** Cắt các đoạn `sil`/`sp`, bỏ 30 ms ở mỗi mép, bỏ khung 20 ms có năng lượng cao hơn mức (trung vị năng lượng lời nói − 15 dB), nối lại, rồi mới đưa vào XLS-R. Không dùng đặc trưng tầng 18 của cả câu, vì khung khoảng lặng ở đó đã trộn lời nói. Câu còn dưới 100 ms được gán giá trị trung bình của tập train.
+
+| Nhóm đặc trưng (mỗi câu một vector) | Nội dung |
+|---|---|
+| `acoustic` (chính) | mức dBFS, mean/std log-mel 40 dải, và mean tầng 18 của XLS-R trên riêng khoảng lặng |
+| `duration` (chính) | tổng, đầu câu, cuối câu, dài nhất ở giữa câu, số khoảng ở giữa câu |
+| `both` | gộp hai nhóm |
+| `acoustic_raw` | như `acoustic` nhưng không gọt mép, không lọc năng lượng |
+| `speech` (đối chứng dương) | mean tầng 18 trên các khung lời nói của cả câu |
+
+**Bộ đoán.** Hồi quy logistic có phạt L2, đơn vị là âm vị, mức phạt chọn bằng cross-validation theo người nói trong tập train. Đặc trưng được trừ trung bình theo người nói (không dùng nhãn) và mỗi người có một hệ số chặn riêng, để khác biệt giữa người nói không lấn át tín hiệu trong từng người. L2-ARCTIC: train 3 người, test người còn lại, lặp 4 lần. EpaDB: train tập dev (10 người), test tập test (10 người khác).
+
+**Chỉ số chính:** AUC trong từng người nói, lấy trung bình trên các người nói. Cách này loại việc nhận ra người nói rồi đoán theo tỉ lệ lỗi của họ. Ngẫu nhiên là 0,5. Vì mỗi câu chỉ có một điểm, AUC bị chặn trên; báo cáo kèm mức trần khi biết trước tỉ lệ lỗi thật của từng câu.
+
+**Chỉ số phụ:** mức tăng AUC khi thêm khoảng lặng vào bộ đoán đã biết âm vị chuẩn.
+
+**Kiểm định.** Hoán vị vector khoảng lặng giữa các câu của cùng người nói, ở cả train và test, rồi huấn luyện lại (200 lần). Khoảng tin cậy 95% từ bootstrap theo câu. Bốn phép thử chính (2 nhóm × 2 bộ) được hiệu chỉnh Holm. Seed 42.
+
+**Quy tắc kết luận**, là quy ước của nhóm, cho từng nhóm đặc trưng và từng bộ:
+
+- **Có tín hiệu:** p Holm < 0,05 và AUC ≥ 0,55.
+- **Tín hiệu yếu:** p Holm < 0,05 nhưng AUC < 0,55.
+- **Không đáng kể:** p Holm ≥ 0,05 và cận trên CI < 0,55.
+- **Chưa kết luận:** còn lại.
+
+Nếu đối chứng dương `speech` cũng không vượt ngẫu nhiên thì phép thử không đủ nhạy, và kết quả âm không được dùng làm bằng chứng. Tín hiệu từ `duration` có thể phản ánh độ trôi chảy của người nói, nên không tự động là lỗi thu âm hay tiếng ồn.
