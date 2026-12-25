@@ -1,0 +1,440 @@
+# 02. Thiết kế phương pháp: kiểm toán Faithfulness và Shortcut trên kiến trúc ASA
+
+Tài liệu này là đặc tả phương pháp. Nó **không chứa kết quả XAI nào**. Các con số ở đây chỉ thuộc bốn loại: hằng số trong code, số đếm của dữ liệu và nhãn, tham số thí nghiệm, và ngưỡng quy ước chốt trước khi xem kết quả (mục 5.6). Kết quả nằm trong `results/` và `03_demo_findings_and_slides.md`.
+
+Hai hệ được kiểm toán, đều ở seed 42:
+
+| Tên | Cấu trúc | `kind` trong code |
+|---|---|---|
+| `DirectMDHead` | mean + max pooling đặc trưng tầng 18 trong đoạn âm vị, nối embedding của âm vị chuẩn, qua MLP, ra một logit "phát âm sai" | `directmd` |
+| `7c19bf8` | `LayerNorm` không tham số + `Linear` 40 lớp (CTC) trên tầng 18, M4 tính `log_margin` trên đoạn âm vị | `linear_l18` |
+
+Hai hệ đọc **cùng một** vector tầng 18 của cùng một XLS-R 300M đóng băng. Vì vậy lượng thông tin nền lọt vào tầng 18 là như nhau; khác biệt đo được giữa hai hệ chỉ đến từ head, cách gộp khung, dữ liệu huấn luyện head và calibration.
+
+Đường dẫn code viết tắt: `m2/` = `modules/m2/src/asa_m2/`, `m3/` = `modules/m3/src/asa_m3/`, `m4/` = `modules/m4/src/asa_m4/`.
+
+---
+
+## 1. Câu hỏi nghiên cứu và các đường rò rỉ
+
+### 1.1 Câu hỏi
+
+> Khi mô hình chấm âm `/s/` của một người là sai, quyết định đó dựa trên đoạn âm `/s/`, hay dựa trên tiếng ồn và ngữ cảnh xung quanh?
+
+Phát biểu thành đại lượng đo được: với waveform `x`, đoạn đích `[t_start, t_end)` giữ cố định và điểm số `f(x; i)` của âm vị thứ `i`, điểm số thay đổi bao nhiêu khi (a) chỉ sửa bên trong đoạn, (b) chỉ sửa nền im lặng, (c) chỉ sửa phần lời nói còn lại?
+
+### 1.2 Vì sao gộp khung trong đoạn không chặn được rò rỉ
+
+`DirectMDHead.pool` chỉ lấy các khung trong `[start, end)` (`m3/single_encoder.py:136-149`), và `score_segment` chỉ lấy `probs[indices]` (`m4/acoustic/segment_scorer.py:65-69`). Nhưng thứ được gộp là vector **tầng 18**, và mỗi vector đó đã là hàm của toàn bộ câu. Có ba đường toàn cục và một đường cục bộ:
+
+| Đường | Vị trí trong code | Phạm vi | Cơ chế |
+|---|---|---|---|
+| P1. Chuẩn hóa toàn câu | `m3/audio.py:30-32` | cả câu | `x̃ = (x − mean(x)) / max(std(x), 1e-7)`: đổi nền làm đổi `mean`, `std`, nên đổi biên độ của chính đoạn `/s/` |
+| P2. `pos_conv_embed` | `m3/single_encoder.py:61` | kernel 128 khung, khoảng ±1,28 s | tích chập vị trí trộn các khung lân cận trước tầng 1 |
+| P3. Self-attention | `m3/single_encoder.py:63-64` | cả câu, 18 tầng | mọi khung có thể đọc mọi khung khác, kể cả khung im lặng |
+| P4. Receptive field của CNN (cục bộ) | `m3/timing.py:24-35` | 400 mẫu = 25 ms mỗi khung | khung có tâm sát biên đoạn đọc tối đa 12,5 ms tín hiệu ngoài đoạn |
+
+CNN của checkpoint này dùng `feat_extract_norm = "layer"` (theo `config.json` của XLS-R), tức chuẩn hóa theo kênh trong từng khung. Vì vậy CNN không tạo thêm đường toàn cục nào.
+
+Hệ quả: phép đo phải đặt **trước** Transformer. Nếu che vector tầng 18 ngoài đoạn, điểm số hiển nhiên không đổi, và kết luận "không rò rỉ" khi đó là sai về logic.
+
+### 1.3 Vị trí các hook
+
+```mermaid
+flowchart TD
+    W["Raw waveform 16 kHz<br/>load_raw_wave"] --> H1{{"HOOK A: sửa waveform<br/>occlusion, time-frequency, silence swap,<br/>deletion / insertion"}}
+    H1 --> N["Chuẩn hóa mean/std toàn câu<br/>P1 (norm_stats có thể đóng băng)"]
+    N --> C["CNN feature extractor<br/>512-d, bước 20 ms, RF 25 ms (P4)"]
+    C --> H2{{"HOOK B: chuỗi khung CNN<br/>Integrated Gradients, Input x Gradient"}}
+    H2 --> FP["feature_projection 512 -> 1024"]
+    FP --> PC["+ pos_conv_embed (P2)"]
+    PC --> T["Transformer layers 1..18<br/>self-attention toàn câu (P3)"]
+    T --> H["hidden_states[18]"]
+    SEG["Segments M2 [t_start, t_end)<br/>GIỮ CỐ ĐỊNH"] --> D
+    SEG --> L
+    H --> D["DirectMDHead: pool + MLP<br/>f = logit"]
+    H --> L["7c19bf8: LayerNorm + Linear 40<br/>score_segment: f = -log_margin"]
+    D --> DD["p_error = sigmoid(logit)<br/>quyết định: ngưỡng logit OOF"]
+    L --> LD["p_error = Platt của M4<br/>quyết định: artifact OP1 / OP2"]
+    R["Adebayo: hoán vị trọng số<br/>head, rồi layer 18, 17, 16, 15"] -.-> T
+    R -.-> D
+    R -.-> L
+```
+
+### 1.4 Thí nghiệm nào tách được đường nào
+
+| Thí nghiệm | Đường được mở | Tách được | Không tách được |
+|---|---|---|---|
+| Hook A, chuẩn hóa tự do (mặc định) | P1 + P2 + P3 + P4 | ảnh hưởng **tổng** của một vùng tín hiệu, đúng như khi triển khai | từng đường riêng lẻ |
+| Hook A với `norm_stats = (mean, std)` của bản gốc | P2 + P3 + P4 | loại P1; so với hàng trên cho biết vai trò của chuẩn hóa | P2 với P3 |
+| Hook B (IG, Input x Gradient) | P2 + P3 | phân bổ điểm số theo khung CNN khi `x̃` đã cố định | P1 (đã xảy ra trước hook); P2 với P3 |
+| Adebayo | không phải phép đo rò rỉ | kiểm tra attribution có phụ thuộc trọng số đã học hay không | mọi đường |
+
+Cách tính đóng góp của P1 trên cùng một phép đổi nền:
+
+- `Δ_free = f(x) − f(x_bg)`, trong đó `x_bg` được chuẩn hóa bằng thống kê của chính nó.
+- `Δ_frozen = f(x) − f(x_bg | mean(x), std(x))`.
+- `Δ_free − Δ_frozen` là phần **gắn với** P1. Mô hình phi tuyến nên đây không phải phân rã cộng tính chính xác; chỉ dùng để nói P1 lớn hay nhỏ so với phần còn lại.
+
+**Attention và `pos_conv_embed` không được tách trong nghiên cứu này.** Do đó báo cáo chỉ được viết "rò rỉ qua phần ngữ cảnh của encoder", không được viết "rò rỉ qua self-attention" như một kết quả đã chứng minh.
+
+---
+
+## 2. Bảng ánh xạ API thật sang phép kiểm toán
+
+| Thành phần ASA | file:line | Hành vi đã đọc trong code | Dùng trong audit |
+|---|---|---|---|
+| `parse_textgrid`, `ParsedInterval` | `m2/alignment/textgrid_parser.py:328`, `:36-45` | đọc nguyên trạng `start`, `end`, `label`, không sửa (`:9-10`) | nguồn gốc của `[t_start, t_end)` |
+| Gán vai trò âm vị | `m2/alignment/exporter.py:183-185`, `:200-207` | `mapper.classify(label)` cho `phone`, `silence`, `oov_marker` hoặc `unknown`; thời gian chép thẳng từ TextGrid | `segments_from_m2`, `silence_intervals_from_m2` |
+| Nhãn im lặng | `m2/phonemes/mapping.py:243-244` | nhãn thuộc `silence_labels`, hoặc nhãn rỗng khi `""` có trong tập đó | định nghĩa `B_sil` |
+| `preprocess_waveform` | `m3/audio.py:16-32` | `normalize=False` trả về trước bước mean/std (`:29`); từ chối `std < 1e-6` (`:31`) | `load_raw_wave`; adapter tự chuẩn hóa **sau** khi sửa nhiễu |
+| `frame_intervals` | `m3/timing.py:49-62` | tâm khung `c_t = 0,0125 + 0,02·t` giây | `frame_centers` |
+| `FrozenXLSRCTC.forward` | `m3/model.py:72-83` | lấy `hidden_states[18]`, bọc trong `no_grad` | **không gọi trực tiếp cho IG**; `XLSRTrunk` chạy lại cùng phép tính có gradient |
+| `classify_hidden_states` | `m3/model.py:85-91` | `F.layer_norm` rồi `Linear` | gọi nguyên bản cho `7c19bf8` |
+| `output_lengths` | `m3/model.py:93-97` | công thức độ dài CNN của HF | mọi nhiễu giữ nguyên số mẫu `N`, nên `T` không đổi |
+| `SharedTrunkSplitTop.trunk` | `m3/single_encoder.py:53-65` | CNN, projection, `pos_conv_embed`, tầng `1..split`; đầu ra trước LayerNorm cuối | mẫu tham chiếu để tách `cnn()` và `transformer()` |
+| `DirectMDHead.pool`, `forward` | `m3/single_encoder.py:136-149`, `:151-155` | LayerNorm, mean và max trên `[start, end)`; nối embedding âm vị; MLP | `f` của `directmd`; `max` làm gradient chỉ khả vi từng khúc |
+| `select_frames` | `m4/acoustic/frame_mapper.py:62-92` | kiểu `centers`: chọn `t` khi `start ≤ c_t < end`, trọng số 1 (`:87-92`) | `frames_of_interval` cho `S` và `B_sil` |
+| `score_segment` | `m4/acoustic/segment_scorer.py:55-94` | trung bình posterior, đối thủ mạnh nhất ngoài đích và blank, `log_margin` | `torch_log_margin` |
+| `score_phones` | `m4/detection/phone_scorer.py:63-102` | chỉ chấm `label_role == "phone"`; không đủ khung thì không chấm (`:90-91`) | quy tắc `NaN` |
+| `_fit_platt` | `m4/calibration/calibrator.py:91-124` | `p = sigmoid(a·score + b)`, bắt buộc `a < 0` | `p_error` của `7c19bf8` |
+| `CalibrationArtifact.verdict`, `apply_model` | `m4/schemas/calibration.py:139-141`, `:45-65` | `error`, `correct` hoặc `uncertain` theo ngưỡng ± band | `decision_op1`, `decision_op2` |
+
+### 2.1 DirectMD và M4 không chọn khung giống hệt nhau
+
+`segments()` của DirectMD nằm ở `scripts/multidataset/ablate_single_encoder.py:218-227`:
+
+```text
+a = searchsorted(centres, t_start)
+b = max(a + 1, searchsorted(centres, t_end))    # luôn có ít nhất 1 khung
+đoạn = [a, min(b, T))
+```
+
+Với đoạn chứa ít nhất một tâm khung, hai quy tắc cho cùng tập khung. Khác biệt chỉ xuất hiện ở đoạn quá ngắn, **không chứa tâm khung nào**: M4 trả tập rỗng và không chấm (`not_evaluated`), còn DirectMD lấy khung đầu tiên có tâm sau `t_start`, tức một khung có tâm nằm ngoài đoạn. Trong bảng đã công bố có 34 âm vị như vậy trên L2-ARCTIC và 2 trên EpaDB test.
+
+Quy ước của audit:
+
+- Mỗi hệ giữ đúng quy tắc gốc của nó để tái lập được số đã công bố.
+- `S` trong mọi chỉ số định vị lấy theo `select_frames`. Nếu `S` rỗng, âm vị bị loại khỏi phép đo và **số bị loại phải được báo cáo**.
+- So sánh cặp giữa hai hệ chỉ dùng các âm vị mà cả hai cùng chấm.
+
+---
+
+## 3. Bốn nguyên tắc thực nghiệm
+
+### 3.1 Fixed-Alignment Perturbation
+
+**Lý do.** Nếu chạy lại aligner sau khi thêm nhiễu, ranh giới `/s/` sẽ dịch. Khi đó thay đổi điểm số trộn hai nguyên nhân: aligner đổi và mô hình đổi. Câu hỏi của ta chỉ hỏi về mô hình.
+
+**Công thức.** Với phép nhiễu `π`:
+
+```text
+Δ_π(i) = f(x; seg_i) − f(π(x); seg_i),   seg_i = [t_start, t_end) lấy từ M2 trên x gốc
+```
+
+`π` giữ nguyên số mẫu, nên `T` và tập khung `S` cũng giữ nguyên.
+
+**Kiểm tra.** Hàm nhiễu không sửa `segments`; đầu ra cùng độ dài đầu vào; mẫu ngoài vùng che trùng từng bit với bản gốc.
+
+**Giới hạn.** Phép này không đo độ nhạy của cả pipeline. Nhiễu ngoài thực tế còn có thể làm hỏng alignment, và phần đó nằm ngoài phạm vi.
+
+### 3.2 Điểm số đích `f(x; i)`
+
+Quy ước dấu chung: **`f` càng cao thì càng có khả năng phát âm sai**.
+
+| | `directmd` | `linear_l18` (`7c19bf8`) |
+|---|---|---|
+| `f` cho IG và gradient | logit của MLP | `−log_margin` |
+| `p_error` cho occlusion, deletion, insertion | `sigmoid(logit)` | `sigmoid(a·log_margin + b)`, Platt của M4 |
+| Quyết định | `logit ≥ ngưỡng OOF` của OP1, OP2 | `verdict == "error"` từ artifact OP1, OP2 đóng băng |
+
+`log_margin` của M4, với `w_t` là trọng số khung đã chuẩn hóa và `P_t` là softmax 40 lớp:
+
+```text
+m          = Σ_{t∈S} w_t · P_t
+log_margin = log(m[target] + ε) − log( max_{c ≠ target, c ≠ blank} m[c] + ε ),   ε = 1e-8
+```
+
+**Vì sao cần bản torch.** `score_segment` nhận NumPy, và `FrozenXLSRCTC.forward` chạy encoder trong `no_grad`, nên không lấy được gradient. `torch_log_margin` viết lại đúng công thức trên và phải khớp `score_segment` trong sai số **1e-5** (tiêu chuẩn của unit test). Phép `max` trên đối thủ khả vi từng khúc; tại điểm đổi đối thủ, gradient nhảy bậc.
+
+**Vì sao IG dùng logit chứ không dùng xác suất.** Sigmoid bão hòa làm gradient gần 0 ở những ca mô hình rất chắc chắn, tức đúng những ca cần giải thích.
+
+**Vì sao `p_error` của `7c19bf8` không lấy từ artifact đóng băng.** Phần lớn artifact không định nghĩa xác suất:
+
+- L2-ARCTIC, seed 42: cả 4 fold ở OP1 và fold HQTV ở OP2 là `global_threshold`; ba fold còn lại ở OP2 là `isotonic`.
+- EpaDB: cả OP1 và OP2 là `phone_specific_threshold`.
+- `p_error_of` trả `None` với kiểu `threshold` (`m4/schemas/calibration.py:35-42`). Isotonic là hàm từng khúc có nhiều đoạn phẳng, nên một thay đổi thật của điểm số có thể cho `Δp = 0`.
+
+Platt cho một thang trơn, đơn điệu và dùng được cho mọi fold. Nó **chỉ** dùng để đo độ lớn thay đổi. Mọi quyết định và Background Flip Rate vẫn lấy từ artifact đóng băng, để kết luận nói về đúng hệ đã công bố.
+
+**Hai cảnh báo khi đọc `p_error`:**
+
+1. `sigmoid(logit)` của DirectMD chưa được calibrate: head được huấn luyện bằng BCE có `pos_weight` (`ablate_single_encoder.py:251-275`). Vì vậy `Δp` của hai hệ **không cùng thang**. So sánh giữa hai hệ nên dựa trên quyết định, trên tỉ số không thứ nguyên (`R_TC`, mass chia cho chance), và luôn kèm số tuyệt đối.
+2. Điểm `p = 0,5` không trùng ngưỡng OP1 hay OP2. "Lớp dự đoán" trong các chỉ số `_pred` (mục 4.3) vì vậy có thể khác quyết định của hệ.
+
+**Vùng `uncertain`.** Artifact của `7c19bf8` có band dương ở hầu hết fold. Theo quy ước forced, `uncertain` được tính là chấp nhận, nên chuyển từ `correct` sang `uncertain` không bị đếm là flip. DirectMD không có band. Do đó phải đọc flip rate cùng với `|Δp|`.
+
+### 3.3 Che tín hiệu không tạo artifact
+
+**Lý do.** Cắt đột ngột về 0 tạo một bước nhảy. Bước nhảy có phổ rộng, nghe như tiếng "click", và năng lượng của nó lan lên dải 4–8 kHz. Đó chính là dải mang năng lượng xát của `/s/`. Nếu không xử lý, mô hình có thể phản ứng với tiếng click do ta tạo ra, và phép thử "mô hình có nhìn dải 4–8 kHz không" bị nhiễm.
+
+**Công thức.** Với khoảng che `[u, v)`, nền thay thế `b` và cửa sổ `g` có hai sườn Hann dài 5 ms (80 mẫu ở 16 kHz) nằm **bên trong** khoảng:
+
+```text
+x'[n] = (1 − g[n]) · x[n] + g[n] · b[n]
+g[n] = 0 ngoài [u, v);   sườn lên g = ½(1 − cos(π·(k + ½)/K)), k = 0..K−1, K = 80;   g = 1 ở phần giữa
+```
+
+Sườn nằm bên trong để tín hiệu ngoài vùng che không bị đụng tới. Cái giá là khoảng 5 ms ở mỗi mép chỉ bị che một phần, đáng kể với âm rất ngắn. Ở đầu và cuối file không cần sườn, vì không có tín hiệu liền kề. Khoảng ngắn hơn 10 ms thì sườn co lại còn nửa độ dài khoảng.
+
+**Kiểm tra.** Mẫu ngoài khoảng trùng từng bit; không có bước nhảy lớn ở biên; các khung liền nhau được gộp thành một khoảng trước khi che, để không tạo sườn ở giữa.
+
+### 3.4 Nhiều baseline
+
+**Lý do.** Không có tín hiệu nào thật sự "không chứa thông tin". Im lặng số tuyệt đối gần như không xuất hiện trong bản thu thật nên có thể là đầu vào lạ. Pink noise tự nhiên hơn, nhưng bản thân nó là một loại tiếng ồn.
+
+| Baseline | Định nghĩa | Rủi ro riêng |
+|---|---|---|
+| `zero` | biên độ 0 | ngoài phân phối; làm giảm `std` toàn câu (P1) |
+| `pink_noise` | phổ công suất 1/f, RMS −40 dBFS (biên độ RMS 0,01), seed 42 | có thể **to hơn** nền gốc của bản thu rất sạch |
+
+**Quy tắc.** Kết luận chỉ được coi là chắc khi cùng chiều ở cả hai baseline. Nếu trái chiều, báo cả hai và xếp vào "chưa kết luận". Với IG, baseline tương ứng là đặc trưng CNN của waveform im lặng hoặc của pink noise, không phải vector 0 tùy ý trong không gian 512 chiều.
+
+---
+
+## 4. Công thức các chỉ số
+
+Ký hiệu: `T` số khung; `S` khung của âm đích; `B_sil` khung im lặng; `a_t` attribution của khung `t`; `p(·)` là `p_error`. Mọi chỉ số định vị dùng `|a_t|`.
+
+### 4.1 Attribution
+
+**Temporal sliding occlusion** (cửa sổ 40 ms, bước 20 ms). Với cửa sổ `W_t` có tâm trùng tâm khung `t`:
+
+```text
+a_t = f(x) − f(x \ W_t)
+```
+
+Tính riêng cho logit (`attr_logit`) và xác suất (`attr_p`). Cửa sổ rộng gấp đôi bước, nên giá trị ở khung sát biên `S` có phần của tín hiệu bên kia biên. `a_t > 0` nghĩa là vùng đó đang **đẩy điểm về phía "sai"**.
+
+**Time–frequency occlusion.** STFT với `n_fft = 512`, `hop = 160`; che ô (dải tần × khoảng thời gian), dựng lại waveform rồi tính `Δ` như trên. Các dải: 0–1, 1–2,5, 2,5–4 và 4–8 kHz; trục thời gian chia 20 ô đều trên cả câu, nên biên ô không trùng `[t_start, t_end)`. Biên ô được làm mềm, và cửa sổ STFT dài 32 ms làm nhòe thêm theo thời gian.
+
+**Integrated Gradients theo khung.** `z` là đặc trưng CNN `[T, 512]`, `z'` là baseline, `(α_m, ω_m)` là nút và trọng số Gauss–Legendre trên `[0, 1]`:
+
+```text
+IG_{t,d} = (z_{t,d} − z'_{t,d}) · Σ_m ω_m · ∂f(z' + α_m (z − z')) / ∂z_{t,d}
+a_t      = Σ_d IG_{t,d}                                             (có dấu)
+completeness_error = | Σ_t a_t − (f(z) − f(z')) | / | f(z) − f(z') |
+```
+
+Mẫu số `|f(z) − f(z')|` là định nghĩa của tài liệu này; nếu `attributions.py` chuẩn hóa khác thì phải ghi rõ trong JSON.
+
+Bắt đầu với một quy tắc Gauss-Legendre 40 bước trên cả đường đi. Nếu sai số còn ≥ 5%, đường đi được chia thành nhiều đoạn 8 nút và đoạn có phần dư lớn nhất được chia đôi tiếp, tối đa 320 lần tính gradient. Sai số cuối cùng được ghi đúng như đo được. Khi `f(z) ≈ f(z')`, mẫu số gần 0 và sai số tương đối mất ý nghĩa; các ca này phải được đánh dấu.
+
+**Input x Gradient:** `a_t = Σ_d z_{t,d} · ∂f/∂z_{t,d}`, là đối chứng rẻ cho IG.
+
+### 4.2 Định vị
+
+| Chỉ số | Công thức | Hướng tốt | Mức ngẫu nhiên |
+|---|---|---|---|
+| In-span mass | `Σ_{t∈S} abs(a_t) / (Σ_t abs(a_t) + 1e-12)` | cao | `abs(S)/T` |
+| In-span mass ±40 ms | như trên, `S` nới 2 khung mỗi phía và cắt trong `[0, T)` | cao | `abs(S₄₀)/T` |
+| Pointing game | `1[argmax_t abs(a_t) ∈ S]` | cao | `abs(S)/T` |
+| Silence leakage | `Σ_{t∈B_sil} abs(a_t) / (Σ_t abs(a_t) + 1e-12)` | thấp | `abs(B_sil)/T` |
+
+**Mức ngẫu nhiên là bắt buộc.** Attribution đều trên mọi khung cho mass đúng bằng `|S|/T`. Một âm vị thường chỉ chiếm phần nhỏ của câu, nên mass thấp về tuyệt đối vẫn có thể cao gấp nhiều lần chance. Ngược lại, câu có nhiều khoảng lặng cho leakage cao ngay cả khi mô hình không ưu tiên khoảng lặng. Vì vậy luôn báo kèm hai tỉ số:
+
+```text
+Lift_S   = mass(S) / (|S|/T)
+Lift_sil = leakage / (|B_sil|/T)
+```
+
+`Lift_S > 1`: tập trung vào âm đích hơn mức đều. `Lift_sil < 1`: ít chú ý khoảng lặng hơn mức đều. Vì dùng `|a|`, mass không phân biệt bằng chứng ủng hộ với bằng chứng phản đối; đường cong có dấu được giữ trong hình.
+
+### 4.3 Faithfulness: deletion và insertion
+
+Xếp khung theo `|a_t|` giảm dần. `K = {0,05; 0,10; 0,15; 0,20; 0,30; 0,50}`. `x\k` là waveform bị che `⌈kT⌉` khung hạng cao nhất; `x|k` là waveform **chỉ giữ** các khung đó.
+
+```text
+Comprehensiveness = 1/|K| · Σ_{k∈K} [ p(x) − p(x\k) ]                     cao là tốt
+AOPC              = 1/(|K|+1) · Σ_{k∈{0}∪K} [ p(x) − p(x\k) ]             cao là tốt
+Deletion AUC      = ∫ p(x\k) dk / 0,5   (hình thang, k từ 0 đến 0,5)       thấp là tốt
+Sufficiency       = 1/|K| · Σ_{k∈K} [ p(x) − p(x|k) ]                     gần 0 là tốt
+Sufficiency_abs   = 1/|K| · Σ_{k∈K} | p(x) − p(x|k) |                     thấp là tốt
+Insertion AUC     = ∫ p(x|k) dk / 0,5   (k = 0 là che toàn bộ)             cao là tốt
+```
+
+**Biến thể `_pred`.** Với âm vị được chấm đúng (`p` thấp), xóa bằng chứng không nhất thiết làm `p_error` giảm, nên bản gốc không có hướng đọc rõ ràng. Ta thay `p` bằng xác suất của lớp được dự đoán **trên bản gốc**, và giữ nguyên lớp đó cho mọi bản che:
+
+```text
+q(·) = p(·)       nếu p(x) ≥ 0,5
+q(·) = 1 − p(·)   nếu p(x) < 0,5
+```
+
+Bản gốc là chỉ số chính cho âm bị chấm sai; `_pred` là chỉ số chính khi gộp mọi âm vị.
+
+**Đối chứng bắt buộc.** Chạy lại đúng quy trình với `random_ranking` (hoán vị ngẫu nhiên, seed 42). Che 50% số khung sẽ làm hỏng gần như mọi mô hình. Vì vậy chỉ **hiệu số** giữa attribution và random, bắt cặp trên cùng âm vị, mới là bằng chứng về faithfulness.
+
+### 4.4 Occlusion theo vùng và `R_TC`
+
+`span_region_occlusion` che lần lượt năm vùng. Ba vùng đầu chia kín cả câu:
+
+- `target`: đoạn `[t_start, t_end)`.
+- `silence`: các khoảng im lặng.
+- `other_speech`: phần còn lại.
+- `near100`: mọi thứ trong vòng 100 ms quanh đích, **kể cả khoảng lặng nếu nó kề bên**; chồng lên hai vùng trước.
+- `outside`: mọi thứ ngoài đích.
+
+```text
+R_TC = |Δ_target| / (|Δ_outside| + 1e-8)
+```
+
+- `R_TC > 1`: xóa âm đích tác động mạnh hơn xóa toàn bộ phần còn lại.
+- Khi cả hai `|Δ|` dưới `1e-4`, tỉ số là nhiễu số học và được đặt `NaN`; phải báo số ca `NaN`.
+- Phân phối lệch phải mạnh, nên báo **trung vị và tỉ lệ ca có `R_TC > 1`**, không chỉ trung bình.
+- Tính trên logit là chính (tránh bão hòa), trên `p` là phụ.
+- Các vùng có thời lượng rất khác nhau: `outside` thường dài hơn `target` nhiều lần. Phải ghi số giây của từng vùng. `R_TC < 1` tự nó **không** chứng minh shortcut.
+
+### 4.5 Nhạy cảm với nền
+
+`x_bg` là bản đã thay **mọi** khoảng im lặng và giữ nguyên mọi mẫu lời nói. `d(·)` là quyết định nhị phân, forced.
+
+```text
+Background Flip Rate (OP) = 1/n · Σ_i 1[ d_OP(x; i) ≠ d_OP(x_bg; i) ]
+Mean |Δp|_bg              = 1/n · Σ_i | p(x; i) − p(x_bg; i) |      (kèm phân vị 95)
+```
+
+Flip được tách theo hai chiều. `accept → flag` là lời buộc tội sai tiềm tàng do nền; `flag → accept` là lỗi bị nền che mất. Hai chiều có hậu quả khác nhau với người học và có thể triệt tiêu nhau nếu chỉ nhìn tổng số ca bị gắn cờ.
+
+SNR khi trộn nhiễu: `SNR_dB = 20·log10(RMS_lời_nói / RMS_nhiễu)`, với RMS lời nói tính trên các đoạn `phone`.
+
+### 4.6 Kiểm tra Adebayo (model randomisation)
+
+Hoán vị trọng số theo tầng, cộng dồn từ trên xuống: head, rồi `layers[17]`, `[16]`, `[15]`, `[14]` (chỉ số từ 0, tức tầng 18, 17, 16, 15). Ở mỗi bước, tính lại IG và so với IG gốc bằng Spearman trên `|a|`, Spearman có dấu và cosine.
+
+```text
+Sanity drop = 1 − ρ_Spearman( |a_gốc| , |a_sau hoán vị| )
+```
+
+Nếu attribution gần như không đổi khi trọng số đã bị phá, bản đồ đó phản ánh cấu trúc của tín hiệu đầu vào chứ không phản ánh mô hình, và **không được dùng làm bằng chứng**. Mọi thao tác chạy trên bản sao tạm; trọng số gốc được khôi phục.
+
+### 4.7 Khoảng tin cậy
+
+- Đơn vị lấy mẫu lại là **câu**, vì các âm vị trong một câu dùng chung waveform, chuẩn hóa và nền, nên không độc lập.
+- Phân tầng theo **người nói**: mỗi lượt rút lại câu trong từng người nói. `B = 1000`, seed 42, khoảng phân vị 95%.
+- Dùng lại `bootstrap_weights(mode="stratified")` và `summarise_draws` của `scripts/multidataset/tier2_metrics.py:144-172`. Seed mặc định của hàm đó là 20261215, nên phải truyền 42 tường minh.
+- So sánh hai hệ, hoặc attribution với random, dùng bootstrap **bắt cặp** trên cùng âm vị.
+- Phân tầng coi tập người nói là cố định. Khoảng tin cậy vì vậy **không** bao gồm bất định khi sang người nói mới.
+
+---
+
+## 5. Giao thức
+
+### 5.1 Mô hình, checkpoint và calibration
+
+| Corpus | Phần | `directmd` | `7c19bf8` |
+|---|---|---|---|
+| L2-ARCTIC, 4 người nói tiếng Việt (HQTV, PNV, THV, TLV) | head | LOSO: huấn luyện trên 3 người còn lại | `fold_k/seed_42/best.pt` có người được chấm là held-out |
+| | ngưỡng | OOF logit theo người nói, trong 3 người huấn luyện | `heldout_<SPK>/seed_42/OP{1,2}_auto.json` |
+| | `p_error` | `sigmoid(logit)` | Platt khớp trên `log_margin` đã công bố của 3 người còn lại |
+| EpaDB test (10 người nói) | head | huấn luyện trên EpaDB `m4_calibration_dev` | `fold_4` (held-out TLV) |
+| | ngưỡng | OOF logit, 5 fold theo người nói của dev | `cal_s42/OP{1,2}_auto.json` |
+| | `p_error` | `sigmoid(logit)` | Platt khớp trên posterior của dev trong `cal_s42/m3_cal` |
+
+**Không rò rỉ người nói.** Người được chấm không có mặt trong dữ liệu huấn luyện head chấm họ, cũng không có trong dữ liệu chọn ngưỡng hay khớp Platt áp dụng cho họ. Ba điểm phải khai báo:
+
+1. Trên L2-ARCTIC, Platt dùng `log_margin` của 3 người khác, mỗi người do head LOSO của chính họ chấm; các head đó có dùng người đang được chấm làm dữ liệu huấn luyện. Đây là ảnh hưởng gián tiếp lên 2 tham số thang đo, không tác động đến quyết định.
+2. Artifact L2-ARCTIC của `7c19bf8` được khớp trên chính 3 người nói huấn luyện của fold, nên ngưỡng có thể lạc quan. Audit giữ nguyên vì mục tiêu là kiểm tra hệ đã công bố.
+3. Head DirectMD của các ô đã công bố không được lưu, nên phải huấn luyện lại. Trước khi audit, phải đối chiếu logit và quyết định với `phones.csv` đã công bố và ghi mức khớp.
+
+### 5.2 Hai tầng bằng chứng
+
+| | Tầng A: audit sâu từng âm vị | Tầng B: đổi nền trên toàn bộ tập test |
+|---|---|---|
+| Đơn vị | mẫu phân tầng các âm vị | mọi âm vị được chấm trong mọi câu test |
+| Phạm vi | số ca giới hạn, ưu tiên `/s/` | 600 câu L2-ARCTIC và 353 câu EpaDB |
+| Phép đo | occlusion, time–frequency, IG, deletion/insertion, `R_TC`, Adebayo | flip rate, `abs(Δp)`, đóng băng `norm_stats` |
+| Trả lời | mô hình nhìn vào đâu, với ca cụ thể | nền có đổi quyết định không, thường xuyên đến mức nào |
+| Giới hạn | **không** phải ước lượng tỉ lệ trong quần thể | không cho biết mô hình nhìn vào đâu |
+
+Tầng B là bằng chứng chính cho câu hỏi về nền. Nó không phụ thuộc phương pháp attribution và không bị thiên lệch do chọn ca.
+
+### 5.3 Lấy mẫu tầng A
+
+- Phân tầng theo corpus × nhãn (`correct` / lỗi) × quyết định (gắn cờ / chấp nhận), tức TP, FN, FP, TN; rải đều người nói khi có thể; seed 42.
+- Hai hệ được đo trên **cùng** danh sách âm vị. Hệ và operating point dùng để định nghĩa tầng phải được ghi trong JSON.
+- `/s/` được lấy ưu tiên. Yêu cầu "ít nhất 10 ca TP `/s/`" chỉ khả thi trên L2-ARCTIC (155 lỗi `/s/` được gán nhãn); EpaDB test chỉ có 4 lỗi `/s/`.
+- Trong 155 lỗi đó có 82 thay âm và 73 mất âm. Với ca **mất âm**, đoạn M2 gán cho `/s/` có thể không chứa `/s/` nào, nên phải tách khỏi ca thay âm khi diễn giải.
+- Tách `/s/` **kề khoảng lặng** với `/s/` nằm giữa lời nói. Chỉ nhóm đầu chịu đường cục bộ P4 khi đổi nền.
+- Case study được chọn theo quy tắc viết sẵn trong code, không chọn bằng mắt sau khi xem hình.
+
+### 5.4 Điều kiện nền ở tầng B
+
+Chỉ dùng nhiễu tổng hợp hoặc nhiễu cắt từ khoảng lặng của chính L2-ARCTIC và EpaDB.
+
+| Điều kiện | Nền thay thế | Trả lời |
+|---|---|---|
+| B0 | zero | cận cực đoan: xóa sạch nền |
+| B1 | khoảng lặng thật của corpus kia (`L2-ARCTIC ↔ EpaDB`), giữ mức gốc | đổi "dấu vết corpus/kênh thu" |
+| B2 | khoảng lặng thật của người nói khác cùng corpus, giữ mức gốc | đổi "dấu vết phòng thu", đầu vào gần phân phối nhất |
+| B3 | cùng donor như B1, chỉnh về SNR 20 dB và 10 dB | quan hệ liều – đáp ứng |
+| B-frozen | B3 ở 10 dB, với `norm_stats` của bản gốc | tách đường chuẩn hóa P1 |
+
+Donor chọn ngẫu nhiên với seed 42 và khác người nói với câu đích. B2 là phép thử **công bằng nhất**: nếu nền tự nhiên của người khác đã đủ làm đổi quyết định, không thể đổ lỗi cho nhiễu nhân tạo. Pink noise ở vùng `silence` chỉ được chạy ở tầng A (span occlusion). Danh sách điều kiện thực chạy phải ghi trong JSON; điều kiện không chạy phải nêu là không chạy.
+
+### 5.5 Thứ tự kiểm tra trước khi đọc kết quả
+
+1. Parity: trunk khớp đặc trưng cache; `torch_log_margin` khớp `score_segment` trong 1e-5; điểm gốc khớp `phones.csv` đã công bố.
+2. Sai số completeness của IG được ghi cho từng ca.
+3. Adebayo: attribution phải thay đổi khi trọng số bị phá.
+4. Attribution phải tốt hơn `random_ranking`.
+5. Chỉ sau bốn bước trên mới diễn giải mass, leakage và hình vẽ.
+
+### 5.6 Hướng dẫn quyết định, chốt trước khi xem kết quả
+
+Các ngưỡng dưới đây là **quy ước của nhóm, đặt trước khi có kết quả audit**. Chúng không lấy từ bài báo nào và không phải chuẩn của ngành. Không được chỉnh sau khi xem số; nếu buộc phải đổi, ghi rõ là phân tích hậu nghiệm. "CI" là khoảng tin cậy 95% ở mục 4.7. Áp dụng riêng cho từng hệ và từng corpus.
+
+**Cổng hợp lệ của attribution** (áp dụng cho E3 và E4):
+
+- G1: Spearman trên `|a|` sau bước hoán vị cuối < 0,5.
+- G2: `comprehensiveness_pred` trừ random, bắt cặp, có cận dưới CI > 0.
+
+Không qua cổng thì E3 và E4 bị bỏ, kết luận chỉ dựa trên E1, E2 và E5.
+
+| Mã | Chỉ số | Ủng hộ "dựa vào âm đích" | Ủng hộ "rò rỉ từ nền" |
+|---|---|---|---|
+| E1 | Flip Rate tại OP2, điều kiện B2 | cận trên CI < 2% | cận dưới CI > 5% |
+| E2 | Mean `abs(Δp)`_bg, điều kiện B2 | cận trên CI < 0,02 | cận dưới CI > 0,05 |
+| E3 | `Lift_S` (±40 ms) | cận dưới CI > 2 | cận trên CI < 1,2 |
+| E4 | `Lift_sil` | cận trên CI < 0,5 | cận dưới CI > 1 |
+| E5 | tỉ lệ ca có `R_TC > 1` (logit) | cận dưới CI > 0,5 | chỉ tính khi `abs(Δ_silence)` cũng lớn hơn `abs(Δ_target)` ở đa số ca |
+
+**Cách gộp:**
+
+- **"Dựa vào đoạn âm đích":** E1 và E2 đều đạt cột 3, ít nhất một trong E3 và E5 đạt cột 3, và không chỉ số nào rơi vào cột 4.
+- **"Rò rỉ từ nền":** E1 hoặc E2 đạt cột 4, cùng chiều ở ít nhất hai điều kiện nền trong đó có B2. Attribution (E4) chỉ củng cố, không đủ để tự kết luận.
+- **"Dựa vào ngữ cảnh lời nói":** nền đạt cột 3 ở E1 và E2, nhưng `abs(Δ_other_speech)` lớn hơn `abs(Δ_target)` ở đa số ca. Đây **không** phải shortcut tiếng ồn (xem mục 6, điểm 2).
+- **"Chưa kết luận":** mọi trường hợp còn lại, gồm CI cắt ngang ngưỡng, hai baseline trái chiều, hoặc cỡ mẫu quá nhỏ.
+
+**Các quy tắc đi kèm:**
+
+- Chỉ B0 hoặc B3 ở SNR thấp gây flip, còn B2 thì không: kết luận là "nhạy với nhiễu mạnh hoặc nhân tạo", không phải "đang dùng shortcut trên dữ liệu này".
+- `Δ_frozen` nhỏ hơn hẳn `Δ_free`: phần lớn độ nhạy gắn với chuẩn hóa toàn câu. Đây là lỗi có thể sửa ở tiền xử lý.
+- Riêng `/s/`, nếu dải 4–8 kHz trong đoạn đích là vùng có `|Δ|` lớn nhất, đó là bằng chứng hợp với âm học của âm xát. Nếu dải dưới 1 kHz ngoài đoạn đích lớn nhất, đó là dấu hiệu nghi ngờ, cần E1 xác nhận.
+- Với `/s/` trên EpaDB không đưa ra kết luận định lượng; chỉ mô tả từng ca.
+
+---
+
+## 6. Các mối đe dọa tới tính hợp lệ
+
+1. **Tín hiệu bị che nằm ngoài phân phối.** Điểm số đổi có thể do đầu vào lạ, không phải do mất thông tin. Giảm nhẹ bằng crossfade, hai baseline, đối chứng random và điều kiện B2; không loại bỏ hoàn toàn được.
+2. **Dùng ngữ cảnh có thể là chính đáng.** Do đồng cấu âm, thông tin về `/s/` nằm cả ở đoạn chuyển tiếp của nguyên âm kề. Tác động từ `near100` tự nó không phải bằng chứng shortcut, nhất là khi vùng đó không chứa khoảng lặng. Chỉ tác động từ khoảng lặng mới gần với định nghĩa "nhìn vào nền".
+3. **Sai số alignment của M2.** Khoảng gán là im lặng có thể chứa đuôi âm xát, hơi thở hoặc âm chèn; đổi nền khi đó xóa cả lời nói. Ngược lại, đoạn `/s/` có thể chứa khoảng lặng. Phiên bản ±40 ms và việc tách `/s/` kề khoảng lặng chỉ giảm nhẹ vấn đề này.
+4. **Bản thu L2-ARCTIC sạch.** Shortcut dựa trên tiếng ồn tự nhiên có thể không lộ ra, vì dữ liệu không có đủ biến thiên về nền. "Không thấy rò rỉ" ở đây không đảm bảo cho bản thu bằng điện thoại trong lớp học.
+5. **Perturbation không kiểm tra tương quan giữa nhiễu và nhãn.** Nó cho biết mô hình có **nhạy** với nền không, chứ không cho biết nền có **tương quan với nhãn** trong dữ liệu huấn luyện không. Muốn khẳng định shortcut learning theo nghĩa đầy đủ cần thêm phép thử khác, ví dụ dự đoán nhãn chỉ từ khoảng lặng, hoặc huấn luyện trên dữ liệu có nhiễu cố ý gắn với nhãn. Audit này chưa làm.
+6. **Rất ít lỗi `/s/` trên EpaDB.** Chỉ 4 lỗi trong tập test, nên mọi tỉ lệ trên nhóm này có khoảng tin cậy quá rộng để dùng.
+7. **Một seed.** Chỉ dùng seed 42. Bất định do huấn luyện lại head không được đo; khoảng tin cậy chỉ phản ánh việc lấy mẫu câu.
+8. **Độ phân giải của IG.** Mỗi khung CNN có receptive field 25 ms và bước 20 ms, nên attribution ở khung sát biên chứa tín hiệu ngoài đoạn. IG cũng bắt đầu sau chuẩn hóa nên không thấy đường P1. Không diễn giải IG ở mức mịn hơn khoảng một khung.
+9. **Phụ thuộc baseline và đường tích phân của IG.** Các điểm trung gian `z' + α(z − z')` không tương ứng với âm thanh thật nào.
+10. **Tập người nói hẹp.** L2-ARCTIC ở đây chỉ gồm 4 người nói tiếng Việt. `7c19bf8` trên EpaDB còn là chuyển miền: head học trên người nói tiếng Việt, chấm người nói thuộc EpaDB. Khác biệt giữa hai corpus vì vậy trộn cả độ nhạy với nền lẫn lệch miền.
+11. **Thang `p_error` của hai hệ khác nhau.** Xem mục 3.2; không xếp hạng hai hệ chỉ bằng `|Δp|`.
+12. **Nhiều phép so sánh.** Hai hệ, hai corpus, nhiều chỉ số và điều kiện làm tăng khả năng gặp khác biệt ngẫu nhiên. Vì vậy E1 tại OP2 với điều kiện B2 được chỉ định trước là phép thử chính; các phép còn lại là phụ.

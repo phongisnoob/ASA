@@ -1,0 +1,89 @@
+"""Fill 03_demo_findings_and_slides.md from results/xai_audit_summary.json, or check it.
+
+python scripts/xai/render_report.py           # template -> report
+python scripts/xai/render_report.py --check   # every quoted number vs. the JSON; exit 1 on any gap
+
+Template tokens: {{path}}, {{path:format}}, {{path:ci}} (95% CI, 3 decimals; ci2: 2), {{path:pct}}, {{path:pctci}}.
+A path is dotted from the JSON root; "~" at its start stands for "corpora.". Decimals typed by hand
+are refused unless they are in the CONSTANTS (design thresholds, not results).
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import re
+import sys
+from pathlib import Path
+
+OUT = Path(__file__).resolve().parents[2] / "docs/reports/xai_audit"
+TEMPLATE, REPORT = OUT / "03_template.md", OUT / "03_demo_findings_and_slides.md"
+SUMMARY = OUT / "results/xai_audit_summary.json"
+TOKEN = re.compile(r"\{\{([^}:]+)(?::([^}]+))?\}\}")
+CONSTANTS = {"0,02", "0,05", "0,5", "1,2", "1,28", "2,5"}
+
+
+def lookup(data, path: str):
+    for key in path.replace("~", "corpora.", 1).split("."):
+        data = data[int(key)] if isinstance(data, list) else data[key]
+    return data
+
+
+def show(value, fmt: str | None) -> str:
+    if isinstance(value, dict) and "point" in value and fmt not in ("ci", "ci2", "pctci"):
+        value = value["point"]
+    if fmt in ("ci", "ci2", "pctci"):
+        if value["ci95"] is None:
+            return "không có CI"
+        k, d = {"pctci": (100, 1), "ci": (1, 3), "ci2": (1, 2)}[fmt]
+        text = "[{}; {}]".format(*(f"{k * v:.{d}f}" for v in value["ci95"]))
+    elif value is None:
+        text = "không có"
+    elif fmt == "pct":
+        text = f"{100 * value:.1f}"
+    elif fmt:
+        text = format(value, fmt)
+    else:
+        text = str(value)
+    return re.sub(r"(?<=\d)\.(?=\d)", ",", text)
+
+
+def main() -> None:
+    sys.stdout.reconfigure(errors="backslashreplace")  # Windows consoles
+    p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    p.add_argument("--check", action="store_true")
+    args = p.parse_args()
+    data = json.loads(SUMMARY.read_text(encoding="utf-8"))
+    template = TEMPLATE.read_text(encoding="utf-8")
+    prose = re.sub(r"(?m)^#+ \d+\.\d+\.|mục \d+\.\d+", "", TOKEN.sub("", template))  # section numbers
+    typed = {n for n in re.findall(r"(?<![\w.,/])\d+[.,]\d+(?![\w/]|\.\d)", prose)
+             if n not in CONSTANTS}  # fmt: skip
+    if typed:
+        raise SystemExit(f"Decimals typed by hand in the template: {sorted(typed)}")
+    if not args.check:
+        REPORT.write_text(TOKEN.sub(lambda m: show(lookup(data, m[1]), m[2]), template),
+                          encoding="utf-8", newline="\n")  # fmt: skip
+        print("wrote", REPORT)
+        return
+    # walk the published text and the template together, one quoted number at a time
+    report, pos, bad, n = REPORT.read_text(encoding="utf-8"), 0, [], 0
+    parts = TOKEN.split(template)  # text, path, format, text, path, format, ...
+    for k in range(0, len(parts), 3):
+        if not report.startswith(parts[k], pos):
+            raise SystemExit(f"Text differs from the template near: {report[pos : pos + 80]!r}")
+        pos += len(parts[k])
+        if k + 1 < len(parts):
+            want = show(lookup(data, parts[k + 1]), parts[k + 2])
+            n += 1
+            if not report.startswith(want, pos):
+                bad.append(f"{parts[k + 1]}: JSON {want}, report {report[pos : pos + 20]!r}")
+                break  # the texts are out of step from here on
+            pos += len(want)
+    if pos != len(report) and not bad:
+        bad.append("text after the end of the template")
+    print(f"{n} quoted values checked, {len(bad)} discrepancies", *bad, sep="\n")
+    raise SystemExit(bool(bad))
+
+
+if __name__ == "__main__":
+    main()
