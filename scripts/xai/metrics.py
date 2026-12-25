@@ -201,6 +201,7 @@ def _tier2_metrics():
         sys.argv = [str(path), "02", str(REPO)]
         os.environ["ASA_DIR"] = str(REPO)
         spec = importlib.util.spec_from_file_location("paper1_stats_ci", path)
+        assert spec and spec.loader
         module = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(module)
     finally:

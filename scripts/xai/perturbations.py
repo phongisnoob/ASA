@@ -138,7 +138,7 @@ def span_region_occlusion(model, wav, segments, target_idx, sil_intervals, fade_
     batch = [np.asarray(wav, np.float32)]
     batch += [mask_intervals(wav, regions[k], baseline, fade_ms) for k in present]
     out = model.predict_batch(np.stack(batch), segments, target_idx)
-    result = {"orig": _row(out, 0), **dict.fromkeys(regions)}
+    result: dict = {"orig": _row(out, 0), **dict.fromkeys(regions)}
     for i, k in enumerate(present, start=1):
         r = _row(out, i)
         result[k] = {

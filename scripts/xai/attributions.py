@@ -85,7 +85,7 @@ def _ig(model, x, x0, segments, target_idx, steps: int, max_steps: int,
         used += n * PANEL_NODES
     while True:
         attr = sum(panels.values())
-        error = abs(delta - attr.sum()) / (abs(delta) + 1e-8)
+        error = abs(delta - attr.sum()) / (abs(delta) + 1e-8)  # type: ignore[union-attr]
         if error < tolerance or len(panels) == 1 or used + 2 * PANEL_NODES > max_steps:
             break
         lo, hi = max(panels, key=lambda p: abs(f[p[1]] - f[p[0]] - panels[p].sum()))

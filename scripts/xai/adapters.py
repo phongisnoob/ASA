@@ -275,7 +275,8 @@ class MDDExplainableModel:
         `segments` must be the whole utterance: M4 aligns its decode with all of them."""
         raw_wavs = np.atleast_2d(raw_wavs)
         scored = segments if only is None else [segments[i] for i in only]
-        logits, vetoes = [], []
+        logits: list = []
+        vetoes: list = []
         for a in range(0, len(raw_wavs), 32):
             h = self.trunk.hidden(raw_wavs[a : a + 32], norm_stats)
             if self.kind == "directmd":

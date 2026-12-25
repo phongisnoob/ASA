@@ -3,14 +3,16 @@
 python scripts/xai/render_report.py           # template -> report
 python scripts/xai/render_report.py --check   # every quoted number vs. the JSON; exit 1 on any gap
 
-Template tokens: {{path}}, {{path:format}}, {{path:ci}} (95% CI, 3 decimals; ci2: 2), {{path:pct}}, {{path:pctci}}.
-A path is dotted from the JSON root ("probe." = results/silence_probe.json); "~" at its start stands for "corpora.". Decimals typed by hand
-are refused unless they are in the CONSTANTS (design thresholds, not results).
+Template tokens: {{path}}, {{path:format}}, {{path:ci}} (95% CI, 3 decimals; ci2: 2), {{path:pct}},
+{{path:pctci}}. A path is dotted from the JSON root ("probe." = results/silence_probe.json); "~" at
+its start stands for "corpora.". Decimals typed by hand are refused unless they are in the
+CONSTANTS (design thresholds, not results).
 """
 
 from __future__ import annotations
 
 import argparse
+import io
 import json
 import re
 import sys
@@ -49,14 +51,16 @@ def show(value, fmt: str | None) -> str:
 
 
 def main() -> None:
-    sys.stdout.reconfigure(errors="backslashreplace")  # Windows consoles
+    if isinstance(sys.stdout, io.TextIOWrapper):
+        sys.stdout.reconfigure(errors="backslashreplace")  # Windows consoles
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     p.add_argument("--check", action="store_true")
     args = p.parse_args()
     data = json.loads(SUMMARY.read_text(encoding="utf-8"))
     data["probe"] = json.loads((OUT / "results/silence_probe.json").read_text(encoding="utf-8"))
     template = TEMPLATE.read_text(encoding="utf-8")
-    prose = re.sub(r"(?m)^#+ \d+\.\d+\.|mục \d+\.\d+", "", TOKEN.sub("", template))  # section numbers
+    # section numbers are not results
+    prose = re.sub(r"(?m)^#+ \d+\.\d+\.|mục \d+\.\d+", "", TOKEN.sub("", template))
     typed = {n for n in re.findall(r"(?<![\w.,/])\d+[.,]\d+(?![\w/]|\.\d)", prose)
              if n not in CONSTANTS}  # fmt: skip
     if typed:

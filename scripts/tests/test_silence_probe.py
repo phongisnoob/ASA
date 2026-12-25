@@ -19,7 +19,8 @@ def fake(signal: float, seed: int = 0) -> list:
     base = np.repeat([-2.0, -1.0, 0.0, -1.5], n // 4)  # speakers differ in error rate
     p = 1 / (1 + np.exp(-(base + signal * X[:, 3])))
     d = {"X": X + np.repeat(np.eye(4, 50) * 5, n // 4, 0), "speaker": speaker, "utt": utt,
-         "phone": rng.integers(1, 40, n * per), "y": (rng.random(n * per) < p[utt]) * 1.0}  # fmt: skip
+         "phone": rng.integers(1, 40, n * per),
+         "y": (rng.random(n * per) < p[utt]) * 1.0}  # fmt: skip
     return [(sp.subset(d, speaker != k), sp.subset(d, speaker == k)) for k in "abcd"]
 
 
@@ -29,12 +30,11 @@ def test_probe_finds_only_a_real_signal(signal, low, high):
     assert low < sp.macro_auc(folds, sp.probe(folds)) < high
 
 
-def test_auc_matches_sklearn_with_ties():
-    from sklearn.metrics import roc_auc_score
-
+def test_auc_matches_pairwise_count_with_ties():
     rng = np.random.default_rng(1)
     y, s = rng.integers(0, 2, 500).astype(float), rng.integers(0, 9, 500).astype(float)
-    assert sp.auc(y, s) == pytest.approx(roc_auc_score(y, s))
+    d = s[y > 0][:, None] - s[y == 0][None]
+    assert sp.auc(y, s) == pytest.approx(((d > 0) + 0.5 * (d == 0)).mean())
 
 
 def test_strict_silence_drops_edges_and_speech():

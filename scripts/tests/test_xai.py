@@ -10,7 +10,10 @@ import pytest
 import torch
 
 REPO = Path(__file__).resolve().parents[2]
-sys.path[:0] = [str(REPO)]
+sys.path[:0] = [str(REPO / d) for d in (".", "modules/m3/src", "modules/m4/src")]
+from asa_m3.model import FrozenXLSRCTC  # noqa: E402
+from asa_m3.single_encoder import DirectMDHead  # noqa: E402
+from asa_m4.acoustic.segment_scorer import score_segment  # noqa: E402
 from scripts.xai import attributions as at  # noqa: E402
 from scripts.xai import metrics as mt  # noqa: E402
 from scripts.xai import perturbations as pt  # noqa: E402
@@ -23,10 +26,6 @@ from scripts.xai.adapters import (  # noqa: E402
     frames_of_interval,
     torch_log_margin,
 )
-
-from asa_m3.model import FrozenXLSRCTC  # noqa: E402  (adapters put modules/*/src on the path)
-from asa_m3.single_encoder import DirectMDHead  # noqa: E402
-from asa_m4.acoustic.segment_scorer import score_segment  # noqa: E402
 
 N_LAYERS, HIDDEN = 4, 32
 # 2 s: sil | AA | S | sil (inner pause) | T | sil
@@ -260,9 +259,7 @@ def test_silence_only_edit_changes_the_score_of_a_phone_elsewhere(model, wav):
 
 
 # --- attributions -------------------------------------------------------------------------------
-def test_integrated_gradients_completeness_and_captum(model, wav):
-    from captum.attr import IntegratedGradients
-
+def test_integrated_gradients_completeness(model, wav):
     # 160 nodes pass the tolerance in one global rule, the only case Captum can reproduce
     r = at.integrated_gradients_frames(model, wav, SEGMENTS, TARGET, steps=160)
     assert r["steps_used"] == 160
@@ -271,12 +268,17 @@ def test_integrated_gradients_completeness_and_captum(model, wav):
     assert r["f_x"] == pytest.approx(
         model.predict_batch(wav[None], SEGMENTS, TARGET)["logit"][0], abs=1e-4)  # fmt: skip
     assert r["attr"].sum() == pytest.approx(gap, abs=0.05 * abs(gap) + 1e-6)
+
+
+def test_integrated_gradients_match_captum(model, wav):
+    captum = pytest.importorskip("captum.attr")  # not in the CI environment
+    r = at.integrated_gradients_frames(model, wav, SEGMENTS, TARGET, steps=160)
     x = model.extract_cnn_features(wav)
     # baseline = digital silence on the utterance's own mean/std, through the same CNN
     silent = torch.full((1, len(wav)), float(-wav.mean() / wav.std()))
     with torch.no_grad():
         base = model.trunk.cnn(silent)
-    ref = IntegratedGradients(
+    ref = captum.IntegratedGradients(
         lambda z: model.forward_from_cnn_features(z, SEGMENTS, TARGET)
     ).attribute(x, base, n_steps=r["steps_used"], method="gausslegendre", internal_batch_size=16)
     ref = ref.sum(-1)[0].detach().double().numpy()

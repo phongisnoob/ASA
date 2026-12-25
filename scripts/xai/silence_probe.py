@@ -324,12 +324,14 @@ def main() -> None:
         r["p_holm"] = worst
         r["verdict"] = verdict(r)
     rd.dump(rd.REPO / "docs/reports/xai_audit/results/silence_probe.json",
-            {"seed": SEED, "n_permutations": N_PERM, "n_bootstrap": N_BOOT, "corpora": res})  # fmt: skip
+            {"seed": SEED, "n_permutations": N_PERM, "n_bootstrap": N_BOOT,
+             "corpora": res})  # fmt: skip
     for c, s in cells:
         r = res[c][s]
+        gain, top = r["gain_over_phone"], r["auc_ceiling_utterance_score"]
         print(f"{c:9}{s:13} AUC {r['auc']['point']:.3f} {np.round(r['auc']['ci95'], 3)} "
-              f"p={r['p_perm']:.3f} null {r['null_mean']:.3f} gain {r['gain_over_phone']['point']:+.4f} "
-              f"{np.round(r['gain_over_phone']['ci95'], 4)} ceiling {r['auc_ceiling_utterance_score']:.3f} "
+              f"p={r['p_perm']:.3f} null {r['null_mean']:.3f} gain {gain['point']:+.4f} "
+              f"{np.round(gain['ci95'], 4)} ceiling {top:.3f} "
               f"missing {r['missing_share']:.2f} {r.get('verdict', '')}")  # fmt: skip
 
 

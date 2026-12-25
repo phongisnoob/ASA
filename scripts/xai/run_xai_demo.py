@@ -145,7 +145,9 @@ def build_heads() -> None:
         lg = ab.oof_logits(train, folds, SEED, 8)
         thr = ab.logit_thresholds(lg, train)
         ref = published(corpus, "directmd")
-        new, old, agree = [], [], {"OP1": [], "OP2": []}
+        new: list = []
+        old: list = []
+        agree: dict = {"OP1": [], "OP2": []}
         for u, lgs in zip(test, ab.md_logits(head, test), strict=True):
             for (pi, _), v in zip(u["rows"], lgs, strict=True):
                 r = ref[u["sample_id"], pi]
@@ -188,8 +190,8 @@ def fit_platt(ab) -> dict:
     from asa_m4.calibration.calibrator import _fit_platt
     from asa_m4.config import CalibrationSettings
 
-    def fit(score: list, y: list, speakers: set) -> dict:
-        s, y = np.array(score, float), np.array(y, int)
+    def fit(score: list, labels: list, speakers: set) -> dict:
+        s, y = np.array(score, float), np.array(labels, int)
         ok = np.isfinite(s)
         m = _fit_platt(s[ok], y[ok], CalibrationSettings())
         return {"a": m["a"], "b": m["b"], "n": int(ok.sum()), "n_errors": int(y[ok].sum()),
@@ -278,7 +280,7 @@ def load_utts(corpus: str) -> list[Utt]:
                  if word.get(s.phone_index + 1) != word[s.phone_index]}  # fmt: skip
         u = Utt(sid, corpus, speakers[sid], wav, segs, silence_intervals_from_m2(m2), final)
         for i, s in enumerate(segs):
-            pub = {m: rows[m].get((sid, s.phone_index)) for m in MODELS}
+            pub: dict = {m: rows[m].get((sid, s.phone_index)) for m in MODELS}
             if all(pub.values()):
                 assert pub["directmd"]["label"] == pub["linear_l18"]["label"]
                 u.phones[i] = {"label": pub["directmd"]["label"], **pub}
@@ -353,7 +355,7 @@ def select_targets(utts: list[Utt], n: int) -> tuple[list[dict], dict]:
         if name == "fp_any":  # /s/ TH SH T first, then the rest, two of each phone at most first
             rank = {p: r for r, p in enumerate(("S", "TH", "SH", "T"))}
             seen: Counter = Counter()
-            keyed = []
+            keyed: list = []
             for t in cand:
                 keyed.append((seen[t["phone"]] // 2, rank.get(t["phone"], 9), len(keyed), t))
                 seen[t["phone"]] += 1
@@ -765,8 +767,8 @@ def flat_metrics(r: dict) -> dict:
             f[f"swap_flip_{op}__{k}"] = float(x["orig"][d] != x["swapped"][d])
     f |= {f"tf_in_segment_d_logit__band{b}": v for b, v in enumerate(tf_in_segment(r))}
     stages = r["adebayo"] or []
-    for k, stage in enumerate(ADEBAYO_STAGES):  # cascading, from the head downwards
-        x = stages[k] if stages else dict.fromkeys(("spearman_abs", "spearman_signed"), np.nan)
+    for n, stage in enumerate(ADEBAYO_STAGES):  # cascading, from the head downwards
+        x = stages[n] if stages else dict.fromkeys(("spearman_abs", "spearman_signed"), np.nan)
         f[f"adebayo_drop__{stage}"] = 1 - abs(num(x["spearman_abs"]))
         f[f"adebayo_spearman_signed__{stage}"] = num(x["spearman_signed"])
     f["adebayo_drop"] = f[f"adebayo_drop__{ADEBAYO_STAGES[-1]}"]
@@ -865,8 +867,8 @@ def population_arrays(ctx: dict, corpus: str) -> dict:
     """Flat arrays over all gold phones; [cond] arrays per model."""
     keys = ("orig", "rerun", *SWAPS)
     base: dict = {"sid": [], "wrong": [], "groups": [], "distance": [], "published": []}
-    data = {m: {k: {q: [] for q in ("logit", "p", "op1", "op2")} for k in keys}
-            for m in ctx["kinds"]}  # fmt: skip
+    data: dict = {m: {k: {q: [] for q in ("logit", "p", "op1", "op2")} for k in keys}
+                  for m in ctx["kinds"]}  # fmt: skip
     for u in ctx["pop_utts"][corpus]:
         res = ctx["pop"].data.get(u.sid)
         if res is None:
@@ -1004,7 +1006,8 @@ def self_check(ctx: dict, corpus: str) -> dict:
     out = {}
     utts = {t["utt"].sid: t["utt"] for t in ctx["targets"][corpus]}.values()
     for m in ctx["kinds"]:
-        phones, cols = [], {"logit": [], "decision_op1": [], "decision_op2": []}
+        phones: list = []
+        cols: dict = {"logit": [], "decision_op1": [], "decision_op2": []}
         for u in utts:
             r = ctx["models"][fold_of(corpus, u.speaker), m].predict_all(u.wave(), u.segments)
             for i in sorted(u.phones):
@@ -1098,8 +1101,11 @@ def aggregate(ctx: dict) -> None:
         summary["case_study"] = None if case is None else {
             "rule": case_study.__doc__, "target": target_key(case[ctx["kinds"][0]]["target"]),
             "label": case[ctx["kinds"][0]]["target"]["label"],
-            "models": {m: r["flat"] | {f"swap_d_p__{k}": x["d_p"] for k, x in
-                                       r["raw"]["swap"].items()} for m, r in case.items()}}  # fmt: skip
+            "models": {
+                m: r["flat"] | {f"swap_d_p__{k}": x["d_p"] for k, x in r["raw"]["swap"].items()}
+                for m, r in case.items()
+            },
+        }
     dump(out / "xai_audit_summary.json", summary)
     write_csv(out / "per_phoneme_audit.csv", deep_rows)
     write_csv(out / "population_silence_swap.csv", pop_rows)
@@ -1155,8 +1161,8 @@ def meta(ctx: dict) -> dict:
             "The GPU used here faults at random (Xid 13) and rarely returns a wrong row silently. "
             "Population results are computed twice and must agree; deep results are computed once.",
             "sil/sp come from forced alignment: a few intervals contain speech.",
-            "7c19bf8 is flagged as in full M4: calibration verdict `error` and a greedy decode that "
-            "does not match the target phone; `uncertain` = accepted.",
+            "7c19bf8 is flagged as in full M4: calibration verdict `error` and a greedy decode "
+            "that does not match the target phone; `uncertain` = accepted.",
             "Metrics without _pred use p_error; _pred use the probability of the predicted class.",
         ],
     }  # fmt: skip
@@ -1511,7 +1517,8 @@ def make_context(args: argparse.Namespace) -> dict:
             "deep": Cache(cache / "deep.jsonl", h.hexdigest()),
             "pop": Cache(cache / "population.jsonl", h.hexdigest()),
             "parts": cache / f"parts_{h.hexdigest()[:10]}",
-            "check_file": cache / f"self_check_{h.hexdigest()[:10]}_{args.max_samples}.json", "command": command}  # fmt: skip
+            "check_file": cache / f"self_check_{h.hexdigest()[:10]}_{args.max_samples}.json",
+            "command": command}  # fmt: skip
 
 
 def spread(utts: list[Utt], limit: int | None) -> list[Utt]:
