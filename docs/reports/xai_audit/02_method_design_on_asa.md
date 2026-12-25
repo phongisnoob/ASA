@@ -559,3 +559,9 @@ Giữ nguyên bảng E1–E5 và cách gộp ở mục 5.6, với E3–E5 tính 
 - Card đồ họa này đôi khi trả sai một hàng mà không báo lỗi (v1: 4 lần). Phép quần thể tính hai lần độc lập, không dùng cache, và chỉ nhận khi trùng từng bit; số lần phải tính lại được ghi trong JSON.
 - **Đối chứng không sửa gì:** sóng gốc được tính thêm lần nữa ở hàng khác trong lô. Yêu cầu flip = 0 và max |Δp| < 1e-6.
 - Phân tích sâu: phép che vùng, deletion/insertion và dải tần tính hai lần. Với occlusion, tính lại các cửa sổ có |Δ| lớn nhất. IG phải đạt completeness. Ngoài ra 20 ca ngẫu nhiên được tính lại toàn bộ.
+
+### 8.11 Chi tiết bổ sung khi viết code (vẫn trước khi chạy)
+
+- 5 trong 73 lỗi D của `/s/` có đoạn quá ngắn, không chứa tâm khung nào, nên hệ CTC không chấm. Mẫu mục 8.7 còn 68 D.
+- `p_error` của Zero-VN dùng Platt khớp trên margin đã công bố ở L2-ARCTIC (không gồm người nói đang chấm; EpaDB dùng cả 4 người). Nó chỉ phục vụ Comprehensiveness, Sufficiency và E2, không ảnh hưởng quyết định hay AUC.
+- Người nói góp giọng babble có thể nằm trong tập huấn luyện của Zero-VN. Giọng nền không được chấm nên không tạo rò rỉ nhãn.
