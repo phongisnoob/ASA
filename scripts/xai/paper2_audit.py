@@ -330,8 +330,10 @@ def encode(trunk, waves: np.ndarray):
 
 
 def chunks(rows: int, samples: int) -> list[slice]:
-    """Long utterances do not fit in 4 GB eight at a time."""
-    size = max(1, min(rows, 8 * 6 * 16000 // samples))
+    """Long utterances do not fit in 4 GB eight at a time. All batches have the same size: the GPU
+    rounds differently for another batch size, and two equal rows must give equal numbers."""
+    limit = max(1, min(rows, 8 * 6 * 16000 // samples))
+    size = max(k for k in range(1, limit + 1) if rows % k == 0)
     return [slice(a, min(a + size, rows)) for a in range(0, rows, size)]
 
 
@@ -385,6 +387,9 @@ def run_population(ctx: dict, device: str) -> None:
             repaired, res = 0, score()
             while (again := score()) != res:  # accepted only when two full passes are identical
                 repaired, res = repaired + 1, again
+            for key, r in res.items():
+                if r["zero_edit"] != r["clean"]:
+                    raise RuntimeError(f"{u.sid} {key}: the unedited copy got another score")
             cache.add(u.sid, {"scores": res, "info": info, "repaired": repaired})
             done += 1
             if done % 50 == 0 or n + 1 == len(ctx["utts"][corpus]):

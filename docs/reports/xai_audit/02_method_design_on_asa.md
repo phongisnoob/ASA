@@ -565,3 +565,9 @@ Giữ nguyên bảng E1–E5 và cách gộp ở mục 5.6, với E3–E5 tính 
 - 5 trong 73 lỗi D của `/s/` có đoạn quá ngắn, không chứa tâm khung nào, nên hệ CTC không chấm. Mẫu mục 8.7 còn 68 D.
 - `p_error` của Zero-VN dùng Platt khớp trên margin đã công bố ở L2-ARCTIC (không gồm người nói đang chấm; EpaDB dùng cả 4 người). Nó chỉ phục vụ Comprehensiveness, Sufficiency và E2, không ảnh hưởng quyết định hay AUC.
 - Người nói góp giọng babble có thể nằm trong tập huấn luyện của Zero-VN. Giọng nền không được chấm nên không tạo rò rỉ nhãn.
+
+### 8.12 Sửa một lỗi tính tất định trong lúc chạy
+
+- Sau 302 câu của L2-ARCTIC (hai hệ tầng 18), đối chứng không sửa gì có 9 câu lệch, tối đa 0,0033 logit; không quyết định nào đổi. Chưa ai xem số liệu về nhiễu lúc phát hiện.
+- Nguyên nhân: câu dài bị chia thành các lô không cùng cỡ (ví dụ 7 + 1 hàng), mà GPU làm tròn khác nhau khi cỡ lô khác nhau. Cả 9 câu bị chia không đều đều lệch; 293 câu còn lại lệch đúng 0.
+- Cách sửa: mọi lô của một câu có cùng cỡ. 9 câu đó bị xóa khỏi kết quả và tính lại. Từ đây chương trình dừng ngay nếu bản không sửa gì không trùng từng bit với bản gốc.

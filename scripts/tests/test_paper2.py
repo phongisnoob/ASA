@@ -158,3 +158,10 @@ def test_published_controls_and_r_tc_scale():
             assert render.figure_values(data)["r_tc"][corpus][key] == cell["point"]
             row = next(x for x in tex.splitlines() if x.startswith("$R_{TC}$"))
             assert f"{cell['point']:.2f}" in re.findall(r"\d+\.\d\d", row)
+
+
+def test_micro_batches_all_have_the_same_size():
+    for seconds in np.arange(1, 60, 0.5):
+        parts = p2.chunks(p2.ROWS, int(seconds * 16000))
+        assert len({s.stop - s.start for s in parts}) == 1
+        assert parts[0].start == 0 and parts[-1].stop == p2.ROWS
