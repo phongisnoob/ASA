@@ -8,7 +8,7 @@
 2. **Nhìn heatmap thôi thì không đủ.** Adebayo et al. (2018) cho thấy một số saliency map trông hợp lý dù model đã bị xáo trộn tham số. Phải có sanity check và phép can thiệp lên đầu vào.
 3. **Không có phương pháp nào đủ một mình.** Audit cần kết hợp occlusion, Integrated Gradients và phép thay nền (counterfactual). Kết luận chỉ mạnh khi các phép đo độc lập cùng chỉ về một hướng.
 
-**Phạm vi:** 15 công trình chính (mục 1-4) và 3 công trình bổ trợ (mục 5): nguồn gốc DirectMD, bài gốc về "Clever Hans", và bằng chứng gần nhất về rò rỉ nền trong wav2vec 2.0. Mức kiểm chứng của từng bài nằm ở mục 9. Bài này chưa chứa kết quả thực nghiệm nào của audit.
+**Phạm vi:** 15 công trình chính (mục 1-4) và 4 công trình bổ trợ (mục 5): nguồn gốc DirectMD, bài gốc về "Clever Hans", nghiên cứu có đáp án biết trước về faithfulness, và bằng chứng gần nhất về rò rỉ nền trong wav2vec 2.0. Mức kiểm chứng của từng bài nằm ở mục 9. Bài này chưa chứa kết quả thực nghiệm nào của audit.
 
 **Bối cảnh hệ thống dùng để đánh giá mức áp dụng:**
 
@@ -137,6 +137,13 @@
 - **Trích dẫn:** Gauder, Riera, Slachevsky, Forno, García, Ferrer (2024). *The Unreliability of Acoustic Systems in Alzheimer's Speech Datasets with Heterogeneous Recording Conditions*. arXiv:2409.12170 (chỉ xác nhận được bản preprint)
 - **Kết quả:** chỉ dùng đoạn không tiếng nói, MFCC và wav2vec 2.0 / XLSR-53 vẫn phân biệt được người bệnh với AUC trên mức ngẫu nhiên, do điều kiện thu âm khác nhau.
 - **Mức áp dụng: CAO.** Tác giả cố ý trích embedding *riêng từng đoạn*, để ngữ cảnh của đoạn bị loại không rò vào embedding. Hệ của ta chạy trên cả câu nên có đúng nguy cơ rò đó.
+
+### 5.4. Faithfulness cao nhưng chỉ sai chỗ
+- **Trích dẫn:** Combei, Oneata, Paissan, Subakan, Cucu, Stan (2026). *Perfect Scores, Misplaced Explanations: A Controlled Study of Explainability in Audio Deepfake Detection*. arXiv:2611.32593 (preprint, 24/11/2026)
+- **Cách làm:** wav2vec2 XLS-R 2B (tầng 9) đóng băng + logistic regression; giải thích bằng mặt nạ mềm trên spectrogram. Dữ liệu có đáp án biết trước: chỉ một trong tám dải 1 kHz của câu LJSpeech bị vocoder tạo lại. Phần bị che được điền bằng số 0, giá trị trung bình, âm thanh thật, hoặc nội dung được tối ưu.
+- **Kết quả:** ngay cả mặt nạ ngẫu nhiên cũng đạt fidelity 0,993. Khi dải bị sửa cố định, định vị đạt AUC 0,713 (điền 0), 0,811 (tối ưu), 0,897 (âm thật). Khi dải thay đổi theo câu, hai cách đầu rơi về mức ngẫu nhiên (0,498 và 0,505), âm thật còn 0,728.
+- **Mức áp dụng: CAO.** Bài này chạm thẳng vào audit v2: (1) comprehensiveness / sufficiency cao **không** chứng minh attribution chỉ đúng chỗ; (2) cách điền quyết định lời giải thích, mà v2 chỉ điền bằng số 0 và nhiễu hồng.
+- **Ta làm gì khác:** v4 (mục 9 của `02_method_design_on_asa.md`) che lại bằng lời nói thật của cùng người nói, và cài lỗi phát âm ở vị trí biết trước. Khác biệt: bài toán của ta định vị theo **thời gian** trong một câu, không theo dải tần; điểm chấm gắn với một âm đích; và ta có thêm đối chứng `diff@far`, đặt đúng đoạn ghép đó ra xa âm đích.
 
 ---
 
@@ -353,6 +360,14 @@ Trường nào không xác nhận được thì để trống và ghi ở mục 
   eprint        = {2409.12170},
   archiveprefix = {arXiv}
 }
+
+@misc{combei2026perfect,
+  author        = {Combei, David and Oneata, Dan and Paissan, Francesco and Subakan, Cem and Cucu, Horia and Stan, Adriana},
+  title         = {Perfect Scores, Misplaced Explanations: A Controlled Study of Explainability in Audio Deepfake Detection},
+  year          = {2026},
+  eprint        = {2611.32593},
+  archivePrefix = {arXiv}
+}
 ```
 
 ---
@@ -384,3 +399,4 @@ Trường nào không xác nhận được thì để trống và ghi ở mục 
 | Vidal 2023 (DirectMD) | Crossref (ISCA), arXiv | Trích đoạn PDF | Verified; kiến trúc khác `DirectMDHead` (mục 5.1) |
 | Lapuschkin 2019 | Crossref, arXiv | Tóm tắt HTML (phần đầu bài) | Verified |
 | Gauder 2024 | arXiv | Tóm tắt HTML | Partly verified: chỉ thấy preprint, chưa xác nhận hội nghị / tạp chí |
+| Combei 2026 | arXiv | Tóm tắt HTML | Partly verified: chỉ thấy preprint |
