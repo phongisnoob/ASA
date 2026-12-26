@@ -214,7 +214,7 @@ Trung bình |Δlogit| khi che từng vùng bằng nhiễu hồng:
 | p gốc trừ p khi nền là nhiễu 10 dB | {{case_study.models.directmd.swap_d_p__cross_10db:+.3f}} | {{case_study.models.linear_l18.swap_d_p__cross_10db:+.3f}} |
 
 - Trong ca này, attribution đạt đỉnh tại hoặc sát `/s/`, và đổi nền không làm đảo quyết định của hệ nào. Nhưng với `7c19bf8`, che lời nói xung quanh tác động mạnh hơn che chính `/s/`.
-- **Dải tần (Hình 2).** Trung bình trên {{~l2arctic.directmd.by_phone_group.s.tf_in_segment_d_logit__band0.n}} âm `/s/` của L2-ARCTIC, dải 0–1 kHz bên trong đoạn đẩy điểm về "sai" mạnh nhất: {{~l2arctic.directmd.by_phone_group.s.tf_in_segment_d_logit__band0:.2f}} {{~l2arctic.directmd.by_phone_group.s.tf_in_segment_d_logit__band0:ci2}} ở DirectMD và {{~l2arctic.linear_l18.by_phone_group.s.tf_in_segment_d_logit__band0:.2f}} {{~l2arctic.linear_l18.by_phone_group.s.tf_in_segment_d_logit__band0:ci2}} ở 7c19bf8. Dải 4–8 kHz, nơi có năng lượng xát của `/s/`, có tác động rõ ở 7c19bf8 ({{~l2arctic.linear_l18.by_phone_group.s.tf_in_segment_d_logit__band3:.2f}} {{~l2arctic.linear_l18.by_phone_group.s.tf_in_segment_d_logit__band3:ci2}}) nhưng chưa rõ ở DirectMD ({{~l2arctic.directmd.by_phone_group.s.tf_in_segment_d_logit__band3:.2f}} {{~l2arctic.directmd.by_phone_group.s.tf_in_segment_d_logit__band3:ci2}}).
+- **Dải tần (số của v1; Hình 2 nay vẽ mẫu lớn hơn của v2).** Trung bình trên {{~l2arctic.directmd.by_phone_group.s.tf_in_segment_d_logit__band0.n}} âm `/s/` của L2-ARCTIC, dải 0–1 kHz bên trong đoạn đẩy điểm về "sai" mạnh nhất: {{~l2arctic.directmd.by_phone_group.s.tf_in_segment_d_logit__band0:.2f}} {{~l2arctic.directmd.by_phone_group.s.tf_in_segment_d_logit__band0:ci2}} ở DirectMD và {{~l2arctic.linear_l18.by_phone_group.s.tf_in_segment_d_logit__band0:.2f}} {{~l2arctic.linear_l18.by_phone_group.s.tf_in_segment_d_logit__band0:ci2}} ở 7c19bf8. Dải 4–8 kHz, nơi có năng lượng xát của `/s/`, có tác động rõ ở 7c19bf8 ({{~l2arctic.linear_l18.by_phone_group.s.tf_in_segment_d_logit__band3:.2f}} {{~l2arctic.linear_l18.by_phone_group.s.tf_in_segment_d_logit__band3:ci2}}) nhưng chưa rõ ở DirectMD ({{~l2arctic.directmd.by_phone_group.s.tf_in_segment_d_logit__band3:.2f}} {{~l2arctic.directmd.by_phone_group.s.tf_in_segment_d_logit__band3:ci2}}).
 - **Cách hiểu hợp lý, chưa kiểm chứng:** nửa số `/s/` lỗi được báo đúng trong mẫu là âm bị nuốt. Khi đó đoạn chứa giọng hữu thanh tần số thấp thay cho tiếng xát, và đó là dấu hiệu đúng của lỗi.
 - **EpaDB chỉ có {{meta.s_errors_annotated.epadb}} lỗi `/s/`** (L2-ARCTIC có {{meta.s_errors_annotated.l2arctic}}), nên không kết luận định lượng về `/s/` trên bộ này.
 
@@ -320,6 +320,18 @@ AUC tính trong từng người nói; 0,5 là đoán mò. Hai hàng đầu là p
 ```powershell
 .venv-xai/Scripts/python.exe scripts/xai/silence_probe.py
 ```
+
+Bản v2, chạy lần lượt với `--system l18` rồi `--system zerovn` cho ba bước `population`, `deep`, `recheck` (khoảng 11 giờ trên GPU 4 GB):
+
+```powershell
+.venv-xai/Scripts/python.exe scripts/xai/paper2_audit.py population --system l18
+```
+
+```powershell
+.venv-xai/Scripts/python.exe scripts/xai/paper2_audit.py aggregate
+```
+
+Chạy `render_report.py` sau cùng: lệnh v1 ở trên vẽ đè Hình 1–3 bằng bản cũ.
 
 ```powershell
 .venv-xai/Scripts/python.exe scripts/xai/render_report.py --check
