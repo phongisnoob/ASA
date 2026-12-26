@@ -1,0 +1,76 @@
+{
+ "cache": {
+  "fingerprint": "4da3918da35873abed0cb22571e4f060bad17a9041440d5a03e48dc8d0335b8e",
+  "deep": {
+   "n": 240,
+   "fingerprints": [
+    "4da3918da35873abed0cb22571e4f060bad17a9041440d5a03e48dc8d0335b8e",
+    "b7bb8369364b77f29ed0f6595c873fc28e6c82246ed39410b466383ab1f2385c"
+   ],
+   "same_values_under_every_fingerprint": true
+  },
+  "population": {
+   "n": 953,
+   "fingerprints": [
+    "4da3918da35873abed0cb22571e4f060bad17a9041440d5a03e48dc8d0335b8e",
+    "b7bb8369364b77f29ed0f6595c873fc28e6c82246ed39410b466383ab1f2385c"
+   ],
+   "same_values_under_every_fingerprint": true
+  }
+ },
+ "sections": {
+  "case_study": {
+   "n_different": 0,
+   "examples": [],
+   "max_abs_difference": 0.0,
+   "n_not_comparable": 0
+  },
+  "corpora": {
+   "n_different": 6,
+   "examples": [
+    ".l2arctic.directmd.population_silence_swap.cross_native.dist_0-100ms.mean_abs_delta_logit.ci95[1]",
+    ".l2arctic.directmd.population_silence_swap.cross_10db.all.mean_abs_delta_logit.ci95[0]",
+    ".l2arctic.directmd.population_silence_swap.cross_10db.vowels.mean_abs_delta_p.ci95[0]",
+    ".l2arctic.linear_l18.population_silence_swap.same_native.dist_100-300ms.mean_abs_delta_p.ci95[0]",
+    ".l2arctic.linear_l18.population_silence_swap.cross_10db.th_dh.mean_abs_delta_logit.ci95[0]",
+    ".l2arctic.linear_l18.population_silence_swap.rerun.dist_300-1000ms.mean_abs_delta_p.ci95[1]"
+   ],
+   "max_abs_difference": 1.1102230246251565e-16,
+   "n_not_comparable": 0
+  },
+  "meta": {
+   "n_different": 2,
+   "examples": [
+    ".git_commit",
+    ".git_branch"
+   ],
+   "max_abs_difference": 0.0,
+   "n_not_comparable": 2
+  },
+  "paired_directmd_minus_linear_l18": {
+   "n_different": 2,
+   "examples": [
+    ".l2arctic.population_silence_swap.cross_20db.final_tdk.mean_abs_delta_logit.ci95[1]",
+    ".l2arctic.population_silence_swap.cross_10db.final_tdk.mean_abs_delta_logit.ci95[0]"
+   ],
+   "max_abs_difference": 1.0798653637955624e-16,
+   "n_not_comparable": 0
+  },
+  "self_check": {
+   "n_different": 0,
+   "examples": [],
+   "max_abs_difference": 0.0,
+   "n_not_comparable": 0
+  }
+ },
+ "csv": {
+  "per_phoneme_audit.csv": {
+   "rows": 241,
+   "identical": true
+  },
+  "population_silence_swap.csv": {
+   "rows": 253,
+   "identical": false
+  }
+ }
+}

@@ -1,0 +1,12 @@
+{
+ "corpus": "l2arctic",
+ "model": "7c19bf8",
+ "n_phones": 20122,
+ "n_veto_changed": 58,
+ "decisions_different_from_published": {
+  "centres_OP1": 8,
+  "centres_OP2": 8,
+  "receptive_field_OP1": 0,
+  "receptive_field_OP2": 0
+ }
+}
