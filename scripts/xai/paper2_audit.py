@@ -483,7 +483,7 @@ def occlusion(model, wav, u, i: int, verify: bool = True) -> np.ndarray:
         forget(model.trunk)
         again = model.predict_batch(batch[top], u.segments, i)["logit"]
         model.trunk._cache, model.trunk._cache_bytes = saved, size
-        if np.abs(again - logit[top]).max() < 1e-2:
+        if np.isfinite(logit).all() and np.abs(again - logit[top]).max() < 1e-2:
             break
         print("  occlusion repeated after a GPU mismatch", flush=True)
         forget(model.trunk)
@@ -538,7 +538,9 @@ def deep_one(model, t: dict, occ: np.ndarray, occ_noisy: np.ndarray) -> dict:
     from scripts.xai import attributions as at
 
     u, i, wav = t["utt"], t["idx"], t["utt"].wave()
-    ig = at.integrated_gradients_frames(model, wav, u.segments, i)
+    while not np.isfinite((ig := at.integrated_gradients_frames(model, wav, u.segments, i))["attr"]
+                          ).all():  # fmt: skip
+        print("  IG repeated after a GPU mismatch", flush=True)
     res = {
         "ig": ig,
         "occ": occ,

@@ -149,7 +149,7 @@ def figure_aggregate(d: dict, path: Path) -> None:
             ci = r["all"][f"rho_ig__{stages[-1]}"]["ci95"]
             ax.plot([1, 1], ci, color=INK, lw=1)
     ax.axhline(0.5, color=RED, lw=1, ls=":")
-    ax.text(0.0, 0.52, "gate G1", color=INK2, fontsize=7, ha="left")
+    ax.text(0.95, 0.52, "gate G1", color=INK2, fontsize=7, ha="right")
     ax.set_xticks([0, 1], ["trained", "+4 layers"])
     ax.set(ylim=(0, 1.05), title=f"(f) Re-init: |ρ| of IG, n = {d['meta']['n_reinit']} ↓")
     ax.title.set_fontsize(8)

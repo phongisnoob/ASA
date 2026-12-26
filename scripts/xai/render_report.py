@@ -5,9 +5,10 @@ python scripts/xai/render_report.py --no-figures
 python scripts/xai/render_report.py --check     # every quoted number vs. the JSON; exit 1 on a gap
 
 Template tokens: {{path}}, {{path:format}}, {{path:ci}} (95% CI, 3 decimals; ci2: 2), {{path:pct}},
-{{path:pctci}}. A path is dotted from the JSON root ("probe." = results/silence_probe.json, "v2." =
-results/paper2_v2_summary.json); "~" at its start stands for "corpora.". Decimals typed by
-hand are refused unless they are in the CONSTANTS (design thresholds, not results).
+{{path:pctci}}, {{path:verdict}}. A path is dotted from the JSON root ("probe." =
+results/silence_probe.json, "v2." = results/paper2_v2_summary.json); "~" at its start stands for
+"corpora.". Decimals typed by hand are refused unless they are in the CONSTANTS (design
+thresholds, not results).
 """
 
 from __future__ import annotations
@@ -28,6 +29,12 @@ SUMMARY = OUT / "results/xai_audit_summary.json"
 TOKEN = re.compile(r"\{\{([^}:]+)(?::([^}]+))?\}\}")
 CONSTANTS = {"0,02", "0,05", "0,5", "0,55", "1,2", "1,28", "2,5"}
 
+VERDICT = {"robust": "bền", "vulnerable": "dễ hỏng", "inconclusive": "chưa rõ",
+           "relies_on_target_segment": "dựa vào âm đích",
+           "relies_on_speech_context": "dựa vào ngữ cảnh lời nói",
+           "relies_on_far_speech": "dựa vào lời nói xa",
+           "background_leakage": "rò rỉ từ nền"}  # fmt: skip
+
 
 def lookup(data, path: str):
     for key in path.replace("~", "corpora.", 1).split("."):
@@ -38,6 +45,8 @@ def lookup(data, path: str):
 def show(value, fmt: str | None) -> str:
     if isinstance(value, dict) and "point" in value and fmt not in ("ci", "ci2", "pctci"):
         value = value["point"]
+    if fmt == "verdict":
+        return ", ".join(VERDICT[v] for v in ([value] if isinstance(value, str) else value))
     if fmt in ("ci", "ci2", "pctci"):
         if value["ci95"] is None:
             return "không có CI"
