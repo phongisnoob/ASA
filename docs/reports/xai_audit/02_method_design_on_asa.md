@@ -572,3 +572,70 @@ Giữ nguyên bảng E1–E5 và cách gộp ở mục 5.6, với E3–E5 tính 
 - Nguyên nhân: câu dài bị chia thành các lô không cùng cỡ (ví dụ 7 + 1 hàng), mà GPU làm tròn khác nhau khi cỡ lô khác nhau. Cả 9 câu bị chia không đều đều lệch; 293 câu còn lại lệch đúng 0.
 - Cách sửa: mọi lô của một câu có cùng cỡ. 9 câu đó bị xóa khỏi kết quả và tính lại. Từ đây chương trình dừng ngay nếu bản không sửa gì không trùng từng bit với bản gốc.
 - Ở lượt đối chiếu cuối (`recheck`), một lần GPU trả NaN cho một âm của EpaDB (`epadb_spkr83_74`, âm 0). Tính lại 4 lần trên mỗi hệ đều ra đúng giá trị đã lưu. Bước kiểm cũ chỉ tính lại các cửa sổ có tác động lớn nhất nên không bắt được NaN; nay mọi hàng phải hữu hạn, nếu không thì tính lại. Toàn bộ kết quả đã lưu không có giá trị rỗng nào, và lượt đối chiếu được chạy lại từ đầu.
+
+## 9. Phụ lục v4: đối chứng sạch, hệ bên ngoài, cách khắc phục (chốt trước khi chạy)
+
+Viết ngày 2026-12-26, **sau** khi đã biết kết quả v2, để trả lời các phản biện về v2. Vì vậy đây là phép kiểm tra tiếp theo, không phải một phần của kế hoạch v2. Giao thức được commit trước mọi phép đo và mọi lần huấn luyện của v4. Phụ lục v3 (che cùng độ dài, thêm seed) nằm ở một thư mục khác và chạy riêng. Chỉ dùng L2-ARCTIC, EpaDB và phần Buckeye đã có trong gói huấn luyện của Zero-VN; không dùng HANU.
+
+### 9.1 Y1 và Y2: thang ba bậc trên cùng một encoder
+
+Cả ba hệ dùng `facebook/wav2vec2-xlsr-53-espeak-cv-ft`, đủ 24 tầng, đầu CTC 40 lớp khởi tạo từ cùng các hàng IPA, cùng cách tính margin, cùng nhiệt độ T = 1.
+
+| Bậc | Encoder | Đầu CTC | Seed |
+|---|---|---|---|
+| `public` | bản công khai, nguyên trạng | bản công khai, gộp hàng IPA về 39 âm CMU | không có |
+| `headonly` | bản công khai, **đóng băng** | huấn luyện | 42, 52, 62 |
+| `fullft` (Zero-VN) | **huấn luyện** (trừ CNN) | huấn luyện | 42, 52, 62 |
+
+- `headonly` chạy đúng trình huấn luyện của Zero-VN (`raw_training.train`) với `trainable_top_layers = 0`. Dữ liệu, danh sách tập, seed, số epoch, tốc độ học của đầu, SpecAugment, cỡ lô đều giữ nguyên. Chọn epoch theo PER trên tập dev.
+- Khác biệt còn lại: Zero-VN dùng epoch đã công bố, được chọn trong 5 epoch có PER dev tốt nhất. GPU huấn luyện cũng khác.
+- `public` là trọng số do nhóm khác huấn luyện, chưa học dữ liệu phát âm sai nào của ta. Nó là hệ bên ngoài của bài; chỉ cách tính điểm là của ta.
+- **H-C1:** `fullft` mất ROC-AUC nhiều hơn `headonly` ở babble 10 dB. **H-C2:** tỉ lệ ca lời nói xa mạnh hơn âm đích ở `fullft` cao hơn `headonly`.
+- Mỗi giả thuyết được **ủng hộ** nếu CI 95% của hiệu (trung bình 3 seed, bootstrap theo câu, bắt cặp) nằm hẳn về phía dự đoán trên **cả hai** bộ; **bị bác** nếu nằm hẳn về phía ngược lại trên cả hai bộ; còn lại là **chưa rõ**. Báo kèm khoảng t theo người nói.
+
+### 9.2 Y3: cách khắc phục cho `DirectMDHead`
+
+Chỉ huấn luyện lại phần đầu (0,54 triệu tham số) trên encoder đóng băng, cùng fold, cùng seed 42/52/62, cùng siêu tham số.
+
+| Nhánh | Dữ liệu huấn luyện |
+|---|---|
+| `clean1` | bản gốc; phải trùng điểm đã công bố |
+| `clean3` | bản gốc lặp 3 lần: đối chứng cho số bước huấn luyện |
+| `pink` | gốc + 2 bản nhiễu hồng |
+| `babble` | gốc + 2 bản babble |
+| `multi` | gốc + 1 bản nhiễu hồng + 1 bản babble |
+
+- SNR của mỗi bản nhiễu rút đều trong 5–20 dB. Giọng babble khi huấn luyện lấy từ **bộ dữ liệu kia** (EpaDB cho fold L2-ARCTIC và ngược lại), nên không giọng nào trùng với babble lúc kiểm tra.
+- **H-M1:** ở babble 10 dB, ROC-AUC của `multi` cao hơn `clean3`. **H-M2:** trên âm thanh sạch, `multi` không kém `clean3` quá 0,01 (cận dưới CI > −0,01). **H-M3:** lợi ích chuyển được sang loại nhiễu chưa gặp: `pink` cao hơn `clean3` ở babble 10 dB **và** `babble` cao hơn `clean3` ở nhiễu hồng 10 dB. Quy tắc cả hai bộ như 9.1.
+
+### 9.3 Ngưỡng chung
+
+Mọi hệ v4 dùng một luật: ngưỡng là phân vị 95% của điểm âm đúng, trên âm thanh sạch, của **những người nói khác** trong cùng bộ kiểm tra (FRR mục tiêu 5%). Không dùng quy tắc giải mã của M4. Vì vậy tỉ lệ đảo ở v4 không so trực tiếp được với v2. AUC không phụ thuộc ngưỡng và là chỉ số chính.
+
+### 9.4 Y4a: thay vì che bằng nhiễu, thay bằng lời nói thật
+
+Che bằng nhiễu tạo ra âm thanh lạ, nên v2 có thể đo phản ứng với sự lạ. Trên đúng 200 âm mỗi bộ của v2, mỗi vùng được che bằng hai cách:
+
+- `pink`: như v2.
+- `natural`: lời nói đã bỏ khoảng lặng của **cùng người nói**, từ câu khác có nội dung khác, cùng mức RMS; 4 lượt rút, lấy trung bình |Δlogit|.
+
+Vùng: `target`; `far_speech`; `outside`; và 4 cửa sổ ngẫu nhiên trong lời nói xa, **dài bằng âm đích** (`matched`). Báo cáo tỉ lệ `far_speech` mạnh hơn `target`, `R_TC`, và tỉ lệ cửa sổ `matched` mạnh hơn `target` (0,5 = âm đích không quan trọng hơn một đoạn xa cùng độ dài).
+
+- **H-N1:** tỉ lệ `matched` mạnh hơn `target` dưới 0,5 với mọi hệ, cả hai cách che, cả hai bộ. **H-N2:** H-C2 giữ nguyên chiều với `natural`.
+
+### 9.5 Y4b: chỉnh sửa cài sẵn, biết trước vị trí
+
+Combei và cộng sự (arXiv:2611.32593) cho thấy điểm faithfulness gần tuyệt đối vẫn có thể đi cùng định vị ngang mức ngẫu nhiên, và khuyên dùng chỉnh sửa có đáp án biết trước. Mẫu: 150 âm nhãn đúng mỗi bộ, tối đa 1 âm mỗi câu, rút seed 42. Mỗi âm có các bản sửa, mỗi loại 2 lượt:
+
+- `same@target`: thay âm đích bằng một lần đọc đúng khác của **cùng âm vị**, cùng người nói (đo tác hại của việc cắt ghép).
+- `diff@target`: thay bằng **âm vị khác** cùng loại nguyên âm/phụ âm, cùng người nói (một lỗi phát âm nhân tạo).
+- `diff@far`: đặt đúng đoạn ghép đó vào một âm khác cách âm đích trên 100 ms.
+
+Đoạn ghép có độ dài gốc bằng 0,8–1,25 lần chỗ thay, được nội suy cho vừa, chuyển tiếp 5 ms.
+
+- **H-P1:** `diff@target` nâng điểm lỗi nhiều hơn `same@target`; báo ROC-AUC giữa hai loại. **H-P2:** |Δlogit| của `diff@far` nhỏ hơn của `diff@target`.
+- **Định vị:** 40 âm đầu mỗi bộ, seed 42 của mỗi hệ. Với mỗi bản sửa, lấy |attribution của bản sửa − của bản gốc| theo khung và tính ROC-AUC so với vùng đã sửa (0,5 = ngẫu nhiên), cho IG và occlusion. Báo riêng `diff@target` và `diff@far`; với `diff@far`, chỉ xét các bản làm điểm đổi ít nhất 0,5 logit, vì nếu điểm không đổi thì không có gì để định vị. **H-P3:** AUC định vị > 0,5 ở cả hai vị trí.
+
+### 9.6 Kiểm soát
+
+Mỗi điểm được tính hai lần từ sóng âm và chỉ nhận khi trùng từng bit, như v2. `clean1` phải trùng điểm đã công bố (lệch < 0,05 logit). Không hiệu chỉnh đa so sánh; mọi giả thuyết ở trên đều được báo cáo, kể cả khi bị bác.
