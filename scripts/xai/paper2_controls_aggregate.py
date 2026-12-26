@@ -7,7 +7,6 @@ from __future__ import annotations
 
 import json
 import sys
-from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import numpy as np
@@ -28,6 +27,24 @@ MIN_SHIFT = 0.5  # logit: a far edit that moves the score less leaves nothing to
 
 def load(stage: str, systems=c4.SYSTEMS) -> list[dict]:
     return [v1.Cache(c4.WORK / f"out/{stage}_{s}.jsonl", "v4").data for s in systems]
+
+
+def auc_draws(y: np.ndarray, s: np.ndarray, w: np.ndarray, u: np.ndarray) -> np.ndarray:
+    """ROC-AUC per bootstrap row, equal to paper2_aggregate.auc_draws: the wins of the errors of
+    unit a over the correct phones of unit b are counted once, then weighted by w_a * w_b."""
+    n = w.shape[1]
+    pos, neg = y == 1, y == 0
+    sp, up = s[pos], u[pos]
+    wins = np.zeros((n, n))
+    order = np.argsort(u[neg], kind="stable")
+    values, units = s[neg][order], u[neg][order]
+    for b, part in zip(np.unique(units), np.split(values, np.flatnonzero(np.diff(units)) + 1),
+                       strict=True):  # fmt: skip
+        part = np.sort(part)
+        k = np.searchsorted(part, sp, "left") + np.searchsorted(part, sp, "right")
+        wins[:, b] = np.bincount(up, k / 2, n)
+    total = (w @ np.bincount(up, minlength=n)) * (w @ np.bincount(units, minlength=n))
+    return ((w @ wins) * w).sum(1) / total
 
 
 def decide(cells: dict, sign: int = 1, bound: float = 0.0) -> str:
@@ -73,14 +90,11 @@ def population(utts: list, caches: list[dict]) -> dict:
          for k in keys}  # fmt: skip
     assert all(np.isfinite(v).all() for v in x.values())
 
-    with ThreadPoolExecutor(4) as pool:
-        draws = list(pool.map(lambda v: agg.auc_draws(y, v, boot.w, unit)[0],
-                              [v for k in keys for v in x[k]]))  # fmt: skip
-    auc = {k: np.stack(draws[n * len(c4.CONDS) :][: len(c4.CONDS)]) for n, k in enumerate(keys)}
+    auc = {k: np.stack([auc_draws(y, v, boot.w, unit) for v in x[k]]) for k in keys}
     speakers = np.unique(spk)
     one = np.ones((1, 1))
-    by_spk = {k: np.array([[agg.auc_draws(y[spk == s], v[spk == s], one,
-                                          np.zeros((spk == s).sum(), int))[0][0]
+    by_spk = {k: np.array([[auc_draws(y[spk == s], v[spk == s], one,
+                                      np.zeros((spk == s).sum(), int))[0]
                             for s in speakers] for v in x[k]]) for k in keys}  # fmt: skip
     flagged, rates = {}, {}
     for k in keys:
@@ -234,8 +248,8 @@ def planted(utts: list, caches: list[dict], corpus: str) -> dict:
         size = {kind: np.mean(np.abs(v), 0).mean(1) for kind, v in d.items()}
         y = np.r_[np.zeros(2 * len(rows)), np.ones(2 * len(rows))]
         uu = np.tile(unit, 4)
-        draws = np.mean([agg.auc_draws(y, np.concatenate(
-            [a[:, 0], a[:, 1], b[:, 0], b[:, 1]]), boot.w, uu)[0]
+        draws = np.mean([auc_draws(y, np.concatenate(
+            [a[:, 0], a[:, 1], b[:, 0], b[:, 1]]), boot.w, uu)
             for a, b in zip(d["same@target"], d["diff@target"], strict=True)], 0)  # fmt: skip
         out[f] = {"n": len(rows),
                   "shift": {k: boot.mean(v, unit) for k, v in signed.items()},

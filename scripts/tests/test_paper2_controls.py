@@ -8,6 +8,7 @@ import torch
 
 from scripts.tests.test_xai import SEGMENTS, SILENCE, SR, wav  # noqa: F401
 from scripts.xai import paper2_controls as c4
+from scripts.xai import paper2_controls_aggregate as a4
 from scripts.xai import run_xai_demo as v1
 from scripts.xai.adapters import PhoneSegment
 from scripts.xai.additive_noise import Talk
@@ -151,3 +152,39 @@ def test_place_auc():
 def test_agree_needs_two_identical_passes():
     values = iter([1, 2, 3, 3, 4])
     assert c4.agree(lambda: next(values)) == 3
+
+
+def test_fast_auc_equals_reference():
+    from scripts.xai.paper2_aggregate import auc_draws
+
+    rng = np.random.default_rng(5)
+    u = np.repeat(np.arange(25), 12)
+    y = (rng.random(300) < 0.3).astype(float)
+    s = np.round(rng.standard_normal(300) + y, 1)  # many ties
+    w = np.vstack([np.ones(25), rng.integers(0, 3, (150, 25))]).astype(float)
+    np.testing.assert_allclose(a4.auc_draws(y, s, w, u), auc_draws(y, s, w, u)[0], atol=1e-12)
+
+
+def test_verdicts_need_both_corpora():
+    def cells(*ci):
+        return dict(enumerate({"ci95": list(c)} for c in ci))
+
+    assert a4.decide(cells((0.1, 0.2), (0.05, 0.3))) == "supported"
+    assert a4.decide(cells((0.1, 0.2), (-0.05, 0.3))) == "unclear"
+    assert a4.decide(cells((-0.2, -0.1), (-0.3, -0.05))) == "refuted"
+    assert a4.decide(cells((-0.2, -0.1), (-0.3, -0.05)), -1) == "supported"
+    assert a4.decide(cells((0.2, 0.4), (0.1, 0.3)), -1, -0.5) == "supported"  # below one half
+    assert a4.decide(cells((-0.005, 0.2), (-0.002, 0.3)), 1, a4.NONINFERIOR) == "supported"
+
+
+def test_fill_values_pair_windows_with_their_fill():
+    names = [["clean", "", 0], ["pink", "target", 0], ["pink", "far_speech", 0],
+             ["pink", "outside", 0], *(["pink", "matched", k] for k in range(4)),
+             *(["natural", r, k] for k in range(2) for r in ("target", "outside", "matched"))]
+    logit = [1, 3, 2, 5, 1.5, 4, 1, 0, 2, 5, 1.5, 0, 5, 3]
+    r = {"rows": names, "logit": {"m": logit}}
+    pink, natural = (a4.fill_values(r, "m", f) for f in ("pink", "natural"))
+    assert (pink["target"], pink["far"], pink["far_wins"], pink["r_tc"]) == (2, 1, 0, 0.5)
+    assert pink["matched_wins"] == 0.25
+    # draw 0: target 1, window 0.5; draw 1: target 1, window 2
+    assert natural["matched_wins"] == 0.5 and np.isnan(natural["far_wins"])
