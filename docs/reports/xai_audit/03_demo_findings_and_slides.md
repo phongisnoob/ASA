@@ -6,10 +6,12 @@
 
 Ba hệ: `DirectMDHead` và `7c19bf8` trên encoder đóng băng, `Zero-VN` tinh chỉnh toàn bộ encoder. Thiết kế và ngưỡng chốt trước khi chạy ở mục 8 của `02_method_design_on_asa.md`. Bảng đầy đủ: `paper2_tables.tex`. Số trong ngoặc vuông là khoảng tin cậy 95%.
 
+> **Đính chính sau v4** (`04_controls_and_mitigation.md`): với đối chứng cùng encoder, phát hiện 2 **không** phải tác động của việc tinh chỉnh, và con số của nó phụ thuộc mạnh vào cách che. Phát hiện 3 đúng cho babble 10 dB khi so với bản đóng băng cùng encoder, nhưng không đúng cho mọi loại nhiễu. Các số v2 dưới đây được giữ nguyên.
+
 **Năm phát hiện chính**
 
 1. **Nhiễu chồng lên lời nói gây hại nhiều hơn hẳn việc đổi khoảng lặng.** Đổi khoảng lặng làm đảo 1,0% đến 2,0% quyết định; babble 10 dB làm đảo 5,1% đến 13,0%. Phần lớn tác hại đến từ nhiễu nằm trên lời nói, không phải từ nhiễu trong khoảng lặng.
-2. **Hệ tinh chỉnh toàn bộ encoder phụ thuộc vào lời nói xa nhiều hơn, xét tương đối với âm đích.** Tỉ lệ ca mà lời nói cách âm đích trên 100 ms tác động mạnh hơn chính âm đích là 65,0% ở Zero-VN so với 28,5% ở `7c19bf8` (L2-ARCTIC); hiệu 36,5 điểm phần trăm [28,0; 45,0], EpaDB 29,0 [20,7; 37,1].
+2. **Zero-VN phụ thuộc vào lời nói xa nhiều hơn `7c19bf8`, xét tương đối với âm đích, khi che bằng nhiễu hồng.** Tỉ lệ ca mà lời nói cách âm đích trên 100 ms tác động mạnh hơn chính âm đích là 65,0% ở Zero-VN so với 28,5% ở `7c19bf8` (L2-ARCTIC); hiệu 36,5 điểm phần trăm [28,0; 45,0], EpaDB 29,0 [20,7; 37,1].
 3. **Zero-VN mất AUC nhiều hơn `7c19bf8` ở babble 10 dB:** hiệu ΔROC-AUC -0,020 [-0,026; -0,013] trên L2-ARCTIC và -0,047 [-0,062; -0,033] trên EpaDB.
 4. **`/s/`: giả thuyết dải tần chỉ đúng một nửa.** Dải 0–1 kHz đẩy điểm về "sai" ở lỗi hữu thanh hóa và xóa âm mạnh hơn ở lỗi thay bằng âm vô thanh, trên cả ba hệ. Nhưng ở lỗi vô thanh, dải quyết định là 2–4 kHz, không phải 4–8 kHz như dự đoán.
 5. **`DirectMDHead` giữ AUC tốt nhất dưới nhiễu, nhưng vẫn mất cảnh báo.** Ở babble 10 dB trên EpaDB, 30,1% cảnh báo lỗi biến mất.
@@ -97,7 +99,7 @@ Ba hệ: `DirectMDHead` và `7c19bf8` trên encoder đóng băng, `Zero-VN` tinh
 | DirectMD: FRR, âm thanh sạch | 3,8 ± 0,9 [2,8; 4,5] | 3,7 ± 1,3 [2,6; 5,2] |
 | DirectMD dưới nhiễu, seed 52 và 62 | SKIPPED_NO_LOCAL_CKPT | SKIPPED_NO_LOCAL_CKPT |
 
-Paper 1 chỉ lưu điểm số, không lưu trọng số của `DirectMDHead` seed 52 và 62. Dựng lại chúng là huấn luyện, nên v2 không làm.
+Paper 1 chỉ lưu điểm số, không lưu trọng số của `DirectMDHead` seed 52 và 62. Dựng lại chúng là huấn luyện, nên v2 không làm. v4 đã dựng lại và đo chúng (báo cáo 04, mục 3).
 
 **Kết luận theo quy tắc chốt trước**
 
@@ -108,11 +110,11 @@ Paper 1 chỉ lưu điểm số, không lưu trọng số của `DirectMDHead` s
 
 Không hệ nào chạm kết luận "rò rỉ từ nền". "Chưa rõ" nghĩa là tiêu chí nền "sạch" chưa đạt đủ, không phải là đã thấy rò rỉ.
 
-**Tinh chỉnh toàn bộ encoder có lợi hay hại?** So với `7c19bf8`, Zero-VN phụ thuộc **nhiều hơn** vào lời nói xa và mất AUC **nhiều hơn** dưới nhiễu 10 dB trên cả hai bộ. Phần tăng này là tương đối: khi che lời nói xa, logit của Zero-VN đổi ít hơn của `7c19bf8`, nhưng khi che âm đích thì đổi ít hơn hẳn, nên tỉ lệ nghiêng về ngữ cảnh. Mức mất cảnh báo khi đổi khoảng lặng tăng trên L2-ARCTIC (3,1 điểm % [1,7; 4,3]) nhưng chưa rõ trên EpaDB (-0,7 [-4,5; 3,0]). Ngược lại, tỉ lệ IG đặt vào khoảng lặng lại thấp hơn. Trên EpaDB sạch, Zero-VN có AUC cao hơn `7c19bf8`, nên đây là đánh đổi chứ không phải kém toàn diện.
+**Zero-VN so với `7c19bf8`** (hai hệ khác nhau nhiều yếu tố; so sánh sạch ở mục 2 của báo cáo 04). So với `7c19bf8`, Zero-VN phụ thuộc **nhiều hơn** vào lời nói xa và mất AUC **nhiều hơn** dưới nhiễu 10 dB trên cả hai bộ. Phần tăng này là tương đối: khi che lời nói xa, logit của Zero-VN đổi ít hơn của `7c19bf8`, nhưng khi che âm đích thì đổi ít hơn hẳn, nên tỉ lệ nghiêng về ngữ cảnh. Mức mất cảnh báo khi đổi khoảng lặng tăng trên L2-ARCTIC (3,1 điểm % [1,7; 4,3]) nhưng chưa rõ trên EpaDB (-0,7 [-4,5; 3,0]). Ngược lại, tỉ lệ IG đặt vào khoảng lặng lại thấp hơn. Trên EpaDB sạch, Zero-VN có AUC cao hơn `7c19bf8`, nên đây là đánh đổi chứ không phải kém toàn diện.
 
 **Giới hạn của v2**
 
-1. Zero-VN và `7c19bf8` còn khác nhau về khởi tạo, độ sâu, dữ liệu huấn luyện và nhiệt độ, nên hiệu trên **không** chứng minh riêng việc tinh chỉnh là nguyên nhân. Chỉ kiểm một seed Zero-VN.
+1. Zero-VN và `7c19bf8` còn khác nhau về khởi tạo, độ sâu, dữ liệu huấn luyện và nhiệt độ, nên hiệu trên **không** chứng minh riêng việc tinh chỉnh là nguyên nhân. Chỉ kiểm một seed Zero-VN. Báo cáo 04 bổ sung đối chứng cùng encoder và đủ 3 seed.
 2. Ranh giới âm lấy từ âm thanh sạch. Trong thực tế, aligner cũng sai khi có nhiễu, nên tác hại thật có thể lớn hơn.
 3. Nhiễu là tổng hợp: nhiễu hồng và 4 giọng trộn, không có tiếng vang hay tiếng ồn lớp học thật.
 4. Chỉ 4 người nói tiếng Việt. EpaDB có rất ít lỗi xóa, nên các ô D của EpaDB có khoảng tin cậy rộng; EpaDB cũng quá ít lỗi `/s/` để phân tích dải tần.
