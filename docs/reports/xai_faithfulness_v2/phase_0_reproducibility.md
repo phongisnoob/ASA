@@ -104,3 +104,23 @@ Chạy lại toàn bộ v1 trên GPU, khi GPU rảnh. **Phải có `--out` riên
 ## 7. Bản chụp kết quả cũ
 
 `docs/reports/xai_audit/` không bị sửa so với `dfc58af`. Hash git của từng file code và kết quả v1 nằm trong manifest, `v1_snapshot`.
+
+## 8. Gate của Phase 0
+
+| Điều kiện | Kết quả |
+|---|---|
+| Có branch mới, branch audit không đổi | Đạt. `feat/xai-faithfulness-v2` tách từ `dfc58af`; branch audit local và remote vẫn ở `dfc58af` |
+| Ghi SHA, checkpoint, dữ liệu, môi trường | Đạt. Riêng audio EpaDB trong `data/external` chỉ được ghi đường dẫn, chưa hash |
+| Truy entrypoint và cách chấm điểm về mã nguồn | Đạt. `phase_0_baseline_inventory.md` |
+| Trạng thái test | Đạt. Mục 5 |
+| Không có số bịa | Đạt. Số lấy từ JSON hoặc junit; số do agent tính được đánh dấu trong sổ rủi ro |
+| Reviewer độc lập đồng ý hoặc nêu blocker | Đạt. Bốn agent, không có lỗi critical; các lỗi high nằm trong sổ rủi ro |
+
+**Phase 1 có thể mở, với điều kiện:**
+
+1. Khóa cache trong code v2 phải gồm trọng số model và mọi đầu vào (R01, R02), trước mọi phép ngẫu nhiên hóa.
+2. Commit kế hoạch thống kê trước lần chạy đầu tiên. EpaDB là bộ khẳng định, L2-ARCTIC chỉ mô tả (R05).
+3. Thay tiêu chí E3 bằng lift của model đã học trừ lift của model ngẫu nhiên, đo trên XLS-R thật (R03).
+4. Dùng lại `reinit.py` và cách tách lời nói gần, xa từ branch `feat/paper2-xai-v2`, không viết lại (R04).
+5. GPU rảnh.
+6. Nên sao lưu các đầu vào không nằm trong git trước đó (R22).

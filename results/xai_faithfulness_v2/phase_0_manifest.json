@@ -1,0 +1,292 @@
+{
+ "phase": 0,
+ "created": "2026-12-26T23:21:01+07:00",
+ "baseline_branch": "feat/xai-faithfulness-audit",
+ "baseline_commit": "dfc58afaba237b0982ab458fc38588a75854335e",
+ "audit_branch_now": "dfc58afaba237b0982ab458fc38588a75854335e",
+ "development_branch": "feat/xai-faithfulness-v2",
+ "code_commit": "1483ec5a326864290775bf48b407bf694b26a457",
+ "uncommitted_files": [],
+ "v1_run_recorded_commit": "32304b695331c6144879605361fafcb355926735",
+ "seed": 42,
+ "environment": {
+  "python": "3.14.4",
+  "os": "Windows-10-10.0.19045-SP0",
+  "torch": "2.11.0+cu128",
+  "transformers": "4.57.6",
+  "numpy": "2.5.2",
+  "scipy": "1.18.1",
+  "captum": "0.9.0",
+  "librosa": "1.1.0",
+  "soundfile": "0.14.0",
+  "matplotlib": "3.11.2",
+  "pytest": "9.1.1"
+ },
+ "v1_environment": {
+  "python": "3.14.4",
+  "torch": "2.11.0+cu128",
+  "transformers": "4.57.6",
+  "captum": "0.9.0",
+  "numpy": "2.5.2",
+  "scipy": "1.18.1"
+ },
+ "checkpoints": {
+  "HQTV/directmd": {
+   "path": ".tmp/xai/directmd/HQTV.pt",
+   "sha256": "cc2b97eb725cde4809b343dd466b3ab7e302a2a15bd19492a0c80a68d4971b15",
+   "matches_v1": true
+  },
+  "HQTV/linear_l18": {
+   "path": ".tmp/m3_loso_layernorm_20261210/runs/fold_1/seed_42/best.pt",
+   "sha256": "c1d42f62f960efd99676322fcfab781da7bfbf24c8993b026cb1f7a53f73cfea",
+   "matches_v1": true
+  },
+  "HQTV/OP1": {
+   "path": "D:/Project/icisn2027-asa-drive/doan-tuan-phong/04-single-encoder-ablation/7c19bf8_loso/heldout_HQTV/seed_42/OP1_auto.json",
+   "sha256": "e900616f2d5c1d11fef3d86a8b31457af6d49445fa8e766836448ff78202273a",
+   "matches_v1": true
+  },
+  "HQTV/OP2": {
+   "path": "D:/Project/icisn2027-asa-drive/doan-tuan-phong/04-single-encoder-ablation/7c19bf8_loso/heldout_HQTV/seed_42/OP2_auto.json",
+   "sha256": "ef59dfbac46d0494668ef8f8ca54028029ca7601dfc1b15ebe35b9f31def44d6",
+   "matches_v1": true
+  },
+  "PNV/directmd": {
+   "path": ".tmp/xai/directmd/PNV.pt",
+   "sha256": "ee85a66f7be99b0efc63078a0a013d114c0c4caea288558e84c9a3f1ab901449",
+   "matches_v1": true
+  },
+  "PNV/linear_l18": {
+   "path": ".tmp/m3_loso_layernorm_20261210/runs/fold_2/seed_42/best.pt",
+   "sha256": "8f416b06bce24f1057517f851f349d4db46cf9ac088c38b2ff881fde457fa72a",
+   "matches_v1": true
+  },
+  "PNV/OP1": {
+   "path": "D:/Project/icisn2027-asa-drive/doan-tuan-phong/04-single-encoder-ablation/7c19bf8_loso/heldout_PNV/seed_42/OP1_auto.json",
+   "sha256": "0dc33e347241ca3a69ba21cb4e09e235fad9cc0f7aa650a9f4ef314784e7f0d2",
+   "matches_v1": true
+  },
+  "PNV/OP2": {
+   "path": "D:/Project/icisn2027-asa-drive/doan-tuan-phong/04-single-encoder-ablation/7c19bf8_loso/heldout_PNV/seed_42/OP2_auto.json",
+   "sha256": "c1d4d57a50890abff9a2236dd89288dca0f884a0c224daec35ecf8bc98ca3493",
+   "matches_v1": true
+  },
+  "THV/directmd": {
+   "path": ".tmp/xai/directmd/THV.pt",
+   "sha256": "95e1158953c01808e1c3dffba2a924c5776561e251c60e62ac3a261fe3673df6",
+   "matches_v1": true
+  },
+  "THV/linear_l18": {
+   "path": ".tmp/m3_loso_layernorm_20261210/runs/fold_3/seed_42/best.pt",
+   "sha256": "6e908167fd6a8194e881a966777c7470b8b10a605a8d53678977d1fbb9fac1a0",
+   "matches_v1": true
+  },
+  "THV/OP1": {
+   "path": "D:/Project/icisn2027-asa-drive/doan-tuan-phong/04-single-encoder-ablation/7c19bf8_loso/heldout_THV/seed_42/OP1_auto.json",
+   "sha256": "66de9a2022e43951c04922955bdba10110e46d2503f8cd4cee35a4fe8f49432d",
+   "matches_v1": true
+  },
+  "THV/OP2": {
+   "path": "D:/Project/icisn2027-asa-drive/doan-tuan-phong/04-single-encoder-ablation/7c19bf8_loso/heldout_THV/seed_42/OP2_auto.json",
+   "sha256": "1dbed69fe55a6bed117ac6993e5ac49cf36f5c7f9e7752c1e69033db3b38d759",
+   "matches_v1": true
+  },
+  "TLV/directmd": {
+   "path": ".tmp/xai/directmd/TLV.pt",
+   "sha256": "279712da0a1149c6ccd8ef2c161663715c7f52a3c6275a406f85ef9ef0d8b0a8",
+   "matches_v1": true
+  },
+  "TLV/linear_l18": {
+   "path": ".tmp/m3_loso_layernorm_20261210/runs/fold_4/seed_42/best.pt",
+   "sha256": "1e0089a3ea631464f0eb992b574e3c331a56d77a1850ed568b9cf0919990a19d",
+   "matches_v1": true
+  },
+  "TLV/OP1": {
+   "path": "D:/Project/icisn2027-asa-drive/doan-tuan-phong/04-single-encoder-ablation/7c19bf8_loso/heldout_TLV/seed_42/OP1_auto.json",
+   "sha256": "c20d128d622143230b856e7ece7ce57f8e8ccea19f8ad594bb94cb388bedfd52",
+   "matches_v1": true
+  },
+  "TLV/OP2": {
+   "path": "D:/Project/icisn2027-asa-drive/doan-tuan-phong/04-single-encoder-ablation/7c19bf8_loso/heldout_TLV/seed_42/OP2_auto.json",
+   "sha256": "b14a6f9f88a1557ef58fa8e20d9ec6ef3401bf3dc14194a3a3e3ec60b2bb687f",
+   "matches_v1": true
+  },
+  "epadb/directmd": {
+   "path": ".tmp/xai/directmd/epadb.pt",
+   "sha256": "0dadfb8a2d1d749f5bd6c9c99c6fe60980345bd2c9c7be3615f6825cb336d356",
+   "matches_v1": true
+  },
+  "epadb/linear_l18": {
+   "path": ".tmp/m3_loso_layernorm_20261210/runs/fold_4/seed_42/best.pt",
+   "sha256": "1e0089a3ea631464f0eb992b574e3c331a56d77a1850ed568b9cf0919990a19d",
+   "matches_v1": true
+  },
+  "epadb/OP1": {
+   "path": ".tmp/tier2/ws4/baseline_7c19bf8__epadb_test/cal_s42/OP1_auto.json",
+   "sha256": "f7fd0e40ca6036ccc5b3adf0e59e53e7e08bc08798ec6bc4fe4e34d9b42e4f06",
+   "matches_v1": true
+  },
+  "epadb/OP2": {
+   "path": ".tmp/tier2/ws4/baseline_7c19bf8__epadb_test/cal_s42/OP2_auto.json",
+   "sha256": "d2f7caefd79102c55e180a55808d3fc9c563c51d3911d49ecb647b47c6a73425",
+   "matches_v1": true
+  }
+ },
+ "inputs": {
+  "files": {
+   "local-models/m3/models/xls-r-300m/pytorch_model.bin": {
+    "sha256": "d5e490574712ad0a6736923b9ed11d4cd51c78609c36205f704fc4e87b11d2e0",
+    "bytes": 1269737156
+   },
+   "local-models/m3/models/xls-r-300m/config.json": {
+    "sha256": "0bffa0d0e98153e883b828d86491f3c6062cb563dc9d7a9cfd1790da30c286ac",
+    "bytes": 1568
+   },
+   "data/manifests/multi_dataset/unified_manifest.csv": {
+    "sha256": "d53a6ada7eff1f2c87e68d5fb956a23561b0c6b6cb78ca4d36157a36a13e19a2",
+    "bytes": 18298426
+   },
+   ".tmp/xai/directmd/platt.json": {
+    "sha256": "b0dc325ebc1c6315f6da584f080671b0dc76b369584c46da62aae3b4a7ba125c",
+    "bytes": 936
+   },
+   ".tmp/xai/cache/c4c9a9fc91/deep.jsonl": {
+    "sha256": "e6dd4091ba6fa31db3f5ecd2c4e5342a4e4e37be6604024e28e45c485b69db49",
+    "bytes": 21940886
+   },
+   ".tmp/xai/cache/c4c9a9fc91/population.jsonl": {
+    "sha256": "a6a7c1f8d846b1f46d708d9182b6732340f3ffbb9d64e9a8c6620e036c9493e7",
+    "bytes": 27119692
+   }
+  },
+  "trees": [
+   {
+    "path": ".tmp/v3/vn600/m2_json600",
+    "files": 600,
+    "bytes": 32216046,
+    "sha256_of_listing": "03f8c570277ae106af0066e0d96eba56d25f296e5a044022e489d16a01509e0a"
+   },
+   {
+    "path": ".tmp/v3/vn600/canonical",
+    "files": 600,
+    "bytes": 73923106,
+    "sha256_of_listing": "60e97436c0facccd34bc55dee1ab359c54d1f2cef15d8d0a4ec0e37f3f235190"
+   },
+   {
+    "path": ".tmp/multidataset/m2/json_merged",
+    "files": 6387,
+    "bytes": 212435695,
+    "sha256_of_listing": "2f1b687c1f50d97bc6b5e36b13353ea2286bebbbcdaace436614de5ece92f7e3"
+   }
+  ]
+ },
+ "v1_snapshot": {
+  "docs/reports/xai_audit/01_literature_review.md": "1b0fadfa118de90841f40f3c27249b29638b846b",
+  "docs/reports/xai_audit/02_method_design_on_asa.md": "9687de6de592fb21225327d517b38ca0f7ed8ded",
+  "docs/reports/xai_audit/03_demo_findings_and_slides.md": "f586e2bfa0d15e204f67e7a7b3e06119d9e7cd94",
+  "docs/reports/xai_audit/03_template.md": "cea79cf5529908d3f042b046420de6f033662f12",
+  "docs/reports/xai_audit/figures/fig1_case_study_s_phoneme.png": "709850fed1eae9480b513234b787f1b108580bce",
+  "docs/reports/xai_audit/figures/fig2_time_freq_s_heatmap.png": "54ff7d790ec87a67260a7ecb3f36292ee93815f0",
+  "docs/reports/xai_audit/figures/fig3_aggregate_audit_l2arctic_epadb.png": "f54c508e98302f3fc423035dc6732548a07c592d",
+  "docs/reports/xai_audit/results/per_phoneme_audit.csv": "46eea217818d54c3113fdd86448226b35a31d0d5",
+  "docs/reports/xai_audit/results/population_silence_swap.csv": "b0c175742f16bf0081bb136e46363e44b64d9e15",
+  "docs/reports/xai_audit/results/silence_probe.json": "3342c03db5706f5d3c8874f7a609b7a61056b65a",
+  "docs/reports/xai_audit/results/xai_audit_summary.json": "b4e1a7b8d3d7323c09658e8c037b0b087f8abe94",
+  "scripts/xai/__init__.py": "41e730a28ce7dd4d17b04f0c0abb9c5f8b4501fb",
+  "scripts/xai/adapters.py": "0178810427b05eb1e0acee312749c0a3dea9b06f",
+  "scripts/xai/attributions.py": "e1477aa100fbfddf7395098b550e88c1d278c5e8",
+  "scripts/xai/metrics.py": "fc75d7129f77aa66d2f8aba703c1e92b4415cd43",
+  "scripts/xai/perturbations.py": "b9576f9e281d1a30a4e0a5fd9d1d4baac804e57f",
+  "scripts/xai/render_report.py": "31d4ef0c8b99116d7bfaf9e69ed8558a07aeae3e",
+  "scripts/xai/run_xai_demo.py": "3fc241a1951bd2a3ee06ff30e6f739555ecce1f1",
+  "scripts/xai/silence_probe.py": "a4bc06ce1f944308711bcbf2d6e7f4bf5e95db33"
+ },
+ "tests": {
+  "final_xai": {
+   "passed": 33,
+   "tests": 35,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 2,
+   "seconds": 13.921,
+   "not_passing": [],
+   "skip_reasons": {
+    "R01: XLSRTrunk's cache key ignores the weights": 1,
+    "R12: a segment after the last frame pools zero frames": 1
+   }
+  },
+  "m2": {
+   "passed": 597,
+   "tests": 607,
+   "failures": 7,
+   "errors": 0,
+   "skipped": 3,
+   "seconds": 135.764,
+   "not_passing": [
+    "tests.unit.test_cli::test_check_json_reports_components",
+    "tests.unit.test_cli::test_check_with_fake_mfa_reports_version",
+    "tests.unit.test_cli::test_align_qwen_with_injected_model_writes_record_and_textgrid",
+    "tests.unit.test_cli::test_every_command_logs_its_operation_to_stderr_not_stdout[argv0]",
+    "tests.unit.test_pipeline::test_public_command_helper",
+    "tests.unit.test_textgrid::test_parser_agrees_with_praatio_on_random_valid_textgrids",
+    "tests.unit.test_textgrid::test_write_word_textgrid_roundtrips_through_parser"
+   ],
+   "skip_reasons": {
+    "collection skipped": 3
+   }
+  },
+  "m2_rerun_in_venv-m2": {
+   "passed": 106,
+   "tests": 106,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "seconds": 67.871,
+   "not_passing": [],
+   "skip_reasons": {}
+  },
+  "m3": {
+   "passed": 149,
+   "tests": 157,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 8,
+   "seconds": 21.284,
+   "not_passing": [],
+   "skip_reasons": {
+    "local model and canonical M2 sample paths are not configured": 1,
+    "HQTV archive is intentionally excluded from the source monorepo": 1,
+    "participant-level manifest is intentionally excluded from the source monorepo": 3,
+    "M2 demo processing artifacts are not copied into this source monorepo": 1,
+    "M2 demo alignment artifacts are not copied into this source monorepo": 1,
+    "pretrained XLS-R model files are external and are not copied into the source monorepo": 1
+   }
+  },
+  "m4": {
+   "passed": 318,
+   "tests": 318,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "seconds": 10.774,
+   "not_passing": [],
+   "skip_reasons": {}
+  },
+  "scripts": {
+   "passed": 102,
+   "tests": 102,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "seconds": 119.236,
+   "not_passing": [],
+   "skip_reasons": {}
+  }
+ },
+ "commands": [
+  "python scripts/xai_v2/phase0_baseline.py aggregate --data-root D:/Project/ASA-platform",
+  "python scripts/xai_v2/phase0_baseline.py cpu       --data-root D:/Project/ASA-platform",
+  "python scripts/xai_v2/phase0_baseline.py veto      --data-root D:/Project/ASA-platform",
+  "python scripts/xai_v2/phase0_baseline.py manifest  --data-root D:/Project/ASA-platform"
+ ]
+}
