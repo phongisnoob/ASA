@@ -88,9 +88,12 @@ def train_headonly(seed: int) -> None:
     out = WORK / f"headonly/seed_{seed}"
     if (out / "head.pt").is_file():
         return
-    shipped = PKG / "code/asa_m3/raw_training.py"
-    same = [f.read_text(encoding="utf-8").split() for f in (shipped, Path(rt.__file__))]
-    assert same[0] == same[1], "the trainer differs from the one that made Zero-VN"
+    with tarfile.open(PKG / "code/asa_m3.tar") as t:
+        member = t.extractfile("asa_m3/raw_training.py")
+        assert member is not None
+        shipped = member.read().decode("utf-8").split()
+    assert shipped == Path(rt.__file__).read_text(encoding="utf-8").split(), (
+        "the trainer differs from the one that made Zero-VN")
     wavs = WORK / "wav"
     if not (wavs / "DONE").is_file():
         for tar in sorted(PKG.glob("wav_*.tar")):
