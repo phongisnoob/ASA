@@ -199,6 +199,9 @@ def figure_noise(d: dict, path: Path) -> None:
                 [SHORT[a] for a in p2.LABELS])  # fmt: skip
         ax.axhline(1, color=RED, lw=0.9, ls=":")
         ax.set_title(f"{CORPUS[c]}:\nmedian R_TC (|Δ logit|)", fontsize=8)
+        high = max(d["deep"][c][k]["by_label"][a]["r_tc"]["ci95"][1] for k in KEYS
+                   for a in p2.LABELS)  # fmt: skip
+        ax.set_ylim(0, np.ceil(high / 0.5 + 0.2) * 0.5)  # room above the tallest interval
         ax = fig.add_subplot(low[0, 2 * j + 1])
         grouped(ax, [[d["population"][c][k]["babble_10"][a]["flip"] for a in p2.LABELS]
                      for k in KEYS], [SHORT[a] for a in p2.LABELS], 100,
@@ -321,7 +324,9 @@ def tables(d: dict) -> str:
                              [NAME[k], rf"\multicolumn{{9}}{{l}}{{{text}}}"]))
     out.append(wrap("noise", "Noise added over the speech at 20 / 15 / 10\\,dB active-speech SNR "
                     "(all test phones, OP2). Verdict by the pre-registered rule: R robust, "
-                    "V vulnerable, ? inconclusive.", "lllcccccccc", body))  # fmt: skip
+                    "V vulnerable, ? inconclusive. Recall can rise while ROC-AUC falls, because "
+                    "noise also adds false alarms ($\\Delta$FRR).",
+                    "lllcccccccc", body))  # fmt: skip
 
     # 3: faithfulness
     body = header(f"$n={d['meta']['n_deep']}$ phones per corpus")
@@ -358,7 +363,10 @@ def tables(d: dict) -> str:
                     deep(c, k, f"rho_{method}__{st[pos]}")) + " (" + num(
                     deep(c, k, f"drop_{method}__{st[pos]}"), ci=False) + ")")  # fmt: skip
             body.append(line(f"{name}, {tag}", cells))
-    out.append(wrap("faithfulness", "Faithfulness and reliance on context.", "l" + "c" * 6, body))
+    out.append(wrap("faithfulness", "Faithfulness and reliance on context. $R_{TC}$ divides the "
+                    "effect of masking the target phone by that of masking all speech and silence "
+                    "outside it together, in one pass; rows named speech mask that speech alone.",
+                    "l" + "c" * 6, body))
 
     # 4: error types
     body = header("Correct / Substitution / Deletion")

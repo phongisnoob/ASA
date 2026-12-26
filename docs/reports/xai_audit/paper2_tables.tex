@@ -31,7 +31,7 @@ FRR, clean (\%) & 3.8$\pm$0.9 {\scriptsize [2.8, 4.5]} & 5.3$\pm$1.3 {\scriptsiz
 
 \begin{table*}[t]
 \centering
-\caption{Noise added over the speech at 20 / 15 / 10\,dB active-speech SNR (all test phones, OP2). Verdict by the pre-registered rule: R robust, V vulnerable, ? inconclusive.}
+\caption{Noise added over the speech at 20 / 15 / 10\,dB active-speech SNR (all test phones, OP2). Verdict by the pre-registered rule: R robust, V vulnerable, ? inconclusive. Recall can rise while ROC-AUC falls, because noise also adds false alarms ($\Delta$FRR).}
 \label{tab:noise}
 \resizebox{\textwidth}{!}{%
 \begin{tabular}{lllcccccccc}
@@ -65,7 +65,7 @@ EpaDB & DirectMDHead & \multicolumn{9}{l}{Pink 3.9 / 2.2; Babble 4.7 / 2.3} \\
 
 \begin{table*}[t]
 \centering
-\caption{Faithfulness and reliance on context.}
+\caption{Faithfulness and reliance on context. $R_{TC}$ divides the effect of masking the target phone by that of masking all speech and silence outside it together, in one pass; rows named speech mask that speech alone.}
 \label{tab:faithfulness}
 \resizebox{\textwidth}{!}{%
 \begin{tabular}{lcccccc}

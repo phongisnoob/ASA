@@ -33,7 +33,7 @@ Ba hệ: `DirectMDHead` và `7c19bf8` trên encoder đóng băng, `Zero-VN` tinh
 | Kết luận, babble 20 / 15 / 10 dB | bền / bền / dễ hỏng | bền / bền / dễ hỏng | bền / chưa rõ / dễ hỏng | chưa rõ / chưa rõ / chưa rõ | chưa rõ / chưa rõ / dễ hỏng | dễ hỏng / dễ hỏng / dễ hỏng |
 | Đảo, babble 10 dB chỉ trên lời nói / chỉ trong khoảng lặng (%) | 6,7 / 2,3 | 10,4 / 2,8 | 11,1 / 2,3 | 4,7 / 2,3 | 6,8 / 2,0 | 12,5 / 3,1 |
 
-- Nhiễu không chỉ xóa cảnh báo mà còn sinh báo nhầm, nên recall có thể **tăng** dù AUC giảm. Đừng đọc recall một mình.
+- Nhiễu không chỉ xóa cảnh báo mà còn sinh báo nhầm, nên recall có thể **tăng** dù AUC giảm. Ví dụ ở babble 10 dB, ΔFRR của Zero-VN là +6,7 điểm % trên L2-ARCTIC và +9,6 trên EpaDB. Vì vậy ô "Recall at OP2" của Hình 4 có thể đi lên khi ROC-AUC đi xuống; đừng đọc recall một mình.
 - Luật kết luận: "bền" và "dễ hỏng" cần khoảng tin cậy nằm hẳn về một phía của ngưỡng; còn lại là "chưa rõ".
 
 **Độ trung thực và ngữ cảnh (200 âm mỗi bộ, chọn theo tầng)**
@@ -44,7 +44,7 @@ Ba hệ: `DirectMDHead` và `7c19bf8` trên encoder đóng băng, `Zero-VN` tinh
 | Pointing ±40 ms (%) | 93,0 [89,0; 96,2] | 88,0 [83,2; 92,1] | 77,5 [71,4; 83,2] | 93,0 [89,6; 96,2] | 91,0 [87,4; 94,7] | 80,0 [74,5; 85,1] |
 | Rò rỉ vào khoảng lặng (IG), gấp mấy lần ngẫu nhiên | 1,16 [1,08; 1,24] | 1,17 [1,09; 1,25] | 0,94 [0,88; 1,01] | 0,52 [0,49; 0,55] | 0,51 [0,49; 0,54] | 0,39 [0,37; 0,41] |
 | Comprehensiveness trừ ngẫu nhiên | 0,19 [0,15; 0,23] | 0,15 [0,13; 0,18] | 0,16 [0,13; 0,18] | 0,12 [0,09; 0,16] | 0,12 [0,10; 0,14] | 0,18 [0,15; 0,21] |
-| R_TC trung vị, theo độ lớn Δlogit | 0,64 [0,52; 0,77] | 0,81 [0,72; 0,94] | 0,42 [0,33; 0,59] | 0,88 [0,73; 1,04] | 1,08 [0,92; 1,19] | 0,28 [0,20; 0,41] |
+| R_TC trung vị: che âm đích chia che toàn bộ phần ngoài (độ lớn Δlogit) | 0,64 [0,52; 0,77] | 0,81 [0,72; 0,94] | 0,42 [0,33; 0,59] | 0,88 [0,73; 1,04] | 1,08 [0,92; 1,19] | 0,28 [0,20; 0,41] |
 | Lời nói xa (>100 ms) mạnh hơn âm đích (%) | 41,5 [34,7; 48,5] | 28,5 [23,0; 34,5] | 65,0 [58,8; 71,2] | 35,0 [29,1; 41,1] | 28,5 [22,3; 35,5] | 57,5 [50,7; 63,6] |
 | Mọi lời nói ngoài âm đích mạnh hơn (%) | 56,0 [49,0; 62,9] | 55,5 [48,5; 62,5] | 71,5 [65,4; 77,2] | 51,0 [44,8; 57,2] | 53,5 [47,5; 60,5] | 73,0 [66,3; 79,3] |
 | ΔMass_in ±40 ms, babble 10 dB | -0,061 [-0,079; -0,043] | -0,098 [-0,123; -0,076] | -0,035 [-0,055; -0,015] | -0,057 [-0,075; -0,038] | -0,052 [-0,074; -0,029] | -0,045 [-0,071; -0,022] |
@@ -210,9 +210,12 @@ Trung bình |Δlogit| khi che từng vùng bằng nhiễu hồng:
 | \|Δlogit\| khi che /s/ | 2,08 | 0,65 |
 | \|Δlogit\| khi che mọi lời nói ngoài âm đích | 1,06 | 3,42 |
 | \|Δlogit\| khi che khoảng lặng | 0,27 | 0,29 |
+| \|Δlogit\| khi che **toàn bộ** phần ngoài âm đích (lời nói và khoảng lặng cùng lúc) | 5,28 | 3,84 |
+| R_TC = hàng "che /s/" chia hàng ngay trên | 0,39 | 0,17 |
 | p gốc trừ p khi khoảng lặng lấy từ người khác | +0,001 | -0,037 |
 | p gốc trừ p khi nền là nhiễu 10 dB | +0,012 | -0,019 |
 
+- **Đọc R_TC:** mẫu số ở Hình 1, Hình 4 và Table 3 là một lần che duy nhất toàn bộ phần ngoài âm đích, không phải hàng "mọi lời nói ngoài âm đích". Các tác động không cộng được: với DirectMD, che riêng lời nói chỉ đổi 1,06 và che riêng khoảng lặng đổi 0,27, nhưng che cả hai cùng lúc đổi 5,28. Vì vậy che /s/ mạnh hơn che riêng lời nói còn lại, mà R_TC vẫn nhỏ hơn 1.
 - Trong ca này, attribution đạt đỉnh tại hoặc sát `/s/`, và đổi nền không làm đảo quyết định của hệ nào. Nhưng với `7c19bf8`, che lời nói xung quanh tác động mạnh hơn che chính `/s/`.
 - **Dải tần (số của v1; Hình 2 nay vẽ mẫu lớn hơn của v2).** Trung bình trên 18 âm `/s/` của L2-ARCTIC, dải 0–1 kHz bên trong đoạn đẩy điểm về "sai" mạnh nhất: 1,96 [0,57; 3,32] ở DirectMD và 1,79 [0,77; 3,05] ở 7c19bf8. Dải 4–8 kHz, nơi có năng lượng xát của `/s/`, có tác động rõ ở 7c19bf8 (1,22 [0,18; 2,15]) nhưng chưa rõ ở DirectMD (0,22 [-0,72; 1,35]).
 - **Cách hiểu hợp lý, chưa kiểm chứng:** nửa số `/s/` lỗi được báo đúng trong mẫu là âm bị nuốt. Khi đó đoạn chứa giọng hữu thanh tần số thấp thay cho tiếng xát, và đó là dấu hiệu đúng của lỗi.

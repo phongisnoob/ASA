@@ -1286,7 +1286,7 @@ def figure_case(ctx: dict, case: dict, path: Path) -> None:
         "Mass in /s/\nexact (chance)",
         "Mass in /s/\n±40 ms (chance)",
         "Silence leakage\n(chance)",
-        "R_TC\n(>1: phone\ndominates)",
+        "R_TC = phone /\nall outside\n(>1: phone wins)",
         "Δp_error, silence\n→ other speaker,\nnative level",
         "Δp_error,\nsilence → other\ncorpus, 10 dB",
     ]
@@ -1303,8 +1303,9 @@ def figure_case(ctx: dict, case: dict, path: Path) -> None:
             cell.set_text_props(fontweight="bold")
     note = (
         "Mass and leakage: Integrated Gradients (silent-wave baseline). Chance = share of frames "
-        "in that region.\nR_TC = |Δlogit| masking the phone / |Δlogit| masking everything else "
-        "(pink noise). Δp_error = p(original) − p(changed background)."
+        "in that region. Δp_error = p(original) − p(changed background).\n"
+        "R_TC = |Δlogit| masking the phone / |Δlogit| masking all other speech and silence "
+        "together in one pass, not speech alone (as in Table 3)."
     )
     box.text(0, 0.0, note, fontsize=9, color=INK2, va="center", transform=box.transAxes)
     save(fig, path)
@@ -1459,8 +1460,10 @@ def save(fig, path: Path) -> None:
 
     path.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(path)
+    with plt.rc_context({"pdf.fonttype": 42}):  # TrueType: IEEE rejects Type 3 fonts
+        fig.savefig(path.with_suffix(".pdf"), metadata={"CreationDate": None})
     plt.close(fig)
-    print("wrote", path, flush=True)
+    print("wrote", path, "and .pdf", flush=True)
 
 
 def figures(ctx: dict) -> None:
