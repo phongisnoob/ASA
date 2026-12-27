@@ -162,3 +162,22 @@ Tên bài, tác giả và năm của [1]–[6], [8]–[16] đã đối chiếu v
 14. Xu, Baevski, Auli. *Simple and Effective Zero-shot Cross-lingual Phoneme Recognition*. 2021. arXiv:2109.11680.
 15. Li, Dalmia, Li, Lee và cộng sự. *Universal Phone Recognition with a Multilingual Allophone System*. ICASSP 2020. arXiv:2002.11800.
 16. Saeki, Xin, Nakata, Koriyama và cộng sự. *UTMOS: UTokyo-SaruLab System for VoiceMOS Challenge 2022*. arXiv:2204.02152.
+
+## 8. Chi tiết và thay đổi sau bản nháp
+
+Mục này ghi trước khi giám khảo chấm bất kỳ âm nào. Cổng Phase 1 đã qua ngày 2026-12-27.
+
+**Cách giám khảo chấm.** Giám khảo tính log-likelihood CTC của **cả chuỗi âm** trong câu, với các âm khác giữ theo nhãn người và âm đích lần lượt là từng âm trong 39 âm. Tính trên cả câu, vì model CTC dồn xác suất vào vài khung nên trung bình trong khoảng đích không đáng tin.
+- `LLR(q, p)` = điểm khi âm đích là q trừ điểm khi là p.
+- `GOP(p)` = điểm khi âm đích là p trừ điểm cao nhất trong 39 âm.
+- **Nhận ra âm dự kiến** = LLR so với âm còn lại vượt ngưỡng, **và** GOP không thấp hơn phân vị 5 của âm đúng tự nhiên cùng nhóm. Điều kiện thứ hai để loại nhiễu và âm lạ; chỉ hỏi "p hay q" thì hai loại đó vẫn đạt khoảng một nửa.
+- Ngưỡng LLR hiệu chỉnh theo từng cặp (p, q) khi mỗi bên có ≥ 10 ca, nếu không thì theo nhóm âm. Ở bài kiểm đầu vào, ngưỡng của mỗi người nói tính từ **những người nói khác** (5 phần, chia theo người).
+
+**Dữ liệu cho bài kiểm đầu vào:** mọi người nói EpaDB ngoài tập test (dev và train, 40 người) và 20 giọng L2-ARCTIC không phải tiếng Việt. Mỗi cặp p → q lấy mọi ca thay âm và số ca đúng của p nhiều bằng như vậy. Âm nhầm hay gặp nhất cũng lấy từ dữ liệu này, không từ tập test.
+
+| Thay đổi so với mục 3–5 | Lý do | Đã xem kết quả Phase 2? |
+|---|---|---|
+| Thêm EpaDB train vào bài kiểm đầu vào | Nhiều người nói hơn; hai giám khảo chưa học tiếng nói nào của dự án | Chưa |
+| "Bản tự ghép được nhận ≥ 80%" tính trong số âm mà **bản gốc** được nhận | Điều kiện này để kiểm quy trình ghép, không phải kiểm lại độ nghe của giám khảo | Chưa |
+| "Mẫu xấu bị loại ≥ 90%" áp cho **riêng từng loại** nhiễu và âm khác nhóm; bản cắt dán không nối mềm chỉ mô tả | Cắt dán không nối mềm có thể nghe vẫn đúng, nên không chắc là mẫu xấu | Chưa |
+| J3 của nguyên âm: F1, F2; âm khác: trọng tâm phổ. Miền 5–95% theo người nói khi có ≥ 8 âm, nếu không thì theo bộ dữ liệu | Ít đặc tính để không loại oan vì kiểm nhiều điều kiện | Chưa |
