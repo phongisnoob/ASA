@@ -1,0 +1,93 @@
+{
+ "seed": 20261228,
+ "corpora": {
+  "epadb": {
+   "sample_sha256": "d80c42707731eb57472cb4fc285b7e682e23215b15f532372e212c0f0e88760e",
+   "utterances": 150,
+   "utterances_per_speaker": {
+    "spkr103": 15,
+    "spkr105": 15,
+    "spkr111": 15,
+    "spkr51": 15,
+    "spkr62": 15,
+    "spkr67": 15,
+    "spkr70": 15,
+    "spkr82": 15,
+    "spkr83": 15,
+    "spkr90": 15
+   },
+   "utterances_used_in_earlier_phases": 109,
+   "labels": {
+    "substitution": 141,
+    "deletion": 9
+   },
+   "groups": {
+    "target": {
+     "median_seconds": 0.08999999999999986,
+     "median_share_of_energy": 0.02683995239882061,
+     "empty": 0,
+     "phones": 300
+    },
+    "near": {
+     "median_seconds": 0.20000000000000007,
+     "median_share_of_energy": 0.08535721026541132,
+     "empty": 0,
+     "phones": 300
+    },
+    "far": {
+     "median_seconds": 1.27,
+     "median_share_of_energy": 0.8470235719264989,
+     "empty": 0,
+     "phones": 300
+    },
+    "silence": {
+     "median_seconds": 1.2642500000000003,
+     "median_share_of_energy": 0.0004617152089794565,
+     "empty": 0,
+     "phones": 300
+    }
+   }
+  },
+  "l2arctic": {
+   "sample_sha256": "9040e28897d9077f903e2e03407bff1228b134abab3e6b642a432922662c63af",
+   "utterances": 60,
+   "utterances_per_speaker": {
+    "HQTV": 15,
+    "PNV": 15,
+    "THV": 15,
+    "TLV": 15
+   },
+   "utterances_used_in_earlier_phases": 0,
+   "labels": {
+    "deletion": 20,
+    "substitution": 40
+   },
+   "groups": {
+    "target": {
+     "median_seconds": 0.07499999999999973,
+     "median_share_of_energy": 0.013279497853718635,
+     "empty": 0,
+     "phones": 120
+    },
+    "near": {
+     "median_seconds": 0.19999999999999996,
+     "median_share_of_energy": 0.05164684327494598,
+     "empty": 0,
+     "phones": 120
+    },
+    "far": {
+     "median_seconds": 3.0,
+     "median_share_of_energy": 0.9261676724276089,
+     "empty": 0,
+     "phones": 120
+    },
+    "silence": {
+     "median_seconds": 0.39384374999999994,
+     "median_share_of_energy": 0.0011800763864306019,
+     "empty": 0,
+     "phones": 120
+    }
+   }
+  }
+ }
+}

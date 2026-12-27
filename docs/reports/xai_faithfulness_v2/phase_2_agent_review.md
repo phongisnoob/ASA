@@ -46,3 +46,16 @@ Chạy lại từ dữ liệu thô: bốn file kết quả trùng từng byte. A
 Sau khi thêm test, tôi cài lại đúng 49 lỗi đó: bắt được 39. **Mười lỗi còn lọt:** hai lỗi bảng ký hiệu và mức sàn; hai lỗi đọc nhãn; chuẩn hóa theo câu gốc; bỏ câu đã dùng; nối mềm khi che dải; và ba chi tiết chọn dải. Các chỗ này mới chỉ được đọc lại.
 
 Các chốt kiểm mới không làm đổi kết quả đã báo cáo.
+
+## Review cổng thứ hai (một agent, độc lập)
+
+Kết luận: cổng trượt là thật, không có lỗi code nào giải thích được. Reviewer tự viết lại phép chấm CTC, ngưỡng và cách chia nhóm, và ra cùng số (lệch nhiều nhất 0,01 ở một ô).
+
+| Mức | Phát hiện | Xử lý |
+|---|---|---|
+| trung bình | Nói "giám khảo nghe ngữ cảnh" là quá mạnh; họ có phản ứng yếu với đoạn bị thay | Đã viết lại mục 2b, thêm mức dịch và mức cần. Tiêu đề commit `e11234e` vẫn giữ cách nói cũ |
+| trung bình | Bằng chứng nhiễu bị chọn lọc, thiếu âm tắc và nhóm "khác" | Đã báo đủ bốn nhóm, thêm mốc 50% và bản có GOP |
+| trung bình | "Không phải do ranh giới M2" quá rộng | Đã giới hạn ở ba nhóm |
+| thấp | (c) đạt cao nhờ J3; 15%/27% có tính GOP; "khác" của EpaDB chỉ một cặp; câu cuối khái quát quá | Đã sửa cả bốn |
+
+Không tính lại: khoảng tin cậy, J3 và `splice_context.json`.

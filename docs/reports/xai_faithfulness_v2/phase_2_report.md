@@ -4,7 +4,7 @@ Ngày 2026-12-27. Số liệu lấy từ `results/xai_faithfulness_v2/phase_2/`,
 
 ## 1. Kết luận ngắn
 
-1. **Phần thay âm (P1, P2) bị chặn.** Hai bộ nhận dạng âm định dùng thay người nghe không khớp nhãn người đủ tốt. Không nhóm âm nào đạt ngưỡng đã chốt, nên không tạo counterfactual nào. Một cổng thứ hai, dễ hơn và đặt ra sau khi cổng đầu trượt, **cũng trượt**: giám khảo đoán âm từ ngữ cảnh nên không kiểm được âm đã ghép (mục 2b).
+1. **Phần thay âm (P1, P2) bị chặn.** Hai bộ nhận dạng âm định dùng thay người nghe không khớp nhãn người đủ tốt. Không nhóm âm nào đạt ngưỡng đã chốt, nên không tạo counterfactual nào. Một cổng thứ hai, dễ hơn và đặt ra sau khi cổng đầu trượt, **cũng trượt**: giám khảo dựa chủ yếu vào phần ngoài âm bị thay nên không kiểm được âm đã ghép (mục 2b).
 2. **P3 ra ngược dự đoán ở cả hai hệ, nhưng không dùng để kết luận về đặc tính âm học.** Khi bỏ đi cùng một lượng năng lượng, dải đối chứng ảnh hưởng nhiều hơn dải đặc trưng. Khi bỏ hết cả hai dải, ước lượng đổi dấu, nhưng chỉ DirectMDHead có khoảng tin cậy không chứa 0. Kết quả tùy vào cách định nghĩa "cùng mức can thiệp".
 3. **Phase 2 không chứng minh được hai hệ dùng đúng đặc tính âm học, cũng không chứng minh được điều ngược lại.**
 
@@ -51,13 +51,23 @@ Người dùng chọn lập cổng mới: chỉ chiều đúng → sai, giám kh
 | (c) loại nhiễu / âm khác nhóm (cả hai giám khảo và J3) | 92% / 88% | | ≥ 90% mỗi loại | **trượt** |
 | (d) nhận bản tự ghép | 96% | | ≥ 80% | đạt |
 
-Khi âm p đã bị thay bằng q, wav2vec2 chỉ nhận q ở 15% số bản, Allosaurus 27%. Bản "đổi âm" qua đủ mọi điều kiện chỉ có 4%.
+Khi âm p đã bị thay bằng q, tỉ lệ bản được wav2vec2 / Allosaurus nhận là q (đủ cả ngưỡng LLR lẫn GOP) chỉ là 15% / 27%. Bản "đổi âm" qua đủ mọi điều kiện chỉ có 4%. Ở điều kiện (c), phần lớn việc loại bản xấu đến từ phép đo âm học J3, không phải từ giám khảo.
 
-**Vì sao trượt** (`splice_context.json`, phân tích thêm bằng wav2vec2): không phải do ranh giới M2. Bằng chứng mạnh nhất của giám khảo cho âm đích nằm trong khoảng M2 ở 95% nguyên âm, 98% âm xát, 92% âm tắc và 66% nhóm "khác". Giám khảo vẫn chọn âm cũ khi âm đó đã thành nhiễu: 83% nguyên âm, 100% âm xát. Thay nhiễu rộng thêm 100 ms mỗi bên, tỉ lệ này vẫn là 60% và 86%. Hai cách giải thích không tách được ở đây: giám khảo học cấu trúc từ, hoặc các âm bên cạnh mang dấu vết của âm đích.
+**Vì sao trượt.** Reviewer độc lập dựng lại toàn bộ 2.450 bản và xác nhận phép ghép đúng chỗ, điểm và ngưỡng đúng; đây không phải lỗi code. Theo reviewer, điểm của giám khảo có dịch về phía q ở khoảng 71–72% số bản, nhưng mức dịch trung vị (0,71 và 1,12) nhỏ hơn nhiều so với mức cần để vượt ngưỡng (4,69 và 3,01). Nghĩa là giám khảo **chủ yếu dựa vào phần nằm ngoài đoạn bị thay**, và chỉ phản ứng yếu với chính đoạn đó.
 
-**Kết luận:** P1 vẫn bị chặn. Không ghép âm nào của tập test và hai hệ MDD chưa chấm bản ghép nào. Không lập cổng thứ ba: hai cổng đã trượt vì hai lý do khác nhau, thử tiếp tới khi đạt sẽ làm mất ý nghĩa của cổng. Muốn đi tiếp cần người nghe, hoặc một bộ phân loại chỉ nghe riêng đoạn âm và được kiểm độc lập.
+Phân tích thêm bằng wav2vec2 (`splice_context.json`), thay âm đích bằng nhiễu rồi hỏi "p hay q" (đoán mò là 50%):
 
-Kết quả này có ích ngoài Phase 2: bộ nhận dạng âm theo chuỗi **không** phù hợp để làm chuẩn tự động cho âm bị chỉnh sửa cục bộ.
+| Vẫn chọn p | nguyên âm | âm xát | âm tắc | khác |
+|---|---|---|---|---|
+| Chỉ âm đích thành nhiễu | 83% | 100% | 85% | 98% |
+| Rộng thêm 100 ms mỗi bên | 60% | 86% | 47% | 85% |
+| Rộng thêm 100 ms, đòi cả GOP | 39% | 56% | 24% | 26% |
+
+Đỉnh bằng chứng nằm trong khoảng M2 ở 92–98% số âm của ba nhóm đầu, nhưng chỉ 66% ở nhóm "khác"; với nhóm này không loại trừ được lỗi ranh giới. Không tách được ba cách giải thích: giám khảo học cấu trúc từ; âm bên cạnh mang dấu vết của âm đích; hoặc riêng đoạn âm (trung vị khoảng 60 ms) vốn đã mơ hồ.
+
+**Kết luận:** P1 vẫn bị chặn. Không ghép âm nào của tập test và hai hệ MDD chưa chấm bản ghép nào. Không lập cổng thứ ba: hai cổng đã trượt vì hai lý do khác nhau, thử tiếp tới khi đạt sẽ làm mất ý nghĩa của cổng. Muốn đi tiếp cần người nghe. Một bộ phân loại chỉ nghe riêng đoạn âm có thể cũng không đủ: bản thử đơn giản của reviewer chỉ đạt 0,77 trên âm tự nhiên.
+
+Giới hạn: kết quả này thuộc về hai bộ nhận dạng và một cách chấm; nhóm "khác" của EpaDB chỉ gồm một cặp (/ɹ/ → /ɝ/).
 
 ## 3. P3: che dải tần
 
