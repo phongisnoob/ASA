@@ -1,0 +1,113 @@
+{
+ "rules": {
+  "donors": 3,
+  "max_stretch": 1.5,
+  "min_seconds": 0.04
+ },
+ "corpora": {
+  "l2arctic": {
+   "speakers": 4,
+   "labels": {
+    "correct": 15217,
+    "deletion": 1564,
+    "substitution": 3341
+   },
+   "substitutions_by_group": {
+    "fricative": 940,
+    "stop": 451,
+    "vowel": 1528,
+    "other": 422
+   },
+   "with_canonical_donors": 3137,
+   "with_canonical_donors_by_group": {
+    "fricative": 846,
+    "stop": 447,
+    "vowel": 1458,
+    "other": 386
+   },
+   "with_realised_donors": 3230,
+   "utterances_not_seen_before": 420,
+   "arms": {
+    "a_correct_to_error": {
+     "tokens_by_group": {
+      "fricative": 1390,
+      "vowel": 3983,
+      "stop": 1682,
+      "other": 2689
+     },
+     "utterances_per_speaker_min_max": [
+      97,
+      115
+     ],
+     "speakers": 4
+    },
+    "b_error_to_correct": {
+     "tokens_by_group": {
+      "fricative": 506,
+      "stop": 237,
+      "vowel": 903,
+      "other": 198
+     },
+     "utterances_per_speaker_min_max": [
+      94,
+      110
+     ],
+     "speakers": 4
+    }
+   },
+   "of_those_in_the_phase_1_sample": 40
+  },
+  "epadb": {
+   "speakers": 10,
+   "labels": {
+    "correct": 4719,
+    "substitution": 904,
+    "deletion": 75
+   },
+   "substitutions_by_group": {
+    "vowel": 498,
+    "fricative": 211,
+    "other": 66,
+    "stop": 129
+   },
+   "with_canonical_donors": 516,
+   "with_canonical_donors_by_group": {
+    "vowel": 346,
+    "fricative": 45,
+    "stop": 108,
+    "other": 17
+   },
+   "with_realised_donors": 639,
+   "utterances_not_seen_before": 185,
+   "arms": {
+    "a_correct_to_error": {
+     "tokens_by_group": {
+      "vowel": 603,
+      "other": 445,
+      "stop": 274,
+      "fricative": 205
+     },
+     "utterances_per_speaker_min_max": [
+      6,
+      31
+     ],
+     "speakers": 10
+    },
+    "b_error_to_correct": {
+     "tokens_by_group": {
+      "vowel": 111,
+      "fricative": 19,
+      "stop": 29,
+      "other": 5
+     },
+     "utterances_per_speaker_min_max": [
+      4,
+      20
+     ],
+     "speakers": 10
+    }
+   },
+   "of_those_in_the_phase_1_sample": 95
+  }
+ }
+}

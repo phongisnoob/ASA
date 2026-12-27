@@ -182,6 +182,8 @@ Trước lần chạy thật có một lần **chạy thử trên 10 ca sâu c�
 | 2026-12-27 | Cố định 6 luồng CPU khi huấn luyện head, như branch tham chiếu | Lần huấn luyện đầu dùng 4 luồng và bị phép so với branch tham chiếu chặn lại: head EpaDB seed 42 lệch trung bình 0,72, tối đa 4,7 logit chỉ vì làm tròn. Ngưỡng 0,05 giữ nguyên | Không. Chỉ xem độ lệch của head nhãn thật |
 | 2026-12-27 | Mã kiểm trọng số phải trùng ở hai lần tính liên tiếp, trừ khi lần đầu đã khớp giá trị biết trước | Lần chạy thử đầu dừng ở bản đồ thứ hai vì mã kiểm sai. Kiểm riêng: GPU trả 67 mã sai trên 55.380 lần tính, nhưng không byte trọng số nào đổi. Nguyên nhân phần cứng chưa xác định. Thay đổi trọng số thật vẫn bị phát hiện (có test) | Không |
 | 2026-12-27 | Chạy thử 10 ca của v1 xong; thời gian đo thay cho ước tính 35 giờ. Không cắt phần nào | Xem dưới bảng | Chỉ xem trạng thái, cờ, số bước và thời gian; không tính thống kê H1–H4 |
+| 2026-12-27 | Lần chạy thật chuyển sang GPU L4 trên Colab, tính lại từ đầu; phần đã chạy trên RTX 3050 không dùng | Nhanh hơn 2,2 lần (40 bản đồ: 212 giây so với 477). Cùng mã nhận dạng `c556375d7b29`. Vì mã trùng nhau, **không được trộn** hai file bản đồ | Chỉ xem độ khớp của 40 bản đồ chạy thử; 39 khớp, 1 lệch 0,004 (báo cáo, mục 9) |
+| 2026-12-27 | Viết code hình, bảng (`phase1_report.py`) và khung báo cáo | Chốt cách trình bày trước khi có số liệu. Thử trên bản đồ giả | Không |
 
 **Chi phí theo lần chạy thử: khoảng 22 giờ GPU** cho 10.800 bản đồ. Gồm 16,8 giờ bản đồ, 3,4 giờ Comprehensiveness/Sufficiency, khoảng 0,8 giờ tính lại 5%, và khoảng 4% cho kiểm tra trọng số giữa các bản đồ. Con số giả định thời gian tỉ lệ với độ dài audio; nếu không quy đổi theo độ dài thì riêng phần bản đồ là 25,2 giờ. Chỉ dựa trên 10 ca, chưa tính thời gian khởi động lại sau lỗi GPU.
 
@@ -198,6 +200,7 @@ Trước lần chạy thật có một lần **chạy thử trên 10 ca sâu c�
 | Huấn luyện head, hoán vị nhãn | `scripts/xai_v2/phase1_heads.py` |
 | Các bước chạy: `heads` → `pilot` → `maps` → `faith` → `recheck` → `aggregate` | `scripts/xai_v2/phase1_run.py` |
 | Kiểm định và thống kê | `scripts/xai_v2/phase1_stats.py` |
+| Hình, bảng, manifest; chạy sau `aggregate` | `scripts/xai_v2/phase1_report.py` |
 | Nhiễu cộng, chép nguyên từ branch tham chiếu | `scripts/xai_v2/additive_noise.py` |
 
 `heads` luôn chạy trên CPU và phải chạy trước. Mọi bước khác chạy tiếp được sau khi bị ngắt và tự khởi động lại sau lỗi GPU. Không chạy hai bước cùng lúc. `aggregate` từ chối chạy khi còn thiếu bản đồ, `recheck` chưa đạt, hoặc `faith` mới xong một phần. Sửa code tính bản đồ làm mất hiệu lực cache; sửa code thống kê thì không.
@@ -208,4 +211,4 @@ Trước lần chạy thật có một lần **chạy thử trên 10 ca sâu c�
 - Adebayo và cộng sự. *Sanity Checks for Saliency Maps*. NeurIPS 2018. arXiv:1810.03292.
 - Holm. *A Simple Sequentially Rejective Multiple Test Procedure*. Scandinavian Journal of Statistics, 1979.
 
-Metadata ghi theo hiểu biết sẵn có, chưa đối chiếu trực tuyến. Việc đọc phương pháp gốc thuộc phần đầu của Phase 1.
+Hai bài arXiv đã đối chiếu tên, tác giả và năm với arXiv ngày 2026-12-27; bài của Holm chưa đối chiếu. Việc đọc phương pháp gốc thuộc phần đầu của Phase 1.
