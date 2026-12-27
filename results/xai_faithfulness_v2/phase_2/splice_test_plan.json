@@ -1,0 +1,73 @@
+{
+ "pairs": {
+  "epadb": {
+   "IH": "IY",
+   "AA": "AO",
+   "AE": "AA",
+   "AH": "AO",
+   "ER": "R",
+   "D": "T",
+   "R": "ER",
+   "AO": "AA",
+   "IY": "AH"
+  },
+  "l2arctic": {
+   "Z": "S",
+   "DH": "D",
+   "IH": "IY",
+   "OW": "AO",
+   "AA": "AH",
+   "N": "NG",
+   "EH": "AE",
+   "EY": "EH",
+   "AH": "AO",
+   "D": "T",
+   "L": "W",
+   "ER": "AH",
+   "AE": "AA",
+   "TH": "T",
+   "P": "B",
+   "IY": "IH",
+   "T": "D",
+   "NG": "N",
+   "W": "V",
+   "JH": "ZH",
+   "R": "ER",
+   "AW": "AA",
+   "AY": "AA",
+   "B": "P",
+   "V": "B",
+   "UH": "UW",
+   "AO": "OW",
+   "S": "Z",
+   "UW": "AH"
+  }
+ },
+ "phones": 131,
+ "sha256": "4904d7f9989c6024fb832c62ccd8cfdc5cd94004042f4f262f1e2b7a97b7a14b",
+ "by_group": {
+  "epadb/vowel": 75,
+  "epadb/other": 11,
+  "epadb/stop": 5,
+  "l2arctic/vowel": 22,
+  "l2arctic/fricative": 3,
+  "l2arctic/other": 11,
+  "l2arctic/stop": 4
+ },
+ "speakers": {
+  "epadb/spkr103": 10,
+  "epadb/spkr105": 5,
+  "epadb/spkr111": 10,
+  "epadb/spkr51": 10,
+  "epadb/spkr62": 10,
+  "epadb/spkr67": 10,
+  "epadb/spkr70": 10,
+  "epadb/spkr82": 10,
+  "epadb/spkr83": 10,
+  "epadb/spkr90": 6,
+  "l2arctic/HQTV": 10,
+  "l2arctic/PNV": 10,
+  "l2arctic/THV": 10,
+  "l2arctic/TLV": 10
+ }
+}

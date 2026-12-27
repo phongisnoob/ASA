@@ -37,9 +37,10 @@ class Token:
     wav: Path
 
 
-def read(root: Path) -> list[Token]:
+def read(root: Path, test: bool = False) -> list[Token]:
     """Every correct or substituted phone of EpaDB dev and train and of the 20 other L2-ARCTIC
-    voices. Times come from the M2 alignment of the canonical phones, labels from people."""
+    voices; with `test`, of the test partitions of the two detectors instead. Times come from the
+    M2 alignment of the canonical phones, labels from people."""
     from scripts.xai import run_xai_demo  # noqa: F401  puts the project modules on the path
 
     import run_m4_benchmarks as bench  # isort: skip
@@ -50,6 +51,9 @@ def read(root: Path) -> list[Token]:
              ("epadb", "m3_stage1_train"): root / ".tmp/multidataset/m2/json_merged",
              ("l2arctic", "m3_stage1_train"): root / ".tmp/external_l2arctic/m2_alignment/json",
              }  # fmt: skip
+    if test:
+        where = {("epadb", "test_epadb"): root / ".tmp/multidataset/m2/json_merged",
+                 ("l2arctic", "vn_loso"): root / ".tmp/v3/vn600/m2_json600"}  # fmt: skip
     out = []
     manifest = root / "data/manifests/multi_dataset/unified_manifest.csv"
     with manifest.open(encoding="utf-8", newline="") as f:

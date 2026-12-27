@@ -412,3 +412,116 @@ def test_pairs_use_a_correct_phone_once_and_balance_the_sides():
     assert len({sid for sid, _ in right}) == len(right) == 7
     assert sum(q == "S" for _, q in right) == 5
     assert tk.usual_errors(tokens) == {"c": {"Z": "S"}}
+
+
+# ---- P1, second gate -----------------------------------------------------------------------------
+
+
+def _token(said: str, sid: str, start: float = 0.5, seconds: float = 0.1, speaker: str = "a"):
+    from pathlib import Path
+
+    from scripts.xai_v2 import phase2_tokens as tk
+
+    return tk.Token("epadb", speaker, sid, start, start + seconds, "S", said, (said,), 0,
+                    Path(f"{sid}.wav"))  # fmt: skip
+
+
+def _right(phone: str, *args, **kw):
+    from dataclasses import replace
+
+    return replace(_token(phone, *args, **kw), target=phone)
+
+
+@pytest.fixture
+def audio(monkeypatch):
+    from scripts.xai_v2 import phase2_splice as sp
+
+    made = {}
+
+    def wave(path):
+        if path not in made:
+            made[path] = _wave(len(made))
+        return made[path]
+
+    monkeypatch.setattr(sp, "wave", wave)
+    return sp
+
+
+def test_donors_same_speaker_other_utterance_correct_and_near(audio):
+    t = _right("S", "u0")
+    good = [_right("S", f"u{k}", seconds=0.1 + 0.01 * k) for k in range(1, 5)]
+    bad = [_right("S", "u0", start=0.8), _right("S", "u9", speaker="b"), _token("Z", "u8"),
+           _right("S", "u7", seconds=0.16), _right("Z", "u6")]  # fmt: skip
+    pool = audio.Pool([t, *bad, *reversed(good)])
+    got = pool.donors(t, "S", 9)
+    assert set(got) == set(good)  # nothing of the same utterance, another speaker or a wrong label
+    assert pool.donors(t, "S", 2) == got[:2]
+
+
+def test_test_sample_one_phone_per_unseen_utterance_with_three_donors_each(audio):
+    tokens = [_right(p, f"u{k}", start=s) for k in range(14) for p, s in (("Z", 0.3), ("S", 0.7))]
+    pool, chosen = audio.Pool(tokens), {"epadb": {"Z": "S"}, "l2arctic": {}}
+    seen = {"epadb": {"u0", "u1"}, "l2arctic": set()}
+    specs = audio.plan_test(pool, chosen, seen)
+    sids = [s["token"].sid for s in specs]
+    assert len(sids) == len(set(sids)) == 10 and not {"u0", "u1"} & set(sids)
+    for s in specs:
+        assert (s["p"], s["q"]) == ("Z", "S") and len(s["donors"]) == 6
+        for role, d in s["donors"].items():
+            assert d.said == d.target == ("S" if role.startswith("changed") else "Z")
+            assert d.sid != s["token"].sid
+    few = audio.Pool(tokens[:6])
+    assert audio.plan_test(few, chosen, {"epadb": set(), "l2arctic": set()}) == []
+
+
+def test_edited_waves_keep_everything_outside_the_target(audio):
+    t, d = _right("S", "u0"), _right("S", "u1", seconds=0.12)
+    made = audio.waves_of(
+        audio.spec(t, "Z", {"same_phone": d, "changed": d, "wrong_phone": d}), "controls", 0
+    )
+    a, b = round(0.5 * 16000), round(0.6 * 16000)
+    for kind, w in made.items():
+        assert np.array_equal(w[:a], made["original"][:a])
+        assert np.array_equal(w[b:], made["original"][b:])
+        assert (kind in ("original", "self")) == bool(np.abs(w - made["original"]).max() < 1e-6)
+
+
+def test_rule_needs_the_right_phone_and_a_good_one():
+    from scripts.xai_v2 import phase2_splice as sp
+
+    s = np.full((40, 39), -20.0)
+    phone = np.array(["S", "Z"] * 20)
+    for i, p in enumerate(phone):
+        s[i, ju.PHONES.index(p)] = 0.0
+        s[i, ju.PHONES.index("Z" if p == "S" else "S")] = -4.0
+    rule = sp.Rule(s, phone, [("S", "Z")])
+    assert rule.accepts(s[0], "S", "S", "Z") and rule.accepts(s[1], "Z", "S", "Z")
+    assert not rule.accepts(s[1], "S", "S", "Z")
+    noise = s[0].copy()
+    noise[ju.PHONES.index("AA")] = 50.0  # still nearer to S than to Z, but neither
+    assert rule.hears(noise, "S", "Z") == "S" and not rule.accepts(noise, "S", "S", "Z")
+
+
+def test_p1_uses_accepted_edits_only_and_needs_three_utterances():
+    from scripts.xai_v2 import phase2_splice as sp
+
+    def row(n, kind, ok, speaker="a", passes=True):
+        return {"n": n, "kind": kind, "accepted": ok, "speaker": speaker, "corpus": "epadb",
+                "group": "stop", "group_passes": passes}  # fmt: skip
+
+    rows, scores = [], []
+    for n in range(6):
+        who = "a" if n < 4 else "b"  # b has two utterances only
+        rows += [row(n, "original", True, who), row(n, "self", False, who),
+                 row(n, "same0", True, who), row(n, "same1", False, who),
+                 row(n, "changed0", n != 3, who), row(n, "changed1", n != 3, who)]  # fmt: skip
+        scores.append({"n": n, "logit": {"m": {"original": 1.0, "self": 1.5, "same0": 2.0,
+                                               "same1": 99.0, "changed0": 4.0,
+                                               "changed1": 6.0}}})  # fmt: skip
+    got = sp.values(rows, scores, "m", "accepted")
+    assert [v["n"] for v in got] == [0, 1, 2]
+    assert got[0]["P1"] == 3.0 and got[0]["same_minus_original"] == 1.0
+    assert got[0]["self_minus_original"] == 0.5
+    for r in rows:
+        r["group_passes"] = False
+    assert sp.values(rows, scores, "m", "accepted") == []

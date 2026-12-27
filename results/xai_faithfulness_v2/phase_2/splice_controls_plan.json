@@ -1,0 +1,58 @@
+{
+ "pairs": {
+  "epadb": {
+   "IH": "IY",
+   "AA": "AO",
+   "AE": "AA",
+   "AH": "AO",
+   "ER": "R",
+   "D": "T",
+   "R": "ER",
+   "AO": "AA",
+   "IY": "AH"
+  },
+  "l2arctic": {
+   "Z": "S",
+   "DH": "D",
+   "IH": "IY",
+   "OW": "AO",
+   "AA": "AH",
+   "N": "NG",
+   "EH": "AE",
+   "EY": "EH",
+   "AH": "AO",
+   "D": "T",
+   "L": "W",
+   "ER": "AH",
+   "AE": "AA",
+   "TH": "T",
+   "P": "B",
+   "IY": "IH",
+   "T": "D",
+   "NG": "N",
+   "W": "V",
+   "JH": "ZH",
+   "R": "ER",
+   "AW": "AA",
+   "AY": "AA",
+   "B": "P",
+   "V": "B",
+   "UH": "UW",
+   "AO": "OW",
+   "S": "Z",
+   "UW": "AH"
+  }
+ },
+ "phones": 350,
+ "sha256": "b1953c05a1c94c3562878a68018d3ef60a7f1d0f1266e8017b1f5fca4c4aabb7",
+ "by_group": {
+  "epadb/vowel": 50,
+  "epadb/stop": 50,
+  "epadb/other": 50,
+  "l2arctic/vowel": 50,
+  "l2arctic/fricative": 50,
+  "l2arctic/stop": 50,
+  "l2arctic/other": 50
+ },
+ "speakers": 50
+}

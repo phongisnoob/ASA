@@ -216,3 +216,38 @@ Chưa âm thanh nào được ghép và hai hệ MDD chưa chấm gì ở Phase 
 **Hai bản thiết kế đã bỏ**, chỉ vì số âm dùng được, trước khi hai hệ chấm: đối chứng là 1–3 dải liền nhau khớp ≥ 50% (64/190 âm EpaDB dùng được); đối chứng là tập dải bất kỳ khớp ≥ 80% (42/190).
 
 **Mô tả thêm:** bỏ hết từng dải trong âm đích, vùng gần (≤ 100 ms) và phần còn lại của câu.
+
+## 11. Cổng thứ hai, đặt SAU khi cổng đầu trượt
+
+Ngày 2026-12-27. Người dùng chọn hướng này **sau khi** thấy giám khảo trượt cổng ở mục 4, và sau khi thấy phân tích thăm dò cho độ chính xác 0,87–0,98 trên âm đọc đúng. Vì vậy mọi kết quả qua cổng này là **bằng chứng yếu hơn** kế hoạch gốc, và mỗi lần báo cáo phải nói rõ điều đó. Kết quả của cổng đầu giữ nguyên.
+
+**Phạm vi:** chỉ nhánh A, âm đúng p → âm q. Nhánh B (P2) vẫn bị chặn, vì bản "cùng âm sai" phải dùng lỗi thật của người học, đúng thứ mà giám khảo nghe kém.
+
+**Cặp (p, q) được dùng**, chọn chỉ từ người nói ngoài tập test, riêng từng bộ dữ liệu: có ≥ 10 lỗi p → q; mỗi âm có ≥ 20 ca đọc đúng; **cả hai** giám khảo đạt ≥ 0,75 khi phân biệt p đúng với q đúng. Mỗi p lấy q có nhiều lỗi nhất trong các cặp còn lại. Mục 5 trước đây lấy lỗi hay gặp nhất, không xét giám khảo.
+
+**Điều kiện của cổng:**
+
+| Điều kiện | Ngưỡng | Đã biết trước kết quả? |
+|---|---|---|
+| (a) p đúng / q đúng trên âm **tự nhiên**, theo nhóm âm, mỗi giám khảo | cận dưới ≥ 0,75 | **Có.** Điều kiện này chắc chắn đạt nên không phải bằng chứng mới |
+| (b) p / q trên âm **đã ghép**, theo nhóm âm, mỗi giám khảo | cận dưới ≥ 0,75, nếu không thì loại nhóm đó | Chưa |
+| (c) Nhiễu và âm khác nhóm bị loại | ≥ 90% mỗi loại, nếu không thì dừng | Chưa |
+| (d) Bản tự ghép được nhận, trong số bản gốc được nhận | ≥ 80%, nếu không thì dừng | Chưa |
+
+(b)–(d) đo trên tối đa 100 âm mỗi nhóm, 50 âm mỗi bộ dữ liệu, của người nói **ngoài tập test**. Mỗi âm có bảy bản: gốc, tự ghép, cùng âm, đổi âm, nhiễu, âm khác nhóm, cắt dán không nối mềm (chỉ mô tả). Ngưỡng của mỗi người nói lấy từ những người nói khác.
+
+**Một bản được nhận** khi: cả hai giám khảo nghe ra âm dự kiến chứ không phải âm kia, và GOP không thấp hơn phân vị 5 của âm đúng cùng nhóm; J3 nằm trong 5–95%; mức âm lượng ở chỗ nối không vượt phân vị 95 của chỗ chuyển âm tự nhiên; không clipping. Ngưỡng LLR hiệu chỉnh trên p đúng và q đúng.
+
+**Mẫu:** các câu EpaDB chưa dùng ở v1; tối đa 10 câu mỗi người, mỗi câu một âm đúng dài ≥ 40 ms, có ≥ 3 nguồn cho p và ≥ 3 nguồn cho q. Một số câu đã dùng ở Phase 1 và P3 với phép đo khác. L2-ARCTIC tiếng Việt làm y như vậy, chỉ mô tả.
+
+**Thứ tự:** kiểm cổng → khóa mẫu bằng mã băm → ghép và chấm bằng giám khảo → khóa danh sách đạt, commit → hai hệ MDD mới chấm.
+
+**Đại lượng P1:** với mỗi câu có ≥ 1 bản cùng âm **và** ≥ 1 bản đổi âm được nhận: trung bình f(đổi âm) trừ trung bình f(cùng âm). Bỏ người nói dưới 3 câu. Kiểm định đổi dấu hai phía. Holm vẫn trên 6 phép, gồm cả P3 đã có và P2 bị chặn.
+
+**Mô tả thêm:** |f(cùng âm) − f(gốc)|, f(tự ghép) − f(gốc), tỉ lệ đổi quyết định, theo nhóm âm; kết quả không lọc bằng giám khảo; chỉ lọc bằng Allosaurus.
+
+**Được viết khi đạt:** "trên các bản đạt kiểm tự động, theo cổng đặt sau, điểm lỗi tăng khi thay âm đúng bằng âm khác, nhiều hơn khi thay bằng một bản khác của cùng âm". Không được viết là counterfactual hợp lệ, tự nhiên, hay hai hệ dùng đúng đặc tính âm học.
+
+**Chi tiết:** hai hệ MDD chấm mọi bản với trung bình và độ lệch chuẩn của câu gốc, như P3. Âm khác nhóm: /s/ thay cho nguyên âm và nhóm "khác", /ɑ/ thay cho âm xát, /i/ thay cho âm tắc. Điều kiện (a) ở mức nhóm tính trên các cặp được dùng.
+
+**Sửa sau khi xem danh sách mẫu, trước khi giám khảo nghe bản ghép nào:** (1) p và q phải cùng là nguyên âm hoặc cùng là phụ âm, trừ cặp /ɝ/–/ɹ/; quy tắc cũ chọn /z/ → /ɑ/ ở EpaDB, một lỗi căn chỉnh. (2) Mẫu kiểm cổng chia đều hai bộ dữ liệu; bản đầu có 376/400 âm từ L2-ARCTIC, trong khi phép kiểm định nằm ở EpaDB.
