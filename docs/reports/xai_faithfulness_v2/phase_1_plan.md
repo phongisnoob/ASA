@@ -1,0 +1,179 @@
+# Phase 1: kế hoạch thống kê
+
+Chốt ngày 2026-12-27, trước mọi lần chạy model của Phase 1. Mốc thời gian là commit chứa file này. Mọi thay đổi về sau ghi ở mục 10, kèm lý do và đã xem kết quả hay chưa.
+
+**Hai mốc code.** Baseline đóng băng vẫn là `dfc58af`. Branch tham chiếu để dùng lại code và kết quả là `feat/paper2-xai-v4-controls`, ghim ở `374233d`. Không merge branch đó vào v2: nó sửa code và báo cáo v1, trong khi công cụ Phase 0 yêu cầu các file này giữ nguyên. Khi viết code Phase 1, chỉ lấy các file cần dùng ở đúng commit đã ghim.
+
+**Kế hoạch này định trước nhưng không mù.** Kết quả v1, v2 và v4 trên cùng dữ liệu và model đã được biết. Mục 1 ghi rõ những số đã xem có liên quan tới giả thuyết. Chưa có người hay agent độc lập nào review kế hoạch này; nó dựa trên bản nháp của agent thống kê ở Phase 0, và mục 9 ghi các chỗ đã đổi.
+
+Số trong file này lấy từ `results/xai_faithfulness_v2/phase_1/planning.json`, do `scripts/xai_v2/phase1_sample.py` tạo, trừ khi ghi nguồn khác.
+
+## 1. Đã biết gì từ trước
+
+Tương đồng ở đây là Spearman của \|IG\| trên mọi khung, trung bình theo người nói.
+
+| Bộ, hệ | Baseline im lặng so với pink noise (v1) | Hai âm khác nhau trong cùng câu (v1) | Trước và sau khi khởi tạo lại head cùng 4 tầng trên (branch tham chiếu, n = 30) |
+|---|---|---|---|
+| L2-ARCTIC, DirectMD | 0,24 | 0,12 (6 cặp) | 0,28 |
+| L2-ARCTIC, 7c19bf8 | 0,26 | 0,11 (6 cặp) | 0,29 |
+| EpaDB, DirectMD | 0,28 | 0,40 (4 cặp) | 0,41 |
+| EpaDB, 7c19bf8 | 0,30 | 0,32 (4 cặp) | 0,38 |
+
+Mỗi cột lấy từ mẫu khác nhau, nên chỉ so được ở mức gợi ý. Dù vậy, **đổi baseline làm bản đồ thay đổi ít nhất ngang với việc phá head và 4 tầng trên**. Hai baseline cho hai bản đồ khá khác nhau. Trên EpaDB, chúng không giống nhau hơn bản đồ của hai âm khác nhau, dù chỉ có 4 cặp để so. **H1 vì vậy có khả năng thật sự không đạt**, và kết quả đó phải được báo như mọi kết quả khác.
+
+## 2. Đối tượng
+
+- **Hàm được giải thích:** `f` = logit của âm đích, lớn hơn nghĩa là dễ bị coi là sai hơn. DirectMD dùng logit của head; 7c19bf8 dùng −log_margin. Mọi phép so trong một thí nghiệm dùng cùng `f`.
+- **Nơi tính IG:** chuỗi đặc trưng CNN `[T, 512]`, cộng theo 512 chiều thành một số mỗi khung 20 ms. Đây **không** phải attribution trên waveform.
+- **Bộ khẳng định:** EpaDB test, 10 người nói. **Bộ mô tả:** L2-ARCTIC, 4 người nói. Với 4 người, p nhỏ nhất của kiểm định đổi dấu hai phía là 0,125, nên L2-ARCTIC không có p-value.
+- **Phạm vi:** người nói mới đọc câu có thể đã có trong tập huấn luyện (R07). Không suy ra cho câu mới.
+
+## 3. Mẫu
+
+`draw_sample` trong `phase1_sample.py`, seed 20261227:
+
+1. Lấy các câu có ít nhất một âm sai và một âm đúng chấm được, bỏ mọi câu trong mẫu sâu của v1 và của branch tham chiếu (180 câu L2-ARCTIC, 168 câu EpaDB).
+2. Mỗi người nói rút đều 10 câu, không lặp; ai còn ít hơn thì lấy hết. Trên EpaDB có hai người chỉ còn 6 và 9 câu.
+3. Mỗi câu rút đều một âm sai và một âm đúng.
+
+| Bộ | Người nói | Câu | Âm đích | Loại lỗi trong mẫu | SHA256 của mẫu |
+|---|---|---|---|---|---|
+| EpaDB | 10 | 95 | 190 | 95 thay âm, 0 mất âm | `7500ee12…` |
+| L2-ARCTIC | 4 | 40 | 80 | 31 thay âm, 9 mất âm | `0096d4de…` |
+
+Runner phải dừng nếu hash mẫu không khớp. Mẫu cố ý cân bằng âm sai và âm đúng, nên trung bình **không** phải ước lượng cho toàn bộ âm vị. Mẫu EpaDB không có lỗi mất âm nào, nên kết luận khẳng định **không** nói gì về loại lỗi này. Phép chỉnh sửa cài sẵn của v4 dùng mẫu khác và có thể trùng câu; phép đó không đo bốn giả thuyết ở đây.
+
+**Mẫu phụ**, cho các phép tốn thời gian: 5 câu rút đầu tiên của mỗi người nói EpaDB, tức 100 âm đích.
+
+**Độ nhạy.** Với 10 người nói, độ mạnh 80% theo kiểm định t, hiệu ứng nhỏ nhất phát hiện được là 1,00 lần độ lệch chuẩn giữa người nói ở α = 0,05, và 1,41 lần ở bước đầu của Holm. Độ lệch chuẩn giữa người nói của tương đồng giữa hai baseline trong v1 khoảng 0,04 trên EpaDB. Độ lệch chuẩn của các hiệu bên dưới chưa biết và có thể lớn hơn.
+
+## 4. Baseline và biến đổi
+
+IG: `A_t = Σ_d (x − x')_{t,d} ∫ ∂f/∂x_{t,d} dα`, dùng nguyên quy tắc tích phân của v1: tối đa 320 bước, dung sai 5%. Mọi baseline tạo ở **waveform**, rồi qua cùng phần chuẩn hóa và CNN.
+
+| Baseline | Định nghĩa | Vai trò |
+|---|---|---|
+| B1 im lặng số | toàn 0 | chính |
+| B2 pink noise | −40 dBFS, như v1 | chính |
+| B3 nhiễu khớp | khoảng lặng thật của chính bản ghi: sil/sp từ 0,1 s, cắt 50 ms mỗi đầu, lặp cho đủ độ dài. Dưới 0,2 s thì dùng kho nền cùng bộ của người nói khác, chỉnh về RMS khoảng lặng của câu, và đánh dấu | phụ |
+| B4 giữ ngữ cảnh | chỉ thay âm đích bằng B3, chuyển tiếp 5 ms; phần còn lại giữ nguyên | phụ |
+
+- B4 làm `x − x'` gần như bằng 0 ngoài âm đích. Attribution nằm ở âm đích là **do cách xây dựng**, nên không báo mass hay lift cho B4.
+- **Chuẩn hóa cố định** (dùng mean/std của câu gốc cho baseline) là quy ước chính, như v1. **Chuẩn hóa tự do** chạy riêng cho B2 và báo riêng, không gộp.
+
+**Biến đổi giữ nguyên nội dung âm** (ba biến đổi chính):
+
+| Mã | Biến đổi | Đưa về cùng trục thời gian |
+|---|---|---|
+| V1 | cộng pink noise toàn câu, SNR 30 dB đo trên vùng lời nói, bằng `add_noise` của branch tham chiếu | không cần |
+| V2 | thay khoảng lặng bằng nền cùng bộ của người nói khác (`same_native` của v1) | không cần |
+| V3 | thêm 100 ms nền vào đầu câu, dời mọi mốc thời gian theo | 100 ms đúng bằng 5 khung; bỏ 5 khung đầu |
+
+**Không dùng đổi âm lượng làm phép thử ổn định.** XLS-R nhận waveform đã chuẩn hóa mean/std, nên với baseline im lặng, đổi gain không đổi gì ngoài sai số làm tròn. Phép này chỉ dùng làm kiểm tra số học trong test.
+
+Mọi biến đổi dùng `f` của cùng âm đích, IG baseline B1, chuẩn hóa theo câu đã biến đổi.
+
+## 5. Giả thuyết chính
+
+Ký hiệu: `ρ(A, B)` là Spearman của \|A\| và \|B\| trên các khung chung; `e`, `c` là âm sai và âm đúng của cùng câu; `ref = ρ(A_e, A_c)` với B1, tức mức giống nhau có sẵn giữa hai bản đồ chỉ vì chung câu.
+
+| Mã | Đại lượng mỗi câu | Hệ | Dự đoán |
+|---|---|---|---|
+| H1 | trung bình trên `e`, `c` của ρ(B1, B2), **trừ** ref | cả hai | > 0 |
+| H2 | trung bình trên `e`, `c` và V1–V3 của ρ(gốc, biến đổi), **trừ** ref | cả hai | > 0 |
+| H3 | trung bình trên `e`, `c` của log₂ mass₄₀ của model đã học, **trừ** trung bình 3 seed của log₂ mass₄₀ khi model bị ngẫu nhiên hóa | cả hai | > 0 |
+| H4 | trung bình ρ giữa các seed nhãn thật, **trừ** trung bình ρ giữa seed nhãn thật và head học nhãn hoán vị | DirectMD | > 0 |
+
+- **mass₄₀** là phần \|IG\| nằm trong âm đích nới 40 ms mỗi bên. Mức ngẫu nhiên theo độ dài triệt tiêu trong hiệu, nên H3 chính là log₂ của tỉ số hai lift. H3 thay tiêu chí E3 của v1 (R03).
+- **Model ngẫu nhiên ở H3:** khởi tạo lại head, phép chiếu đặc trưng, tích chập vị trí và 18 tầng Transformer; **giữ CNN**. Như vậy đầu vào `x` và baseline `x'` của IG không đổi, chỉ hàm được giải thích đổi.
+- H4 không áp dụng cho 7c19bf8, vì hệ này học chuỗi âm chứ không học nhãn đúng/sai.
+
+**Kiểm định.** Lấy trung bình trong câu, rồi trong người nói, còn 10 số cho mỗi phép. Kiểm định đổi dấu chính xác trên trung bình, hai phía, đủ 2¹⁰ tổ hợp, p nhỏ nhất 0,00195. Hiệu chỉnh Holm trên **7 phép** của EpaDB (H1–H3 cho hai hệ, H4 cho một hệ), α = 0,05.
+
+**Khoảng tin cậy.** Báo cả hai, không trộn:
+- khoảng t theo người nói: dùng cho phát biểu về người nói mới;
+- bootstrap theo câu, phân tầng theo người nói, B = 1000: chỉ nói về các người nói này.
+
+## 6. Cách đọc kết quả, chốt trước
+
+| Kết quả | Được viết | Không được viết |
+|---|---|---|
+| H1 hoặc H2 đạt | bản đồ của cùng âm giống nhau hơn mức có sẵn do chung câu | "attribution ổn định", trừ khi cận dưới khoảng t của chính ρ ≥ 0,7 |
+| H1 không đạt | IG phụ thuộc baseline; mọi kết luận từ IG phải nêu baseline | "hai baseline tương đương" |
+| H3 đạt | việc học làm attribution tập trung vào âm đích hơn model ngẫu nhiên | "model dựa vào âm đích theo quan hệ nhân quả" |
+| H3 có ý nghĩa nhưng ngược dấu | model đã học phân tán hơn model ngẫu nhiên | bỏ qua hoặc coi là không đạt |
+| H4 đạt | attribution phụ thuộc nhãn đã học, không chỉ phụ thuộc kiến trúc và encoder | |
+| Không có ý nghĩa | không phát hiện khác biệt, kèm khoảng tin cậy | "không có khác biệt" |
+
+Mốc 0,7 là quy ước tự đặt, không có căn cứ từ tài liệu. Không đặt ngưỡng "phải bằng 0" cho độ giống sau khi ngẫu nhiên hóa.
+
+## 7. Phân tích phụ, chỉ mô tả
+
+Báo ước lượng và khoảng tin cậy, không báo p-value, không dùng để kết luận khẳng định.
+
+- **Độ ổn định đầy đủ:** Spearman có dấu, cosine, Jaccard của 10% khung cao nhất, đồng dấu trên các khung đó, thay đổi mass ở âm đích / lời nói gần (≤ 100 ms) / lời nói xa / khoảng lặng, theo cách chia vùng của branch tham chiếu. Báo phân phối theo câu và từng biến đổi.
+- **B3, B4, chuẩn hóa tự do:** ma trận tương đồng giữa các baseline.
+- **Ngẫu nhiên hóa lũy tiến**, mẫu phụ, seed 1: head → tầng 15–18 → toàn bộ tầng Transformer cùng tích chập vị trí và phép chiếu → CNN.
+- **Ngẫu nhiên hóa từng phần**, mẫu phụ, seed 1: head; tầng 15–18; tầng 1–14; tích chập vị trí và phép chiếu; CNN.
+- **Đối chứng:** gradient × input, và attribution gốc dịch vòng với 20 độ lệch ngẫu nhiên. Dịch vòng giữ nguyên độ liền khung, nên không mắc lỗi của xếp hạng ngẫu nhiên rời (R10).
+- **Phân tầng:** âm sai / đúng; thay âm / mất âm; nguyên âm / phụ âm; quyết định OP2 đổi / không đổi. Ô dưới 5 câu chỉ báo số đếm.
+- **Comprehensiveness và Sufficiency** cho IG so với occlusion: hiệu bắt cặp, theo logit và theo p; lớp dự đoán lấy từ quyết định OP2 (R09).
+
+### Đổi nhãn (Task 4)
+
+- **Chia dữ liệu như v1:** EpaDB huấn luyện trên dev, chấm trên test; L2-ARCTIC bỏ từng người nói. Không hoán vị qua ranh giới này.
+- **Hoán vị trong từng ô người nói × âm chuẩn**, chỉ ở phần huấn luyện. Cách này giữ tỉ lệ lỗi của từng người và từng âm, chỉ phá quan hệ giữa âm thanh và nhãn.
+- **Giới hạn:** trên EpaDB dev, 1.008 trên 1.094 lỗi nằm trong ô có cả hai nhãn; 86 lỗi còn lại không thể di chuyển. Kỳ vọng 20,5% số nhãn thực sự đổi giá trị. Trên L2-ARCTIC mọi lỗi đều di chuyển được, và 28–31% số nhãn đổi giá trị.
+- **Huấn luyện lại từ đầu** bằng `train_md` nguyên bản, hoặc `train_pooled` của branch tham chiếu (cùng phép cập nhật, nhanh hơn): 8 epoch, không early stopping, cùng optimizer và trọng số lớp. 5 seed nhãn thật (42, 52, 62, 72, 82) và 5 hoán vị (1–5), hoán vị thứ k dùng seed huấn luyện thứ k. Head nhãn thật seed 42, 52, 62 phải trùng điểm với head `clean1` của branch tham chiếu, lệch dưới 0,05 logit.
+- **IG cho H4:** seed 42, 52, 62 và hoán vị 1, 2, 3.
+- **Kiểm tra hiệu năng:** AUC **trong từng âm**, gộp theo số cặp đúng–sai, trên test. Không dùng AUC thường làm mức null, vì chỉ cần biết âm nào hay sai đã cho AUC trên 0,5. Null kỳ vọng là 0,5. Nếu trung bình 5 hoán vị lệch khỏi 0,5 quá 0,05, dừng H4 và điều tra rò rỉ trước khi đọc attribution.
+
+## 8. Quy tắc loại ca, kiểm soát chất lượng và chi phí
+
+| Trường hợp | Xử lý |
+|---|---|
+| \|f(x) − f(x')\| < 0,1 | gắn cờ `low_delta`; sai số tương đối ghi là không xác định; báo residual tuyệt đối. **Vẫn giữ** trong phân tích chính |
+| Sai số completeness ≥ 5% sau 320 bước | gắn cờ, vẫn giữ |
+| Phân tích độ nhạy | chạy lại H1–H4 khi bỏ mọi ca có cờ. Nếu kết luận đổi, phải nêu ngay cạnh kết quả chính |
+| Attribution toàn 0 hoặc có NaN; đoạn không có khung | loại, đếm, báo lý do (R12, R19) |
+| Câu thiếu `e` hoặc `c` sau khi loại | loại cả câu khỏi phép so đó |
+
+Mốc 0,1 được chọn vì lớn hơn nhiều so với chênh lệch CPU–GPU lớn nhất đo ở Phase 0 (0,0055 logit). Trong v1 có 2 (L2-ARCTIC) và 3 (EpaDB) trên 240 bản đồ mỗi bộ dưới mốc này.
+
+**Kiểm tra bắt buộc khi chạy:**
+- Hash toàn bộ trọng số model gốc trước và sau mỗi lần ngẫu nhiên hóa phải trùng nhau.
+- Mỗi tầng ngẫu nhiên hóa phải chứng minh **đầu ra của module đã đổi**. Lý do cụ thể: `reset_parameters()` trên tích chập vị trí của XLS-R không có tác dụng, vì trọng số được tham số hóa bằng weight norm. Đã tái hiện trên một `Conv1d` nhỏ. `reinit.py` của branch tham chiếu dùng cách này nhưng chưa bao giờ gọi cho tích chập vị trí, nên kết quả ở đó không bị ảnh hưởng. Phase 1 phải gán trọng số mới qua thuộc tính `weight`.
+- Tính lại 5% số bản đồ trong tiến trình khác. Cosine dưới 0,999 thì dừng và điều tra GPU (R17).
+
+**Chi phí GPU ước tính: khoảng 25 giờ** trên RTX 3050, với khoảng 10 giây mỗi bản đồ IG theo log chạy v1.
+
+| Phần | Bản đồ mỗi âm đích | Số bản đồ |
+|---|---|---|
+| DirectMD: 4 baseline, 1 chuẩn hóa tự do, 3 biến đổi, 3 seed ngẫu nhiên, 6 head | 17 | 270 × 17 = 4.590 |
+| 7c19bf8: như trên, không có 6 head | 11 | 270 × 11 = 2.970 |
+| Mẫu phụ, ngẫu nhiên hóa thêm, hai hệ | 7 mỗi hệ | 100 × 14 = 1.400 |
+
+Trước lần chạy thật có một lần **chạy thử trên 10 ca sâu của v1**, không nằm trong mẫu, để đo thời gian và bắt lỗi. Nếu vượt ngân sách, cắt theo thứ tự: mẫu phụ, rồi B3 và B4, rồi L2-ARCTIC. **Không** cắt EpaDB hay bốn giả thuyết chính.
+
+## 9. Khác với bản nháp của agent thống kê
+
+| Bản nháp | Kế hoạch này | Lý do |
+|---|---|---|
+| H3 so độ giống sau khi ngẫu nhiên hóa toàn bộ với độ giống giữa các seed huấn luyện | H3 so lift của model đã học với model ngẫu nhiên | Các seed 42, 52, 62 chỉ khác nhau ở head và dùng chung encoder, còn phép ngẫu nhiên hóa đổi cả encoder: hai vế không so được. Phép so mới trả lời trực tiếp R03 |
+| H4 so khoảng cách với các seed nhãn thật | Giữ nguyên | |
+| Loại các ca sâu của v1 | Loại cả câu sâu của v1 và của branch tham chiếu | Branch tham chiếu đã đo IG trên các câu đó |
+| AUC so với mốc chỉ biết âm vị | AUC trong từng âm, null 0,5 | Cùng mục đích, có mức null rõ ràng |
+
+## 10. Thay đổi sau khi chốt
+
+| Ngày | Thay đổi | Lý do | Đã xem kết quả Phase 1? |
+|---|---|---|---|
+| | | | |
+
+## Tài liệu phương pháp
+
+- Sundararajan, Taly, Yan. *Axiomatic Attribution for Deep Networks*. ICML 2017. arXiv:1703.01365.
+- Adebayo và cộng sự. *Sanity Checks for Saliency Maps*. NeurIPS 2018. arXiv:1810.03292.
+- Holm. *A Simple Sequentially Rejective Multiple Test Procedure*. Scandinavian Journal of Statistics, 1979.
+
+Metadata ghi theo hiểu biết sẵn có, chưa đối chiếu trực tuyến. Việc đọc phương pháp gốc thuộc phần đầu của Phase 1.

@@ -121,6 +121,6 @@ Chạy lại toàn bộ v1 trên GPU, khi GPU rảnh. **Phải có `--out` riên
 1. Khóa cache trong code v2 phải gồm trọng số model và mọi đầu vào (R01, R02), trước mọi phép ngẫu nhiên hóa.
 2. Commit kế hoạch thống kê trước lần chạy đầu tiên. EpaDB là bộ khẳng định, L2-ARCTIC chỉ mô tả (R05).
 3. Thay tiêu chí E3 bằng lift của model đã học trừ lift của model ngẫu nhiên, đo trên XLS-R thật (R03).
-4. Dùng lại `reinit.py` và cách tách lời nói gần, xa từ branch `feat/paper2-xai-v2`, không viết lại (R04).
+4. Dùng lại `reinit.py` và cách tách lời nói gần, xa từ branch `feat/paper2-xai-v2`, không viết lại (R04). Cập nhật 2026-12-27: branch tham chiếu nay là `feat/paper2-xai-v4-controls` (`374233d`), có chứa cả hai phần này.
 5. GPU rảnh.
 6. Nên sao lưu các đầu vào không nằm trong git trước đó (R22).

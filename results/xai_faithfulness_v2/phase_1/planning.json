@@ -1,0 +1,179 @@
+{
+ "reference_commit": "374233d660f67b4ce6efc18788768e3ead35efa6",
+ "seed": 20261227,
+ "max_utterances_per_speaker": 10,
+ "corpora": {
+  "l2arctic": {
+   "speakers": 4,
+   "utterances": 40,
+   "targets": 80,
+   "utterances_of_each_speaker": [
+    10,
+    10,
+    10,
+    10
+   ],
+   "excluded_as_seen": 180,
+   "sample_sha256": "0096d4de18adda393ea381b0e66951e4a22cc4e904b3bef22c073a654f5e8528",
+   "error_types": {
+    "substitution": 31,
+    "deletion": 9
+   },
+   "smallest_two_sided_sign_flip_p": 0.125,
+   "detectable_mean_over_sd_unadjusted": 2.1279494103700047,
+   "detectable_mean_over_sd_holm_first_step": 4.170471441052186,
+   "v1_agreement": {
+    "directmd": {
+     "zero_vs_pink_mean_of_speakers": 0.23641112778463005,
+     "zero_vs_pink_sd_between_speakers": 0.03630860692791659,
+     "two_targets_n_pairs": 6,
+     "two_targets_mean": 0.12289031187122444,
+     "n_maps": 120,
+     "n_delta_below_0.1": 1,
+     "delta_median": 3.4543047547340393
+    },
+    "linear_l18": {
+     "zero_vs_pink_mean_of_speakers": 0.26404441704595777,
+     "zero_vs_pink_sd_between_speakers": 0.015785277327496995,
+     "two_targets_n_pairs": 6,
+     "two_targets_mean": 0.106732561440615,
+     "n_maps": 120,
+     "n_delta_below_0.1": 1,
+     "delta_median": 3.6113679258729925
+    }
+   },
+   "reference_reinitialised": {
+    "directmd_s42": {
+     "head": {
+      "n": 30,
+      "mean": 0.28311439630949675
+     },
+     "head_and_top_4_layers": {
+      "n": 30,
+      "mean": 0.2810244472906026
+     }
+    },
+    "linear_s42": {
+     "head": {
+      "n": 30,
+      "mean": 0.31037973563522486
+     },
+     "head_and_top_4_layers": {
+      "n": 30,
+      "mean": 0.28985075157841333
+     }
+    }
+   }
+  },
+  "epadb": {
+   "speakers": 10,
+   "utterances": 95,
+   "targets": 190,
+   "utterances_of_each_speaker": [
+    6,
+    9,
+    10,
+    10,
+    10,
+    10,
+    10,
+    10,
+    10,
+    10
+   ],
+   "excluded_as_seen": 168,
+   "sample_sha256": "7500ee124c4bad38f4462b8fd3544e1b795a7260853ad8269676bda5b3e5a161",
+   "error_types": {
+    "substitution": 95
+   },
+   "smallest_two_sided_sign_flip_p": 0.001953125,
+   "detectable_mean_over_sd_unadjusted": 0.9960022543069519,
+   "detectable_mean_over_sd_holm_first_step": 1.4050704125790732,
+   "v1_agreement": {
+    "directmd": {
+     "zero_vs_pink_mean_of_speakers": 0.2843088628317002,
+     "zero_vs_pink_sd_between_speakers": 0.03569729842768893,
+     "two_targets_n_pairs": 4,
+     "two_targets_mean": 0.40069645987980385,
+     "n_maps": 120,
+     "n_delta_below_0.1": 1,
+     "delta_median": 3.3260120898485184
+    },
+    "linear_l18": {
+     "zero_vs_pink_mean_of_speakers": 0.30476551042226113,
+     "zero_vs_pink_sd_between_speakers": 0.039987072012369784,
+     "two_targets_n_pairs": 4,
+     "two_targets_mean": 0.3189708465374834,
+     "n_maps": 120,
+     "n_delta_below_0.1": 2,
+     "delta_median": 4.529862218806292
+    }
+   },
+   "reference_reinitialised": {
+    "directmd_s42": {
+     "head": {
+      "n": 30,
+      "mean": 0.4087193866119045
+     },
+     "head_and_top_4_layers": {
+      "n": 30,
+      "mean": 0.4135390824293732
+     }
+    },
+    "linear_s42": {
+     "head": {
+      "n": 30,
+      "mean": 0.38268371127950623
+     },
+     "head_and_top_4_layers": {
+      "n": 30,
+      "mean": 0.3809334782372756
+     }
+    }
+   }
+  }
+ },
+ "label_permutation": {
+  "note": "training partitions, before phones without a feature frame are dropped",
+  "epadb": {
+   "phones": 5426,
+   "errors": 1094,
+   "cells": 377,
+   "phones_in_mixed_cells": 3631,
+   "errors_in_mixed_cells": 1008,
+   "expected_share_of_labels_changed": 0.2050353184770918
+  },
+  "l2arctic_without_HQTV": {
+   "phones": 15090,
+   "errors": 3574,
+   "cells": 117,
+   "phones_in_mixed_cells": 14945,
+   "errors_in_mixed_cells": 3574,
+   "expected_share_of_labels_changed": 0.284777039580406
+  },
+  "l2arctic_without_PNV": {
+   "phones": 15096,
+   "errors": 3978,
+   "cells": 117,
+   "phones_in_mixed_cells": 15089,
+   "errors_in_mixed_cells": 3978,
+   "expected_share_of_labels_changed": 0.30514743362751384
+  },
+  "l2arctic_without_THV": {
+   "phones": 15094,
+   "errors": 3528,
+   "cells": 117,
+   "phones_in_mixed_cells": 14942,
+   "errors_in_mixed_cells": 3528,
+   "expected_share_of_labels_changed": 0.27955302007155103
+  },
+  "l2arctic_without_TLV": {
+   "phones": 15086,
+   "errors": 3635,
+   "cells": 117,
+   "phones_in_mixed_cells": 14934,
+   "errors_in_mixed_cells": 3635,
+   "expected_share_of_labels_changed": 0.2918985851008784
+  }
+ }
+}
