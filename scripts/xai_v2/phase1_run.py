@@ -462,9 +462,6 @@ def main() -> None:
     root = a.data_root.resolve()
     if a.step == "heads":
         rd = frozen_runner(root, WORK)
-        import torch
-
-        torch.set_num_threads(4)
         ph.run_heads(rd, root, WORK / "heads", ("epadb", *rd.VN))
         return
     if a.device == "cuda" and a.step != "aggregate" and CHILD not in os.environ:

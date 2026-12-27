@@ -654,6 +654,8 @@ def test_heads_are_compared_with_the_reference_branch(tmp_path, monkeypatch, shi
     ex = _examples()
     data = {"l2arctic": ex, "epadb_dev": ex, "epadb_test": ex}
     monkeypatch.setattr(ph, "load_examples", lambda rd, root: data)
+    threads: list[int] = []
+    monkeypatch.setattr(torch, "set_num_threads", threads.append)
     (tmp_path / ".tmp/xai_v4/heads").mkdir(parents=True)
     train, _ = ph.partition(data, "a")
     for seed in ph.REFERENCE_SEEDS:
@@ -667,6 +669,7 @@ def test_heads_are_compared_with_the_reference_branch(tmp_path, monkeypatch, shi
     else:
         ph.run_heads(None, tmp_path, tmp_path / "heads", ("a",), names)
         assert (tmp_path / "heads/a_vs_reference.json").is_file()
+    assert threads == [6]  # another number gives other heads
 
 
 def test_a_speaker_on_both_sides_is_refused():

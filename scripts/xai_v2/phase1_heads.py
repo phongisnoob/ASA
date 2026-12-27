@@ -22,6 +22,9 @@ HEADS = tuple([f"true_s{s}" for s in TRUE_SEEDS] + [f"perm_{k}" for k in PERMUTA
 AGAIN_HEADS = ("again_1", "again_2", "again_3")
 MAPPED_HEADS = ("true_s42", "true_s52", "true_s62", "perm_1", "perm_2", "perm_3")  # with IG maps
 PERMUTATION_SEED = 20261227
+# As on the reference branch. The number of CPU threads changes the rounding, and training amplifies
+# it: with 4 threads the EpaDB head of seed 42 moves by 0.72 logits on average, 4.7 at most.
+THREADS = 6
 REFERENCE_SEEDS = (42, 52, 62)  # trained on the reference branch too
 
 
@@ -130,6 +133,7 @@ def run_heads(rd, root: Path, out: Path, folds: tuple[str, ...],
 
     from asa_m3.single_encoder import DirectMDHead
 
+    torch.set_num_threads(THREADS)
     data = load_examples(rd, root)
     out.mkdir(parents=True, exist_ok=True)
     for fold in folds:

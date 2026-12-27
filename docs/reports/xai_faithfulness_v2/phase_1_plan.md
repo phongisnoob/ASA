@@ -179,6 +179,7 @@ Trước lần chạy thật có một lần **chạy thử trên 10 ca sâu c�
 | 2026-12-27 | Thu hẹp các câu được phép viết ở mục 6; bảy phép kiểm định giữ nguyên | Như trên | Không |
 | 2026-12-27 | Cổng của H4 dùng AUC trong từng ô người nói × âm | AUC trong từng âm vượt 0,5 khi người nói có tỉ lệ lỗi khác nhau: 0,65 trên dữ liệu giả không có rò rỉ | Không |
 | 2026-12-27 | `not_converged` tính cả cho ca `low_delta`; cờ `low_delta` của head học nhãn hoán vị không phải lý do loại, như model ngẫu nhiên | Trước đó ca Δ nhỏ không bao giờ bị gắn cờ không hội tụ | Không |
+| 2026-12-27 | Cố định 6 luồng CPU khi huấn luyện head, như branch tham chiếu | Lần huấn luyện đầu dùng 4 luồng và bị phép so với branch tham chiếu chặn lại: head EpaDB seed 42 lệch trung bình 0,72, tối đa 4,7 logit chỉ vì làm tròn. Ngưỡng 0,05 giữ nguyên | Không. Chỉ xem độ lệch của head nhãn thật |
 
 Tổng chi phí ước tính: khoảng **35 giờ GPU** (10.260 bản đồ IG, 5 giờ Comprehensiveness/Sufficiency, 1,4 giờ tính lại 5%). Lần chạy thử sẽ thay con số này. Khi phải cắt, cắt theo thứ tự ở mục 8; các đối chứng mới thuộc mẫu phụ nhưng cắt **sau cùng** trong nhóm đó.
 
