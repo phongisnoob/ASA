@@ -1,12 +1,18 @@
 {
  "phase": 5,
- "code_commit": "8ec45319cbcb9dd7ba70175582fea936d3a55eec",
+ "code_commit": "bb387e515547c504e96e97f15b92b384f5fe66e0",
  "uncommitted_files": [
-  "?? docs/reports/xai_faithfulness_v2/figures/phase_5_risk_coverage.png",
-  "?? docs/reports/xai_faithfulness_v2/phase_5_report.md",
-  "?? docs/reports/xai_faithfulness_v2/phase_5_tables.md",
+  " M docs/reports/xai_faithfulness_v2/phase_4_agent_review.md",
+  " M docs/reports/xai_faithfulness_v2/phase_5_decision_policy.md",
+  " M docs/reports/xai_faithfulness_v2/phase_5_report.md",
+  " M results/xai_faithfulness_v2/phase_3/phase_3_manifest.json",
+  " M results/xai_faithfulness_v2/phase_4/phase_4_manifest.json",
+  " M scripts/tests/test_xai_v2_phase5.py",
+  " M scripts/xai_v2/phase5_policy.py",
+  "?? docs/reports/xai_faithfulness_v2/phase_5_agent_review.md",
   "?? notebooks/phase1_gpu_benchmark.ipynb",
-  "?? results/xai_faithfulness_v2/phase_5/"
+  "?? results/xai_faithfulness_v2/phase_5/exploratory.json",
+  "?? scripts/xai_v2/phase5_exploratory.py"
  ],
  "status": {
   "offline_study": "done on EpaDB",
@@ -14,6 +20,7 @@
   "feedback_text": "not generated"
  },
  "sha256": {
+  "exploratory.json": "edc7b75dcff5ae4633ce809d35d16a86bd30b13c6dc9aae72cf5384d50b53300",
   "risk_coverage.json": "eb3fa42bd285e32aa70391b6b7da962261c0fedf67661c7bfc1c135028e3c355",
   "phase_5_tables.md": "b1363c536da06c89c266773c29b04d50d338d874d348985d9edf4cf6fc7c6eed",
   "phase_5_risk_coverage.png": "72f15180544365c0b8b920b37d5b9d1639dfc084c84a7d7a2c397d6ddbf1e010"

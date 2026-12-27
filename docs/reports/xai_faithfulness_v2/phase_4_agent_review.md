@@ -16,7 +16,7 @@ Một agent không viết code hay báo cáo đã soát (chỉ đọc, code tín
 | 8 | Vừa | Test để lọt 19 trong 25 lỗi cấy | Thêm test; chạy lại đúng 25 lỗi đó: bắt 24. Lỗi còn lọt (probe chuẩn hóa thiếu một bước trừ) gần như không đổi kết quả trên dữ liệu giả |
 | 9 | Thấp | Loại 36 âm không có điểm là thay đổi sau kế hoạch | Đã ghi |
 
-Bản sửa vang do tôi viết và kiểm bằng test; **chưa có người hay agent khác soát lại riêng phần này** tại thời điểm viết.
+Bản sửa vang được agent soát Phase 5 kiểm lại từ dữ liệu thô: số khớp, phần tần số thấp không còn bị khuếch đại.
 
 ## Cổng Phase 4
 

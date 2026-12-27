@@ -83,20 +83,32 @@ def test_a_policy_never_changes_a_decision():
 # ---- the reference policy ----
 
 P = policy.Policy("ckpt", "cal", 0.3)
+STATES = ("error", "correct", "uncertain", "not_evaluated")
 
 
-def ask(flagged=True, risk: float | None = 0.1, **changed):
+def ask(state="error", risk: float | None = 0.1, **changed):
     given = {"checkpoint": "ckpt", "calibration": "cal", "aligned": True} | changed
-    return policy.decide(P, "TH", flagged, risk=risk, **given)
+    return policy.decide(P, "TH", state, risk=risk, **given)
 
 
-def test_the_policy_answers_or_withholds_but_never_changes_a_verdict():
-    for flagged, verdict in ((True, "error"), (False, "correct")):
-        assert ask(flagged)["state"] == verdict
-        assert ask(flagged, 0.31)["state"] == "uncertain"
-        states = {ask(flagged, r, **c)["state"] for r in (None, 0.0, 0.3, 0.9, float("nan"))
-                  for c in ({}, {"aligned": False}, {"calibration": "x"})}  # fmt: skip
-        assert states == {verdict, "uncertain", "not_evaluated"}
+@pytest.mark.parametrize("m4", STATES)
+def test_the_policy_answers_like_m4_or_withholds(m4):
+    states = {ask(m4, r, **c)["state"] for r in (None, 0.0, 0.3, 0.9, float("nan"))
+              for c in ({}, {"aligned": False}, {"calibration": "x"})}  # fmt: skip
+    assert states <= {m4, "uncertain", "not_evaluated"}
+    assert ask(m4)["state"] == ask(m4, 0.3)["state"] == m4
+
+
+def test_the_doubt_of_m4_never_becomes_a_verdict():
+    for m4 in ("uncertain", "not_evaluated"):
+        for risk in (None, 0.0, 0.9):
+            r = ask(m4, risk)
+            assert (r["state"], r["reason"]) == (m4, "m4_gave_no_verdict")
+
+
+@pytest.mark.parametrize("m4", ["error", "correct"])
+def test_a_risky_verdict_is_withheld(m4):
+    assert ask(m4, 0.31)["state"] == "uncertain"
 
 
 @pytest.mark.parametrize("changed", [{"checkpoint": "other"}, {"calibration": "other"}])
@@ -110,10 +122,21 @@ def test_a_failed_alignment_is_not_judged():
     assert ask(aligned=False)["state"] == "not_evaluated"
 
 
-@pytest.mark.parametrize("risk", [None, float("nan"), float("inf")])
+@pytest.mark.parametrize("risk", [None, float("nan"), float("inf"), -1, 1.2])
 def test_without_evidence_the_verdict_of_m4_stands_and_says_so(risk):
     r = ask(risk=risk)
     assert (r["state"], r["reason"]) == ("error", "m4_only_no_evidence")
+    assert r["estimated_risk"] is None  # valid JSON
+
+
+def test_wrong_inputs_are_refused():
+    for bad in (float("nan"), -0.1, 1.1):
+        with pytest.raises(ValueError):
+            policy.Policy("ckpt", "cal", bad)
+    with pytest.raises(ValueError):
+        ask("wrong")
+    with pytest.raises(ValueError):
+        policy.decide(P, "", "error", checkpoint="ckpt", calibration="cal", aligned=True, risk=0.1)
 
 
 def test_the_id_changes_with_everything_a_verdict_depends_on():
@@ -125,7 +148,77 @@ def test_the_id_changes_with_everything_a_verdict_depends_on():
 def test_feedback_names_only_the_phone_and_admits_doubt():
     # no articulation, cause, probability or context in what a learner reads
     banned = ("lưỡi", "môi", "răng", "miệng", "vì ", "do ", "%", "xác suất", "ngữ cảnh")
-    for text in policy.TEXT.values():
-        assert "{phone}" in text and not any(b in text.lower() for b in banned)
-        assert text.startswith("Hệ thống")
+    assert set(policy.TEXT) == set(STATES)
+    for text in (*policy.TEXT.values(), policy.AGAIN):
+        assert not any(b in text.lower() for b in banned)
+    assert all("{phone}" in x and x.startswith("Hệ thống") for x in policy.TEXT.values())
     assert "chưa đủ chắc chắn" in ask(risk=0.9)["feedback"]
+
+
+def test_one_note_for_an_utterance():
+    assert policy.note([ask(), ask("correct")]) is None
+    assert policy.note([ask(), ask(risk=0.9), ask(risk=0.9)]) == policy.AGAIN
+
+
+# ---- the study: dev decides, test is only measured ----
+
+
+def population(shift=0.0, turned=False):
+    """Decisions near the threshold are wrong more often; in test the other way if `turned`."""
+    rng, rows = np.random.default_rng(1), []
+    for part in ("dev", "test"):
+        for s in range(4):
+            for k in range(4):
+                n = 40
+                logit = rng.normal(0, 2, n) + (shift if part == "test" else 0)
+                near = np.abs(logit) < 1
+                if turned and part == "test":
+                    near = ~near
+                wrong = rng.random(n) < np.where(near, 0.6, 0.05)
+                flag = logit > 0
+                m = {"threshold": [0.0] * n, "op1": [flag.astype(int).tolist()] * 5,
+                     "benign": [(logit + d).tolist() for d in (0, 0.1, -0.1, 0.2, -0.2)],
+                     "removed": np.stack([logit * 0.5, logit * 0.8], 1).tolist()}  # fmt: skip
+                rows.append({"key": f"{part}/{s}/{k}", "part": part, "speaker": f"{part}{s}",
+                             "phone": ["S"] * n,
+                             "label": np.where(flag ^ wrong, "deletion", "correct").tolist(),
+                             "models": {"directmd": m}})  # fmt: skip
+    return rows
+
+
+def test_the_policy_is_fitted_on_dev_and_only_measured_on_test():
+    good = p5.of_model(population(), "directmd")
+    bad = p5.of_model(population(turned=True), "directmd")
+    for name in ("margin", "all"):  # a policy that saw the turned test would do well there too
+        assert good["areas"][name]["augrc"]["mean"] < 0.09  # about 0.13 for a random order
+        risky = bad["policies"][f"{name}@0.7"]["selective_risk"]["mean"]
+        assert risky > bad["wrong_decisions"]["test"] + 0.05
+
+
+def test_cutoffs_come_from_dev():
+    r = p5.of_model(population(), "directmd")["policies"]
+    for c in p5.COVERAGE:
+        assert r[f"margin@{c}"]["coverage"]["mean"] == pytest.approx(c, abs=0.07)
+    # 62% of the phones are far (5% wrong), so 70% answered holds few near ones (60% wrong)
+    assert r["margin@0.7"]["selective_risk"]["mean"] < 0.17
+    away = p5.of_model(population(shift=6), "directmd")["policies"]
+    assert away["margin@0.7"]["coverage"]["mean"] > 0.9  # all of test is far from the threshold
+
+
+def test_deletions_are_errors_and_the_threshold_counts():
+    f = {"flag": np.array([False]), "label": np.array(["deletion"])}
+    assert p5.wrong_decision(f).tolist() == [True]
+    row = {"key": "k", "part": "dev", "speaker": "s", "phone": ["S"], "label": ["correct"],
+           "models": {"directmd": {"threshold": [1.5], "benign": [[2.0], [4.0]], "op1": [[1], [1]],
+                                   "removed": [[0.0, 0.0]]}}}  # fmt: skip
+    got = p5.features([row], "directmd")
+    assert (got["margin"][0], got["mean_margin"][0], got["spread"][0]) == (0.5, 1.5, 1.0)
+
+
+def test_test_phones_are_scaled_like_dev_and_recall_counts_every_error():
+    dev = {"flag": np.array([0, 1]), "margin": np.array([0.0, 2.0])}
+    test = {"flag": np.array([1]), "margin": np.array([3.0])}
+    assert p5.design(test, ("margin",), dev).tolist() == [[pytest.approx(2)] * 2 + [1]]
+    f = {"flag": np.ones(4, bool), "label": np.array(["deletion"] * 4)}
+    seen = p5.at_threshold(f, np.array([1, 0, 0, 0], bool))
+    assert (seen["error_recall"], seen["error_recall_among_answered"]) == (0.25, 1)

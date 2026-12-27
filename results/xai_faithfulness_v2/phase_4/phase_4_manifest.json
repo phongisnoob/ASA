@@ -1,22 +1,17 @@
 {
  "phase": 4,
- "code_commit": "68eb8fc449142aec497b6b1e5d2875400aa7feec",
+ "code_commit": "bb387e515547c504e96e97f15b92b384f5fe66e0",
  "uncommitted_files": [
-  " M docs/reports/xai_faithfulness_v2/figures/phase_4_auc.png",
-  " M docs/reports/xai_faithfulness_v2/figures/phase_4_false_rejection.png",
-  " M docs/reports/xai_faithfulness_v2/phase_4_report.md",
-  " M docs/reports/xai_faithfulness_v2/phase_4_tables.md",
-  " M results/xai_faithfulness_v2/phase_4/head_seeds.json",
-  " M results/xai_faithfulness_v2/phase_4/per_condition.csv",
-  " M results/xai_faithfulness_v2/phase_4/robustness.json",
-  " M scripts/tests/test_xai_v2_phase4.py",
-  " M scripts/xai_v2/phase345_report.py",
-  " M scripts/xai_v2/phase4_run.py",
-  "?? docs/reports/xai_faithfulness_v2/phase_4_agent_review.md",
+  " M docs/reports/xai_faithfulness_v2/phase_4_agent_review.md",
+  " M docs/reports/xai_faithfulness_v2/phase_5_decision_policy.md",
+  " M docs/reports/xai_faithfulness_v2/phase_5_report.md",
+  " M results/xai_faithfulness_v2/phase_3/phase_3_manifest.json",
+  " M scripts/tests/test_xai_v2_phase5.py",
+  " M scripts/xai_v2/phase5_policy.py",
+  "?? docs/reports/xai_faithfulness_v2/phase_5_agent_review.md",
   "?? notebooks/phase1_gpu_benchmark.ipynb",
-  "?? results/xai_faithfulness_v2/phase_4/exploratory.json",
-  "?? results/xai_faithfulness_v2/phase_4/robustness_before_reverb_fix.json",
-  "?? scripts/xai_v2/phase4_exploratory.py"
+  "?? results/xai_faithfulness_v2/phase_5/exploratory.json",
+  "?? scripts/xai_v2/phase5_exploratory.py"
  ],
  "status": {
   "noise_reverberation_channel": "done, all simulated",
