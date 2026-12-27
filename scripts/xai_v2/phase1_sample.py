@@ -49,6 +49,16 @@ def draw_sample(utts, seen: set[str]) -> list[tuple[str, str, int, int]]:
     return out
 
 
+def reference_rows() -> list[dict]:
+    return list(csv.DictReader(git("show", f"{REFERENCE}:{REFERENCE_DEEP}").splitlines()))
+
+
+def seen_utterances(ctx: dict, corpus: str, reference: list[dict]) -> set[str]:
+    return {t["utt"].sid for t in ctx["targets"][corpus]} | {
+        r["sample_id"] for r in reference if r["corpus"] == corpus
+    }
+
+
 def sample_hash(sample) -> str:
     return hashlib.sha256("\n".join(":".join(map(str, r)) for r in sample).encode()).hexdigest()
 
@@ -130,7 +140,7 @@ def main() -> None:
     for name in ("VN_GOLD", "VN_M2", "EPADB_M2", "MANIFEST"):
         setattr(ab, name, root / getattr(ab, name).relative_to(ab.REPO))
 
-    reference = list(csv.DictReader(git("show", f"{REFERENCE}:{REFERENCE_DEEP}").splitlines()))
+    reference = reference_rows()
     res: dict = {
         "reference_commit": REFERENCE,
         "seed": SEED,
@@ -138,8 +148,7 @@ def main() -> None:
         "corpora": {},
     }
     for corpus in rd.CORPORA:
-        seen = {t["utt"].sid for t in ctx["targets"][corpus]}
-        seen |= {r["sample_id"] for r in reference if r["corpus"] == corpus}
+        seen = seen_utterances(ctx, corpus, reference)
         sample = draw_sample(ctx["utts"][corpus], seen)
         n_speakers = len({r[0] for r in sample})
         labels = {u.sid: u.phones for u in ctx["utts"][corpus]}

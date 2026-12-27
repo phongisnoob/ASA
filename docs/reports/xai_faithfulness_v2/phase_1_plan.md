@@ -169,7 +169,21 @@ Trước lần chạy thật có một lần **chạy thử trên 10 ca sâu c�
 
 | Ngày | Thay đổi | Lý do | Đã xem kết quả Phase 1? |
 |---|---|---|---|
-| | | | |
+| 2026-12-27 | Phân tích độ nhạy của H3: cờ `low_delta` của model **ngẫu nhiên** không phải lý do loại; cờ của model đã học và cờ không hội tụ vẫn loại | Model ngẫu nhiên gần như không phản ứng với đầu vào (Δ = 0,03 logit ở ca thử), nên quy tắc cũ sẽ loại gần hết và phân tích độ nhạy của H3 không tính được. Phân tích chính không đổi | Không. Chỉ xem một ca sâu của v1, ngoài mẫu, trên CPU |
+| 2026-12-27 | Bổ sung chi phí: Comprehensiveness/Sufficiency cần thêm khoảng 5 giờ GPU, ngoài 25 giờ cho bản đồ | Bảng ở mục 8 chỉ đếm bản đồ IG. Ước tính theo log v1. Khi thiếu thời gian, cắt phần này **trước** mẫu phụ | Không |
+| 2026-12-27 | Hoãn viết hình cho tới khi có số liệu | Hình không ảnh hưởng tới kiểm định; tránh thiết kế trên dữ liệu giả | Không |
+
+## 11. Code
+
+| Phần | File |
+|---|---|
+| Baseline, biến đổi, IG, model ngẫu nhiên, Comprehensiveness/Sufficiency | `scripts/xai_v2/phase1_maps.py` |
+| Huấn luyện head, hoán vị nhãn | `scripts/xai_v2/phase1_heads.py` |
+| Các bước chạy: `heads` → `pilot` → `maps` → `faith` → `recheck` → `aggregate` | `scripts/xai_v2/phase1_run.py` |
+| Kiểm định và thống kê | `scripts/xai_v2/phase1_stats.py` |
+| Nhiễu cộng, chép nguyên từ branch tham chiếu | `scripts/xai_v2/additive_noise.py` |
+
+`heads` luôn chạy trên CPU và phải chạy trước. Mọi bước khác chạy tiếp được sau khi bị ngắt; mã thoát 75 nghĩa là lỗi GPU, chỉ cần chạy lại cùng lệnh. Sửa code tính bản đồ làm mất hiệu lực cache; sửa code thống kê thì không.
 
 ## Tài liệu phương pháp
 
