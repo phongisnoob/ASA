@@ -365,9 +365,28 @@ def read_rows(stem: str) -> list[dict]:
     return [json.loads(x) for x in path.read_text(encoding="utf-8").splitlines()]
 
 
+def with_corrected_reverb(rows: list[dict], corrected: list[dict]) -> list[dict]:
+    """The records of phase4_reverb.py take the place of reverb/*; the first ones, with the
+    low-frequency artefact, stay under artefact_reverb/*."""
+    new = {r["key"]: r["scores"] for r in corrected}
+    if len(new) != len(corrected) or sorted(new) != sorted(r["key"] for r in rows):
+        raise SystemExit("The corrected reverberation is not complete")
+    for r in rows:
+        for model, columns in r["scores"].items():
+            for name, x in columns.items():
+                for k in [k for k in x if k.startswith("reverb/")]:
+                    x[f"artefact_{k}"] = x[k]
+                    x[k] = new[r["key"]][model][name][k]
+    return rows
+
+
 def aggregate(root: Path) -> None:
+    from scripts.xai_v2 import phase4_reverb
+
     s = run.Session(root, "cpu")
-    rows, local = read_rows("population"), read_rows("local")
+    corrected = phase4_reverb.records().read_text(encoding="utf-8").splitlines()
+    rows = with_corrected_reverb(read_rows("population"), [json.loads(x) for x in corrected])
+    local = read_rows("local")
     out: dict = {"primary": {k: list(v) for k, v in PRIMARY.items()}, "corpora": {}}
     seeds: dict = {}
     for c in CORPORA:

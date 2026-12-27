@@ -8,7 +8,9 @@ import pytest
 pytest.importorskip("torch")
 
 from scripts.xai_v2 import phase4_conditions as pc
+from scripts.xai_v2 import phase4_exploratory as pe
 from scripts.xai_v2 import phase4_probes as pp
+from scripts.xai_v2 import phase4_reverb as pr
 from scripts.xai_v2 import phase4_run as p4
 
 SR = 16000
@@ -161,3 +163,159 @@ def test_phones_without_a_score_are_left_out_and_counted():
     t = p4.Table(r, "directmd")
     assert t.without_score == 1 and len(t.wrong) == 5 and len(t.get["op2"]["c"]) == 5
     assert p4.of_condition(t, "c")["auc"]["speakers"] == [1, 0.5]
+
+
+# ---- added after the review ----
+
+
+def test_the_tested_conditions_are_those_of_the_plan():
+    three = ("pink", "babble", "room")
+    assert p4.PRIMARY == {
+        "noise_in_silence_10db": tuple(f"{k}/silence_only/10" for k in three),
+        "noise_everywhere_10db": tuple(f"{k}/full/10" for k in three),
+        "reverberation_0.6s": ("reverb/0.6",), "telephone": ("telephone",)}  # fmt: skip
+
+
+@pytest.mark.parametrize("module", [pc, pr])
+def test_reverberation_is_in_place_at_the_same_level_and_in_the_asked_room(module, monkeypatch):
+    wav, asked = speech(), []
+    real = module.impulse_response
+    monkeypatch.setattr(module, "impulse_response", lambda k, s: asked.append((k, s)) or real(k, s))
+    k = pc.an.speech_samples(len(wav), SEGS)
+    out = {(sid, s): module.reverberant(wav, SEGS, s, sid) for sid in "abcdef" for s in pc.REVERB}
+    assert [s for _, s in asked] == list(pc.REVERB) * 6 and len({r for r, _ in asked}) > 1
+    for y in out.values():
+        assert pc.an._rms(y[k]) == pytest.approx(pc.an._rms(wav[k]), rel=1e-3)
+        lags = np.arange(-400, 401)
+        c = [np.dot(wav[400:-400], np.roll(y, -g)[400:-400]) for g in lags]
+        assert lags[int(np.argmax(c))] == 0
+
+
+@pytest.mark.parametrize("room", range(3))
+@pytest.mark.parametrize("seconds", pc.REVERB)
+def test_the_corrected_room_has_no_gain_at_very_low_frequencies(room, seconds):
+    h = pr.impulse_response(room, seconds)
+    assert pc.reverberation_time(h) == pytest.approx(seconds, rel=0.02) and np.argmax(h) == 0
+    power = np.abs(np.fft.rfft(h, 1 << 16)) ** 2
+    hz = np.fft.rfftfreq(1 << 16, 1 / SR)
+    assert power[hz < 20].mean() < power[(hz > 1000) & (hz < 4000)].mean()
+
+
+def test_telephone_cuts_below_300_hz_and_has_8_bits(monkeypatch):
+    wav = speech()
+    hz = np.fft.rfftfreq(len(wav), 1 / SR)
+    y = pc.telephone(wav, SEGS)
+    power = np.abs(np.fft.rfft(y)) ** 2
+    assert power[hz < 150].sum() / power.sum() < 1e-3
+    monkeypatch.setattr(pc.np, "rint", lambda x: x)
+    error = 20 * np.log10(pc.an._rms(y - pc.telephone(wav, SEGS)) / pc.an._rms(y))
+    assert -45 < error < -30  # 8-bit mu-law has a signal-to-noise ratio of about 38 dB
+
+
+def test_the_second_draw_is_another_noise():
+    wav, rng = speech(), np.random.default_rng(4)
+    a, b = ({"pink": rng.normal(0, 1, len(wav)).astype(np.float32)} for _ in range(2))
+    c = pc.utterance_conditions(wav, U, a, b)
+    want = pc.an.add_noise(wav, b["pink"], SEGS, 10)
+    assert np.array_equal(c["pink/full/10/again"], want)
+    assert not np.allclose(want, c["pink/full/10"])
+
+
+def test_babble_never_uses_the_target_speaker_or_sentence(monkeypatch):
+    monkeypatch.setattr(pc.an, "load_raw_wave", lambda path: speech())
+    talk = [pc.an.Talk(f"{s}{p}", s, p, f"{s}{p}") for s in "abcdef" for p in ("one", "two")]
+    for k in range(20):
+        _, ids = pc.an.babble_noise(2000, f"u{k}", "a", "one", talk, k)
+        assert len(ids) == 4 and not any(i[0] == "a" or i.endswith("one") for i in ids)
+
+
+def test_babble_voices_come_from_the_encoder_training_part_only(tmp_path, monkeypatch):
+    folder = tmp_path / "data/manifests/multi_dataset"
+    folder.mkdir(parents=True)
+    lines = ["utterance_id,dataset,speaker_id,text,split_role,audio_path"]
+    for role in ("m3_stage1_train", "m4_calibration_dev", "test_epadb"):
+        lines.append(f"{role},epadb,{role}_speaker,Some  Words,{role},x.wav")
+    (folder / "unified_manifest.csv").write_text("\n".join(lines), encoding="utf-8")
+    s = Seg(rd=Seg(make_donors=lambda *a: {}), ctx={"utts": {"epadb": [], "l2arctic": []}})
+    monkeypatch.setattr(p4.run, "Session", lambda *a: s)
+    x = p4.Inputs(tmp_path, "cpu")
+    assert [t.sid for t in x.talk["epadb"]] == ["m3_stage1_train"] and not x.talk["l2arctic"]
+    assert x.text["test_epadb"] == "some words"
+
+
+def test_interval_over_speakers_by_hand():
+    r = p4.over_speakers(np.array([1.0, 2, 3, np.nan]))
+    half = 4.302653 * 1 / np.sqrt(3)  # t(0.975, 2) x sd / sqrt(3)
+    assert r["n_speakers"] == 3 and r["t_ci95"] == pytest.approx([2 - half, 2 + half], abs=1e-5)
+
+
+def test_recall_and_false_rejection_at_both_thresholds():
+    r = rows()
+    for x in r:
+        x["scores"]["directmd"]["op2"] = {"clean": [1, 0, 0], "c": [0, 1, 0]}
+    c = p4.of_condition(p4.Table(r, "directmd"), "c")["op2"]
+    assert (c["error_recall"]["mean"], c["false_rejection"]["mean"]) == (0, 0.5)
+    assert (c["error_recall_change"]["mean"], c["false_rejection_change"]["mean"]) == (-1, 0.5)
+
+
+def test_local_noise_by_hand():
+    def phone(target, near):
+        names = [f"{k}/{s}/{d}" for k in pc.NOISES for s in ("target", "near") for d in pc.SNRS]
+        x = {n: [1 + (target if "/target/" in n else near)] for n in names} | {"clean": [1.0]}
+        return {"directmd": {"logit": x, "op1": {n: [int(v[0] > 2.5)] for n, v in x.items()}}}
+
+    some = [{"speaker": s, "only": [4, 7], "scores": {"4": phone(2, 1), "7": phone(-3, 0)}}
+            for s in "aaabbb"]  # fmt: skip
+    r = p4.of_local(some, "directmd")  # the first of the two phones is the mispronounced one
+    assert r["target/10"]["separation_change"]["mean"] == 5
+    assert r["near/5"]["separation_change"]["mean"] == 1
+    assert r["target/20"]["abs_logit_change"]["mean"] == 2.5
+    assert r["target/20"]["decisions_changed"]["mean"] == 0.5
+
+
+def test_corrected_reverberation_replaces_the_first_and_keeps_it():
+    def record(v):
+        return [{"key": "a", "scores": {"m": {"logit": {"clean": [0], "reverb/0.6": [v]}}}}]
+
+    got = p4.with_corrected_reverb(record(1), record(2))[0]["scores"]["m"]["logit"]
+    assert got == {"clean": [0], "reverb/0.6": [2], "artefact_reverb/0.6": [1]}
+    with pytest.raises(SystemExit):
+        p4.with_corrected_reverb(record(1), [])
+
+
+def score_rows(some, value):
+    label = {True: "substitution", False: "correct"}
+    return [{"key": u.key, "speaker": u.speaker, "only": list(range(len(u.phones))),
+             "phone": u.phones, "label": [label[bool(w)] for w in u.wrong],
+             "published": [0.0] * len(u.phones),
+             "scores": {"m": {"logit": {"clean": [value(u, p, w) for p, w in
+                                                  zip(u.phones, u.wrong, strict=True)]}}}}
+            for u in some]  # fmt: skip
+
+
+def test_the_score_follows_a_feature_only_if_it_does_in_unseen_speakers():
+    some = utterances(0.1)
+    follows = score_rows(some, lambda u, p, w: 2 * u.features[0] + 50 * w + 9 * ord(p))
+    r = pp.score_follows(follows, some, "m", slice(0, 3))["r2_unseen_speakers"]
+    assert r > 0.7  # the phone and the label explain nothing here, they are taken out
+    turned = score_rows(some, lambda u, p, w: u.features[0] * (-1) ** int(u.speaker[1:]))
+    few = [u for u in some if u.speaker in ("s0", "s1")]
+    keep = [x for x in turned if x["speaker"] in ("s0", "s1")]
+    assert pp.score_follows(keep, few, "m", slice(0, 3))["r2_unseen_speakers"] < 0
+
+
+def test_same_phone_auc_by_hand():
+    score, wrong = np.array([3.0, 1, 2, 9, 8]), np.array([1, 0, 0, 0, 1], bool)
+    phone = np.array(list("AAABB"))
+    assert pe.same_phone_auc(score, wrong, phone) == pytest.approx(2 / 3)
+
+
+def test_a_planted_feature_has_the_asked_strength():
+    some = utterances(0)
+    d = pe.plant({"x": some}, 1.0, np.random.default_rng(0))["x"]
+    z = np.array([u.features[-1] for u in d])
+    assert all(np.array_equal(a.features[:-1], b.features[:-1])
+               for a, b in zip(some, d, strict=True))  # fmt: skip
+    excess = np.array([u.wrong.mean() for u in some])
+    who = np.array([u.speaker for u in some])
+    assert np.corrcoef(z[who == "s1"], excess[who == "s1"])[0, 1] > 0.99

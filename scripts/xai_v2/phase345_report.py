@@ -195,12 +195,13 @@ def phase4() -> tuple[dict, str]:
                              *rate, f"{100 * v['op1']['decisions_changed']['mean']:.1f}",
                              f"{d['median']:.2f} / {d['p95']:.2f}"])  # fmt: skip
     gains = [[CORPUS[c], PROBE[s], t, f"{v['auc_phone_only']:.3f}", cell(v["gain"], 3),
-              f"{v['gain_with_features_of_another_utterance']['largest']:.3f}"]
+              *(f"{v['gain_with_features_of_another_utterance'][q]:.3f}"
+                                             for q in ("mean", "largest"))]
              for c in CORPUS for s in PROBE
              for t, v in probes[c][s].items() if "gain" in v]  # fmt: skip
     text = ["## Mọi điều kiện", "", table(head, body), "", "## Probe nền", "",
             table(["Bộ", "Đặc trưng", "Cách chia", "AUC chỉ biết âm đích", "Tăng thêm [KTC 95%]",
-                   "Đối chứng lớn nhất"], gains)]  # fmt: skip
+                   "Đối chứng: trung bình", "Đối chứng: lớn nhất"], gains)]  # fmt: skip
     return figs, "\n".join(text)
 
 
