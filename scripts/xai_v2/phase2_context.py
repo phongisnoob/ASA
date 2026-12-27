@@ -31,7 +31,7 @@ def main() -> None:
     judge = Wav2Vec2Judge(REPO / ".tmp/xai_v2/judges", "cuda")
     offsets: dict = defaultdict(list)
     kept: dict = defaultdict(lambda: defaultdict(list))
-    chosen = {}
+    chosen: dict[str, set] = {}
     specs = sp.read_plan("controls")
     for s in specs:
         chosen.setdefault(s["token"].corpus, set()).add((s["p"], s["q"]))
