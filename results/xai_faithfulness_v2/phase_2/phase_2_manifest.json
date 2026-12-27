@@ -1,13 +1,11 @@
 {
  "phase": 2,
- "code_commit": "7cbfe31d09180c74f29d624fcf1b4e5da42af85a",
+ "code_commit": "e11234ebf2a94950b4495555d463cd2b0275e826",
  "uncommitted_files": [
-  " M docs/reports/xai_faithfulness_v2/figures/phase_2_bands.png",
-  " M results/xai_faithfulness_v2/phase_2/phase_2_manifest.json",
   "?? notebooks/phase1_gpu_benchmark.ipynb"
  ],
  "status": {
-  "P1_P2_phone_replacement": "BLOCKED: no judge passed the entrance check",
+  "P1_P2_phone_replacement": "BLOCKED: the judges failed both gates",
   "P3_bands": "done, no conclusion about acoustic cues",
   "validation_by_people": "not done"
  },
@@ -23,6 +21,11 @@
   "inventory.json": "f2139e29bcb7b5d7ce6d19229b0bdc5020aab56c2b20f7ab1698dec0c70ec977",
   "judges_diagnosis.json": "8206e1fc9935c4d323e394aad7fa2c4c999bbc38f61006b4ff356f6aeef7f69f",
   "judges_natural.json": "4bda6f29113979b5ac3036cab50f76d341e92943a9533294e2a8bcec7add3029",
+  "splice_context.json": "3a742919a08ed5f882645264c203c778bfc4f88c882a1210ff9f3a3ddad2b9fe",
+  "splice_controls_plan.json": "c9f993630784f3be842e6a771309458f78fb980a085a19c13af5539b46a9ff39",
+  "splice_donors.csv": "404d7b36ee04b9c4b72c85c7e6c87a6010caa6d232fe0be0220e23483d4e7af5",
+  "splice_gate.json": "4ed81972a83ecdc199900dac0ded5916d07296bfea6ed48a0cfbbf468d6b158f",
+  "splice_test_plan.json": "b0382216337c51b966eba75c935db79880e99304b0c960a37d5874f37cac959c",
   "phase_2_tables.md": "46c416ba16d5c26d0382bc4da7cdefeb13ba216081282fa9f76ecaf749be8d52",
   "phase_2_band_profile.png": "c006fdf84c7c29ac4c0a8a1b4dfb1d484226e6dc72ecb8ef72f783d2794f893d",
   "phase_2_bands.png": "402c7afd1ae4caf688462cf53a2a56c0deb8c7c6b9fc6b700766e0e6bc1f6ce2",
