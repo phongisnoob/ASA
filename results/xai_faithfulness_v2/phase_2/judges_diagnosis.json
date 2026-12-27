@@ -1,0 +1,30 @@
+{
+ "wav2vec2": {
+  "beats_random_phone_of_another_group": {
+   "correct": 0.9967051070840197,
+   "error": 0.981006532784902
+  },
+  "label_is_best_of_39": {
+   "correct": 0.8874667342542136,
+   "error": 0.19453181708202275
+  },
+  "label_in_top_3": {
+   "correct": 0.9722468635153972,
+   "error": 0.8491410597628841
+  }
+ },
+ "allosaurus": {
+  "beats_random_phone_of_another_group": {
+   "correct": 0.9887213280952984,
+   "error": 0.9738688603919671
+  },
+  "label_is_best_of_39": {
+   "correct": 0.6681029020402991,
+   "error": 0.2962738930558916
+  },
+  "label_in_top_3": {
+   "correct": 0.8789760486630338,
+   "error": 0.7550205661746915
+  }
+ }
+}

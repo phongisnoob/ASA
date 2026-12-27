@@ -1,0 +1,734 @@
+{
+ "pass_if": {
+  "ci95_low": 0.75,
+  "median_speaker": 0.7
+ },
+ "judges": {
+  "wav2vec2": {
+   "all/all": {
+    "n_correct": 7891,
+    "n_error": 8266,
+    "n_speakers": 60,
+    "balanced_accuracy": 0.6975182488063303,
+    "ci95": [
+     0.6864580858959168,
+     0.708680041106475
+    ],
+    "hears_the_correct_phone": 0.6996578380433405,
+    "hears_the_error": 0.6953786595693201,
+    "speakers_counted": 55,
+    "median_speaker": 0.7035229202037352,
+    "worst_speaker": 0.5420918367346939,
+    "passes": false
+   },
+   "all/vowel": {
+    "n_correct": 3879,
+    "n_error": 3917,
+    "n_speakers": 60,
+    "balanced_accuracy": 0.7222500949878844,
+    "ci95": [
+     0.7072860421842605,
+     0.7361162322010649
+    ],
+    "hears_the_correct_phone": 0.6870327403970096,
+    "hears_the_error": 0.7574674495787592,
+    "speakers_counted": 53,
+    "median_speaker": 0.7083333333333333,
+    "worst_speaker": 0.537037037037037,
+    "passes": false
+   },
+   "all/fricative": {
+    "n_correct": 2445,
+    "n_error": 2782,
+    "n_speakers": 60,
+    "balanced_accuracy": 0.6367748996984706,
+    "ci95": [
+     0.6017129430686339,
+     0.6767234834173899
+    ],
+    "hears_the_correct_phone": 0.6498977505112474,
+    "hears_the_error": 0.6236520488856937,
+    "speakers_counted": 27,
+    "median_speaker": 0.6120543293718166,
+    "worst_speaker": 0.4767994217066538,
+    "passes": false
+   },
+   "all/stop": {
+    "n_correct": 758,
+    "n_error": 758,
+    "n_speakers": 60,
+    "balanced_accuracy": 0.7025065963060686,
+    "ci95": [
+     0.6610401738024572,
+     0.741380973121081
+    ],
+    "hears_the_correct_phone": 0.8311345646437994,
+    "hears_the_error": 0.5738786279683378,
+    "speakers_counted": 20,
+    "median_speaker": 0.713095238095238,
+    "worst_speaker": 0.5110344827586206,
+    "passes": false
+   },
+   "all/other": {
+    "n_correct": 809,
+    "n_error": 809,
+    "n_speakers": 59,
+    "balanced_accuracy": 0.7713226205191595,
+    "ci95": [
+     0.7444037536492476,
+     0.7929834950325019
+    ],
+    "hears_the_correct_phone": 0.7873918417799752,
+    "hears_the_error": 0.7552533992583437,
+    "speakers_counted": 16,
+    "median_speaker": 0.7626257183908046,
+    "worst_speaker": 0.6226215644820295,
+    "passes": false
+   },
+   "epadb/all": {
+    "n_correct": 2066,
+    "n_error": 2304,
+    "n_speakers": 40,
+    "balanced_accuracy": 0.7194884354496074,
+    "ci95": [
+     0.7034085461893931,
+     0.7358444922673045
+    ],
+    "hears_the_correct_phone": 0.6529525653436592,
+    "hears_the_error": 0.7860243055555556,
+    "speakers_counted": 35,
+    "median_speaker": 0.7086052902782549,
+    "worst_speaker": 0.5420918367346939,
+    "passes": false
+   },
+   "epadb/vowel": {
+    "n_correct": 1281,
+    "n_error": 1319,
+    "n_speakers": 40,
+    "balanced_accuracy": 0.7162601005303499,
+    "ci95": [
+     0.6955475575083422,
+     0.7364706185080677
+    ],
+    "hears_the_correct_phone": 0.6182669789227166,
+    "hears_the_error": 0.8142532221379833,
+    "speakers_counted": 33,
+    "median_speaker": 0.7083333333333333,
+    "worst_speaker": 0.537037037037037,
+    "passes": false
+   },
+   "epadb/fricative": {
+    "n_correct": 306,
+    "n_error": 506,
+    "n_speakers": 40,
+    "balanced_accuracy": 0.7123278824046088,
+    "ci95": [
+     0.6651821089316328,
+     0.7524112344018556
+    ],
+    "hears_the_correct_phone": 0.6143790849673203,
+    "hears_the_error": 0.8102766798418972,
+    "speakers_counted": 7,
+    "median_speaker": 0.6458333333333333,
+    "worst_speaker": 0.4856459330143541,
+    "passes": false
+   },
+   "epadb/stop": {
+    "n_correct": 312,
+    "n_error": 312,
+    "n_speakers": 40,
+    "balanced_accuracy": 0.7147435897435898,
+    "ci95": [
+     0.6768720057825479,
+     0.7539458304007964
+    ],
+    "hears_the_correct_phone": 0.8076923076923077,
+    "hears_the_error": 0.6217948717948718,
+    "speakers_counted": 5,
+    "median_speaker": 0.6785714285714286,
+    "worst_speaker": 0.5664335664335665,
+    "passes": false
+   },
+   "epadb/other": {
+    "n_correct": 167,
+    "n_error": 167,
+    "n_speakers": 39,
+    "balanced_accuracy": 0.7485029940119761,
+    "ci95": [
+     0.7041558060133036,
+     0.7933022898154478
+    ],
+    "hears_the_correct_phone": 0.7005988023952096,
+    "hears_the_error": 0.7964071856287425,
+    "speakers_counted": 0,
+    "median_speaker": null,
+    "worst_speaker": null,
+    "passes": false
+   },
+   "l2arctic/all": {
+    "n_correct": 5825,
+    "n_error": 5962,
+    "n_speakers": 20,
+    "balanced_accuracy": 0.6882860260908501,
+    "ci95": [
+     0.6748543266557491,
+     0.7023088931264216
+    ],
+    "hears_the_correct_phone": 0.7162231759656652,
+    "hears_the_error": 0.6603488762160349,
+    "speakers_counted": 20,
+    "median_speaker": 0.6800106248076478,
+    "worst_speaker": 0.6237680151555118,
+    "passes": false
+   },
+   "l2arctic/vowel": {
+    "n_correct": 2598,
+    "n_error": 2598,
+    "n_speakers": 20,
+    "balanced_accuracy": 0.724788298691301,
+    "ci95": [
+     0.7078295539754971,
+     0.7407221735634247
+    ],
+    "hears_the_correct_phone": 0.7209391839876829,
+    "hears_the_error": 0.7286374133949192,
+    "speakers_counted": 20,
+    "median_speaker": 0.7059058934446519,
+    "worst_speaker": 0.6489692636270777,
+    "passes": false
+   },
+   "l2arctic/fricative": {
+    "n_correct": 2139,
+    "n_error": 2276,
+    "n_speakers": 20,
+    "balanced_accuracy": 0.6185703246511559,
+    "ci95": [
+     0.5783142304190007,
+     0.6576867438446483
+    ],
+    "hears_the_correct_phone": 0.6549789621318373,
+    "hears_the_error": 0.5821616871704746,
+    "speakers_counted": 20,
+    "median_speaker": 0.6086630880845436,
+    "worst_speaker": 0.4767994217066538,
+    "passes": false
+   },
+   "l2arctic/stop": {
+    "n_correct": 446,
+    "n_error": 446,
+    "n_speakers": 20,
+    "balanced_accuracy": 0.6939461883408071,
+    "ci95": [
+     0.6336097288127086,
+     0.7624986137483781
+    ],
+    "hears_the_correct_phone": 0.8475336322869955,
+    "hears_the_error": 0.5403587443946188,
+    "speakers_counted": 15,
+    "median_speaker": 0.7731681034482758,
+    "worst_speaker": 0.5110344827586206,
+    "passes": false
+   },
+   "l2arctic/other": {
+    "n_correct": 642,
+    "n_error": 642,
+    "n_speakers": 20,
+    "balanced_accuracy": 0.7772585669781931,
+    "ci95": [
+     0.7396596344363894,
+     0.8033450087413085
+    ],
+    "hears_the_correct_phone": 0.8099688473520249,
+    "hears_the_error": 0.7445482866043613,
+    "speakers_counted": 16,
+    "median_speaker": 0.7626257183908046,
+    "worst_speaker": 0.6226215644820295,
+    "passes": false
+   }
+  },
+  "allosaurus": {
+   "all/all": {
+    "n_correct": 7891,
+    "n_error": 8266,
+    "n_speakers": 60,
+    "balanced_accuracy": 0.6595295436371862,
+    "ci95": [
+     0.6445030111058143,
+     0.6741366213417004
+    ],
+    "hears_the_correct_phone": 0.6755797744265619,
+    "hears_the_error": 0.6434793128478103,
+    "speakers_counted": 55,
+    "median_speaker": 0.650181958046096,
+    "worst_speaker": 0.5108181203515889,
+    "passes": false
+   },
+   "all/vowel": {
+    "n_correct": 3879,
+    "n_error": 3917,
+    "n_speakers": 60,
+    "balanced_accuracy": 0.6749699536851383,
+    "ci95": [
+     0.6558678070396574,
+     0.693386338202966
+    ],
+    "hears_the_correct_phone": 0.703016241299304,
+    "hears_the_error": 0.6469236660709727,
+    "speakers_counted": 53,
+    "median_speaker": 0.6609195402298851,
+    "worst_speaker": 0.48589341692789967,
+    "passes": false
+   },
+   "all/fricative": {
+    "n_correct": 2445,
+    "n_error": 2782,
+    "n_speakers": 60,
+    "balanced_accuracy": 0.5988740794973235,
+    "ci95": [
+     0.5770576057792902,
+     0.6242512047749053
+    ],
+    "hears_the_correct_phone": 0.5820040899795501,
+    "hears_the_error": 0.615744069015097,
+    "speakers_counted": 27,
+    "median_speaker": 0.5892857142857143,
+    "worst_speaker": 0.4832535885167464,
+    "passes": false
+   },
+   "all/stop": {
+    "n_correct": 758,
+    "n_error": 758,
+    "n_speakers": 60,
+    "balanced_accuracy": 0.687335092348285,
+    "ci95": [
+     0.656501653681325,
+     0.717420763024061
+    ],
+    "hears_the_correct_phone": 0.7401055408970977,
+    "hears_the_error": 0.6345646437994723,
+    "speakers_counted": 20,
+    "median_speaker": 0.7056476132563089,
+    "worst_speaker": 0.5375,
+    "passes": false
+   },
+   "all/other": {
+    "n_correct": 809,
+    "n_error": 809,
+    "n_speakers": 59,
+    "balanced_accuracy": 0.7484548825710754,
+    "ci95": [
+     0.714164077648266,
+     0.7781186157191773
+    ],
+    "hears_the_correct_phone": 0.7663782447466008,
+    "hears_the_error": 0.73053152039555,
+    "speakers_counted": 16,
+    "median_speaker": 0.787556834327934,
+    "worst_speaker": 0.5927083333333334,
+    "passes": false
+   },
+   "epadb/all": {
+    "n_correct": 2066,
+    "n_error": 2304,
+    "n_speakers": 40,
+    "balanced_accuracy": 0.6498960938340325,
+    "ci95": [
+     0.6288561853924338,
+     0.6687914568423455
+    ],
+    "hears_the_correct_phone": 0.6248789932236205,
+    "hears_the_error": 0.6749131944444444,
+    "speakers_counted": 35,
+    "median_speaker": 0.641025641025641,
+    "worst_speaker": 0.5108181203515889,
+    "passes": false
+   },
+   "epadb/vowel": {
+    "n_correct": 1281,
+    "n_error": 1319,
+    "n_speakers": 40,
+    "balanced_accuracy": 0.6456509349038464,
+    "ci95": [
+     0.6205343497759332,
+     0.6690429169487777
+    ],
+    "hears_the_correct_phone": 0.6112412177985949,
+    "hears_the_error": 0.6800606520090978,
+    "speakers_counted": 33,
+    "median_speaker": 0.656875,
+    "worst_speaker": 0.48589341692789967,
+    "passes": false
+   },
+   "epadb/fricative": {
+    "n_correct": 306,
+    "n_error": 506,
+    "n_speakers": 40,
+    "balanced_accuracy": 0.6545958304270325,
+    "ci95": [
+     0.6109862321921506,
+     0.7061193169616784
+    ],
+    "hears_the_correct_phone": 0.6372549019607843,
+    "hears_the_error": 0.6719367588932806,
+    "speakers_counted": 7,
+    "median_speaker": 0.5857142857142856,
+    "worst_speaker": 0.4832535885167464,
+    "passes": false
+   },
+   "epadb/stop": {
+    "n_correct": 312,
+    "n_error": 312,
+    "n_speakers": 40,
+    "balanced_accuracy": 0.641025641025641,
+    "ci95": [
+     0.6038989639410317,
+     0.672387432969212
+    ],
+    "hears_the_correct_phone": 0.6378205128205128,
+    "hears_the_error": 0.6442307692307693,
+    "speakers_counted": 5,
+    "median_speaker": 0.6357142857142857,
+    "worst_speaker": 0.5714285714285714,
+    "passes": false
+   },
+   "epadb/other": {
+    "n_correct": 167,
+    "n_error": 167,
+    "n_speakers": 39,
+    "balanced_accuracy": 0.6916167664670658,
+    "ci95": [
+     0.6340803570809251,
+     0.7537107297903622
+    ],
+    "hears_the_correct_phone": 0.6826347305389222,
+    "hears_the_error": 0.7005988023952096,
+    "speakers_counted": 0,
+    "median_speaker": null,
+    "worst_speaker": null,
+    "passes": false
+   },
+   "l2arctic/all": {
+    "n_correct": 5825,
+    "n_error": 5962,
+    "n_speakers": 20,
+    "balanced_accuracy": 0.6624469998113949,
+    "ci95": [
+     0.6454674782894816,
+     0.6806389295301946
+    ],
+    "hears_the_correct_phone": 0.6935622317596567,
+    "hears_the_error": 0.6313317678631332,
+    "speakers_counted": 20,
+    "median_speaker": 0.6516860675610573,
+    "worst_speaker": 0.6132826550922039,
+    "passes": false
+   },
+   "l2arctic/vowel": {
+    "n_correct": 2598,
+    "n_error": 2598,
+    "n_speakers": 20,
+    "balanced_accuracy": 0.689183987682833,
+    "ci95": [
+     0.6683367105205963,
+     0.7108631041967609
+    ],
+    "hears_the_correct_phone": 0.7482678983833718,
+    "hears_the_error": 0.6301000769822941,
+    "speakers_counted": 20,
+    "median_speaker": 0.6843360795773221,
+    "worst_speaker": 0.6040564373897708,
+    "passes": false
+   },
+   "l2arctic/fricative": {
+    "n_correct": 2139,
+    "n_error": 2276,
+    "n_speakers": 20,
+    "balanced_accuracy": 0.5886756824263757,
+    "ci95": [
+     0.5637043519014413,
+     0.6152042614710613
+    ],
+    "hears_the_correct_phone": 0.5741000467508182,
+    "hears_the_error": 0.6032513181019332,
+    "speakers_counted": 20,
+    "median_speaker": 0.589873658147986,
+    "worst_speaker": 0.5242673992673992,
+    "passes": false
+   },
+   "l2arctic/stop": {
+    "n_correct": 446,
+    "n_error": 446,
+    "n_speakers": 20,
+    "balanced_accuracy": 0.7197309417040358,
+    "ci95": [
+     0.680179045085469,
+     0.7639447682528347
+    ],
+    "hears_the_correct_phone": 0.8116591928251121,
+    "hears_the_error": 0.6278026905829597,
+    "speakers_counted": 15,
+    "median_speaker": 0.7464646464646465,
+    "worst_speaker": 0.5375,
+    "passes": false
+   },
+   "l2arctic/other": {
+    "n_correct": 642,
+    "n_error": 642,
+    "n_speakers": 20,
+    "balanced_accuracy": 0.7632398753894081,
+    "ci95": [
+     0.7285279285051491,
+     0.795717952919396
+    ],
+    "hears_the_correct_phone": 0.7881619937694704,
+    "hears_the_error": 0.7383177570093458,
+    "speakers_counted": 16,
+    "median_speaker": 0.787556834327934,
+    "worst_speaker": 0.5927083333333334,
+    "passes": false
+   }
+  },
+  "both": {
+   "all/all": {
+    "n_correct": 7891,
+    "n_error": 8266,
+    "n_speakers": 60,
+    "balanced_accuracy": 0.5143661660631794,
+    "ci95": [
+     0.5041712114209359,
+     0.5234656464148819
+    ],
+    "hears_the_correct_phone": 0.5293372196172855,
+    "hears_the_error": 0.4993951125090733,
+    "speakers_counted": 55,
+    "median_speaker": 0.5014855687606112,
+    "worst_speaker": 0.4318181818181818,
+    "passes": false
+   },
+   "all/vowel": {
+    "n_correct": 3879,
+    "n_error": 3917,
+    "n_speakers": 60,
+    "balanced_accuracy": 0.5343805463759712,
+    "ci95": [
+     0.5131228675647471,
+     0.555097533044923
+    ],
+    "hears_the_correct_phone": 0.5351894818252126,
+    "hears_the_error": 0.5335716109267297,
+    "speakers_counted": 53,
+    "median_speaker": 0.5140079103493738,
+    "worst_speaker": 0.3605015673981191,
+    "passes": false
+   },
+   "all/fricative": {
+    "n_correct": 2445,
+    "n_error": 2782,
+    "n_speakers": 60,
+    "balanced_accuracy": 0.44406695687585546,
+    "ci95": [
+     0.4198225466207451,
+     0.4704024808174842
+    ],
+    "hears_the_correct_phone": 0.4474437627811861,
+    "hears_the_error": 0.44069015097052483,
+    "speakers_counted": 27,
+    "median_speaker": 0.4476190476190476,
+    "worst_speaker": 0.2751196172248804,
+    "passes": false
+   },
+   "all/stop": {
+    "n_correct": 758,
+    "n_error": 758,
+    "n_speakers": 60,
+    "balanced_accuracy": 0.5422163588390501,
+    "ci95": [
+     0.5034944603633603,
+     0.5755173863081261
+    ],
+    "hears_the_correct_phone": 0.6477572559366754,
+    "hears_the_error": 0.4366754617414248,
+    "speakers_counted": 20,
+    "median_speaker": 0.5277777777777778,
+    "worst_speaker": 0.45104895104895104,
+    "passes": false
+   },
+   "all/other": {
+    "n_correct": 809,
+    "n_error": 809,
+    "n_speakers": 59,
+    "balanced_accuracy": 0.6161928306551299,
+    "ci95": [
+     0.5855270996447369,
+     0.6440173532948171
+    ],
+    "hears_the_correct_phone": 0.6378244746600742,
+    "hears_the_error": 0.5945611866501854,
+    "speakers_counted": 16,
+    "median_speaker": 0.6420396576249572,
+    "worst_speaker": 0.4830866807610994,
+    "passes": false
+   },
+   "epadb/all": {
+    "n_correct": 2066,
+    "n_error": 2304,
+    "n_speakers": 40,
+    "balanced_accuracy": 0.5165212064375605,
+    "ci95": [
+     0.4990421768767756,
+     0.53405789953497
+    ],
+    "hears_the_correct_phone": 0.462729912875121,
+    "hears_the_error": 0.5703125,
+    "speakers_counted": 35,
+    "median_speaker": 0.5005760368663594,
+    "worst_speaker": 0.4318181818181818,
+    "passes": false
+   },
+   "epadb/vowel": {
+    "n_correct": 1281,
+    "n_error": 1319,
+    "n_speakers": 40,
+    "balanced_accuracy": 0.5134209141716071,
+    "ci95": [
+     0.4891264020174927,
+     0.5374485139976518
+    ],
+    "hears_the_correct_phone": 0.43169398907103823,
+    "hears_the_error": 0.5951478392721758,
+    "speakers_counted": 33,
+    "median_speaker": 0.5022281639928698,
+    "worst_speaker": 0.3605015673981191,
+    "passes": false
+   },
+   "epadb/fricative": {
+    "n_correct": 306,
+    "n_error": 506,
+    "n_speakers": 40,
+    "balanced_accuracy": 0.5251621070035393,
+    "ci95": [
+     0.4825126478407691,
+     0.5700219747585549
+    ],
+    "hears_the_correct_phone": 0.4673202614379085,
+    "hears_the_error": 0.5830039525691699,
+    "speakers_counted": 7,
+    "median_speaker": 0.4592105263157895,
+    "worst_speaker": 0.2751196172248804,
+    "passes": false
+   },
+   "epadb/stop": {
+    "n_correct": 312,
+    "n_error": 312,
+    "n_speakers": 40,
+    "balanced_accuracy": 0.4935897435897436,
+    "ci95": [
+     0.456813278481275,
+     0.5261113668398257
+    ],
+    "hears_the_correct_phone": 0.5480769230769231,
+    "hears_the_error": 0.4391025641025641,
+    "speakers_counted": 5,
+    "median_speaker": 0.5102564102564102,
+    "worst_speaker": 0.45104895104895104,
+    "passes": false
+   },
+   "epadb/other": {
+    "n_correct": 167,
+    "n_error": 167,
+    "n_speakers": 39,
+    "balanced_accuracy": 0.5568862275449102,
+    "ci95": [
+     0.4974192901708203,
+     0.6247561717355626
+    ],
+    "hears_the_correct_phone": 0.5329341317365269,
+    "hears_the_error": 0.5808383233532934,
+    "speakers_counted": 0,
+    "median_speaker": null,
+    "worst_speaker": null,
+    "passes": false
+   },
+   "l2arctic/all": {
+    "n_correct": 5825,
+    "n_error": 5962,
+    "n_speakers": 20,
+    "balanced_accuracy": 0.5124753193688785,
+    "ci95": [
+     0.5008199298038004,
+     0.5244004679082037
+    ],
+    "hears_the_correct_phone": 0.552961373390558,
+    "hears_the_error": 0.4719892653471989,
+    "speakers_counted": 20,
+    "median_speaker": 0.5052471655595254,
+    "worst_speaker": 0.4467518764538021,
+    "passes": false
+   },
+   "l2arctic/vowel": {
+    "n_correct": 2598,
+    "n_error": 2598,
+    "n_speakers": 20,
+    "balanced_accuracy": 0.5442648190916088,
+    "ci95": [
+     0.5197819882538957,
+     0.5705756528455759
+    ],
+    "hears_the_correct_phone": 0.5862201693610469,
+    "hears_the_error": 0.5023094688221709,
+    "speakers_counted": 20,
+    "median_speaker": 0.5236715389330344,
+    "worst_speaker": 0.4541446208112875,
+    "passes": false
+   },
+   "l2arctic/fricative": {
+    "n_correct": 2139,
+    "n_error": 2276,
+    "n_speakers": 20,
+    "balanced_accuracy": 0.4268256235564966,
+    "ci95": [
+     0.4012173413942267,
+     0.4528230175361738
+    ],
+    "hears_the_correct_phone": 0.44460028050490885,
+    "hears_the_error": 0.4090509666080844,
+    "speakers_counted": 20,
+    "median_speaker": 0.4392408083999868,
+    "worst_speaker": 0.31508381811297376,
+    "passes": false
+   },
+   "l2arctic/stop": {
+    "n_correct": 446,
+    "n_error": 446,
+    "n_speakers": 20,
+    "balanced_accuracy": 0.5762331838565022,
+    "ci95": [
+     0.5235331820737821,
+     0.6340576706702071
+    ],
+    "hears_the_correct_phone": 0.7174887892376681,
+    "hears_the_error": 0.4349775784753363,
+    "speakers_counted": 15,
+    "median_speaker": 0.6355311355311355,
+    "worst_speaker": 0.45416666666666666,
+    "passes": false
+   },
+   "l2arctic/other": {
+    "n_correct": 642,
+    "n_error": 642,
+    "n_speakers": 20,
+    "balanced_accuracy": 0.631619937694704,
+    "ci95": [
+     0.5989479026563452,
+     0.6624542854280382
+    ],
+    "hears_the_correct_phone": 0.6651090342679128,
+    "hears_the_error": 0.5981308411214953,
+    "speakers_counted": 16,
+    "median_speaker": 0.6420396576249572,
+    "worst_speaker": 0.4830866807610994,
+    "passes": false
+   }
+  }
+ }
+}

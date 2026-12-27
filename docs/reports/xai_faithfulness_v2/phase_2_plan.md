@@ -181,3 +181,38 @@ Mục này ghi trước khi giám khảo chấm bất kỳ âm nào. Cổng Phas
 | "Bản tự ghép được nhận ≥ 80%" tính trong số âm mà **bản gốc** được nhận | Điều kiện này để kiểm quy trình ghép, không phải kiểm lại độ nghe của giám khảo | Chưa |
 | "Mẫu xấu bị loại ≥ 90%" áp cho **riêng từng loại** nhiễu và âm khác nhóm; bản cắt dán không nối mềm chỉ mô tả | Cắt dán không nối mềm có thể nghe vẫn đúng, nên không chắc là mẫu xấu | Chưa |
 | J3 của nguyên âm: F1, F2; âm khác: trọng tâm phổ. Miền 5–95% theo người nói khi có ≥ 8 âm, nếu không thì theo bộ dữ liệu | Ít đặc tính để không loại oan vì kiểm nhiều điều kiện | Chưa |
+
+## 9. Điểm dừng 1: giám khảo không đạt
+
+Ngày 2026-12-27. 16.157 âm tự nhiên có nhãn người, 60 người nói ngoài tập test. Nguồn: `judges_natural.json`, `judges_diagnosis.json`.
+
+Độ chính xác cân bằng khi chọn giữa âm chuẩn và âm bị đọc thành (đoán bừa: 0,50; cần cận dưới ≥ 0,75):
+
+| Nhóm âm | wav2vec2-espeak | Allosaurus |
+|---|---|---|
+| Nguyên âm | 0,722 [0,707; 0,736] | 0,675 [0,656; 0,693] |
+| Âm xát | 0,637 [0,602; 0,677] | 0,599 [0,577; 0,624] |
+| Âm tắc | 0,703 [0,661; 0,741] | 0,687 [0,657; 0,717] |
+| Khác | 0,771 [0,744; 0,793] | 0,748 [0,714; 0,778] |
+
+**Không nhóm nào đạt, ở cả hai giám khảo.** Theo quy tắc đã chốt ở mục 4, phần thay âm (P1, P2) là **BLOCKED: chưa có cách kiểm thay thế**. Không hạ ngưỡng.
+
+**Không phải lỗi code:** âm người chú giải nghe được thắng một âm ngẫu nhiên khác nhóm ở 99,7% và 98,9% số âm đúng (âm lỗi: 98,1% và 97,4%). Hai giám khảo nghe được âm khác hẳn nhau, nhưng không tách được các lỗi gần nhau của người học.
+
+Chưa âm thanh nào được ghép và hai hệ MDD chưa chấm gì ở Phase 2. P3 (che dải tần) không cần giám khảo nên không bị chặn.
+
+## 10. Chi tiết của P3, chốt trước khi hai hệ chấm
+
+- **Dải tần:** 8 dải rộng bằng nhau trên thang mel, 60–8.000 Hz.
+- **Dải đặc trưng** của một nhóm âm là hai dải liền nhau mà mức năng lượng (dB, so với tổng của âm) vượt các nhóm khác nhiều nhất, tính bằng độ chênh chuẩn hóa. Tính từ tối đa 1.000 âm đúng mỗi nhóm của người nói ngoài tập test, riêng từng bộ dữ liệu. Kết quả nằm trong `bands_design.json`.
+- **Dải đối chứng** của mỗi âm là hai dải liền nhau khác, không chồng, có năng lượng gần dải đặc trưng nhất trong chính âm đó.
+- **Cùng năng lượng** nghĩa là phần tín hiệu bị bỏ đi có năng lượng bằng nhau, và bằng năng lượng của dải yếu hơn. Dải yếu bị bỏ hết, dải mạnh chỉ bị bỏ một phần.
+- **Chuẩn hóa đầu vào** giữ trung bình và độ lệch chuẩn của câu gốc.
+- **Mẫu:** tối đa 10 câu chưa dùng mỗi người. Mỗi câu một âm bị thay và một âm đúng, dài ≥ 40 ms. Mã băm nằm trong `bands_design.json`.
+- **Số phép kiểm vẫn là 6.** P1, P2 bị chặn nhưng vẫn tính trong Holm, nên P3 không được lợi nhờ hai giả thuyết kia bị bỏ.
+
+**Điểm yếu biết trước:** khi dải đặc trưng mạnh hơn nhiều, nó chỉ giảm nhẹ còn dải đối chứng mất hẳn. Model nhạy với khoảng trống trong phổ sẽ cho P3 âm dù vẫn dùng dải đặc trưng. Vì vậy báo thêm, chỉ mô tả: (a) bỏ hết cả hai dải, tức là cùng mức suy giảm nhưng khác năng lượng; (b) riêng các âm mà hai dải chênh dưới 2 lần. Nếu P3 và (a) trái dấu thì không kết luận về đặc tính âm học.
+
+**Hai bản thiết kế đã bỏ**, chỉ vì số âm dùng được, trước khi hai hệ chấm: đối chứng là 1–3 dải liền nhau khớp ≥ 50% (64/190 âm EpaDB dùng được); đối chứng là tập dải bất kỳ khớp ≥ 80% (42/190).
+
+**Mô tả thêm:** bỏ hết từng dải trong âm đích, vùng gần (≤ 100 ms) và phần còn lại của câu.
