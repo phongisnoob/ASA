@@ -1,0 +1,38 @@
+{
+ "phase": 2,
+ "code_commit": "7efe320277af75937f6016a4798f5c9a54cb6785",
+ "uncommitted_files": [
+  " M scripts/tests/test_xai_v2_phase2.py",
+  " M scripts/xai_v2/phase2_bands.py",
+  "?? docs/reports/xai_faithfulness_v2/figures/phase_2_band_profile.png",
+  "?? docs/reports/xai_faithfulness_v2/figures/phase_2_bands.png",
+  "?? docs/reports/xai_faithfulness_v2/figures/phase_2_judges.png",
+  "?? docs/reports/xai_faithfulness_v2/phase_2_tables.md",
+  "?? notebooks/phase1_gpu_benchmark.ipynb",
+  "?? results/xai_faithfulness_v2/phase_2/bands.json",
+  "?? results/xai_faithfulness_v2/phase_2/bands_per_phone.csv",
+  "?? results/xai_faithfulness_v2/phase_2/phase_2_manifest.json",
+  "?? scripts/xai_v2/phase2_report.py"
+ ],
+ "status": {
+  "P1_P2_phone_replacement": "BLOCKED: no judge passed the entrance check",
+  "P3_bands": "done",
+  "validation_by_people": "not done"
+ },
+ "judges": {
+  "wav2vec2": "facebook/wav2vec2-lv-60-espeak-cv-ft",
+  "allosaurus": "allosaurus 1.0.2, uni2005"
+ },
+ "sha256": {
+  "bands.json": "8c1e701de2eb3069ffe3beaf3df571e8cb0194350d823082167c70b637ca7911",
+  "bands_design.json": "298f55216b01b50c2e382fcaecde1bd5b38a14f7782bdd93e2ed5c95f6ad2b5d",
+  "bands_per_phone.csv": "f2ba71fe854e4d33561251fdb2a074aab045ca60dcb18fd723c51f6556714be1",
+  "inventory.json": "f2139e29bcb7b5d7ce6d19229b0bdc5020aab56c2b20f7ab1698dec0c70ec977",
+  "judges_diagnosis.json": "8206e1fc9935c4d323e394aad7fa2c4c999bbc38f61006b4ff356f6aeef7f69f",
+  "judges_natural.json": "4bda6f29113979b5ac3036cab50f76d341e92943a9533294e2a8bcec7add3029",
+  "phase_2_tables.md": "46c416ba16d5c26d0382bc4da7cdefeb13ba216081282fa9f76ecaf749be8d52",
+  "phase_2_band_profile.png": "c006fdf84c7c29ac4c0a8a1b4dfb1d484226e6dc72ecb8ef72f783d2794f893d",
+  "phase_2_bands.png": "49a5161ef09249d078b5d9e124f0a078435f8808c1cc6fade592842a080aac7e",
+  "phase_2_judges.png": "4ea5c3954dc21be0ad937873b6b5363db6907306e2636cb0c843ed5d6ede1c8f"
+ }
+}

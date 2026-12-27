@@ -125,6 +125,36 @@ def test_bands_add_up_and_equal_energy_is_removed():
     assert np.array_equal(au.attenuate(wav, low, 0.0), wav)
 
 
+@pytest.mark.parametrize("n", (6400, 8001, 16123, 19200))
+def test_all_bands_together_give_back_the_audio(n):
+    from scripts.xai_v2 import phase2_audio as au
+
+    wav = np.random.default_rng(n).normal(0, 0.05, n).astype(np.float32)
+    whole = au.band_part(wav, [(0.0, n / 16000)], 0, 7)
+    assert np.abs(whole - wav).max() < 1e-6
+
+
+def test_empty_bands_change_nothing():
+    from scripts.xai_v2 import phase2_audio as au
+
+    t = np.arange(19200) / 16000
+    wav = (0.1 * np.sin(2 * np.pi * 200 * t)).astype(np.float32)
+    top = au.band_part(wav, [T], 7, 7)  # nothing up there
+    assert np.abs(au.attenuate(wav, top) - wav).max() < 1e-3
+    nowhere = au.band_part(wav, [(0.5, 0.5)], 0, 7)  # an interval without samples
+    assert np.array_equal(au.attenuate(wav, nowhere), wav)
+    assert au.EDGES[-1] == pytest.approx(8000)  # no band lies above Nyquist
+
+
+def test_crossfades_leave_no_click():
+    from scripts.xai_v2 import phase2_audio as au
+
+    t = np.arange(19200) / 16000
+    wav = (0.1 * np.sin(2 * np.pi * 140 * t)).astype(np.float32)
+    out = au.replace_phone(wav, T, np.cos(2 * np.pi * 140 * t[:1920]))
+    assert np.abs(np.diff(out)).max() < 1.5 * np.abs(np.diff(wav)).max()
+
+
 def test_measures():
     from scripts.xai_v2 import phase2_audio as au
 

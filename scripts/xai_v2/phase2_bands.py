@@ -9,6 +9,7 @@ python -m scripts.xai_v2.phase2_bands aggregate --data-root D:/Project/ASA-platf
 from __future__ import annotations
 
 import argparse
+import csv
 import json
 from collections import Counter, defaultdict
 from collections.abc import Callable
@@ -191,7 +192,7 @@ def p3(row: dict, kind: str, prefix: str = "") -> float:
 
 
 def is_close(row: dict) -> bool:
-    return abs(np.log(row["info"]["energy_of_control_over_characteristic"])) <= np.log(CLOSE)
+    return bool(abs(np.log(row["info"]["energy_of_control_over_characteristic"])) <= np.log(CLOSE))
 
 
 def by_utterance(rows: list[dict], value: Callable[[dict], float]) -> list[tuple[str, float]]:
@@ -238,6 +239,23 @@ def of_model(rows: list[dict], kind: str, test: bool) -> dict:
     }
 
 
+def per_phone(rows: list[dict]) -> None:
+    """One line per phone and detector: the signed change of the logit after every edit."""
+    edited = [k for k in rows[0]["logit"][KINDS[0]] if k != "original"]
+    with (RESULTS / "bands_per_phone.csv").open("w", encoding="utf-8", newline="") as f:
+        w = csv.writer(f, lineterminator="\n")
+        w.writerow(["corpus", "sample_id", "position", "phone", "group", "label", "model",
+                    "original_logit", "control_bands", "control_over_characteristic_energy",
+                    *edited])  # fmt: skip
+        for r in rows:
+            for kind in KINDS:
+                w.writerow([r["corpus"], r["sid"], r["idx"], r["phone"], r["group"], r["label"],
+                            kind, f"{r['logit'][kind]['original']:.6f}",
+                            "-".join(map(str, r["info"]["control_bands"])),
+                            f"{r['info']['energy_of_control_over_characteristic']:.6g}",
+                            *(f"{change(r, kind, k):.6f}" for k in edited)])  # fmt: skip
+
+
 def aggregate() -> None:
     rows = [json.loads(x) for x in (WORK / "bands.jsonl").read_text(encoding="utf-8").splitlines()]
     out: dict = {"family": N_TESTS, "corpora": {}}
@@ -259,6 +277,7 @@ def aggregate() -> None:
             p |= {f"P3_{k}": m["P3"]["p"] for k, m in out["corpora"][c]["models"].items()}
     out["holm"] = {k: None if np.isnan(v) else v for k, v in st.holm(p).items()}
     write_json(RESULTS / "bands.json", out)
+    per_phone(rows)
 
 
 def main() -> None:
