@@ -19,7 +19,7 @@ EpaDB. Học và đặt ngưỡng trên 10 người dev, đo trên 10 người k
 | C2 | như C, trung bình qua 5 bản nhiễu nhẹ |
 | B | C + mọi đặc trưng XAI |
 
-**Khác với M4 thật:** M4 còn có câu trả lời "không chắc" khi điểm báo sai nhưng chuỗi âm giải mã lại khớp. Nghiên cứu này tính các âm đó là "được chấp nhận": 456 âm test của 7c19bf8, trong đó 197 âm thật sự sai. Khoảng cách tới ngưỡng của chúng mang dấu âm. Vì vậy hàng A của 7c19bf8 trả lời nhiều hơn M4 thật.
+**Khác với M4 thật:** M4 còn có câu trả lời "không chắc" khi điểm báo sai nhưng chuỗi âm giải mã lại khớp. Nghiên cứu này tính các âm đó là "được chấp nhận": 456 âm test của 7c19bf8, trong đó 197 âm thật sự sai. Khoảng cách tới ngưỡng của chúng mang dấu âm. M4 còn hai trường hợp "không chắc" khác (điểm báo đúng nhưng chuỗi âm báo sai; điểm nằm trong dải không chắc) mà con số 456 **không** tính. Vì vậy hàng A của 7c19bf8 trả lời nhiều hơn M4 thật.
 
 ## 3. Phép thử chính
 AUGRC, thấp hơn là tốt hơn; Holm trên 4.
@@ -46,7 +46,7 @@ Ba đường gần như trùng nhau. **Ablation:** với 7c19bf8, phần có tí
 | Mọi chính sách biết tên âm | −0,0009 | 0,004 | −0,0007 | 0,002 |
 | Bỏ các âm M4 "không chắc" | −0,0005 | 0,053 | −0,0002 | 0,072 |
 
-Vài biến thể thuận lợi, vài biến thể không. Tôi không chọn biến thể nào thay cho phép thử đã chốt. DirectMD không hơn C2 ở biến thể nào.
+"Không chắc" trong bảng chỉ là 456 âm ở mục 2. Vài biến thể thuận lợi, vài biến thể không. Tôi không chọn biến thể nào thay cho phép thử đã chốt. DirectMD không hơn C2 ở biến thể nào.
 
 ## 4. Người học nhận được gì
 Ngưỡng đặt trên dev cho độ phủ 90% và 80%, rồi đóng băng.

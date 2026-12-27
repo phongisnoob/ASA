@@ -1,18 +1,11 @@
 {
  "phase": 5,
- "code_commit": "bb387e515547c504e96e97f15b92b384f5fe66e0",
+ "code_commit": "0511236cc8a67f8e9e0c118d2a7bf1193d7ef216",
  "uncommitted_files": [
-  " M docs/reports/xai_faithfulness_v2/phase_4_agent_review.md",
+  " M docs/reports/xai_faithfulness_v2/phase_5_agent_review.md",
   " M docs/reports/xai_faithfulness_v2/phase_5_decision_policy.md",
   " M docs/reports/xai_faithfulness_v2/phase_5_report.md",
-  " M results/xai_faithfulness_v2/phase_3/phase_3_manifest.json",
-  " M results/xai_faithfulness_v2/phase_4/phase_4_manifest.json",
-  " M scripts/tests/test_xai_v2_phase5.py",
-  " M scripts/xai_v2/phase5_policy.py",
-  "?? docs/reports/xai_faithfulness_v2/phase_5_agent_review.md",
-  "?? notebooks/phase1_gpu_benchmark.ipynb",
-  "?? results/xai_faithfulness_v2/phase_5/exploratory.json",
-  "?? scripts/xai_v2/phase5_exploratory.py"
+  "?? notebooks/phase1_gpu_benchmark.ipynb"
  ],
  "status": {
   "offline_study": "done on EpaDB",

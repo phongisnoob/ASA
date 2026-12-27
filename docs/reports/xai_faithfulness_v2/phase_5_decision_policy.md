@@ -24,7 +24,7 @@ Bản đầu viết **trước khi mở kết quả Phase 5** (`443a850`); bản
 |---|---|---|
 | `policy` | nguồn gốc | mã chính sách |
 | `phone` | đầu vào | âm đích trong câu mẫu |
-| `m4_state` | phán đoán mô hình | câu trả lời của M4 ở ngưỡng đã đóng băng, một trong bốn trạng thái |
+| `m4_state` | phán đoán mô hình | câu trả lời của M4 ở ngưỡng đã đóng băng, quy về bốn trạng thái. M4 thật trả `substitution`, `deletion` (lược đồ còn cho phép `insertion`): nơi gọi phải đổi chúng thành `error`. `decide()` từ chối mọi giá trị khác; phần đổi này **chưa viết và chưa có test**, phải làm trước nếu muốn nối vào M4 |
 | `estimated_risk` | độ bất định của mô hình | rủi ro ước lượng, có thể trống |
 | `state`, `reason` | quyết định | bảng trên |
 | `feedback` | gợi ý học tập | một trong bốn câu cố định |
@@ -42,7 +42,7 @@ Không có trường "bằng chứng âm học": Phase 2 không xác nhận đư
 
 Nếu một câu nói có âm bị giấu, chỉ hiện **một lần** cho cả câu: "Có âm hệ thống chưa kết luận được. Bạn có thể thu lại câu này nếu muốn." Chưa có bằng chứng rằng thu lại giúp hệ chắc chắn hơn, nên đây là gợi ý, không phải yêu cầu.
 
-**Giới hạn phải nói với giáo viên:** "không thấy dấu hiệu sai" không có nghĩa là đúng; hệ bỏ sót 27% số lỗi (DirectMD) và 53% (7c19bf8) trên EpaDB, và âm bị nuốt hẳn là loại dễ bỏ sót.
+**Giới hạn phải nói với giáo viên:** "không thấy dấu hiệu sai" không có nghĩa là đúng; hệ bỏ sót 27% số lỗi (DirectMD) và 53% (7c19bf8) trên EpaDB tính theo cờ OP1 (một phần số bỏ sót của 7c19bf8 được M4 báo là "không chắc", không phải "đúng"), và âm bị nuốt hẳn là loại dễ bỏ sót.
 
 Câu cố định, không sinh bằng mô hình ngôn ngữ, nên không thể thêm chi tiết không có trong dữ liệu.
 

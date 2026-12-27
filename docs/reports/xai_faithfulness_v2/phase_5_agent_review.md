@@ -19,7 +19,7 @@ Một agent không viết code hay báo cáo soát với hai vai: thống kê v�
 
 **Phần B, bản sửa vang của Phase 4:** reviewer tính lại từ dữ liệu thô, số khớp, điểm bản sạch giữa hai lần lệch nhiều nhất 0,011, phần tần số thấp không còn bị khuếch đại. **Duyệt.**
 
-Các sửa đổi sau review do tôi thực hiện và kiểm bằng test; **reviewer chưa xem lại bản đã sửa**, nên phần an toàn chưa có phê duyệt cuối.
+**Xem lại bản đã sửa:** một agent an toàn khác thử 6.336 tổ hợp đầu vào, không có vi phạm nào, và **duyệt như đặc tả tham chiếu ngoại tuyến**. Phê duyệt này không bao gồm việc nối vào M4 hay cho người học dùng. Agent nêu thêm ba điểm về tài liệu (tên trạng thái thật của M4, phạm vi của 456 âm, nghĩa của tỉ lệ bỏ sót); cả ba đã ghi vào đặc tả và báo cáo.
 
 ## Cổng Phase 5
 
@@ -30,7 +30,7 @@ Các sửa đổi sau review do tôi thực hiện và kiểm bằng test; **rev
 | Đường rủi ro, độ phủ, recall, báo oan | Đạt |
 | Ngưỡng đặt trên dev, test giữ kín | Đạt; test từng dùng ở phase trước để mô tả detector |
 | Ngôn ngữ không vượt bằng chứng | Đạt sau khi sửa |
-| Reviewer an toàn và thống kê phê duyệt | **Chưa**: thống kê duyệt có điều kiện; an toàn chưa xem lại bản sửa |
+| Reviewer an toàn và thống kê phê duyệt | Đạt cho bản ngoại tuyến: thống kê duyệt với điều kiện sửa mục 2–4 (đã sửa, chưa xem lại); an toàn đã duyệt bản sửa |
 | XAI có ích hơn đối chứng | **Không đạt tiêu chuẩn đặt trước** |
 
 **Kết quả: hoàn tất như một nghiên cứu ngoại tuyến có kết quả âm. Không nối vào M4.**
