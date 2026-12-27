@@ -52,17 +52,27 @@ def weights_digest(module: nn.Module) -> str:
 
 class Trunk(XLSRTrunk):
     """XLSRTrunk whose cached features are dropped as soon as any weight differs, however it was
-    changed: in place, through `.data`, or by swapping a layer."""
+    changed: in place, through `.data`, or by swapping a layer. The GPU has returned NaN for single
+    rows: such features are computed once more and are never kept."""
 
     _weights: str | None = None
 
     def hidden(self, raw_wavs, norm_stats=None) -> torch.Tensor:
         now = weights_digest(self)
         if now != self._weights:
-            self._cache.clear()
-            self._cache_bytes = 0
+            self._forget()
             self._weights = now
-        return super().hidden(raw_wavs, norm_stats)
+        out = super().hidden(raw_wavs, norm_stats)
+        if not torch.isfinite(out).all():
+            self._forget()
+            out = super().hidden(raw_wavs, norm_stats)
+            if not torch.isfinite(out).all():
+                self._forget()
+        return out
+
+    def _forget(self) -> None:
+        self._cache.clear()
+        self._cache_bytes = 0
 
 
 def _text_hash(path: Path) -> str:

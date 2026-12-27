@@ -146,16 +146,19 @@ def status_of(attr: np.ndarray) -> str:
 
 def ig_record(model, sig: Signal, idx: int, baseline: np.ndarray, free: bool = False) -> dict:
     """v1's quadrature (40 to 320 gradients, 5% tolerance). A relative completeness error is not
-    defined when f hardly differs between the ends: then only the absolute residual is given."""
+    defined when f hardly differs between the ends: then only the absolute residual is given, and
+    it is judged against the tolerance at a difference of LOW_DELTA."""
     x, x0 = _pair(model, sig.wav, baseline, free)
     r = at._ig(model, x, x0, sig.segments, idx, STEPS, at.MAX_STEPS, at.TOLERANCE)
     delta = r["f_x"] - r["f_baseline"]
     low = abs(delta) < LOW_DELTA
+    residual = float(abs(delta - r["attr"].sum()))
     return {
-        "attr": r["attr"].tolist(), "status": status_of(r["attr"]), "f_x": r["f_x"],
-        "f_baseline": r["f_baseline"], "residual": float(abs(delta - r["attr"].sum())),
+        "attr": r["attr"].tolist(), "f_x": r["f_x"], "f_baseline": r["f_baseline"],
+        "status": status_of(r["attr"]) if math.isfinite(delta) else "non_finite",
+        "residual": residual,
         "completeness_error": None if low else r["completeness_error"], "low_delta": low,
-        "not_converged": not low and not r["completeness_error"] < at.TOLERANCE,
+        "not_converged": not residual < at.TOLERANCE * max(abs(delta), LOW_DELTA),
         "steps": r["steps_used"], "baseline_dbfs": dbfs(baseline),
     }  # fmt: skip
 
@@ -237,9 +240,12 @@ def clone_trunk(trunk: Trunk, device: str = "cpu") -> Trunk:
     return out.to(out.device)
 
 
-def fresh(module: nn.Module, seed: int) -> nn.Module:
+def fresh(module: nn.Module, seed: int, init: str = "torch") -> nn.Module:
     """A CPU copy with PyTorch's default initialisation of every sub-module. `reset_parameters` has
-    no effect on a weight-normalised convolution, so that one is assigned a new weight."""
+    no effect on a weight-normalised convolution, so that one is assigned a new weight.
+    init="transformers": the rules of Wav2Vec2's _init_weights for linear layers and the positional
+    convolution (the two that differ from PyTorch's in the transformer)."""
+    hf = init == "transformers"
     out = copy.deepcopy(module).cpu()
     with torch.random.fork_rng(devices=[]), torch.no_grad():
         torch.manual_seed(seed)
@@ -247,11 +253,18 @@ def fresh(module: nn.Module, seed: int) -> nn.Module:
             if is_parametrized(m, "weight"):
                 assert isinstance(m, nn.Conv1d)
                 new = nn.Conv1d(m.in_channels, m.out_channels, m.kernel_size, groups=m.groups)
+                if hf:
+                    new.weight.normal_(0, 2 * math.sqrt(1 / (m.kernel_size[0] * m.in_channels)))
+                    new.bias.zero_()
                 m.weight = new.weight.detach().clone()
                 if m.bias is not None and new.bias is not None:
                     m.bias.copy_(new.bias)
             elif callable(reset := getattr(m, "reset_parameters", None)):
                 reset()
+                if hf and isinstance(m, nn.Linear):
+                    m.weight.normal_(0, 0.02)  # initializer_range of XLS-R's config
+                    if m.bias is not None:
+                        m.bias.zero_()
     return out.requires_grad_(False).eval()
 
 
@@ -259,9 +272,10 @@ def randomised_head(model: Detector, seed: int) -> nn.Module:
     return fresh(model.head, 1000 * seed)
 
 
-def randomised(model: Detector, parts: Iterable[str], seed: int) -> Detector:
+def randomised(model: Detector, parts: Iterable[str], seed: int, init: str = "torch") -> Detector:
     """A copy on the CPU in which `parts` are re-initialised. One seed gives a part the same new
-    weights in every combination, so a cascade adds parts to the previous stage."""
+    weights in every combination, so a cascade adds parts to the previous stage. `init` is for the
+    layers and the positional convolution; the head and the projection always get PyTorch's."""
     parts = set(parts)
     if unknown := parts - set(PARTS):
         raise ValueError(f"Unknown parts {unknown}")
@@ -273,13 +287,13 @@ def randomised(model: Detector, parts: Iterable[str], seed: int) -> Detector:
         if part in parts:
             for i, layer in zip(
                 indices,
-                fresh(nn.ModuleList([trunk.layers[i] for i in indices]), part_seed[part]),
+                fresh(nn.ModuleList([trunk.layers[i] for i in indices]), part_seed[part], init),
                 strict=True,
             ):
                 trunk.layers[i] = layer
     if "position" in parts:
         trunk.feature_projection = fresh(trunk.feature_projection, part_seed["position"])
-        trunk.pos_conv_embed = fresh(trunk.pos_conv_embed, part_seed["position"] + 1)
+        trunk.pos_conv_embed = fresh(trunk.pos_conv_embed, part_seed["position"] + 1, init)
     if "cnn" in parts:
         trunk.feature_extractor = fresh(trunk.feature_extractor, part_seed["cnn"])
     out = with_parts(model, trunk, head)
@@ -290,34 +304,42 @@ def randomised(model: Detector, parts: Iterable[str], seed: int) -> Detector:
 
 @torch.no_grad()
 def changed_parts(a: Detector, b: Detector) -> set[str]:
-    """The parts whose OUTPUT differs, each fed with a's own input to that part."""
+    """The parts whose OUTPUT differs, each module fed with a's own input to it. Every module of a
+    part must differ: a part of which only some modules changed is an error."""
     probe = np.random.default_rng(0).standard_normal(SR).astype(np.float32) * 0.1
     n = len(a.trunk.layers) - N_TOP
 
-    def run(m: Detector, part: str, x: torch.Tensor) -> torch.Tensor:
-        t = m.trunk
-        if part == "cnn":
-            return t.cnn(x)
-        if part == "position":
-            h = t.feature_projection(x)[0]
-            return h + t.pos_conv_embed(h)
-        if part == "head":
-            if m.kind == "linear_l18":
-                return m.head.classify_hidden_states(x)
-            spans = torch.tensor([[0, x.shape[1]]], device=x.device)
-            return m.head(x[0], spans, torch.tensor([1], device=x.device))
-        with sdpa_kernel(SDPBackend.MATH):
-            for layer in t.layers[n:] if part == "top_layers" else t.layers[:n]:
-                x = layer(x)[0]
-        return x
+    def head(m: Detector, x: torch.Tensor) -> torch.Tensor:
+        if m.kind == "linear_l18":
+            return m.head.classify_hidden_states(x)
+        spans = torch.tensor([[0, x.shape[1]]], device=x.device)
+        return m.head(x[0], spans, torch.tensor([1], device=x.device))
 
-    x, out = torch.from_numpy(normalise(probe)).to(a.trunk.device), set()
-    for part in ("cnn", "position", "low_layers", "top_layers", "head"):
-        y, z = run(a, part, x), run(b, part, x)
-        if float((y - z).norm() / y.norm()) > 1e-3:
-            out.add(part)
-        x = y
-    return out
+    def differ(y: torch.Tensor, z: torch.Tensor) -> bool:
+        return bool((y - z).norm() / y.norm() > 1e-3)
+
+    seen: dict[str, list[bool]] = {p: [] for p in PARTS}
+    s, t = a.trunk, b.trunk
+    x = torch.from_numpy(normalise(probe)).to(s.device)
+    c = x[:, None]
+    for f, g in zip(s.feature_extractor.conv_layers, t.feature_extractor.conv_layers, strict=True):
+        y = f(c)
+        seen["cnn"].append(differ(y, g(c)))
+        c = y
+    x = s.cnn(x)
+    h = s.feature_projection(x)[0]
+    p = s.pos_conv_embed(h)
+    seen["position"] += [differ(h, t.feature_projection(x)[0]), differ(p, t.pos_conv_embed(h))]
+    x = h + p
+    with sdpa_kernel(SDPBackend.MATH):
+        for i, (f, g) in enumerate(zip(s.layers, t.layers, strict=True)):
+            y = f(x)[0]
+            seen["low_layers" if i < n else "top_layers"].append(differ(y, g(x)[0]))
+            x = y
+    seen["head"].append(differ(head(a, x), head(b, x)))
+    if partly := [p for p, v in seen.items() if any(v) and not all(v)]:
+        raise RuntimeError(f"Only some modules changed in {partly}: {seen}")
+    return {p for p, v in seen.items() if v and all(v)}
 
 
 # ---- comprehensiveness and sufficiency -----------------------------------------------------------

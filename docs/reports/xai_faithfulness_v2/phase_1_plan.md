@@ -4,7 +4,7 @@ Chốt ngày 2026-12-27, trước mọi lần chạy model của Phase 1. Mốc 
 
 **Hai mốc code.** Baseline đóng băng vẫn là `dfc58af`. Branch tham chiếu để dùng lại code và kết quả là `feat/paper2-xai-v4-controls`, ghim ở `374233d`. Không merge branch đó vào v2: nó sửa code và báo cáo v1, trong khi công cụ Phase 0 yêu cầu các file này giữ nguyên. Khi viết code Phase 1, chỉ lấy các file cần dùng ở đúng commit đã ghim.
 
-**Kế hoạch này định trước nhưng không mù.** Kết quả v1, v2 và v4 trên cùng dữ liệu và model đã được biết. Mục 1 ghi rõ những số đã xem có liên quan tới giả thuyết. Chưa có người hay agent độc lập nào review kế hoạch này; nó dựa trên bản nháp của agent thống kê ở Phase 0, và mục 9 ghi các chỗ đã đổi.
+**Kế hoạch này định trước nhưng không mù.** Kết quả v1, v2 và v4 trên cùng dữ liệu và model đã được biết. Mục 1 ghi rõ những số đã xem có liên quan tới giả thuyết. Kế hoạch dựa trên bản nháp của agent thống kê ở Phase 0; mục 9 ghi các chỗ đã đổi. Hai agent độc lập đã review kế hoạch và code trước lần chạy đầu tiên: xem `phase_1_agent_review.md`.
 
 Số trong file này lấy từ `results/xai_faithfulness_v2/phase_1/planning.json`, do `scripts/xai_v2/phase1_sample.py` tạo, trừ khi ghi nguồn khác.
 
@@ -75,7 +75,7 @@ Mọi biến đổi dùng `f` của cùng âm đích, IG baseline B1, chuẩn h�
 
 ## 5. Giả thuyết chính
 
-Ký hiệu: `ρ(A, B)` là Spearman của \|A\| và \|B\| trên các khung chung; `e`, `c` là âm sai và âm đúng của cùng câu; `ref = ρ(A_e, A_c)` với B1, tức mức giống nhau có sẵn giữa hai bản đồ chỉ vì chung câu.
+Ký hiệu: `ρ(A, B)` là Spearman của \|A\| và \|B\| trên các khung chung; `e`, `c` là âm sai và âm đúng của cùng câu; `ref = ρ(A_e, A_c)` với B1, tức mức giống nhau giữa bản đồ của hai âm khác nhau trong cùng câu. `ref` đổi âm đích, nên cửa sổ gộp khung cũng dời theo; nó **không** phải mức của một model chưa học gì.
 
 | Mã | Đại lượng mỗi câu | Hệ | Dự đoán |
 |---|---|---|---|
@@ -98,11 +98,11 @@ Ký hiệu: `ρ(A, B)` là Spearman của \|A\| và \|B\| trên các khung chung
 
 | Kết quả | Được viết | Không được viết |
 |---|---|---|
-| H1 hoặc H2 đạt | bản đồ của cùng âm giống nhau hơn mức có sẵn do chung câu | "attribution ổn định", trừ khi cận dưới khoảng t của chính ρ ≥ 0,7 |
-| H1 không đạt | IG phụ thuộc baseline; mọi kết luận từ IG phải nêu baseline | "hai baseline tương đương" |
-| H3 đạt | việc học làm attribution tập trung vào âm đích hơn model ngẫu nhiên | "model dựa vào âm đích theo quan hệ nhân quả" |
+| H1 hoặc H2 đạt | đổi baseline (H1) hay biến đổi nhỏ (H2) làm bản đồ thay đổi ít hơn đổi sang âm khác trong câu; nêu kèm H1, H2 của model ngẫu nhiên trên mẫu phụ | "attribution ổn định", trừ khi cận dưới khoảng t của chính ρ ≥ 0,7; "model đã học nên bản đồ mới giống nhau"; "IG không phụ thuộc baseline" |
+| Cận trên khoảng t của ρ(B1, B2) < 0,7, bất kể H1 | IG phụ thuộc đáng kể vào baseline; mọi kết luận từ IG phải nêu baseline | "hai baseline tương đương" |
+| H3 đạt | attribution tập trung vào âm đích hơn chính mạng này khi khởi tạo ngẫu nhiên (cách của PyTorch, 3 seed). Phần đã học gồm cả **tiền huấn luyện** lẫn head | "nhờ học phát hiện lỗi phát âm"; "model dựa vào âm đích theo quan hệ nhân quả" |
 | H3 có ý nghĩa nhưng ngược dấu | model đã học phân tán hơn model ngẫu nhiên | bỏ qua hoặc coi là không đạt |
-| H4 đạt | attribution phụ thuộc nhãn đã học, không chỉ phụ thuộc kiến trúc và encoder | |
+| H4 đạt | với các head này, đổi nhãn huấn luyện làm bản đồ đổi nhiều hơn đổi seed; nêu kèm đối chứng cùng nhãn nhiễu | "attribution phản ánh kiến thức về lỗi phát âm": H4 cũng đạt khi mọi nhãn đều là nhiễu |
 | Không có ý nghĩa | không phát hiện khác biệt, kèm khoảng tin cậy | "không có khác biệt" |
 
 Mốc 0,7 là quy ước tự đặt, không có căn cứ từ tài liệu. Không đặt ngưỡng "phải bằng 0" cho độ giống sau khi ngẫu nhiên hóa.
@@ -115,8 +115,11 @@ Báo ước lượng và khoảng tin cậy, không báo p-value, không dùng �
 - **B3, B4, chuẩn hóa tự do:** ma trận tương đồng giữa các baseline.
 - **Ngẫu nhiên hóa lũy tiến**, mẫu phụ, seed 1: head → tầng 15–18 → toàn bộ tầng Transformer cùng tích chập vị trí và phép chiếu → CNN.
 - **Ngẫu nhiên hóa từng phần**, mẫu phụ, seed 1: head; tầng 15–18; tầng 1–14; tích chập vị trí và phép chiếu; CNN.
-- **Đối chứng:** gradient × input, và attribution gốc dịch vòng với 20 độ lệch ngẫu nhiên. Dịch vòng giữ nguyên độ liền khung, nên không mắc lỗi của xếp hạng ngẫu nhiên rời (R10).
-- **Phân tầng:** âm sai / đúng; thay âm / mất âm; nguyên âm / phụ âm; quyết định OP2 đổi / không đổi. Ô dưới 5 câu chỉ báo số đếm.
+- **Đối chứng của H1, H2:** cùng hai đại lượng trên model ngẫu nhiên seed 1, mẫu phụ.
+- **Đối chứng của H3:** model ngẫu nhiên theo cách khởi tạo của `transformers`, mẫu phụ.
+- **Đối chứng của H4:** ba head học lại đúng nhãn hoán vị 1–3 với seed khác (101–103), mẫu phụ. So ρ giữa hai head cùng nhãn nhiễu với ρ giữa hai head cùng nhãn thật.
+- **Đối chứng khác:** gradient × input, và attribution gốc dịch vòng với 20 độ lệch ngẫu nhiên. Dịch vòng giữ nguyên độ liền khung, nên không mắc lỗi của xếp hạng ngẫu nhiên rời (R10).
+- **Phân tầng:** âm sai / đúng; thay âm / mất âm; nguyên âm / phụ âm; quyết định OP2 đổi / không đổi. Lấy trung bình trong câu trước; ô dưới 5 câu chỉ báo số đếm.
 - **Comprehensiveness và Sufficiency** cho IG so với occlusion: hiệu bắt cặp, theo logit và theo p; lớp dự đoán lấy từ quyết định OP2 (R09).
 
 ### Đổi nhãn (Task 4)
@@ -126,15 +129,15 @@ Báo ước lượng và khoảng tin cậy, không báo p-value, không dùng �
 - **Giới hạn:** trên EpaDB dev, 1.008 trên 1.094 lỗi nằm trong ô có cả hai nhãn; 86 lỗi còn lại không thể di chuyển. Kỳ vọng 20,5% số nhãn thực sự đổi giá trị. Trên L2-ARCTIC mọi lỗi đều di chuyển được, và 28–31% số nhãn đổi giá trị.
 - **Huấn luyện lại từ đầu** bằng `train_md` nguyên bản, hoặc `train_pooled` của branch tham chiếu (cùng phép cập nhật, nhanh hơn): 8 epoch, không early stopping, cùng optimizer và trọng số lớp. 5 seed nhãn thật (42, 52, 62, 72, 82) và 5 hoán vị (1–5), hoán vị thứ k dùng seed huấn luyện thứ k. Head nhãn thật seed 42, 52, 62 phải trùng điểm với head `clean1` của branch tham chiếu, lệch dưới 0,05 logit.
 - **IG cho H4:** seed 42, 52, 62 và hoán vị 1, 2, 3.
-- **Kiểm tra hiệu năng:** AUC **trong từng âm**, gộp theo số cặp đúng–sai, trên test. Không dùng AUC thường làm mức null, vì chỉ cần biết âm nào hay sai đã cho AUC trên 0,5. Null kỳ vọng là 0,5. Nếu trung bình 5 hoán vị lệch khỏi 0,5 quá 0,05, dừng H4 và điều tra rò rỉ trước khi đọc attribution.
+- **Kiểm tra hiệu năng:** AUC trong từng ô **người nói × âm**, gộp theo số cặp đúng–sai, trên test. Không dùng AUC thường hay AUC trong từng âm làm mức null: hoán vị giữ tỉ lệ lỗi của từng âm và từng người, nên head vẫn học được âm nào và giọng nào hay sai mà không hề có rò rỉ. AUC trong từng âm vẫn được báo. Null kỳ vọng là 0,5. Nếu trung bình 5 hoán vị lệch khỏi 0,5 quá 0,05, H4 **không được tính** và phải điều tra rò rỉ trước khi đọc attribution.
 
 ## 8. Quy tắc loại ca, kiểm soát chất lượng và chi phí
 
 | Trường hợp | Xử lý |
 |---|---|
 | \|f(x) − f(x')\| < 0,1 | gắn cờ `low_delta`; sai số tương đối ghi là không xác định; báo residual tuyệt đối. **Vẫn giữ** trong phân tích chính |
-| Sai số completeness ≥ 5% sau 320 bước | gắn cờ, vẫn giữ |
-| Phân tích độ nhạy | chạy lại H1–H4 khi bỏ mọi ca có cờ. Nếu kết luận đổi, phải nêu ngay cạnh kết quả chính |
+| Residual ≥ 5% × max(\|f(x) − f(x')\|, 0,1) sau 320 bước | gắn cờ `not_converged`, vẫn giữ. Với ca không phải `low_delta`, đây đúng là sai số completeness ≥ 5% |
+| Phân tích độ nhạy | chạy lại H1–H4 khi bỏ mọi ca có cờ. Nếu kết luận đổi, phải nêu ngay cạnh kết quả chính, kèm số người nói còn lại: dưới 9 người thì không phép nào qua được bước đầu của Holm |
 | Attribution toàn 0 hoặc có NaN; đoạn không có khung | loại, đếm, báo lý do (R12, R19) |
 | Câu thiếu `e` hoặc `c` sau khi loại | loại cả câu khỏi phép so đó |
 
@@ -172,6 +175,12 @@ Trước lần chạy thật có một lần **chạy thử trên 10 ca sâu c�
 | 2026-12-27 | Phân tích độ nhạy của H3: cờ `low_delta` của model **ngẫu nhiên** không phải lý do loại; cờ của model đã học và cờ không hội tụ vẫn loại | Model ngẫu nhiên gần như không phản ứng với đầu vào (Δ = 0,03 logit ở ca thử), nên quy tắc cũ sẽ loại gần hết và phân tích độ nhạy của H3 không tính được. Phân tích chính không đổi | Không. Chỉ xem một ca sâu của v1, ngoài mẫu, trên CPU |
 | 2026-12-27 | Bổ sung chi phí: Comprehensiveness/Sufficiency cần thêm khoảng 5 giờ GPU, ngoài 25 giờ cho bản đồ | Bảng ở mục 8 chỉ đếm bản đồ IG. Ước tính theo log v1. Khi thiếu thời gian, cắt phần này **trước** mẫu phụ | Không |
 | 2026-12-27 | Hoãn viết hình cho tới khi có số liệu | Hình không ảnh hưởng tới kiểm định; tránh thiết kế trên dữ liệu giả | Không |
+| 2026-12-27 | Sau review độc lập: thêm đối chứng cho H1, H2, H3, H4 (mục 7), 1.300 bản đồ trên mẫu phụ, khoảng 3,6 giờ | H4 đạt cả khi mọi nhãn là nhiễu; H2 đạt trên mạng chưa học gì; H3 phụ thuộc cách khởi tạo. Đều tái hiện được trên dữ liệu giả | Không |
+| 2026-12-27 | Thu hẹp các câu được phép viết ở mục 6; bảy phép kiểm định giữ nguyên | Như trên | Không |
+| 2026-12-27 | Cổng của H4 dùng AUC trong từng ô người nói × âm | AUC trong từng âm vượt 0,5 khi người nói có tỉ lệ lỗi khác nhau: 0,65 trên dữ liệu giả không có rò rỉ | Không |
+| 2026-12-27 | `not_converged` tính cả cho ca `low_delta`; cờ `low_delta` của head học nhãn hoán vị không phải lý do loại, như model ngẫu nhiên | Trước đó ca Δ nhỏ không bao giờ bị gắn cờ không hội tụ | Không |
+
+Tổng chi phí ước tính: khoảng **35 giờ GPU** (10.260 bản đồ IG, 5 giờ Comprehensiveness/Sufficiency, 1,4 giờ tính lại 5%). Lần chạy thử sẽ thay con số này. Khi phải cắt, cắt theo thứ tự ở mục 8; các đối chứng mới thuộc mẫu phụ nhưng cắt **sau cùng** trong nhóm đó.
 
 ## 11. Code
 
@@ -183,7 +192,7 @@ Trước lần chạy thật có một lần **chạy thử trên 10 ca sâu c�
 | Kiểm định và thống kê | `scripts/xai_v2/phase1_stats.py` |
 | Nhiễu cộng, chép nguyên từ branch tham chiếu | `scripts/xai_v2/additive_noise.py` |
 
-`heads` luôn chạy trên CPU và phải chạy trước. Mọi bước khác chạy tiếp được sau khi bị ngắt; mã thoát 75 nghĩa là lỗi GPU, chỉ cần chạy lại cùng lệnh. Sửa code tính bản đồ làm mất hiệu lực cache; sửa code thống kê thì không.
+`heads` luôn chạy trên CPU và phải chạy trước. Mọi bước khác chạy tiếp được sau khi bị ngắt và tự khởi động lại sau lỗi GPU. Không chạy hai bước cùng lúc. `aggregate` từ chối chạy khi còn thiếu bản đồ, `recheck` chưa đạt, hoặc `faith` mới xong một phần. Sửa code tính bản đồ làm mất hiệu lực cache; sửa code thống kê thì không.
 
 ## Tài liệu phương pháp
 

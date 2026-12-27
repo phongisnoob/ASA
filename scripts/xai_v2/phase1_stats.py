@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import csv
 import itertools
+import json
 import math
 from collections import Counter, defaultdict
 from collections.abc import Callable, Iterable, Sequence
@@ -160,8 +161,8 @@ class Maps:
         r = self.data[key]
         if r["status"] != "ok":
             return None
-        # a randomised model hardly reacts to its input, so a small difference is no fault there
-        low = r.get("low_delta") and not variant.startswith("random_")
+        # a model without learned labels hardly reacts to its input: no fault of its map
+        low = r.get("low_delta") and not variant.startswith(("random_", "perm_", "again_"))
         if self.drop and (low or r.get("not_converged")):
             return None
         return np.array(r["attr"], float)
@@ -179,20 +180,20 @@ def mean(values: Iterable[float]) -> float:
 Utterance = tuple[str, str, str]  # speaker, key of the mispronounced phone, key of the correct one
 
 
-def h1(m: Maps, e: str, c: str, kind: str) -> float:
-    own = mean(m.rho((t, kind, "trained", "zero"), (t, kind, "trained", "pink")) for t in (e, c))
-    return own - reference(m, e, c, kind)
+def h1(m: Maps, e: str, c: str, kind: str, model: str = "trained") -> float:
+    own = mean(m.rho((t, kind, model, "zero"), (t, kind, model, "pink")) for t in (e, c))
+    return own - reference(m, e, c, kind, model)
 
 
-def h2(m: Maps, e: str, c: str, kind: str) -> float:
-    own = mean(m.rho((t, kind, "trained", "zero"), (t, kind, "trained", x))
+def h2(m: Maps, e: str, c: str, kind: str, model: str = "trained") -> float:
+    own = mean(m.rho((t, kind, model, "zero"), (t, kind, model, x))
                for t in (e, c) for x in EDITS)  # fmt: skip
-    return own - reference(m, e, c, kind)
+    return own - reference(m, e, c, kind, model)
 
 
-def reference(m: Maps, e: str, c: str, kind: str) -> float:
-    """How alike two maps are only because they share the utterance."""
-    return m.rho((e, kind, "trained", "zero"), (c, kind, "trained", "zero"))
+def reference(m: Maps, e: str, c: str, kind: str, model: str = "trained") -> float:
+    """How alike the maps of two phones of one utterance are (same baseline, other target)."""
+    return m.rho((e, kind, model, "zero"), (c, kind, model, "zero"))
 
 
 def h3(m: Maps, e: str, c: str, kind: str, mass: Callable[[np.ndarray, str], float]) -> float:
@@ -213,20 +214,28 @@ def h4(m: Maps, e: str, c: str, kind: str = "directmd") -> float:
     )  # fmt: skip
 
 
-def confirmatory(m: Maps, utterances: list[Utterance], mass, test: bool) -> dict:
-    """The seven tests of the plan. Holm runs over all seven, also when one is undefined."""
+WITHHELD = "withheld_label_null_failed"
+
+
+def confirmatory(m: Maps, utterances: list[Utterance], mass, test: bool, h4_valid: bool) -> dict:
+    """The seven tests of the plan. Holm runs over all seven, also when one is undefined. If the
+    permuted-label heads do not perform at chance, H4 is not computed at all (section 7)."""
     out = {}
     for kind in ("directmd", "linear_l18"):
         for name, f in (("H1", h1), ("H2", h2)):
             out[f"{name}/{kind}"] = summary([(s, f(m, e, c, kind)) for s, e, c in utterances], test)
         out[f"H3/{kind}"] = summary([(s, h3(m, e, c, kind, mass)) for s, e, c in utterances], test)
-    out["H4/directmd"] = summary([(s, h4(m, e, c)) for s, e, c in utterances], test)
+    out["H4/directmd"] = (
+        summary([(s, h4(m, e, c)) for s, e, c in utterances], test) if h4_valid else {}
+    )
     if test:
         for k, p in holm({k: v.get("p", NAN) for k, v in out.items()}).items():
             r = out[k]
             r["p_holm"] = None if math.isnan(p) else p
             r["result"] = ("undefined" if math.isnan(p) else "not_detected" if p >= ALPHA
                            else "as_predicted" if r["mean"] > 0 else "opposite")  # fmt: skip
+    if not h4_valid:
+        out["H4/directmd"]["result"] = WITHHELD
     return out
 
 
@@ -234,7 +243,9 @@ def confirmatory(m: Maps, utterances: list[Utterance], mass, test: bool) -> dict
 
 
 def label_performance(heads: Path, folds: Sequence[str]) -> dict:
-    """Within-phone AUC on the untouched test speakers; 0.5 is expected for permuted labels."""
+    """AUC on the untouched test speakers. The gate for H4 pairs tokens of the same speaker AND
+    phone: the permutation keeps the error rate of both, so a head may still learn which voices err
+    often, and pairs across speakers would then exceed 0.5 without any leak."""
     import torch
 
     out: dict = {}
@@ -251,9 +262,19 @@ def label_performance(heads: Path, folds: Sequence[str]) -> dict:
                 by_speaker[s] = ph.within_phone_auc(
                     r["logits"].numpy()[k], r["y"].numpy()[k], np.array(r["phone"])[k]
                 )[0]
-        out[name] = {"within_phone_auc": sum(a * n for a, n in auc) / pairs, "pairs": pairs,
+        cells = []
+        for r in rows:
+            cell = [f"{s}|{p}" for s, p in zip(r["speaker"], r["phone"], strict=True)]
+            cells.append(ph.within_phone_auc(r["logits"], r["y"], cell))
+        cells = [c for c in cells if c[1]]
+        n_cells = sum(n for _, n in cells)
+        out[name] = {"within_speaker_phone_auc": sum(a * n for a, n in cells) / n_cells,
+                     "within_speaker_phone_pairs": n_cells,
+                     "within_phone_auc": sum(a * n for a, n in auc) / pairs, "pairs": pairs,
                      "mean_of_speakers": float(np.nanmean(list(by_speaker.values())))}  # fmt: skip
-    null = float(np.mean([v["within_phone_auc"] for k, v in out.items() if k.startswith("perm")]))
+    null = float(
+        np.mean([v["within_speaker_phone_auc"] for k, v in out.items() if k.startswith("perm")])
+    )
     return {"heads": out, "permuted_mean": null, "null_as_expected": abs(null - 0.5) <= 0.05}
 
 
@@ -262,6 +283,15 @@ def label_performance(heads: Path, folds: Sequence[str]) -> dict:
 
 def per_utterance(utterances: list[Utterance], value: Callable[[str], float]) -> dict:
     return summary([(s, mean((value(e), value(c)))) for s, e, c in utterances])
+
+
+def by_utterance(rows: Iterable[tuple[str, str, float]]) -> dict:
+    """rows: (speaker, target key, value). Phones of one utterance are averaged first: they are not
+    independent, and the minimum of five counts utterances."""
+    groups: dict[tuple[str, str], list[float]] = defaultdict(list)
+    for speaker, key, v in rows:
+        groups[speaker, key.rsplit("/", 1)[0]].append(v)
+    return summary([(speaker, mean(v)) for (speaker, _), v in groups.items()])
 
 
 def compare(m: Maps, utterances: list[Utterance], kind: str, a: tuple, b: tuple) -> dict:
@@ -309,13 +339,15 @@ def stability(m: Maps, session, utterances: list[Utterance], kind: str) -> dict:
             q: per_utterance(
                 utterances, {k: change.get(k, {}).get(q, NAN) for k in speaker}.__getitem__)
             for q in ("target", "near_speech", "far_speech", "silence")}  # fmt: skip
-        flipped = {k: m.data[f"{k}/{kind}/trained/zero"]["op2"]
-                   != m.data[f"{k}/{kind}/trained/{name}"]["op2"] for k in speaker}  # fmt: skip
+        op2 = {k: [m.data[f"{k}/{kind}/trained/{x}"]["op2"] for x in ("zero", name)]
+               for k in speaker}  # fmt: skip
+        known = [k for k in speaker if None not in op2[k]]
         groups = {g: [k for k in speaker if g in strata[k]] for g in STRATA}
-        groups["decision_changed"] = [k for k in speaker if flipped[k]]
-        groups["decision_kept"] = [k for k in speaker if not flipped[k]]
+        groups["decision_changed"] = [k for k in known if op2[k][0] != op2[k][1]]
+        groups["decision_kept"] = [k for k in known if op2[k][0] == op2[k][1]]
         r["spearman_abs_by_stratum"] = {
-            g: summary([(speaker[k], rho[k]) for k in ks]) for g, ks in groups.items()}  # fmt: skip
+            g: by_utterance([(speaker[k], k, rho[k]) for k in ks]) for g, ks in groups.items()
+        }
         r["spearman_abs_per_target"] = {
             k: v if math.isfinite(v) else None for k, v in rho.items()}  # fmt: skip
         out[name] = r
@@ -359,6 +391,11 @@ def randomisation(m: Maps, utterances, subset, kind: str, mass) -> dict:
                 "similarity": compare(m, rows, kind, ("trained", "zero"), (v.name, "zero")),
                 "log2_mass40_trained_over_random": per_utterance(rows, lift_change(v.name)),
             }  # fmt: skip
+    # H1 and H2 on the same utterances: what a model that has learned nothing reaches
+    out["h1_h2_of_a_random_model"] = {
+        f"{name}/{model}": summary([(s, f(m, e, c, kind, model)) for s, e, c in subset])
+        for name, f in (("H1", h1), ("H2", h2)) for model in ("trained", "random_s1")
+    } if subset else {}  # fmt: skip
     out["control_shifted_map"] = per_utterance(utterances, lambda t: shifted_rho(m, t, kind))
     out["control_input_x_gradient"] = compare(
         m, utterances, kind, ("trained", "zero"), ("trained", "input_x_gradient"))  # fmt: skip
@@ -380,7 +417,7 @@ def faith_summary(data: dict[str, dict], utterances, kind: str) -> dict:
     def value(system: str, metric: str, scale: str) -> Callable[[str], float]:
         def f(t: str) -> float:
             r = data.get(f"{t}/{kind}")
-            if r is None:
+            if r is None or r["status"] != "ok":
                 return NAN
             if system == "shifted":
                 return mean(x[metric][scale] for x in r["shifted"])
@@ -414,9 +451,48 @@ def baseline_rows(m: Maps, corpus: str, kind: str, utterances) -> list[dict]:
     return rows
 
 
+def label_controls(m: Maps, subset: list[Utterance]) -> dict:
+    """What H4 alone cannot tell: training twice on the SAME permuted labels against twice on the
+    same true labels. If both are alike, H4 only says that other labels give another map."""
+    true, perm = (
+        [h for h in ph.MAPPED_HEADS if h.startswith(p)] for p in ("true", "perm")
+    )  # fmt: skip
+    pairs = {
+        "same_true_labels": list(itertools.combinations(true, 2)),
+        "same_permuted_labels": [(f"perm_{h[-1]}", h) for h in ph.AGAIN_HEADS],
+        "different_permuted_labels": list(itertools.combinations(perm, 2)),
+    }
+
+    def value(ps: list[tuple[str, str]]) -> Callable[[str], float]:
+        return lambda t: mean(m.rho((t, "directmd", a), (t, "directmd", b)) for a, b in ps)
+
+    out = {k: per_utterance(subset, value(ps)) for k, ps in pairs.items()}
+    same, noise = value(pairs["same_true_labels"]), value(pairs["same_permuted_labels"])
+    out["same_true_minus_same_permuted"] = per_utterance(subset, lambda t: same(t) - noise(t))
+    return out
+
+
+def check_complete(session, maps, faith, out: Path) -> None:
+    from scripts.xai_v2.phase1_run import KINDS, VARIANTS, jobs, map_key
+
+    want = [map_key(t, k, v.name, x) for v in VARIANTS for t, k, x in jobs(session.targets, v)]
+    want += [f"weights/{v.name}" for v in VARIANTS if jobs(session.targets, v)]
+    if missing := [k for k in want if k not in maps.data]:
+        raise SystemExit(f"{len(missing)} records missing, e.g. {missing[0]}: finish the maps step")
+    path = out / "recheck.json"
+    check = json.loads(path.read_text(encoding="utf-8")) if path.is_file() else {}
+    if check.get("maps_fingerprint") != maps.fp or check.get("n_bad") != 0:
+        raise SystemExit("Run the recheck step on these maps first; it must find no bad map")
+    ok = [f"{t.key}/{k}" for t in session.targets for k in KINDS
+          if maps.data[map_key(t, k, "trained", "zero")]["status"] == "ok"]  # fmt: skip
+    if faith.data and any(k not in faith.data for k in ok):  # none at all: the step was left out
+        raise SystemExit("The faith step is not finished")
+
+
 def aggregate(session, maps, faith, heads: Path, out: Path) -> None:
     from scripts.xai_v2.phase1_run import KINDS, SUBSET_UTTERANCES
 
+    check_complete(session, maps, faith, out)
     targets = {t.key: t for t in session.targets}
 
     def mass(attr: np.ndarray, key: str) -> float:
@@ -440,35 +516,42 @@ def aggregate(session, maps, faith, heads: Path, out: Path) -> None:
         m, strict = Maps(maps.data), Maps(maps.data, drop_flagged=True)
         test = corpus == "epadb"
         labels[corpus] = label_performance(heads, folds[corpus])
+        valid = labels[corpus]["null_as_expected"]
         tests["corpora"][corpus] = {
             "role": "confirmatory" if test else "descriptive",
-            "all_maps": confirmatory(m, utterances, mass, test),
-            "without_flagged_maps": confirmatory(strict, utterances, mass, test),
-            "label_null_as_expected": labels[corpus]["null_as_expected"],
+            "all_maps": confirmatory(m, utterances, mass, test, valid),
+            "without_flagged_maps": confirmatory(strict, utterances, mass, test, valid),
+            "label_null_as_expected": valid,
             "reference_two_phones_of_one_utterance": {k: summary(
                 [(s, reference(m, e, c, k)) for s, e, c in utterances]) for k in KINDS},
         }  # fmt: skip
         if test:
             a, b = (tests["corpora"][corpus][k] for k in ("all_maps", "without_flagged_maps"))
-            tests["changed_without_flagged_maps"] = [
-                k for k in a if a[k]["result"] != b[k]["result"]
-            ]
-            if not labels[corpus]["null_as_expected"]:  # plan, section 7: look for leakage first
-                a["H4/directmd"]["result"] = "withheld_label_null_failed"
+            # with few speakers left no test can be significant: show how many there were
+            tests["changed_without_flagged_maps"] = {
+                k: {"from": a[k]["result"], "to": b[k]["result"],
+                    "speakers": [a[k]["n_speakers"], b[k]["n_speakers"]]}
+                for k in a if a[k]["result"] != b[k]["result"]}  # fmt: skip
         stable["corpora"][corpus] = {k: stability(m, session, utterances, k) for k in KINDS}
         sanity["corpora"][corpus] = {k: {
             "models": randomisation(m, utterances, subset, k, mass),
             "map_quality": quality(maps.data, corpus, k)} for k in KINDS}  # fmt: skip
-        faithful[corpus] = {k: faith_summary(faith.data, utterances, k) for k in KINDS}
+        if faith.data:
+            faithful[corpus] = {k: faith_summary(faith.data, utterances, k) for k in KINDS}
         baselines += [r for k in KINDS for r in baseline_rows(m, corpus, k, utterances)]
+        if not valid:  # look for the leak before any map of these heads is read
+            continue
         labels[corpus]["head_similarity"] = {
             f"{a}~{b}": compare(m, utterances, "directmd", (a, "zero"), (b, "zero"))["spearman_abs"]
             for a, b in itertools.combinations(ph.MAPPED_HEADS, 2)}  # fmt: skip
+        if subset:
+            labels[corpus]["controls_on_subset"] = label_controls(m, subset)
     write_json(out / "confirmatory.json", tests)
     write_json(out / "attribution_stability.json", stable)
     write_json(out / "sanity_randomization.json", sanity)
     write_json(out / "label_randomization.json", labels)
-    write_json(out / "faithfulness.json", faithful)
+    if faithful:
+        write_json(out / "faithfulness.json", faithful)
     with (out / "baseline_comparison.csv").open("w", encoding="utf-8", newline="") as f:
         w = csv.DictWriter(f, list(baselines[0]), lineterminator="\n")
         w.writeheader()

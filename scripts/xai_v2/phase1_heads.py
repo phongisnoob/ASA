@@ -12,11 +12,17 @@ from pathlib import Path
 
 import numpy as np
 
+from scripts.xai_v2.phase0_baseline import write_json
+
 TRUE_SEEDS = (42, 52, 62, 72, 82)
 PERMUTATIONS = (1, 2, 3, 4, 5)
 HEADS = tuple([f"true_s{s}" for s in TRUE_SEEDS] + [f"perm_{k}" for k in PERMUTATIONS])
+# the same permuted labels as perm_k with another training seed: how alike the maps of two heads are
+# when only the seed differs and the labels carry no information
+AGAIN_HEADS = ("again_1", "again_2", "again_3")
 MAPPED_HEADS = ("true_s42", "true_s52", "true_s62", "perm_1", "perm_2", "perm_3")  # with IG maps
 PERMUTATION_SEED = 20261227
+REFERENCE_SEEDS = (42, 52, 62)  # trained on the reference branch too
 
 
 def permuted_labels(examples: list[dict], k: int) -> list[np.ndarray]:
@@ -87,7 +93,7 @@ def train_one(name: str, train: list[dict], train_pooled_: list[tuple]):
     ys = permuted_labels(train, int(number))
     return train_pooled(
         [(z, p, torch.from_numpy(y)) for (z, p, _), y in zip(train_pooled_, ys, strict=True)],
-        int(number),
+        int(number) + (100 if kind == "again" else 0),
     )
 
 
@@ -118,8 +124,11 @@ def partition(data: dict[str, list[dict]], fold: str) -> tuple[list[dict], list[
     return train, test
 
 
-def run_heads(rd, root: Path, out: Path, folds: tuple[str, ...], names=HEADS) -> None:
+def run_heads(rd, root: Path, out: Path, folds: tuple[str, ...],
+              names=(*HEADS, *AGAIN_HEADS)) -> None:  # fmt: skip
     import torch
+
+    from asa_m3.single_encoder import DirectMDHead
 
     data = load_examples(rd, root)
     out.mkdir(parents=True, exist_ok=True)
@@ -141,6 +150,18 @@ def run_heads(rd, root: Path, out: Path, folds: tuple[str, ...], names=HEADS) ->
             }, path.with_suffix(".tmp"))  # fmt: skip
             path.with_suffix(".tmp").replace(path)
             print("head", fold, name, flush=True)
+        gaps = {}
+        for seed in REFERENCE_SEEDS:
+            ref = DirectMDHead(hidden=test[0]["x"].shape[1]).eval()
+            path = root / f".tmp/xai_v4/heads/{fold}_clean1_s{seed}.pt"
+            ref.load_state_dict(torch.load(path, weights_only=True, map_location="cpu"))
+            with torch.inference_mode():
+                want = torch.cat([_logits(ref, z, p) for z, p, _ in z_test])
+            got = torch.load(out / f"{fold}_true_s{seed}.pt", weights_only=True)["logits"]
+            gaps[f"s{seed}"] = float((got - want).abs().max())
+        write_json(out / f"{fold}_vs_reference.json", {"max_abs_logit_difference": gaps})
+        if not max(gaps.values()) < 0.05:
+            raise SystemExit(f"{fold}: true-label heads differ from the reference branch: {gaps}")
 
 
 def within_phone_auc(score, y, phone) -> tuple[float, int]:
