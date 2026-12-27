@@ -40,14 +40,30 @@ def _checksum(t: torch.Tensor) -> torch.Tensor:
 
 
 @torch.no_grad()
-def weights_digest(module: nn.Module) -> str:
+def weights_digest(module: nn.Module, known: str | None = None) -> str:
     """Digest of the names, shapes and exact values of all parameters and buffers. Computed on the
-    module's device, because it runs before every cached forward pass."""
+    module's device, because it runs before every cached forward pass.
+
+    The RTX 3050 of this project gets about 1 of 800 checksums wrong under load while the weights
+    are intact. So a digest other than `known` counts only after two passes that agree on every
+    tensor; a tensor on which they differ is computed again until two in a row are equal."""
     state = module.state_dict()
-    sums = torch.stack([_checksum(t) for t in state.values()]).tolist()
-    rows = [(k, str(t.dtype), list(t.shape), s)
-            for (k, t), s in zip(state.items(), sums, strict=True)]  # fmt: skip
-    return hashlib.sha256(json.dumps(rows).encode()).hexdigest()
+
+    def digest(sums: list[int]) -> str:
+        rows = [(k, str(t.dtype), list(t.shape), s)
+                for (k, t), s in zip(state.items(), sums, strict=True)]  # fmt: skip
+        return hashlib.sha256(json.dumps(rows).encode()).hexdigest()
+
+    def one_pass() -> list[int]:
+        return torch.stack([_checksum(t) for t in state.values()]).tolist()
+
+    sums = one_pass()
+    if known is not None and digest(sums) == known:
+        return known
+    for i, (t, second) in enumerate(zip(state.values(), one_pass(), strict=True)):
+        while second != sums[i]:
+            sums[i], second = second, int(_checksum(t))
+    return digest(sums)
 
 
 class Trunk(XLSRTrunk):
@@ -58,7 +74,7 @@ class Trunk(XLSRTrunk):
     _weights: str | None = None
 
     def hidden(self, raw_wavs, norm_stats=None) -> torch.Tensor:
-        now = weights_digest(self)
+        now = weights_digest(self, self._weights)
         if now != self._weights:
             self._forget()
             self._weights = now

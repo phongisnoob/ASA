@@ -150,3 +150,23 @@ def test_empty_or_ambiguous_file_lists_are_refused(inputs):
         c.run_inputs(**{**args, "audio": []})
     with pytest.raises(ValueError, match="two files"):
         c.run_inputs(**{**args, "audio": [root / "a.wav", root / "a.wav"]})
+
+
+def test_a_single_wrong_checksum_is_not_a_changed_weight(trunk, monkeypatch):
+    """The GPU of this project returns a wrong checksum now and then for intact weights."""
+    good, right = c._checksum, c.weights_digest(trunk)
+    rng = np.random.default_rng(0)
+    wrong = []
+
+    def flaky(t):
+        bad = rng.random() < 0.05  # far more often than measured
+        wrong.append(bad)
+        return good(t) + (int(rng.integers(1, 2**40)) if bad else 0)
+
+    monkeypatch.setattr(c, "_checksum", flaky)
+    assert {c.weights_digest(trunk) for _ in range(20)} == {right}
+    assert {c.weights_digest(trunk, right) for _ in range(20)} == {right}
+    assert sum(wrong) > 20
+    _in_place(trunk)  # a real change is still seen, also against the known digest
+    changed = c.weights_digest(trunk, right)
+    assert changed != right and changed == c.weights_digest(trunk)

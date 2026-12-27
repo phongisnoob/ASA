@@ -303,12 +303,13 @@ def run_maps(session: Session, cache, variants=VARIANTS) -> None:
             r = finite_map(session, models[fk], t, m)
             r["seconds"] = time.time() - t0
             # before the map is stored: a stored map is never made again
-            if weights_digest(trunk) != used or weights_digest(models[fk].head) != heads[fk]:
+            head = models[fk].head
+            if weights_digest(trunk, used) != used or weights_digest(head, heads[fk]) != heads[fk]:
                 raise SystemExit(f"{variant.name}: the weights changed during the run")
             cache.add(key, r)
             if n % 20 == 0 or n == len(todo):
                 print(variant.name, n, "of", len(todo), flush=True)
-        if weights_digest(base) != original:
+        if weights_digest(base, original) != original:
             raise SystemExit(f"{variant.name}: the original weights changed")
         del models, trunk
 
@@ -418,9 +419,9 @@ def run_pilot(session: Session, maps, faith) -> None:
         rows[v.name] = {"planned_maps": len(plan), "hours": hours(done, plan),
                         "seconds_per_map": sum(d[2] for d in done) / len(done)}  # fmt: skip
     model = next(iter(variant_models(session, load_base(session), TRAINED).values()))
-    t0 = time.time()
+    known, t0 = weights_digest(model.trunk), time.time()
     for _ in range(3):
-        weights_digest(model.trunk)
+        weights_digest(model.trunk, known)
     digest = (time.time() - t0) / 3
     done = [(what(t, k), t, faith.data[f"{t.key}/{k}"]["seconds"]) for t in session.targets
             for k in KINDS if f"{t.key}/{k}" in faith.data]  # fmt: skip
