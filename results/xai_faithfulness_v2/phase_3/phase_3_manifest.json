@@ -1,18 +1,14 @@
 {
  "phase": 3,
- "code_commit": "e026b0c9a81241f3a421498026cc100eef7269db",
+ "code_commit": "8fe52b017fd23c69d93b9e49cf085b74ad29b626",
  "uncommitted_files": [
-  " M scripts/xai_v2/phase5_selective.py",
-  "?? docs/reports/xai_faithfulness_v2/figures/phase_3_distance.png",
-  "?? docs/reports/xai_faithfulness_v2/figures/phase_3_groups.png",
-  "?? docs/reports/xai_faithfulness_v2/figures/phase_3_interactions.png",
-  "?? docs/reports/xai_faithfulness_v2/figures/phase_3_layers.png",
-  "?? docs/reports/xai_faithfulness_v2/phase_3_tables.md",
+  " M docs/reports/xai_faithfulness_v2/phase_3_formula_audit.md",
+  " M docs/reports/xai_faithfulness_v2/phase_3_report.md",
+  " M scripts/tests/test_xai_v2_phase3.py",
+  "?? docs/reports/xai_faithfulness_v2/phase_3_agent_review.md",
   "?? notebooks/phase1_gpu_benchmark.ipynb",
-  "?? results/xai_faithfulness_v2/phase_3/coalitions_per_phone.csv",
-  "?? results/xai_faithfulness_v2/phase_3/interactions.json",
-  "?? results/xai_faithfulness_v2/phase_3/layers.json",
-  "?? scripts/xai_v2/phase345_report.py"
+  "?? results/xai_faithfulness_v2/phase_3/exploratory.json",
+  "?? scripts/xai_v2/phase3_exploratory.py"
  ],
  "status": {
   "grouped_removal": "done",
@@ -22,6 +18,7 @@
  },
  "sha256": {
   "coalitions_per_phone.csv": "60f78ea4700d8bf73ec1087eaff75407e0fa043d948104839b652340af71ee54",
+  "exploratory.json": "01901403b1c56f23020a9becef5c9b594a38bc5719a2715643b77c8e0bb41e1b",
   "interactions.json": "48e378f07a0384c9e7ca9d5cc4350f5f8396647fb445418cd75dbb464138cad8",
   "layers.json": "8e52bbf7fce4dac48c5ff737f8793692d3a4f6948c2da7cec4e6fc088b782b5c",
   "plan.json": "775d88e6cd28f0e3e3891ceb5c3b507511e5d96213a60139a5ab7f7ce385c27e",

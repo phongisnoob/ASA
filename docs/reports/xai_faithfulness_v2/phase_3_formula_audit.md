@@ -16,7 +16,7 @@ Ký hiệu: `f` = logit của detector (cao = nghi đọc sai). `S` = tập nhó
 
 **Dấu của I.** `I > 0`: đích mất nhiều hơn khi ngữ cảnh còn nguyên, tức hai phần bổ trợ nhau. `I < 0`: thay thế nhau. `I = 0`: cộng tính.
 
-Khác prompt một điểm: prompt định nghĩa tương tác trên `f`; ở đây trên `v`, để âm sai và âm đúng không triệt tiêu dấu của nhau. Kết quả từng loại âm trên `f` vẫn báo riêng.
+Khác prompt một điểm: prompt định nghĩa tương tác trên `f`; ở đây trên `v`, để âm sai và âm đúng không triệt tiêu dấu của nhau. Kết quả từng loại âm trên `f` vẫn báo riêng. **Bổ sung sau review:** `v` che được tương tác khi nó giống nhau ở hai loại âm (đúng trường hợp 7c19bf8), nên tương tác trên `f` của từng loại âm được thêm vào `exploratory.json` và mục 3 của báo cáo.
 
 **Ví dụ tính tay** (test `test_shapley_and_interaction_by_hand`):
 
