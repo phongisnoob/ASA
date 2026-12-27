@@ -180,7 +180,7 @@ def table(head: list[str], body: list[list]) -> str:
 
 
 def tables(tests: dict, sanity: dict, labels: dict, faith: dict | None) -> str:
-    """Every value that phase_1_report.md may quote."""
+    """The tests, controls, map quality and faithfulness. Other values are in the JSON files."""
     out = ["# Phase 1: bảng số liệu\n", "Sinh tự động bởi `scripts/xai_v2/phase1_report.py`, không "
            "sửa tay. Ngoặc vuông là khoảng t 95% theo người nói.\n"]  # fmt: skip
     groups = (("mọi bản đồ", "all_maps"), ("bỏ ca có cờ", "without_flagged_maps"))

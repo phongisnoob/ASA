@@ -1,0 +1,10 @@
+{
+ "n": 540,
+ "n_of": 10800,
+ "device": "cuda",
+ "maps_fingerprint": "c556375d7b290ed8ed93c08f22dea8605992f835c2338238f24a6b1fefd65441",
+ "min_cosine": 0.9999999999998525,
+ "n_unusable_both_times": 0,
+ "n_bad": 0,
+ "bad": []
+}

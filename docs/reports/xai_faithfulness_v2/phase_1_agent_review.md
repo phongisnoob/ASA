@@ -49,3 +49,26 @@ Ngoài ra, sửa code của các bước sau (`recheck`, `pilot`, `aggregate`) k
 - Hành vi sau một lỗi GPU thật: lần chạy thử không gặp lỗi nào phải khởi động lại. Bộ nhớ và thời gian đã đo, xem mục 10 của kế hoạch.
 - Độ lớn thật của các phát hiện 1–4 trên XLS-R và giọng nói.
 - Cosine giữa hai lần tính có thể dưới 0,999 nếu sai số làm tròn đổi số bước tích phân ở gần mốc 5%. Nếu gặp, `recheck` sẽ dừng.
+
+# Review kết quả, sau khi chạy
+
+Ngày 2026-12-27. Hai agent mới, làm việc riêng, chỉ đọc repo.
+
+**Agent thống kê** tính lại từ bản ghi thô, không dùng `phase1_stats.py`: bảy phép kiểm định, phân tích độ nhạy, độ ổn định, đối chứng, Comprehensiveness/Sufficiency đều trùng (lệch tối đa 3e-12).
+
+**Agent kiểm phát biểu** đối chiếu mọi con số trong báo cáo, xem bốn hình và chạy lại test.
+
+| Mức | Phát hiện | Kiểm lại | Xử lý |
+|---|---|---|---|
+| cao | "Khung mạnh nhất ổn định hơn" là sai: chỉ dấu ổn định, còn 51–58% số khung ở lại nhóm cao nhất | Tính lại, trùng | Sửa câu, thêm số |
+| cao | "Không có bằng chứng tập trung nhờ học" quá rộng | Đọc `sanity_randomization.json` | Giới hạn vào H3, thêm số của 7c19bf8 |
+| vừa | H3 đổi dấu theo độ rộng cửa sổ | Tính lại, trùng | Thêm bảng thăm dò |
+| vừa | Mức tham chiếu của H1 chung baseline nên khá chặt | Tính lại, trùng | Thêm giải thích và số |
+| vừa | Câu về \|Δf\| < 0,1 chỉ đúng với DirectMDHead | Đọc bảng | Sửa |
+| vừa | Cosine khi đổi baseline thấp hơn Spearman, chưa nêu | Đọc CSV | Thêm |
+| vừa | H2 gộp ba biến đổi rất khác nhau, chưa nêu | Tính lại, trùng | Thêm |
+| vừa | Thiếu khoảng tin cậy theo câu | Đọc JSON | Thêm |
+| vừa | Phép so hai GPU chỉ có một người nói, lẫn 25 bản đồ không phải IG | Chạy lại | Bỏ 25 bản đồ, nêu phạm vi |
+| thấp | Vài câu làm tròn hoặc diễn đạt rộng quá | Đọc | Sửa |
+
+**Chưa ai kiểm:** bản thân phép tính IG trên GPU ngoài bước tính lại 5%; AUC từ file head; phần tầng chia theo loại âm.
