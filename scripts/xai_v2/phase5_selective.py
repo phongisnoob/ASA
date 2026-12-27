@@ -42,8 +42,8 @@ def split_of(s, root: Path) -> dict[str, list]:
 
     from scripts.xai.adapters import segments_from_m2, silence_intervals_from_m2
 
-    ab.EPADB_M2 = root / ab.EPADB_M2.relative_to(ab.REPO)
-    ab.MANIFEST = root / ab.MANIFEST.relative_to(ab.REPO)
+    ab.EPADB_M2 = root / ".tmp/multidataset/m2/json_merged"
+    ab.MANIFEST = root / "data/manifests/multi_dataset/unified_manifest.csv"
     paths = {}
     with ab.MANIFEST.open(encoding="utf-8", newline="") as f:
         for r in p4.csv.DictReader(f):
@@ -102,7 +102,8 @@ def score(root: Path, limit: int | None) -> None:
 
     x = p4.Inputs(root, "cuda")
     s = x.s
-    parts, models = split_of(s, root), models_of(s, root)
+    models = models_of(s, root)  # before split_of: both move the paths of the same module
+    parts = split_of(s, root)
     pools = {k: s.rd.make_donors(v, set()) for k, v in parts.items()}
     cut: dict = {}
     WORK.mkdir(parents=True, exist_ok=True)

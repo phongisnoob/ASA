@@ -1,0 +1,34 @@
+{
+ "phase": 3,
+ "code_commit": "e026b0c9a81241f3a421498026cc100eef7269db",
+ "uncommitted_files": [
+  " M scripts/xai_v2/phase5_selective.py",
+  "?? docs/reports/xai_faithfulness_v2/figures/phase_3_distance.png",
+  "?? docs/reports/xai_faithfulness_v2/figures/phase_3_groups.png",
+  "?? docs/reports/xai_faithfulness_v2/figures/phase_3_interactions.png",
+  "?? docs/reports/xai_faithfulness_v2/figures/phase_3_layers.png",
+  "?? docs/reports/xai_faithfulness_v2/phase_3_tables.md",
+  "?? notebooks/phase1_gpu_benchmark.ipynb",
+  "?? results/xai_faithfulness_v2/phase_3/coalitions_per_phone.csv",
+  "?? results/xai_faithfulness_v2/phase_3/interactions.json",
+  "?? results/xai_faithfulness_v2/phase_3/layers.json",
+  "?? scripts/xai_v2/phase345_report.py"
+ ],
+ "status": {
+  "grouped_removal": "done",
+  "layers": "done, representation only",
+  "layer_probes_and_attention_rollout": "not done (optional)",
+  "phonetic_counterfactuals": "not used: Phase 2 gate failed"
+ },
+ "sha256": {
+  "coalitions_per_phone.csv": "60f78ea4700d8bf73ec1087eaff75407e0fa043d948104839b652340af71ee54",
+  "interactions.json": "48e378f07a0384c9e7ca9d5cc4350f5f8396647fb445418cd75dbb464138cad8",
+  "layers.json": "8e52bbf7fce4dac48c5ff737f8793692d3a4f6948c2da7cec4e6fc088b782b5c",
+  "plan.json": "775d88e6cd28f0e3e3891ceb5c3b507511e5d96213a60139a5ab7f7ce385c27e",
+  "phase_3_tables.md": "309fda0851066563b58e749c140980c51356c7241958f1ce6d15fbc6a5ded8a0",
+  "phase_3_distance.png": "9fa4def0ad7bccf8af04404272bb86af3118b739a0b0ffe5a43e1d764d7c2129",
+  "phase_3_groups.png": "23c89f3e97b897f698d1cedb03b514efada900eec2f2a48261c38a25ac247f74",
+  "phase_3_interactions.png": "74ffea5ce498c23760b9ed843bbf1dd1b0ba32f69a79d510491e58b3f8154fbd",
+  "phase_3_layers.png": "c40e070b9d21100ea584fde03d5a349f610f156d54041042078ab69081ceec7a"
+ }
+}
