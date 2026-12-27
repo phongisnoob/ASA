@@ -1,0 +1,117 @@
+{
+ "device": "cuda",
+ "targets": 10,
+ "variants": {
+  "trained": {
+   "planned_maps": 4860,
+   "hours": 8.844985169455525,
+   "seconds_per_map": 10.182033500406478
+  },
+  "random_s1": {
+   "planned_maps": 1340,
+   "hours": 1.0931653270280268,
+   "seconds_per_map": 4.077844560146332
+  },
+  "random_s2": {
+   "planned_maps": 540,
+   "hours": 0.4639404126491539,
+   "seconds_per_map": 4.563065826892853
+  },
+  "random_s3": {
+   "planned_maps": 540,
+   "hours": 0.42059373690013235,
+   "seconds_per_map": 4.410666131973267
+  },
+  "true_s42": {
+   "planned_maps": 270,
+   "hours": 0.5963028068090181,
+   "seconds_per_map": 12.441495656967163
+  },
+  "true_s52": {
+   "planned_maps": 270,
+   "hours": 0.7203580928115508,
+   "seconds_per_map": 14.322504591941833
+  },
+  "true_s62": {
+   "planned_maps": 270,
+   "hours": 0.500387051367944,
+   "seconds_per_map": 10.797626757621765
+  },
+  "perm_1": {
+   "planned_maps": 270,
+   "hours": 0.5527190220112631,
+   "seconds_per_map": 11.726932716369628
+  },
+  "perm_2": {
+   "planned_maps": 270,
+   "hours": 0.49750677367716645,
+   "seconds_per_map": 10.639983820915223
+  },
+  "perm_3": {
+   "planned_maps": 270,
+   "hours": 0.4403696213226836,
+   "seconds_per_map": 9.60547478199005
+  },
+  "again_1": {
+   "planned_maps": 100,
+   "hours": 0.16110820040221752,
+   "seconds_per_map": 7.440210342407227
+  },
+  "again_2": {
+   "planned_maps": 100,
+   "hours": 0.1734723070138135,
+   "seconds_per_map": 8.011202716827393
+  },
+  "again_3": {
+   "planned_maps": 100,
+   "hours": 0.18871438656531783,
+   "seconds_per_map": 8.715104055404662
+  },
+  "random_hf": {
+   "planned_maps": 200,
+   "hours": 0.16459258418997613,
+   "seconds_per_map": 3.800562119483948
+  },
+  "cascade_head": {
+   "planned_maps": 200,
+   "hours": 0.35187883978562223,
+   "seconds_per_map": 8.125137567520142
+  },
+  "cascade_top": {
+   "planned_maps": 200,
+   "hours": 0.41609948797239055,
+   "seconds_per_map": 9.608038902282715
+  },
+  "cascade_cnn": {
+   "planned_maps": 200,
+   "hours": 0.1900364375056923,
+   "seconds_per_map": 4.388079142570495
+  },
+  "only_top": {
+   "planned_maps": 200,
+   "hours": 0.4389918098189543,
+   "seconds_per_map": 10.136639213562011
+  },
+  "only_low": {
+   "planned_maps": 200,
+   "hours": 0.20500859522594791,
+   "seconds_per_map": 4.7337971210479735
+  },
+  "only_position": {
+   "planned_maps": 200,
+   "hours": 0.213085185526393,
+   "seconds_per_map": 4.920291447639466
+  },
+  "only_cnn": {
+   "planned_maps": 200,
+   "hours": 0.15902604967590936,
+   "seconds_per_map": 3.672026801109314
+  }
+ },
+ "expected_hours_of_maps": 16.7923418977147,
+ "expected_hours_of_faith": 3.432828277021503,
+ "status": {
+  "ok": 435
+ },
+ "weights_digest_seconds": 0.20830361048380533
+}

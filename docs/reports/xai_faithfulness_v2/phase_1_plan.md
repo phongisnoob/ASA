@@ -180,8 +180,15 @@ Trước lần chạy thật có một lần **chạy thử trên 10 ca sâu c�
 | 2026-12-27 | Cổng của H4 dùng AUC trong từng ô người nói × âm | AUC trong từng âm vượt 0,5 khi người nói có tỉ lệ lỗi khác nhau: 0,65 trên dữ liệu giả không có rò rỉ | Không |
 | 2026-12-27 | `not_converged` tính cả cho ca `low_delta`; cờ `low_delta` của head học nhãn hoán vị không phải lý do loại, như model ngẫu nhiên | Trước đó ca Δ nhỏ không bao giờ bị gắn cờ không hội tụ | Không |
 | 2026-12-27 | Cố định 6 luồng CPU khi huấn luyện head, như branch tham chiếu | Lần huấn luyện đầu dùng 4 luồng và bị phép so với branch tham chiếu chặn lại: head EpaDB seed 42 lệch trung bình 0,72, tối đa 4,7 logit chỉ vì làm tròn. Ngưỡng 0,05 giữ nguyên | Không. Chỉ xem độ lệch của head nhãn thật |
+| 2026-12-27 | Mã kiểm trọng số phải trùng ở hai lần tính liên tiếp, trừ khi lần đầu đã khớp giá trị biết trước | Lần chạy thử đầu dừng ở bản đồ thứ hai vì mã kiểm sai. Kiểm riêng: GPU trả 67 mã sai trên 55.380 lần tính, nhưng không byte trọng số nào đổi. Nguyên nhân phần cứng chưa xác định. Thay đổi trọng số thật vẫn bị phát hiện (có test) | Không |
+| 2026-12-27 | Chạy thử 10 ca của v1 xong; thời gian đo thay cho ước tính 35 giờ. Không cắt phần nào | Xem dưới bảng | Chỉ xem trạng thái, cờ, số bước và thời gian; không tính thống kê H1–H4 |
 
-Tổng chi phí ước tính: khoảng **35 giờ GPU** (10.260 bản đồ IG, 5 giờ Comprehensiveness/Sufficiency, 1,4 giờ tính lại 5%). Lần chạy thử sẽ thay con số này. Khi phải cắt, cắt theo thứ tự ở mục 8; các đối chứng mới thuộc mẫu phụ nhưng cắt **sau cùng** trong nhóm đó.
+**Chi phí theo lần chạy thử: khoảng 22 giờ GPU** cho 10.800 bản đồ. Gồm 16,8 giờ bản đồ, 3,4 giờ Comprehensiveness/Sufficiency, khoảng 0,8 giờ tính lại 5%, và khoảng 4% cho kiểm tra trọng số giữa các bản đồ. Con số giả định thời gian tỉ lệ với độ dài audio; nếu không quy đổi theo độ dài thì riêng phần bản đồ là 25,2 giờ. Chỉ dựa trên 10 ca, chưa tính thời gian khởi động lại sau lỗi GPU.
+
+- 435 trên 435 bản đồ và 20 trên 20 lượt Comprehensiveness/Sufficiency đạt trạng thái `ok`; GPU không gặp lỗi phải khởi động lại.
+- Mã kiểm trọng số trên GPU mất 0,21 giây mỗi lần.
+- Tính lại 100 bản đồ chọn ngẫu nhiên trong tiến trình khác: cả 100 trùng, 1 − cosine lớn nhất 3,7e-14, cùng số bước. Với 0 lỗi trên 100, tỉ lệ bản đồ sai vẫn có thể tới khoảng 3% (cận trên 95%), nên bước `recheck` của lần chạy thật vẫn bắt buộc.
+- Nguồn: `results/xai_faithfulness_v2/phase_1/pilot_cuda.json` và `pilot_recheck_cuda.json`. Khi phải cắt, vẫn theo thứ tự ở mục 8; các đối chứng mới cắt **sau cùng** trong mẫu phụ.
 
 ## 11. Code
 

@@ -46,6 +46,6 @@ Ngoài ra, sửa code của các bước sau (`recheck`, `pilot`, `aggregate`) k
 
 ## Chưa kiểm
 
-- Mọi thứ trên GPU: bộ nhớ, thời gian, hành vi sau một lỗi thật. Lần chạy thử sẽ cho biết.
+- Hành vi sau một lỗi GPU thật: lần chạy thử không gặp lỗi nào phải khởi động lại. Bộ nhớ và thời gian đã đo, xem mục 10 của kế hoạch.
 - Độ lớn thật của các phát hiện 1–4 trên XLS-R và giọng nói.
 - Cosine giữa hai lần tính có thể dưới 0,999 nếu sai số làm tròn đổi số bước tích phân ở gần mốc 5%. Nếu gặp, `recheck` sẽ dừng.
