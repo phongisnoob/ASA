@@ -1,0 +1,76 @@
+{
+ "epadb": {
+  "true_s42": {
+   "clean_auc": 0.9138900941382788,
+   "noise_in_silence_10db": -0.003489417523989291,
+   "noise_everywhere_10db": -0.012718598763917432,
+   "reverberation_0.6s": -0.018331080712929836,
+   "telephone": -0.0053947900555294855
+  },
+  "true_s52": {
+   "clean_auc": 0.9201599716025273,
+   "noise_in_silence_10db": -0.003576992769367615,
+   "noise_everywhere_10db": -0.01224509043808889,
+   "reverberation_0.6s": -0.020065265318783977,
+   "telephone": -0.005080087201597849
+  },
+  "true_s62": {
+   "clean_auc": 0.9182481813563085,
+   "noise_in_silence_10db": -0.005070377694640383,
+   "noise_everywhere_10db": -0.016162761273782855,
+   "reverberation_0.6s": -0.012919448789020894,
+   "telephone": -0.007164662125847443
+  },
+  "true_s72": {
+   "clean_auc": 0.9052817024748097,
+   "noise_in_silence_10db": -0.005868664307949268,
+   "noise_everywhere_10db": -0.013453179737080134,
+   "reverberation_0.6s": -0.01693513698447092,
+   "telephone": -0.00329151168670605
+  },
+  "true_s82": {
+   "clean_auc": 0.9068871991606386,
+   "noise_in_silence_10db": -0.007757544949282369,
+   "noise_everywhere_10db": -0.010502199561798842,
+   "reverberation_0.6s": -0.014240343802527654,
+   "telephone": -0.0036810260930777326
+  }
+ },
+ "l2arctic": {
+  "true_s42": {
+   "clean_auc": 0.89881981159398,
+   "noise_in_silence_10db": -0.0010830894029965066,
+   "noise_everywhere_10db": -0.016578301430091563,
+   "reverberation_0.6s": -0.028449433755985437,
+   "telephone": -0.0033863548714709313
+  },
+  "true_s52": {
+   "clean_auc": 0.8976627412706162,
+   "noise_in_silence_10db": -0.0015148774537580845,
+   "noise_everywhere_10db": -0.01332752468000592,
+   "reverberation_0.6s": -0.023165556056665787,
+   "telephone": -0.0011448642172530998
+  },
+  "true_s62": {
+   "clean_auc": 0.9001995977635318,
+   "noise_in_silence_10db": -0.0015158836476610593,
+   "noise_everywhere_10db": -0.014967084654711305,
+   "reverberation_0.6s": -0.027520274375027076,
+   "telephone": -0.0035117947997635457
+  },
+  "true_s72": {
+   "clean_auc": 0.893496767502771,
+   "noise_in_silence_10db": -0.0013492710794161533,
+   "noise_everywhere_10db": -0.01484180851970529,
+   "reverberation_0.6s": -0.023213825679692157,
+   "telephone": -0.0044017644442647386
+  },
+  "true_s82": {
+   "clean_auc": 0.8987690534041444,
+   "noise_in_silence_10db": -0.0028679922322462914,
+   "noise_everywhere_10db": -0.017582428750241047,
+   "reverberation_0.6s": -0.023477114778650082,
+   "telephone": -0.0029640251319132116
+  }
+ }
+}

@@ -1,4 +1,5 @@
-"""Phase 4: what the training, calibration, test and noise material share.
+"""Phase 4: what the training, calibration, test and noise material share, and how the conditions
+were made.
 
 python -m scripts.xai_v2.phase4_splits --data-root D:/Project/ASA-platform
 """
@@ -13,8 +14,9 @@ from collections import defaultdict
 from itertools import combinations
 from pathlib import Path
 
+from scripts.xai_v2 import phase4_conditions as pc
 from scripts.xai_v2.phase0_baseline import write_json
-from scripts.xai_v2.phase4_run import RESULTS
+from scripts.xai_v2.phase4_run import RESULTS, Inputs, fingerprint
 
 Row = tuple[str, str, str]  # speaker, sentence, sha256 of the audio
 
@@ -29,8 +31,24 @@ def shared(a: list[Row], b: list[Row]) -> dict:
     }
 
 
+def conditions() -> dict:
+    noises = {"pink": "made here", "babble": "4 voices of m3_stage1_train of the same corpus, "
+              "another sentence where the sentence is known", "room": "silence of other test "
+              "speakers of the same corpus"}  # fmt: skip
+    return {
+        "records": fingerprint(), "seed": pc.SEED, "noises": noises, "scopes": pc.SCOPES,
+        "snr_db": pc.SNRS,
+        "reverberation": [{"wanted_s": s, "room_m": pc.ROOMS[k][0], "source_m": pc.ROOMS[k][1],
+                           "microphone_m": pc.ROOMS[k][2], "measured_s":
+                           pc.reverberation_time(pc.impulse_response(k, s))}
+                          for s in pc.REVERB for k in range(len(pc.ROOMS))],
+        "telephone": "300-3400 Hz (Butterworth 4, zero phase), 8 kHz, 8-bit mu-law",
+        "low_pass": "4 kHz (Butterworth 8, zero phase)",
+        "all_simulated": True,
+    }  # fmt: skip
+
+
 def main() -> None:
-    from scripts.xai_v2.phase4_run import Inputs
 
     a = argparse.ArgumentParser()
     a.add_argument("--data-root", type=Path, required=True)
@@ -60,6 +78,7 @@ def main() -> None:
         "device_or_room_labels_in_the_manifest": False,
     }  # fmt: skip
     write_json(RESULTS / "split_audit.json", out)
+    write_json(RESULTS / "conditions.json", conditions())
     for k, v in (out["parts"] | out["shared"]).items():  # type: ignore[operator]
         print(k, v)
 

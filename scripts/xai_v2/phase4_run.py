@@ -198,7 +198,9 @@ def auc(score: np.ndarray, wrong: np.ndarray) -> float:
 
 
 class Table:
-    """All phones of a corpus: one row per phone, one column per condition."""
+    """All phones of a corpus that the detector can score: one row per phone, one column per
+    condition. 7c19bf8 has no score for a few phones that hold no frame centre (M4 skips them), in
+    every condition alike and in the published results too."""
 
     def __init__(self, rows: list[dict], model: str):
         self.speaker = np.array([r["speaker"] for r in rows for _ in r["only"]])
@@ -210,6 +212,11 @@ class Table:
         have = rows[0]["scores"][model]
         self.get = {k: {n: np.array([v for r in rows for v in r["scores"][model][k][n]])
                         for n in have[k]} for k in have}  # fmt: skip
+        ok = np.isfinite(self.get["logit"]["clean"])
+        self.without_score = int((~ok).sum())
+        for name in ("speaker", "utterance", "phone", "label", "published", "wrong"):
+            setattr(self, name, getattr(self, name)[ok])
+        self.get = {k: {n: v[ok] for n, v in x.items()} for k, x in self.get.items()}
         self.names = sorted(set(self.speaker))
         self.of = {s: np.flatnonzero(self.speaker == s) for s in self.names}
 
@@ -307,7 +314,7 @@ def of_model(rows: list[dict], kind: str, test: bool) -> dict:
         }
     return {
         "phones": len(t.wrong), "errors": int(t.wrong.sum()),
-        "phones_without_a_score": int((~np.isfinite(t.logit("clean"))).sum()),
+        "phones_without_a_score": t.without_score,
         "max_rerun_difference": float(np.nanmax(rerun)),
         "max_difference_from_published_logit":
             float(np.nanmax(np.abs(t.logit("clean") - t.published))) if kind == "linear_l18"

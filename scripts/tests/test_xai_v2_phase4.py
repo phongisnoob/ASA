@@ -152,3 +152,12 @@ def test_features_know_silence_without_long_pauses():
 def test_spectrum_of_a_tone():
     s = pp.spectrum(np.sin(2 * np.pi * 1500 * np.arange(SR) / SR))
     assert np.argmax(s) == 3 and s[3] == pytest.approx(0, abs=0.1)
+
+
+def test_phones_without_a_score_are_left_out_and_counted():
+    r = rows()
+    for name in ("clean", "c"):
+        r[0]["scores"]["directmd"]["logit"][name][2] = float("nan")
+    t = p4.Table(r, "directmd")
+    assert t.without_score == 1 and len(t.wrong) == 5 and len(t.get["op2"]["c"]) == 5
+    assert p4.of_condition(t, "c")["auc"]["speakers"] == [1, 0.5]

@@ -1,0 +1,39 @@
+{
+ "phase": 4,
+ "code_commit": "443a8509646559a16c3fb8e37887e2faa190608c",
+ "uncommitted_files": [
+  " M scripts/tests/test_xai_v2_phase4.py",
+  " M scripts/xai_v2/phase4_run.py",
+  " M scripts/xai_v2/phase4_splits.py",
+  "?? docs/reports/xai_faithfulness_v2/figures/phase_4_auc.png",
+  "?? docs/reports/xai_faithfulness_v2/figures/phase_4_false_rejection.png",
+  "?? docs/reports/xai_faithfulness_v2/figures/phase_4_probes.png",
+  "?? docs/reports/xai_faithfulness_v2/phase_4_report.md",
+  "?? docs/reports/xai_faithfulness_v2/phase_4_tables.md",
+  "?? notebooks/phase1_gpu_benchmark.ipynb",
+  "?? results/xai_faithfulness_v2/phase_4/conditions.json",
+  "?? results/xai_faithfulness_v2/phase_4/head_seeds.json",
+  "?? results/xai_faithfulness_v2/phase_4/nuisance_probes.json",
+  "?? results/xai_faithfulness_v2/phase_4/per_condition.csv",
+  "?? results/xai_faithfulness_v2/phase_4/phase_4_manifest.json",
+  "?? results/xai_faithfulness_v2/phase_4/robustness.json"
+ ],
+ "status": {
+  "noise_reverberation_channel": "done, all simulated",
+  "nuisance_probes": "done",
+  "measured_rooms_and_devices": "BLOCKED: no data",
+  "third_corpus": "not done"
+ },
+ "sha256": {
+  "conditions.json": "508af1c46b63253c9854da6e69aad02aee4f75b5888dc602e281bfb31f6efa1a",
+  "head_seeds.json": "8da5152104d554e39d950f6d3ffb3947c7b5563843f9853a1a2d68a959b5585b",
+  "nuisance_probes.json": "816cdce1ceda74a89825ae761741009b71fe6c242c64f8568ee2e4909a03e889",
+  "per_condition.csv": "134b680fa74a51ba29fb6451c7316f18d67f73728613e6c524ddc6d4ea0b8510",
+  "robustness.json": "650d2379d42c01730dd43378b897682505ebcfb8c72dc520cb2f9369b784b6ee",
+  "split_audit.json": "0ef35a86eab69e418771a276e190ea043eafa02580460339cbc4f92b22d7627e",
+  "phase_4_tables.md": "4820c94c351452e56361ee3b008e314e6a99b599b3a096d9a0f2d39c85233976",
+  "phase_4_auc.png": "2908f310e61008ac86de309bc5148cb7c5f97bee15be3134ff6cbb2f07e1c39b",
+  "phase_4_false_rejection.png": "30b9c1f88283cbf307b11f784d68d252487c38c083d5d58a851daff6c0f05369",
+  "phase_4_probes.png": "e54e3ca5edf7b67832314768405f36c1ef56b21cf56c0d104f734fd0872a98e2"
+ }
+}

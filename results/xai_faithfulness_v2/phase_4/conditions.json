@@ -1,0 +1,138 @@
+{
+ "records": "d900453fea39",
+ "seed": 20261229,
+ "noises": {
+  "pink": "made here",
+  "babble": "4 voices of m3_stage1_train of the same corpus, another sentence where the sentence is known",
+  "room": "silence of other test speakers of the same corpus"
+ },
+ "scopes": [
+  "full",
+  "speech_only",
+  "silence_only"
+ ],
+ "snr_db": [
+  20,
+  10,
+  5
+ ],
+ "reverberation": [
+  {
+   "wanted_s": 0.3,
+   "room_m": [
+    4.0,
+    3.2,
+    2.6
+   ],
+   "source_m": [
+    1.2,
+    1.1,
+    1.3
+   ],
+   "microphone_m": [
+    2.0,
+    1.7,
+    1.2
+   ],
+   "measured_s": 0.29999995583291866
+  },
+  {
+   "wanted_s": 0.3,
+   "room_m": [
+    5.5,
+    4.1,
+    2.8
+   ],
+   "source_m": [
+    1.9,
+    1.3,
+    1.4
+   ],
+   "microphone_m": [
+    3.0,
+    2.2,
+    1.1
+   ],
+   "measured_s": 0.2999999809940108
+  },
+  {
+   "wanted_s": 0.3,
+   "room_m": [
+    6.8,
+    5.2,
+    3.0
+   ],
+   "source_m": [
+    2.2,
+    3.1,
+    1.5
+   ],
+   "microphone_m": [
+    3.3,
+    2.1,
+    1.2
+   ],
+   "measured_s": 0.2999999989798709
+  },
+  {
+   "wanted_s": 0.6,
+   "room_m": [
+    4.0,
+    3.2,
+    2.6
+   ],
+   "source_m": [
+    1.2,
+    1.1,
+    1.3
+   ],
+   "microphone_m": [
+    2.0,
+    1.7,
+    1.2
+   ],
+   "measured_s": 0.600000116216812
+  },
+  {
+   "wanted_s": 0.6,
+   "room_m": [
+    5.5,
+    4.1,
+    2.8
+   ],
+   "source_m": [
+    1.9,
+    1.3,
+    1.4
+   ],
+   "microphone_m": [
+    3.0,
+    2.2,
+    1.1
+   ],
+   "measured_s": 0.5999998889798619
+  },
+  {
+   "wanted_s": 0.6,
+   "room_m": [
+    6.8,
+    5.2,
+    3.0
+   ],
+   "source_m": [
+    2.2,
+    3.1,
+    1.5
+   ],
+   "microphone_m": [
+    3.3,
+    2.1,
+    1.2
+   ],
+   "measured_s": 0.5999999910692744
+  }
+ ],
+ "telephone": "300-3400 Hz (Butterworth 4, zero phase), 8 kHz, 8-bit mu-law",
+ "low_pass": "4 kHz (Butterworth 8, zero phase)",
+ "all_simulated": true
+}
