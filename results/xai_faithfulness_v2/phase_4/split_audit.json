@@ -1,0 +1,224 @@
+{
+ "manifest_sha256": "d53a6ada7eff1f2c87e68d5fb956a23561b0c6b6cb78ca4d36157a36a13e19a2",
+ "parts": {
+  "l2arctic/noise_voices": {
+   "utterances": 1955,
+   "speakers": 20,
+   "sentences": 303,
+   "utterances_without_a_known_sentence": 0
+  },
+  "epadb/noise_voices": {
+   "utterances": 736,
+   "speakers": 30,
+   "sentences": 79,
+   "utterances_without_a_known_sentence": 0
+  },
+  "epadb/test": {
+   "utterances": 355,
+   "speakers": 10,
+   "sentences": 63,
+   "utterances_without_a_known_sentence": 0
+  },
+  "epadb/heads_and_dev": {
+   "utterances": 343,
+   "speakers": 10,
+   "sentences": 67,
+   "utterances_without_a_known_sentence": 0
+  },
+  "l2arctic/HQTV": {
+   "utterances": 150,
+   "speakers": 1,
+   "sentences": 113,
+   "utterances_without_a_known_sentence": 37
+  },
+  "l2arctic/PNV": {
+   "utterances": 150,
+   "speakers": 1,
+   "sentences": 125,
+   "utterances_without_a_known_sentence": 25
+  },
+  "l2arctic/THV": {
+   "utterances": 150,
+   "speakers": 1,
+   "sentences": 110,
+   "utterances_without_a_known_sentence": 40
+  },
+  "l2arctic/TLV": {
+   "utterances": 150,
+   "speakers": 1,
+   "sentences": 118,
+   "utterances_without_a_known_sentence": 32
+  }
+ },
+ "shared": {
+  "l2arctic/noise_voices & epadb/noise_voices": {
+   "speakers": [],
+   "identical_audio_files": 0,
+   "sentences": 0,
+   "share_of_second_with_a_sentence_of_the_first": 0.0
+  },
+  "l2arctic/noise_voices & epadb/test": {
+   "speakers": [],
+   "identical_audio_files": 0,
+   "sentences": 0,
+   "share_of_second_with_a_sentence_of_the_first": 0.0
+  },
+  "l2arctic/noise_voices & epadb/heads_and_dev": {
+   "speakers": [],
+   "identical_audio_files": 0,
+   "sentences": 0,
+   "share_of_second_with_a_sentence_of_the_first": 0.0
+  },
+  "l2arctic/noise_voices & l2arctic/HQTV": {
+   "speakers": [],
+   "identical_audio_files": 0,
+   "sentences": 111,
+   "share_of_second_with_a_sentence_of_the_first": 0.74
+  },
+  "l2arctic/noise_voices & l2arctic/PNV": {
+   "speakers": [],
+   "identical_audio_files": 0,
+   "sentences": 125,
+   "share_of_second_with_a_sentence_of_the_first": 0.8333333333333334
+  },
+  "l2arctic/noise_voices & l2arctic/THV": {
+   "speakers": [],
+   "identical_audio_files": 0,
+   "sentences": 110,
+   "share_of_second_with_a_sentence_of_the_first": 0.7333333333333333
+  },
+  "l2arctic/noise_voices & l2arctic/TLV": {
+   "speakers": [],
+   "identical_audio_files": 0,
+   "sentences": 118,
+   "share_of_second_with_a_sentence_of_the_first": 0.7866666666666666
+  },
+  "epadb/noise_voices & epadb/test": {
+   "speakers": [],
+   "identical_audio_files": 0,
+   "sentences": 59,
+   "share_of_second_with_a_sentence_of_the_first": 0.9887323943661972
+  },
+  "epadb/noise_voices & epadb/heads_and_dev": {
+   "speakers": [],
+   "identical_audio_files": 0,
+   "sentences": 59,
+   "share_of_second_with_a_sentence_of_the_first": 0.9766763848396501
+  },
+  "epadb/noise_voices & l2arctic/HQTV": {
+   "speakers": [],
+   "identical_audio_files": 0,
+   "sentences": 0,
+   "share_of_second_with_a_sentence_of_the_first": 0.0
+  },
+  "epadb/noise_voices & l2arctic/PNV": {
+   "speakers": [],
+   "identical_audio_files": 0,
+   "sentences": 0,
+   "share_of_second_with_a_sentence_of_the_first": 0.0
+  },
+  "epadb/noise_voices & l2arctic/THV": {
+   "speakers": [],
+   "identical_audio_files": 0,
+   "sentences": 0,
+   "share_of_second_with_a_sentence_of_the_first": 0.0
+  },
+  "epadb/noise_voices & l2arctic/TLV": {
+   "speakers": [],
+   "identical_audio_files": 0,
+   "sentences": 0,
+   "share_of_second_with_a_sentence_of_the_first": 0.0
+  },
+  "epadb/test & epadb/heads_and_dev": {
+   "speakers": [],
+   "identical_audio_files": 0,
+   "sentences": 58,
+   "share_of_second_with_a_sentence_of_the_first": 0.9708454810495627
+  },
+  "epadb/test & l2arctic/HQTV": {
+   "speakers": [],
+   "identical_audio_files": 0,
+   "sentences": 0,
+   "share_of_second_with_a_sentence_of_the_first": 0.0
+  },
+  "epadb/test & l2arctic/PNV": {
+   "speakers": [],
+   "identical_audio_files": 0,
+   "sentences": 0,
+   "share_of_second_with_a_sentence_of_the_first": 0.0
+  },
+  "epadb/test & l2arctic/THV": {
+   "speakers": [],
+   "identical_audio_files": 0,
+   "sentences": 0,
+   "share_of_second_with_a_sentence_of_the_first": 0.0
+  },
+  "epadb/test & l2arctic/TLV": {
+   "speakers": [],
+   "identical_audio_files": 0,
+   "sentences": 0,
+   "share_of_second_with_a_sentence_of_the_first": 0.0
+  },
+  "epadb/heads_and_dev & l2arctic/HQTV": {
+   "speakers": [],
+   "identical_audio_files": 0,
+   "sentences": 0,
+   "share_of_second_with_a_sentence_of_the_first": 0.0
+  },
+  "epadb/heads_and_dev & l2arctic/PNV": {
+   "speakers": [],
+   "identical_audio_files": 0,
+   "sentences": 0,
+   "share_of_second_with_a_sentence_of_the_first": 0.0
+  },
+  "epadb/heads_and_dev & l2arctic/THV": {
+   "speakers": [],
+   "identical_audio_files": 0,
+   "sentences": 0,
+   "share_of_second_with_a_sentence_of_the_first": 0.0
+  },
+  "epadb/heads_and_dev & l2arctic/TLV": {
+   "speakers": [],
+   "identical_audio_files": 0,
+   "sentences": 0,
+   "share_of_second_with_a_sentence_of_the_first": 0.0
+  },
+  "l2arctic/HQTV & l2arctic/PNV": {
+   "speakers": [],
+   "identical_audio_files": 0,
+   "sentences": 97,
+   "share_of_second_with_a_sentence_of_the_first": 0.6466666666666666
+  },
+  "l2arctic/HQTV & l2arctic/THV": {
+   "speakers": [],
+   "identical_audio_files": 0,
+   "sentences": 90,
+   "share_of_second_with_a_sentence_of_the_first": 0.6
+  },
+  "l2arctic/HQTV & l2arctic/TLV": {
+   "speakers": [],
+   "identical_audio_files": 0,
+   "sentences": 89,
+   "share_of_second_with_a_sentence_of_the_first": 0.5933333333333334
+  },
+  "l2arctic/PNV & l2arctic/THV": {
+   "speakers": [],
+   "identical_audio_files": 0,
+   "sentences": 96,
+   "share_of_second_with_a_sentence_of_the_first": 0.64
+  },
+  "l2arctic/PNV & l2arctic/TLV": {
+   "speakers": [],
+   "identical_audio_files": 0,
+   "sentences": 104,
+   "share_of_second_with_a_sentence_of_the_first": 0.6933333333333334
+  },
+  "l2arctic/THV & l2arctic/TLV": {
+   "speakers": [],
+   "identical_audio_files": 0,
+   "sentences": 88,
+   "share_of_second_with_a_sentence_of_the_first": 0.5866666666666667
+  }
+ },
+ "device_or_room_labels_in_the_manifest": false
+}

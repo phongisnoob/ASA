@@ -5,6 +5,7 @@ import pytest
 
 pytest.importorskip("torch")
 
+from scripts.xai_v2 import phase5_policy as policy
 from scripts.xai_v2 import phase5_selective as p5
 
 
@@ -77,3 +78,54 @@ def test_a_policy_never_changes_a_decision():
     before = f["flag"].copy()
     p5.at_threshold(f, np.array([True, False]))
     assert np.array_equal(f["flag"], before)
+
+
+# ---- the reference policy ----
+
+P = policy.Policy("ckpt", "cal", 0.3)
+
+
+def ask(flagged=True, risk: float | None = 0.1, **changed):
+    given = {"checkpoint": "ckpt", "calibration": "cal", "aligned": True} | changed
+    return policy.decide(P, "TH", flagged, risk=risk, **given)
+
+
+def test_the_policy_answers_or_withholds_but_never_changes_a_verdict():
+    for flagged, verdict in ((True, "error"), (False, "correct")):
+        assert ask(flagged)["state"] == verdict
+        assert ask(flagged, 0.31)["state"] == "uncertain"
+        states = {ask(flagged, r, **c)["state"] for r in (None, 0.0, 0.3, 0.9, float("nan"))
+                  for c in ({}, {"aligned": False}, {"calibration": "x"})}  # fmt: skip
+        assert states == {verdict, "uncertain", "not_evaluated"}
+
+
+@pytest.mark.parametrize("changed", [{"checkpoint": "other"}, {"calibration": "other"}])
+def test_a_calibration_of_another_model_gives_no_verdict(changed):
+    r = ask(**changed)
+    assert (r["state"], r["reason"]) == ("uncertain", "calibration_does_not_match")
+    assert ask(risk=None, **changed)["state"] == "uncertain"
+
+
+def test_a_failed_alignment_is_not_judged():
+    assert ask(aligned=False)["state"] == "not_evaluated"
+
+
+@pytest.mark.parametrize("risk", [None, float("nan"), float("inf")])
+def test_without_evidence_the_verdict_of_m4_stands_and_says_so(risk):
+    r = ask(risk=risk)
+    assert (r["state"], r["reason"]) == ("error", "m4_only_no_evidence")
+
+
+def test_the_id_changes_with_everything_a_verdict_depends_on():
+    others = [policy.Policy("x", "cal", 0.3), policy.Policy("ckpt", "x", 0.3),
+              policy.Policy("ckpt", "cal", 0.2), policy.Policy(*"ab", 0.3, "x")]  # fmt: skip
+    assert len({P.id, *(q.id for q in others)}) == 5 and ask()["policy"] == P.id
+
+
+def test_feedback_names_only_the_phone_and_admits_doubt():
+    # no articulation, cause, probability or context in what a learner reads
+    banned = ("lưỡi", "môi", "răng", "miệng", "vì ", "do ", "%", "xác suất", "ngữ cảnh")
+    for text in policy.TEXT.values():
+        assert "{phone}" in text and not any(b in text.lower() for b in banned)
+        assert text.startswith("Hệ thống")
+    assert "chưa đủ chắc chắn" in ask(risk=0.9)["feedback"]
