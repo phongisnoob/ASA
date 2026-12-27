@@ -1,0 +1,21 @@
+{
+ "phase": 5,
+ "code_commit": "8ec45319cbcb9dd7ba70175582fea936d3a55eec",
+ "uncommitted_files": [
+  "?? docs/reports/xai_faithfulness_v2/figures/phase_5_risk_coverage.png",
+  "?? docs/reports/xai_faithfulness_v2/phase_5_report.md",
+  "?? docs/reports/xai_faithfulness_v2/phase_5_tables.md",
+  "?? notebooks/phase1_gpu_benchmark.ipynb",
+  "?? results/xai_faithfulness_v2/phase_5/"
+ ],
+ "status": {
+  "offline_study": "done on EpaDB",
+  "M4_integration": "not done",
+  "feedback_text": "not generated"
+ },
+ "sha256": {
+  "risk_coverage.json": "eb3fa42bd285e32aa70391b6b7da962261c0fedf67661c7bfc1c135028e3c355",
+  "phase_5_tables.md": "b1363c536da06c89c266773c29b04d50d338d874d348985d9edf4cf6fc7c6eed",
+  "phase_5_risk_coverage.png": "72f15180544365c0b8b920b37d5b9d1639dfc084c84a7d7a2c397d6ddbf1e010"
+ }
+}
