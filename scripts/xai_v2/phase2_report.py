@@ -62,7 +62,7 @@ def fig_bands(r: dict):
         rows(ax, list(P3_ROWS.values()))
         ax.axvline(0, color=MUTED, lw=1)
         ax.set_title(title)
-    fig.supxlabel("Change of the logit, characteristic minus control region (95% t interval)",
+    fig.supxlabel("|Change of the logit|, characteristic minus control region (95% t interval)",
                   fontsize=9, color=MUTED)  # fmt: skip
     dots(fig, KIND)
     return fig
@@ -141,7 +141,7 @@ def main() -> None:
         "phase": 2, "code_commit": git("rev-parse", "HEAD").strip(),
         "uncommitted_files": git("status", "--porcelain").splitlines(),
         "status": {"P1_P2_phone_replacement": "BLOCKED: no judge passed the entrance check",
-                   "P3_bands": "done", "validation_by_people": "not done"},
+                   "P3_bands": "done, no conclusion about acoustic cues", "validation_by_people": "not done"},
         "judges": {"wav2vec2": "facebook/wav2vec2-lv-60-espeak-cv-ft",
                    "allosaurus": "allosaurus 1.0.2, uni2005"},
         "sha256": {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in files},

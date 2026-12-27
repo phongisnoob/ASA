@@ -1,6 +1,6 @@
 # Phase 2: kế hoạch kiểm chứng bằng chứng âm học, không dùng người nghe
 
-Trạng thái: **bản nháp, 2026-12-27.** Chưa có code Phase 2 và chưa tạo âm thanh nào. Chỉ được bắt đầu chạy khi Phase 1 qua cổng nghiệm thu; các ngưỡng dưới đây phải chốt và commit trước lần chạy đầu.
+Trạng thái: **đã chạy ngày 2026-12-27**; xem mục 8–10 và [báo cáo](phase_2_report.md). Mục 1–7 giữ nguyên như khi viết, lúc chưa có code hay âm thanh nào. Khi đó quy định: chỉ được bắt đầu chạy khi Phase 1 qua cổng nghiệm thu; các ngưỡng dưới đây phải chốt và commit trước lần chạy đầu.
 
 Câu hỏi: khi thay **đúng** đặc tính âm học của âm đích, điểm của hai hệ có đổi đúng chiều không, và đổi nhiều hơn khi chỉ thay bằng một bản khác của cùng âm đó không?
 

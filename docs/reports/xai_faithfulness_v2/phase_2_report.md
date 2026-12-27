@@ -4,8 +4,8 @@ Ngày 2026-12-27. Số liệu lấy từ `results/xai_faithfulness_v2/phase_2/`,
 
 ## 1. Kết luận ngắn
 
-1. **Phần thay âm (P1, P2) bị chặn.** Hai bộ nhận dạng âm định dùng thay người nghe không khớp nhãn người đủ tốt. Không nhóm âm nào đạt ngưỡng đã chốt, nên không tạo counterfactual nào.
-2. **P3 ra ngược dự đoán ở cả hai hệ, nhưng không dùng để kết luận về đặc tính âm học.** Khi bỏ đi cùng một lượng năng lượng, dải đối chứng ảnh hưởng nhiều hơn dải đặc trưng. Khi bỏ hết cả hai dải, chiều lại đảo. Kết quả tùy vào cách định nghĩa "cùng mức can thiệp".
+1. **Phần thay âm (P1, P2) bị chặn.** Hai bộ nhận dạng âm định dùng thay người nghe không khớp nhãn người đủ tốt. Không nhóm âm nào đạt ngưỡng đã chốt, nên không tạo counterfactual nào. Phân tích thêm sau đó cho thấy bài kiểm này có thể khó hơn mức cần thiết (mục 2).
+2. **P3 ra ngược dự đoán ở cả hai hệ, nhưng không dùng để kết luận về đặc tính âm học.** Khi bỏ đi cùng một lượng năng lượng, dải đối chứng ảnh hưởng nhiều hơn dải đặc trưng. Khi bỏ hết cả hai dải, ước lượng đổi dấu, nhưng chỉ DirectMDHead có khoảng tin cậy không chứa 0. Kết quả tùy vào cách định nghĩa "cùng mức can thiệp".
 3. **Phase 2 không chứng minh được hai hệ dùng đúng đặc tính âm học, cũng không chứng minh được điều ngược lại.**
 
 ## 2. Giám khảo tự động
@@ -23,7 +23,21 @@ Ngày 2026-12-27. Số liệu lấy từ `results/xai_faithfulness_v2/phase_2/`,
 
 - **Nhóm "khác" của wav2vec2 chỉ thiếu chút ít** (0,744). Ngưỡng không được hạ, và giám khảo thứ hai cũng không đạt.
 - **Ít khả năng do lỗi code.** So với một âm ngẫu nhiên **khác nhóm**, âm mà người chú giải nghe được thắng ở 99,7% và 98,9% số âm đúng.
-- **Phép này khó hơn việc thật sự cần làm.** Lỗi của người học thường nằm giữa hai âm, còn bản ghép sẽ dùng âm đọc đúng. Chưa đo giám khảo trên cặp "âm đúng p và âm đúng q".
+- **Cách chấm không phải nguyên nhân rõ ràng.** Hai giám khảo dùng chung ký hiệu cho vài cặp âm, như [ɾ] cho cả /t/ và /d/. Bỏ các cặp đó, còn 78% số âm, vẫn không nhóm nào đạt.
+
+### Thăm dò: giám khảo trên âm đọc đúng
+
+Bài kiểm trên dùng **lỗi thật của người học**, vốn hay nằm giữa hai âm. Nhưng bản đổi âm sẽ dùng **âm đọc đúng** của q. Agent review nêu điểm này, tôi tính lại bằng code riêng: giám khảo phân biệt "p đọc đúng" với "q đọc đúng", ngưỡng lấy từ người nói khác.
+
+| Nhóm âm | wav2vec2-espeak | Allosaurus | Lỗi thuộc các cặp đã tính |
+|---|---|---|---|
+| Nguyên âm | 0,948 [0,940; 0,955] | 0,871 [0,857; 0,884] | 88% |
+| Âm xát | 0,957 [0,920; 0,982] | 0,911 [0,880; 0,940] | 77% |
+| Âm tắc | 0,973 [0,962; 0,983] | 0,904 [0,881; 0,923] | 57% |
+| Khác | 0,981 [0,970; 0,990] | 0,935 [0,906; 0,957] | 67% |
+
+**Kết quả này không gỡ chặn.** Nó được tính sau khi đã biết giám khảo trượt; chỉ gồm cặp có ≥ 20 âm mỗi bên; p và q nằm ở các từ khác nhau nên ngữ cảnh có thể giúp giám khảo; và cặp kém nhất của Allosaurus chỉ đạt 0,56. Nó cũng không áp dụng cho bản "cùng âm sai" của nhánh B, vì bản đó dùng lỗi thật. Muốn dùng, phải lập cổng mới, ghi rõ là đặt ra **sau** khi thấy kết quả.
+
 - Nhãn người cũng có thể sai, nên không tách được phần sai của giám khảo với phần sai của nhãn.
 
 ## 3. P3: che dải tần
@@ -32,6 +46,8 @@ Ngày 2026-12-27. Số liệu lấy từ `results/xai_faithfulness_v2/phase_2/`,
 
 ![Che dải tần](figures/phase_2_bands.png)
 
+"Trong âm đích" nghĩa là trong khoảng thời gian do căn chỉnh M2 đặt cho âm chuẩn, không phải ranh giới do người đánh dấu. Nhãn đúng hay sai thì do người chú giải ghi.
+
 Hiệu của |thay đổi logit|, dải đặc trưng trừ dải đối chứng, trên EpaDB. Dự đoán: dương.
 
 | Cách can thiệp | DirectMDHead | 7c19bf8 |
@@ -39,26 +55,32 @@ Hiệu của |thay đổi logit|, dải đặc trưng trừ dải đối chứng
 | **P3: bỏ cùng năng lượng** | −0,92 [−1,25; −0,60], p = 0,012 | −1,08 [−1,42; −0,73], p = 0,012 |
 | Như trên, chỉ âm có hai dải chênh dưới 2 lần (41 âm) | −0,28 [−0,79; 0,24] | −0,84 [−1,61; −0,07] |
 | Bỏ hết cả hai dải | 0,70 [0,11; 1,28] | 0,45 [−0,19; 1,09] |
+| Bỏ hết cả hai dải, không tính nhóm "khác" | −0,05 [−0,66; 0,55] | −0,24 [−0,84; 0,36] |
+| P3, chỉ 33 âm có dải đối chứng mạnh hơn | 0,27 [−0,07; 0,61] | 0,75 [0,06; 1,43] |
 
-p hiệu chỉnh Holm trên 6 phép, tính cả bốn phép bị chặn; 0,0117 là mức nhỏ nhất có thể đạt. Hai dòng sau chỉ mô tả.
+p hiệu chỉnh Holm trên 6 phép, tính cả bốn phép bị chặn; 0,0117 là mức nhỏ nhất có thể đạt. Các dòng sau chỉ mô tả; hai dòng cuối được thêm sau review.
 
-**Vì sao không kết luận:** dải đối chứng thường yếu hơn nhiều, trung vị chỉ bằng 0,16 lần năng lượng dải đặc trưng. Muốn bỏ cùng năng lượng thì phải xóa hẳn dải đối chứng, còn dải đặc trưng chỉ giảm nhẹ. Kế hoạch đã nêu điểm yếu này trước khi chạy và chốt rằng nếu hai cách trái dấu thì không kết luận.
+**Vì sao không kết luận:** dải đối chứng thường yếu hơn nhiều, trung vị chỉ bằng 0,16 lần năng lượng dải đặc trưng. Muốn bỏ cùng năng lượng thì phải xóa hẳn dải đối chứng, còn dải đặc trưng chỉ giảm nhẹ. Kế hoạch đã nêu điểm yếu này trước khi chạy và chốt rằng nếu hai cách trái dấu thì không kết luận. Dòng cuối của bảng cũng cho thấy điều đó: khi dải đối chứng là dải mạnh hơn, P3 đổi sang dương. Dấu của P3 đi theo dải nào bị xóa hẳn.
 
-**Theo nhóm âm (EpaDB, bỏ hết cả hai dải):** chỉ nhóm mũi, lỏng và lướt có hiệu dương rõ: 3,69 [2,25; 5,14] và 2,75 [1,56; 3,94]. Nguyên âm, âm xát, âm tắc đều không rõ. Hiệu dương chung ở bảng trên vì vậy chủ yếu đến từ một nhóm.
+**Dải đối chứng không trung tính với nguyên âm.** Dải đặc trưng của nguyên âm là 331–1.196 Hz, chủ yếu là vùng F1, vì quy tắc so nguyên âm với các nhóm khác chứ không so các nguyên âm với nhau. Dải đối chứng của 56/79 nguyên âm EpaDB là 1.196–2.787 Hz, nơi thường có F2. Nguyên âm lại là nhóm kéo P3 xuống mạnh: −1,47 và −2,06.
+
+**Theo nhóm âm (EpaDB, bỏ hết cả hai dải):** chỉ nhóm "khác" (âm mũi, lỏng, lướt, cùng 3 âm /h/, /dʒ/ trong 41) có hiệu dương rõ: 3,69 [2,25; 5,14] và 2,75 [1,56; 3,94]. Hiệu dương chung đến từ nhóm này. Đây **không** phải bằng chứng về đặc tính của âm mũi hay âm lỏng: dải đặc trưng của nhóm là hai dải thấp nhất, còn dải đối chứng có trung vị chỉ bằng 0,03 lần năng lượng. Có thể hai hệ chỉ nhạy với tần số thấp nói chung.
 
 **Theo loại nhãn:** P3 âm ở cả âm đúng và âm bị thay, ở cả hai hệ.
 
 ![Ảnh hưởng của từng dải](figures/phase_2_band_profile.png)
 
-- Cả hai hệ nhạy nhất với hai dải thấp nhất (dưới khoảng 700 Hz).
+- **Tính trung bình mọi âm**, xóa một trong hai dải thấp nhất (dưới khoảng 700 Hz) làm điểm đổi nhiều nhất. Hai dải này thường chứa nhiều năng lượng nhất, nên đây không phải độ nhạy trên cùng một lượng năng lượng. Từng nhóm âm có thể khác: với nguyên âm EpaDB, 7c19bf8 nhạy với dải 1,2–1,9 kHz hơn dải thấp nhất.
 - **Che dải ở xa âm đích vẫn đổi điểm nhiều.** Ở dải thấp nhất trên EpaDB: 0,80 so với 1,12 trong âm đích (DirectMDHead), 0,99 so với 1,01 (7c19bf8). Vùng xa dài hơn nhiều nên hai số này không so được từng mili giây, nhưng cho thấy thay đổi điểm không chỉ đến từ âm đích.
 
 ## 4. Theo loại lỗi
 
+Số âm trong toàn tập test; P3 chỉ dùng 95 + 95 âm EpaDB và 40 + 40 âm L2-ARCTIC (đúng + bị thay).
+
 | Loại | EpaDB | L2-ARCTIC tiếng Việt | Trạng thái |
 |---|---|---|---|
-| Đúng | 4.719 | 15.217 | có trong P3 |
-| Thay âm | 904 | 3.341 | có trong P3 |
+| Đúng | 4.719 | 15.217 | lấy mẫu cho P3 |
+| Thay âm | 904 | 3.341 | lấy mẫu cho P3 |
 | Mất âm | 75 | 1.564 | không can thiệp: trong khoảng đích không có âm thật |
 | Thêm âm, méo âm | – | – | không đánh giá được: hai hệ không có nhãn này |
 
@@ -77,7 +99,9 @@ Code ghép âm (kéo giãn, khớp RMS, nối mềm) và các phép đo trọng 
 ## 6. Giới hạn
 
 - Âm thanh bị che dải tần là dữ liệu lạ với model. P3 chỉ đo độ nhạy, không đo model dùng thông tin gì khi nghe bình thường.
-- Dải đặc trưng lấy bằng quy tắc thống kê cho cả nhóm âm. Nhóm nguyên âm hay âm xát gồm nhiều âm rất khác nhau.
+- Căn chỉnh M2 có thể lệch ranh giới, nên một phần âm bên cạnh có thể bị che theo.
+- Dải đặc trưng lấy bằng quy tắc thống kê cho cả nhóm, nên thô về ngữ âm. Dải 4–8 kHz hợp với /s, z/ hơn với /v, ð/. Với âm tắc, các dải gần như ngang điểm, nên việc EpaDB và L2-ARCTIC ra hai dải khác nhau không phải phát hiện ngữ âm; khoảng đóng, tiếng bật và VOT bị trộn chung.
+- Bảng ký hiệu IPA sang 39 âm bỏ sót vài âm như [x], [ɣ]. Chưa đo ảnh hưởng.
 - Cách chọn dải đối chứng đã đổi hai lần vì quá ít âm dùng được, trước khi hai hệ chấm.
 - Mỗi câu chỉ có một âm đúng và một âm bị thay.
 
@@ -85,11 +109,11 @@ Code ghép âm (kéo giãn, khớp RMS, nối mềm) và các phép đo trọng 
 
 | Điều kiện | Trạng thái |
 |---|---|
-| Test khứ hồi STFT và giữ nguyên ngoài vùng can thiệp | đạt |
+| Test khứ hồi STFT và giữ nguyên ngoài vùng can thiệp | đạt. Test về nguồn âm (người nói, xuất xứ, loại bản hỏng) chưa có, phải viết trước khi ghép |
 | Nguồn âm có xuất xứ và nhãn ngữ âm | **chưa có**: không ghép âm nào |
 | Kiểm độ tự nhiên và danh tính âm | **blocker**: giám khảo trượt, không có người nghe |
 | Phân tầng theo loại lỗi | đạt trong phạm vi nhãn có sẵn |
 | Không kết luận từ can thiệp không hợp lệ | đạt |
-| Review độc lập | xem [phase_2_agent_review.md](phase_2_agent_review.md) |
+| Review độc lập | ba agent đã review; bản sửa chưa được soát lại ([chi tiết](phase_2_agent_review.md)) |
 
 **Phase 2 chưa qua cổng.** Phần che dải tần đã xong; phần thay âm chờ quyết định về cách kiểm.

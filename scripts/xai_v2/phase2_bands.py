@@ -256,8 +256,22 @@ def per_phone(rows: list[dict]) -> None:
                             *(f"{change(r, kind, k):.6f}" for k in edited)])  # fmt: skip
 
 
+def check_complete(rows: list[dict]) -> None:
+    """The records must be exactly the planned sample: two phones per utterance, in its order."""
+    planned = json.loads((RESULTS / "bands_design.json").read_text(encoding="utf-8"))["corpora"]
+    for c in CORPORA:
+        mine = [r for r in rows if r["corpus"] == c]
+        sample = [(a["speaker"], a["sid"], a["idx"], b["idx"])
+                  for a, b in zip(mine[::2], mine[1::2], strict=False)]  # fmt: skip
+        if len(mine) % 2 or ps.sample_hash(sample) != planned[c]["sample_sha256"]:
+            raise SystemExit(
+                f"{c}: bands.jsonl is not the planned sample; run the score step again"
+            )
+
+
 def aggregate() -> None:
     rows = [json.loads(x) for x in (WORK / "bands.jsonl").read_text(encoding="utf-8").splitlines()]
+    check_complete(rows)
     out: dict = {"family": N_TESTS, "corpora": {}}
     p = {f"{h}_{k}": st.NAN for h in ("P1", "P2", "P3") for k in KINDS}  # P1, P2: blocked
     assert len(p) == N_TESTS

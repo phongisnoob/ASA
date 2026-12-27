@@ -54,8 +54,10 @@ def load(name: str, n: int) -> np.ndarray:
     out = np.full((n, len(PHONES)), np.nan)
     for p in WORK.glob(f"natural_{name}_*of*.npz"):
         with np.load(p) as z:
+            if np.isfinite(out[z["ids"]]).any():
+                raise SystemExit(f"{name}: two files hold the same tokens; remove the old one")
             out[z["ids"]] = z["scores"]
-    if np.isnan(out).any():
+    if not np.isfinite(out).all():
         raise SystemExit(f"{name}: finish the score step first")
     return out
 

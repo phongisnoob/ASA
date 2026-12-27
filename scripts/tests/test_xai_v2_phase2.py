@@ -215,3 +215,200 @@ def test_p3_sign_and_close_energies():
     assert pb.p3(row, "m") == pytest.approx(1.5)
     assert pb.is_close({"info": {"energy_of_control_over_characteristic": 0.6}})
     assert not pb.is_close({"info": {"energy_of_control_over_characteristic": 2.1}})
+
+
+def _records(design: dict) -> list[dict]:
+    """10 + 4 speakers, two utterances each except the first. The characteristic edit moves the
+    logit less than the control one if equal energy is removed, and more if all is removed."""
+    from scripts.xai_v2 import phase1_sample as ps
+
+    out: list[dict] = []
+    bands = {f"{w}/{b}": 0.5 for w in ("target", "near", "far") for b in range(8)}
+    for c, n in (("epadb", 10), ("l2arctic", 4)):
+        sample = [(f"s{k}", f"{c}{k}{u}", 1, 2) for k in range(n) for u in range(1 + (k > 0))]
+        design[c] = {"sample_sha256": ps.sample_hash(sample)}
+        for n_row, (speaker, sid, *both) in enumerate(sample):
+            for idx in both:
+                small = 1.0 + (3.0 if speaker == "s0" else 0.1 * (n_row % 2))
+                logit = {"original": 0.0, "characteristic": -small, "control": 5.0,
+                         "whole_characteristic": 9.0, "whole_control": 5.0,
+                         **bands}  # fmt: skip
+                flags = {k: k != "control" for k in logit}  # flagged at first, too
+                row = {"corpus": c, "speaker": speaker, "sid": sid, "idx": idx, "phone": "S",
+                       "group": "fricative", "label": ("substitution", "correct")[idx - 1],
+                       "published_logit_difference": 0.0, "decision": {}, "logit": {},
+                       "info": {"control_bands": [0, 1],
+                                "energy_of_control_over_characteristic": 0.1}}  # fmt: skip
+                for kind in ("directmd", "linear_l18"):
+                    row["logit"][kind], row["decision"][kind] = logit, flags  # type: ignore
+                out.append(row)
+    return out
+
+
+def test_aggregate_from_records_to_holm(tmp_path, monkeypatch):
+    import json
+
+    from scripts.xai_v2 import phase2_bands as pb
+
+    monkeypatch.setattr(pb, "WORK", tmp_path)
+    monkeypatch.setattr(pb, "RESULTS", tmp_path)
+    design: dict = {}
+    rows = _records(design)
+    (tmp_path / "bands_design.json").write_text(json.dumps({"corpora": design}))
+
+    def run(some):
+        (tmp_path / "bands.jsonl").write_text("\n".join(map(json.dumps, some)))
+        pb.aggregate()
+
+    run(rows)
+    out = json.loads((tmp_path / "bands.json").read_text())
+    m = out["corpora"]["epadb"]["models"]["directmd"]
+    small = 0.05  # mean of 0 and 0.1 over the two utterances of nine speakers
+    assert m["P3"]["mean"] == pytest.approx((-1 + 9 * (small - 4)) / 10)  # speakers weigh the same
+    assert (m["P3"]["n_utterances"], m["P3"]["n_speakers"]) == (19, 10)
+    assert m["whole_regions"]["mean"] == pytest.approx(4)
+    assert m["share_of_decisions_changed"]["characteristic"] == 0
+    assert m["share_of_decisions_changed"]["control"] == 1
+    assert m["P3"]["p"] == 2 / 1024 and out["holm"]["P3_directmd"] == 12 / 1024
+    assert out["holm"]["P1_directmd"] is None
+    assert "p" not in out["corpora"]["l2arctic"]["models"]["directmd"]["P3"]
+    for bad in (rows[2:], rows[:-1], rows + rows[-2:]):
+        with pytest.raises(SystemExit, match="planned sample"):
+            run(bad)
+
+
+def test_utterances_without_a_value_are_left_out():
+    from scripts.xai_v2 import phase2_bands as pb
+
+    rows = [{"speaker": "a", "sid": s, "v": v} for s, v in (("u", 1.0), ("u", np.nan), ("w", 5.0))]
+    assert pb.by_utterance(rows, lambda r: r["v"]) == [("a", 1.0), ("a", 5.0)]
+    assert not pb.is_close({"info": {"energy_of_control_over_characteristic": 0.4}})
+
+
+def test_far_edits_leave_the_target_and_its_surroundings():
+    from scripts.xai_v2 import phase2_bands as pb
+
+    wav = np.random.default_rng(3).normal(0, 0.05, 19200).astype(np.float32)
+    made = pb.edits(wav, T, (0, 1))["waves"]["far/0"]
+    a, b = round((T[0] - 0.1) * 16000), round((T[1] + 0.1) * 16000)
+    assert np.array_equal(made[a:b], wav[a:b]) and not np.array_equal(made[:a], wav[:a])
+
+
+# ---- entrance test of the judges -----------------------------------------------------------------
+
+
+def test_rule_uses_the_threshold_of_the_pair_in_both_directions():
+    from scripts.xai_v2 import phase2_entrance as en
+
+    # this judge leans to S: LLR(S, Z) is 6 for S and 2 for Z
+    said = np.array(["S", "Z"] * 12)
+    s = np.full((24, 39), -50.0)
+    s[:, ju.PHONES.index("S")] = np.where(said == "S", 6.0, 2.0)
+    s[:, ju.PHONES.index("Z")] = 0.0
+    rest = ["AA", "T", "M"]  # the other groups need one correct phone each
+    rule = en.Rule(np.vstack([s, np.zeros((3, 39))]), np.array(["Z"] * 24 + rest),
+                   np.array(["S"] * 27), np.array([*said, *rest]))  # fmt: skip
+    assert rule.threshold("Z", "S") == 4 and rule.threshold("S", "Z") == -4
+    for p, q in (("Z", "S"), ("S", "Z")):
+        assert [rule.says(x, p, q) for x in s[:2]] == ["S", "Z"]
+
+
+def test_balanced_accuracy_and_folds():
+    from scripts.xai_v2 import phase2_entrance as en
+
+    error = np.array([True] + [False] * 9)
+    assert en.balanced(~error, error) == 0.5  # always answering "correct" is worth nothing
+    speakers = np.repeat([f"s{k}" for k in range(20)], 7)
+    fold = en.folds_of(speakers)
+    assert all(len(set(fold[speakers == s])) == 1 for s in set(speakers))
+    assert set(fold) == set(range(en.FOLDS))
+    hit = np.repeat(np.arange(20) < 10, 7)
+    r = en.with_interval(hit, np.arange(140) % 2 == 0, speakers)
+    assert r["ci95"][0] < 0.35 and r["ci95"][1] > 0.65  # speakers are drawn, not tokens
+
+
+def test_evaluate_fits_on_other_speakers_and_gates_on_the_lower_limit(tmp_path, monkeypatch):
+    import json
+    from types import SimpleNamespace
+
+    from scripts.xai_v2 import phase2_entrance as en
+
+    # one threshold serves 14 speakers and fails for 6
+    items, rows = [], []
+    for k in range(20):
+        shift = 0 if k < 14 else 100
+        for i in range(24):
+            wrong = i % 2 == 0
+            items.append((SimpleNamespace(corpus=("epadb", "l2arctic")[k % 2], speaker=f"s{k}",
+                                          said="S" if wrong else "Z"), "Z", "S"))  # fmt: skip
+            x = np.full(39, -500.0)
+            x[ju.PHONES.index("S")], x[ju.PHONES.index("Z")] = shift + (1 if wrong else -1), 0
+            rows.append(x)
+    scores = np.array(rows)
+    monkeypatch.setattr(en, "read", lambda root: None)
+    monkeypatch.setattr(en, "pairs", lambda tokens: items)
+    monkeypatch.setattr(en, "GROUPS", ("fricative",))
+    monkeypatch.setattr(en, "RESULTS", tmp_path)
+    monkeypatch.setattr(en, "load", lambda name, n: scores)
+    monkeypatch.setattr(en, "Rule", _RuleOfOneGroup)
+    monkeypatch.setattr(en, "PASS_SPEAKER", 0.0)
+    en.evaluate(tmp_path)
+    r = json.loads((tmp_path / "judges_natural.json").read_text())["judges"]["wav2vec2"]
+    assert r["all/fricative"]["balanced_accuracy"] == pytest.approx(0.85)
+    assert _RuleOfOneGroup.sizes == {16 * 24}  # 4 of 5 folds of 20 speakers
+    lo, hi = r["all/fricative"]["ci95"]
+    monkeypatch.setattr(en, "PASS_LOW", (lo + hi) / 2)
+    en.evaluate(tmp_path)
+    r = json.loads((tmp_path / "judges_natural.json").read_text())["judges"]["wav2vec2"]
+    assert not r["all/fricative"]["passes"]
+
+
+class _RuleOfOneGroup:
+    sizes: set[int] = set()
+
+    def __init__(self, scores, p, q, said):
+        from scripts.xai_v2.phase2_entrance import llr_of
+
+        self.sizes.add(len(scores))
+        llr = llr_of(scores, q, p)
+        self.cut = ju.best_threshold(llr[said == q], llr[said == p])
+
+    def says(self, scores, p, q):
+        from scripts.xai_v2.phase2_entrance import llr_of
+
+        return q if llr_of(scores[None], [q], [p])[0] > self.cut else p
+
+
+def test_load_refuses_missing_repeated_and_infinite_scores(tmp_path, monkeypatch):
+    from scripts.xai_v2 import phase2_entrance as en
+
+    monkeypatch.setattr(en, "WORK", tmp_path)
+    part = tmp_path / "natural_x_0of2.npz"
+    np.savez(part, ids=[0, 1], scores=np.zeros((2, 39)))
+    assert en.load("x", 2).shape == (2, 39)
+    with pytest.raises(SystemExit, match="finish"):
+        en.load("x", 3)
+    np.savez(tmp_path / "natural_x_0of1.npz", ids=[1], scores=np.zeros((1, 39)))
+    with pytest.raises(SystemExit, match="same tokens"):
+        en.load("x", 2)
+    (tmp_path / "natural_x_0of1.npz").unlink()
+    np.savez(part, ids=[0, 1], scores=np.full((2, 39), -np.inf))
+    with pytest.raises(SystemExit, match="finish"):
+        en.load("x", 2)
+
+
+def test_pairs_use_a_correct_phone_once_and_balance_the_sides():
+    from pathlib import Path
+
+    from scripts.xai_v2 import phase2_tokens as tk
+
+    def token(said: str, k: int) -> tk.Token:
+        return tk.Token("c", "s", f"{said}{k}", 0, 1, "Z", said, (said,), 0, Path("x"))
+
+    tokens = [token("S", k) for k in range(5)] + [token("D", k) for k in range(2)]
+    tokens += [token("Z", k) for k in range(9)]
+    got = tk.pairs(tokens)
+    right = [(t.sid, q) for t, p, q in got if t.said == p]
+    assert len({sid for sid, _ in right}) == len(right) == 7
+    assert sum(q == "S" for _, q in right) == 5
+    assert tk.usual_errors(tokens) == {"c": {"Z": "S"}}
