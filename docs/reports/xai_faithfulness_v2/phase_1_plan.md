@@ -141,6 +141,7 @@ Báo ước lượng và khoảng tin cậy, không báo p-value, không dùng �
 Mốc 0,1 được chọn vì lớn hơn nhiều so với chênh lệch CPU–GPU lớn nhất đo ở Phase 0 (0,0055 logit). Trong v1 có 2 (L2-ARCTIC) và 3 (EpaDB) trên 240 bản đồ mỗi bộ dưới mốc này.
 
 **Kiểm tra bắt buộc khi chạy:**
+- Chỉ dùng `Trunk`, `run_inputs` và `fingerprint` của `scripts/xai_v2/cache.py`, không dùng cache của v1 (R01, R02). `Trunk` tính lại mã kiểm trọng số trước mỗi lần dùng cache; trên CPU mất khoảng 1,6 giây mỗi lần, trên GPU **chưa đo**, sẽ đo ở lần chạy thử.
 - Hash toàn bộ trọng số model gốc trước và sau mỗi lần ngẫu nhiên hóa phải trùng nhau.
 - Mỗi tầng ngẫu nhiên hóa phải chứng minh **đầu ra của module đã đổi**. Lý do cụ thể: `reset_parameters()` trên tích chập vị trí của XLS-R không có tác dụng, vì trọng số được tham số hóa bằng weight norm. Đã tái hiện trên một `Conv1d` nhỏ. `reinit.py` của branch tham chiếu dùng cách này nhưng chưa bao giờ gọi cho tích chập vị trí, nên kết quả ở đó không bị ảnh hưởng. Phase 1 phải gán trọng số mới qua thuộc tính `weight`.
 - Tính lại 5% số bản đồ trong tiến trình khác. Cosine dưới 0,999 thì dừng và điều tra GPU (R17).

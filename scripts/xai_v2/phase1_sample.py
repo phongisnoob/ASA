@@ -105,7 +105,7 @@ def reinitialised(rows: list[dict], corpus: str, speaker: dict[str, str]) -> dic
     head and the top 4 encoder layers, got fresh weights. Mean over speakers."""
     last = {"directmd_s42": ("whole_head", "encoder_17_15"),
             "linear_s42": ("ctc_head", "encoder_17_15")}  # fmt: skip
-    out = {}
+    out: dict = {}
     for m, stages in last.items():
         out[m] = {}
         for name, stage in zip(("head", "head_and_top_4_layers"), stages, strict=True):

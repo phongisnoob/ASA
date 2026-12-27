@@ -1,5 +1,6 @@
-"""Phase 0: reproducers of defects of the frozen v1 audit code. Code defects are strict xfails: the
-phase that fixes one must remove the marker. Tiny random models, no speech."""
+"""Phase 0: reproducers of defects of the frozen v1 audit code. Code defects are strict xfails.
+The v1 code stays frozen, so they stay too; fixes and their tests are in scripts/xai_v2. Tiny random
+models, no speech."""
 
 from __future__ import annotations
 
