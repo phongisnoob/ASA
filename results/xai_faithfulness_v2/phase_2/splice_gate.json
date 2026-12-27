@@ -1,0 +1,558 @@
+{
+ "set_after_the_first_gate_failed": true,
+ "max_jump_db": 14.472492260077436,
+ "natural": {
+  "wav2vec2": {
+   "vowel": {
+    "n_correct": 3741,
+    "n_error": 4621,
+    "n_speakers": 60,
+    "balanced_accuracy": 0.9609721920215818,
+    "ci95": [
+     0.9540960115242643,
+     0.9673700911599398
+    ],
+    "hears_the_correct_phone": 0.9537556802993852,
+    "hears_the_error": 0.9681887037437784,
+    "speakers_counted": 47,
+    "median_speaker": 0.9615384615384616,
+    "worst_speaker": 0.7984189723320159
+   },
+   "fricative": {
+    "n_correct": 2089,
+    "n_error": 1316,
+    "n_speakers": 20,
+    "balanced_accuracy": 0.9837846528566918,
+    "ci95": [
+     0.9754592015960541,
+     0.9905984414673749
+    ],
+    "hears_the_correct_phone": 0.9827668741024413,
+    "hears_the_error": 0.9848024316109423,
+    "speakers_counted": 20,
+    "median_speaker": 0.9886441062911652,
+    "worst_speaker": 0.9126620900076277
+   },
+   "stop": {
+    "n_correct": 457,
+    "n_error": 562,
+    "n_speakers": 58,
+    "balanced_accuracy": 0.9577879097004292,
+    "ci95": [
+     0.9394243621130416,
+     0.9727923256584022
+    ],
+    "hears_the_correct_phone": 0.9671772428884027,
+    "hears_the_error": 0.9483985765124555,
+    "speakers_counted": 16,
+    "median_speaker": 1.0,
+    "worst_speaker": 0.9130434782608695
+   },
+   "other": {
+    "n_correct": 645,
+    "n_error": 759,
+    "n_speakers": 55,
+    "balanced_accuracy": 0.9788399669087232,
+    "ci95": [
+     0.9714024273916497,
+     0.9853857626228457
+    ],
+    "hears_the_correct_phone": 0.9813953488372092,
+    "hears_the_error": 0.9762845849802372,
+    "speakers_counted": 17,
+    "median_speaker": 0.984375,
+    "worst_speaker": 0.9307359307359306
+   }
+  },
+  "allosaurus": {
+   "vowel": {
+    "n_correct": 3741,
+    "n_error": 4621,
+    "n_speakers": 60,
+    "balanced_accuracy": 0.8836990932172148,
+    "ci95": [
+     0.8709847892581997,
+     0.8967122260355964
+    ],
+    "hears_the_correct_phone": 0.8751670676289762,
+    "hears_the_error": 0.8922311188054534,
+    "speakers_counted": 47,
+    "median_speaker": 0.8780008137800082,
+    "worst_speaker": 0.6603260869565217
+   },
+   "fricative": {
+    "n_correct": 2089,
+    "n_error": 1316,
+    "n_speakers": 20,
+    "balanced_accuracy": 0.9173465802197355,
+    "ci95": [
+     0.8974185844370011,
+     0.9340128358992392
+    ],
+    "hears_the_correct_phone": 0.9114408808042126,
+    "hears_the_error": 0.9232522796352584,
+    "speakers_counted": 20,
+    "median_speaker": 0.9220403237059274,
+    "worst_speaker": 0.8029827315541602
+   },
+   "stop": {
+    "n_correct": 457,
+    "n_error": 562,
+    "n_speakers": 58,
+    "balanced_accuracy": 0.8690593924480403,
+    "ci95": [
+     0.8370963026877335,
+     0.8975270584903513
+    ],
+    "hears_the_correct_phone": 0.8840262582056893,
+    "hears_the_error": 0.8540925266903915,
+    "speakers_counted": 16,
+    "median_speaker": 0.9099462365591398,
+    "worst_speaker": 0.75
+   },
+   "other": {
+    "n_correct": 645,
+    "n_error": 759,
+    "n_speakers": 55,
+    "balanced_accuracy": 0.9147378741918681,
+    "ci95": [
+     0.8851588466997797,
+     0.9375282256637434
+    ],
+    "hears_the_correct_phone": 0.9085271317829458,
+    "hears_the_error": 0.9209486166007905,
+    "speakers_counted": 17,
+    "median_speaker": 0.9309090909090909,
+    "worst_speaker": 0.696969696969697
+   }
+  }
+ },
+ "spliced": {
+  "wav2vec2": {
+   "vowel": {
+    "n_correct": 100,
+    "n_error": 100,
+    "n_speakers": 39,
+    "balanced_accuracy": 0.5900000000000001,
+    "ci95": [
+     0.5387848143236074,
+     0.6406287924757281
+    ],
+    "hears_the_correct_phone": 0.9,
+    "hears_the_error": 0.28,
+    "speakers_counted": 0,
+    "median_speaker": null,
+    "worst_speaker": null
+   },
+   "fricative": {
+    "n_correct": 50,
+    "n_error": 50,
+    "n_speakers": 15,
+    "balanced_accuracy": 0.57,
+    "ci95": [
+     0.53125,
+     0.6037735849056604
+    ],
+    "hears_the_correct_phone": 0.96,
+    "hears_the_error": 0.18,
+    "speakers_counted": 0,
+    "median_speaker": null,
+    "worst_speaker": null
+   },
+   "stop": {
+    "n_correct": 100,
+    "n_error": 100,
+    "n_speakers": 39,
+    "balanced_accuracy": 0.5449999999999999,
+    "ci95": [
+     0.507934945631796,
+     0.5900106382978724
+    ],
+    "hears_the_correct_phone": 0.94,
+    "hears_the_error": 0.15,
+    "speakers_counted": 1,
+    "median_speaker": 0.5,
+    "worst_speaker": 0.5
+   },
+   "other": {
+    "n_correct": 100,
+    "n_error": 100,
+    "n_speakers": 42,
+    "balanced_accuracy": 0.5449999999999999,
+    "ci95": [
+     0.5091701793536656,
+     0.5812567934782608
+    ],
+    "hears_the_correct_phone": 0.94,
+    "hears_the_error": 0.15,
+    "speakers_counted": 0,
+    "median_speaker": null,
+    "worst_speaker": null
+   }
+  },
+  "allosaurus": {
+   "vowel": {
+    "n_correct": 100,
+    "n_error": 100,
+    "n_speakers": 39,
+    "balanced_accuracy": 0.605,
+    "ci95": [
+     0.5549301242236025,
+     0.6553451995685005
+    ],
+    "hears_the_correct_phone": 0.85,
+    "hears_the_error": 0.36,
+    "speakers_counted": 0,
+    "median_speaker": null,
+    "worst_speaker": null
+   },
+   "fricative": {
+    "n_correct": 50,
+    "n_error": 50,
+    "n_speakers": 15,
+    "balanced_accuracy": 0.6,
+    "ci95": [
+     0.549969512195122,
+     0.6538461538461539
+    ],
+    "hears_the_correct_phone": 0.86,
+    "hears_the_error": 0.34,
+    "speakers_counted": 0,
+    "median_speaker": null,
+    "worst_speaker": null
+   },
+   "stop": {
+    "n_correct": 100,
+    "n_error": 100,
+    "n_speakers": 39,
+    "balanced_accuracy": 0.595,
+    "ci95": [
+     0.55,
+     0.6451686217008797
+    ],
+    "hears_the_correct_phone": 0.88,
+    "hears_the_error": 0.31,
+    "speakers_counted": 1,
+    "median_speaker": 0.5,
+    "worst_speaker": 0.5
+   },
+   "other": {
+    "n_correct": 100,
+    "n_error": 100,
+    "n_speakers": 42,
+    "balanced_accuracy": 0.53,
+    "ci95": [
+     0.4950482673267327,
+     0.5670103092783505
+    ],
+    "hears_the_correct_phone": 0.85,
+    "hears_the_error": 0.21,
+    "speakers_counted": 0,
+    "median_speaker": null,
+    "worst_speaker": null
+   }
+  }
+ },
+ "share_passing": {
+  "all": {
+   "original": {
+    "wav2vec2": 0.9542857142857143,
+    "allosaurus": 0.8628571428571429,
+    "acoustic": 0.78,
+    "join": 1.0,
+    "level": 1.0,
+    "accepted": 0.66
+   },
+   "self": {
+    "wav2vec2": 0.9542857142857143,
+    "allosaurus": 0.8628571428571429,
+    "acoustic": 0.7742857142857142,
+    "join": 0.9542857142857143,
+    "level": 1.0,
+    "accepted": 0.6314285714285715
+   },
+   "same_phone": {
+    "wav2vec2": 0.8857142857142857,
+    "allosaurus": 0.82,
+    "acoustic": 0.7628571428571429,
+    "join": 0.8742857142857143,
+    "level": 0.9914285714285714,
+    "accepted": 0.52
+   },
+   "changed": {
+    "wav2vec2": 0.15142857142857144,
+    "allosaurus": 0.2742857142857143,
+    "acoustic": 0.7057142857142857,
+    "join": 0.8371428571428572,
+    "level": 1.0,
+    "accepted": 0.04
+   },
+   "wrong_phone": {
+    "wav2vec2": 0.6028571428571429,
+    "allosaurus": 0.6085714285714285,
+    "acoustic": 0.2914285714285714,
+    "join": 0.8142857142857143,
+    "level": 0.9628571428571429,
+    "accepted": 0.12285714285714286
+   },
+   "noise": {
+    "wav2vec2": 0.7657142857142857,
+    "allosaurus": 0.6571428571428571,
+    "acoustic": 0.13428571428571429,
+    "join": 0.8285714285714286,
+    "level": 0.9714285714285714,
+    "accepted": 0.08
+   },
+   "hard_cut": {
+    "wav2vec2": 0.8885714285714286,
+    "allosaurus": 0.8,
+    "acoustic": 0.7657142857142857,
+    "join": 0.7542857142857143,
+    "level": 0.9914285714285714,
+    "accepted": 0.42857142857142855
+   }
+  },
+  "vowel": {
+   "original": {
+    "wav2vec2": 0.94,
+    "allosaurus": 0.85,
+    "acoustic": 0.51,
+    "join": 1.0,
+    "level": 1.0,
+    "accepted": 0.42
+   },
+   "self": {
+    "wav2vec2": 0.94,
+    "allosaurus": 0.85,
+    "acoustic": 0.51,
+    "join": 0.92,
+    "level": 1.0,
+    "accepted": 0.39
+   },
+   "same_phone": {
+    "wav2vec2": 0.83,
+    "allosaurus": 0.81,
+    "acoustic": 0.55,
+    "join": 0.85,
+    "level": 0.99,
+    "accepted": 0.33
+   },
+   "changed": {
+    "wav2vec2": 0.24,
+    "allosaurus": 0.35,
+    "acoustic": 0.55,
+    "join": 0.77,
+    "level": 1.0,
+    "accepted": 0.05
+   },
+   "wrong_phone": {
+    "wav2vec2": 0.54,
+    "allosaurus": 0.72,
+    "acoustic": 0.02,
+    "join": 0.75,
+    "level": 0.95,
+    "accepted": 0.0
+   },
+   "noise": {
+    "wav2vec2": 0.73,
+    "allosaurus": 0.71,
+    "acoustic": 0.0,
+    "join": 0.77,
+    "level": 0.97,
+    "accepted": 0.0
+   },
+   "hard_cut": {
+    "wav2vec2": 0.85,
+    "allosaurus": 0.76,
+    "acoustic": 0.56,
+    "join": 0.75,
+    "level": 0.99,
+    "accepted": 0.27
+   }
+  },
+  "fricative": {
+   "original": {
+    "wav2vec2": 0.96,
+    "allosaurus": 0.82,
+    "acoustic": 0.98,
+    "join": 1.0,
+    "level": 1.0,
+    "accepted": 0.8
+   },
+   "self": {
+    "wav2vec2": 0.96,
+    "allosaurus": 0.82,
+    "acoustic": 0.96,
+    "join": 0.9,
+    "level": 1.0,
+    "accepted": 0.7
+   },
+   "same_phone": {
+    "wav2vec2": 0.96,
+    "allosaurus": 0.8,
+    "acoustic": 0.94,
+    "join": 0.88,
+    "level": 1.0,
+    "accepted": 0.62
+   },
+   "changed": {
+    "wav2vec2": 0.1,
+    "allosaurus": 0.3,
+    "acoustic": 0.9,
+    "join": 0.84,
+    "level": 1.0,
+    "accepted": 0.04
+   },
+   "wrong_phone": {
+    "wav2vec2": 0.68,
+    "allosaurus": 0.42,
+    "acoustic": 0.44,
+    "join": 0.92,
+    "level": 1.0,
+    "accepted": 0.2
+   },
+   "noise": {
+    "wav2vec2": 0.96,
+    "allosaurus": 0.76,
+    "acoustic": 0.36,
+    "join": 0.96,
+    "level": 1.0,
+    "accepted": 0.28
+   },
+   "hard_cut": {
+    "wav2vec2": 0.92,
+    "allosaurus": 0.78,
+    "acoustic": 0.94,
+    "join": 0.78,
+    "level": 1.0,
+    "accepted": 0.54
+   }
+  },
+  "stop": {
+   "original": {
+    "wav2vec2": 0.95,
+    "allosaurus": 0.86,
+    "acoustic": 0.86,
+    "join": 1.0,
+    "level": 1.0,
+    "accepted": 0.72
+   },
+   "self": {
+    "wav2vec2": 0.95,
+    "allosaurus": 0.86,
+    "acoustic": 0.86,
+    "join": 0.98,
+    "level": 1.0,
+    "accepted": 0.71
+   },
+   "same_phone": {
+    "wav2vec2": 0.91,
+    "allosaurus": 0.84,
+    "acoustic": 0.84,
+    "join": 0.94,
+    "level": 1.0,
+    "accepted": 0.61
+   },
+   "changed": {
+    "wav2vec2": 0.11,
+    "allosaurus": 0.29,
+    "acoustic": 0.84,
+    "join": 0.88,
+    "level": 1.0,
+    "accepted": 0.05
+   },
+   "wrong_phone": {
+    "wav2vec2": 0.66,
+    "allosaurus": 0.61,
+    "acoustic": 0.72,
+    "join": 0.84,
+    "level": 1.0,
+    "accepted": 0.31
+   },
+   "noise": {
+    "wav2vec2": 0.67,
+    "allosaurus": 0.56,
+    "acoustic": 0.29,
+    "join": 0.86,
+    "level": 1.0,
+    "accepted": 0.14
+   },
+   "hard_cut": {
+    "wav2vec2": 0.89,
+    "allosaurus": 0.84,
+    "acoustic": 0.84,
+    "join": 0.73,
+    "level": 1.0,
+    "accepted": 0.43
+   }
+  },
+  "other": {
+   "original": {
+    "wav2vec2": 0.97,
+    "allosaurus": 0.9,
+    "acoustic": 0.87,
+    "join": 1.0,
+    "level": 1.0,
+    "accepted": 0.77
+   },
+   "self": {
+    "wav2vec2": 0.97,
+    "allosaurus": 0.9,
+    "acoustic": 0.86,
+    "join": 0.99,
+    "level": 1.0,
+    "accepted": 0.76
+   },
+   "same_phone": {
+    "wav2vec2": 0.88,
+    "allosaurus": 0.82,
+    "acoustic": 0.81,
+    "join": 0.83,
+    "level": 0.98,
+    "accepted": 0.57
+   },
+   "changed": {
+    "wav2vec2": 0.13,
+    "allosaurus": 0.17,
+    "acoustic": 0.63,
+    "join": 0.86,
+    "level": 1.0,
+    "accepted": 0.02
+   },
+   "wrong_phone": {
+    "wav2vec2": 0.57,
+    "allosaurus": 0.59,
+    "acoustic": 0.06,
+    "join": 0.8,
+    "level": 0.92,
+    "accepted": 0.02
+   },
+   "noise": {
+    "wav2vec2": 0.8,
+    "allosaurus": 0.65,
+    "acoustic": 0.0,
+    "join": 0.79,
+    "level": 0.93,
+    "accepted": 0.0
+   },
+   "hard_cut": {
+    "wav2vec2": 0.91,
+    "allosaurus": 0.81,
+    "acoustic": 0.81,
+    "join": 0.77,
+    "level": 0.98,
+    "accepted": 0.53
+   }
+  }
+ },
+ "result": {
+  "a_b_groups_that_pass": [],
+  "c_rejected": {
+   "noise": 0.92,
+   "wrong_phone": 0.8771428571428571
+  },
+  "d_self_kept": 0.9567099567099567,
+  "d_natural_accepted": 231,
+  "passes": false
+ }
+}

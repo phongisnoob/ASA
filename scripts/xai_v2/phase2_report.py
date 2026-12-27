@@ -140,7 +140,7 @@ def main() -> None:
     write_json(RESULTS / "phase_2_manifest.json", {
         "phase": 2, "code_commit": git("rev-parse", "HEAD").strip(),
         "uncommitted_files": git("status", "--porcelain").splitlines(),
-        "status": {"P1_P2_phone_replacement": "BLOCKED: no judge passed the entrance check",
+        "status": {"P1_P2_phone_replacement": "BLOCKED: the judges failed both gates",
                    "P3_bands": "done, no conclusion about acoustic cues",
                    "validation_by_people": "not done"},
         "judges": {"wav2vec2": "facebook/wav2vec2-lv-60-espeak-cv-ft",

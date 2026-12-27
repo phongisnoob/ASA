@@ -4,7 +4,7 @@ Ngày 2026-12-27. Số liệu lấy từ `results/xai_faithfulness_v2/phase_2/`,
 
 ## 1. Kết luận ngắn
 
-1. **Phần thay âm (P1, P2) bị chặn.** Hai bộ nhận dạng âm định dùng thay người nghe không khớp nhãn người đủ tốt. Không nhóm âm nào đạt ngưỡng đã chốt, nên không tạo counterfactual nào. Phân tích thêm sau đó cho thấy bài kiểm này có thể khó hơn mức cần thiết (mục 2).
+1. **Phần thay âm (P1, P2) bị chặn.** Hai bộ nhận dạng âm định dùng thay người nghe không khớp nhãn người đủ tốt. Không nhóm âm nào đạt ngưỡng đã chốt, nên không tạo counterfactual nào. Một cổng thứ hai, dễ hơn và đặt ra sau khi cổng đầu trượt, **cũng trượt**: giám khảo đoán âm từ ngữ cảnh nên không kiểm được âm đã ghép (mục 2b).
 2. **P3 ra ngược dự đoán ở cả hai hệ, nhưng không dùng để kết luận về đặc tính âm học.** Khi bỏ đi cùng một lượng năng lượng, dải đối chứng ảnh hưởng nhiều hơn dải đặc trưng. Khi bỏ hết cả hai dải, ước lượng đổi dấu, nhưng chỉ DirectMDHead có khoảng tin cậy không chứa 0. Kết quả tùy vào cách định nghĩa "cùng mức can thiệp".
 3. **Phase 2 không chứng minh được hai hệ dùng đúng đặc tính âm học, cũng không chứng minh được điều ngược lại.**
 
@@ -36,9 +36,28 @@ Bài kiểm trên dùng **lỗi thật của người học**, vốn hay nằm g
 | Âm tắc | 0,973 [0,962; 0,983] | 0,904 [0,881; 0,923] | 57% |
 | Khác | 0,981 [0,970; 0,990] | 0,935 [0,906; 0,957] | 67% |
 
-**Kết quả này không gỡ chặn.** Nó được tính sau khi đã biết giám khảo trượt; chỉ gồm cặp có ≥ 20 âm mỗi bên; p và q nằm ở các từ khác nhau nên ngữ cảnh có thể giúp giám khảo; và cặp kém nhất của Allosaurus chỉ đạt 0,56. Nó cũng không áp dụng cho bản "cùng âm sai" của nhánh B, vì bản đó dùng lỗi thật. Muốn dùng, phải lập cổng mới, ghi rõ là đặt ra **sau** khi thấy kết quả.
+**Kết quả này không gỡ chặn.** Nó được tính sau khi đã biết giám khảo trượt; chỉ gồm cặp có ≥ 20 âm mỗi bên; p và q nằm ở các từ khác nhau nên ngữ cảnh có thể giúp giám khảo; và cặp kém nhất của Allosaurus chỉ đạt 0,56. Nó cũng không áp dụng cho bản "cùng âm sai" của nhánh B, vì bản đó dùng lỗi thật. Vì vậy cần một cổng mới, đặt ra **sau** khi thấy kết quả này.
 
 - Nhãn người cũng có thể sai, nên không tách được phần sai của giám khảo với phần sai của nhãn.
+
+## 2b. Cổng thứ hai, đặt sau khi cổng đầu trượt
+
+Người dùng chọn lập cổng mới: chỉ chiều đúng → sai, giám khảo kiểm trên âm đọc đúng. Quy tắc và mẫu đã commit (`2c1991a`) trước khi giám khảo nghe bản ghép nào. 350 âm của người nói ngoài tập test, mỗi âm 7 bản. Nguồn: `splice_gate.json`.
+
+| Điều kiện | wav2vec2-espeak | Allosaurus | Cần | Kết quả |
+|---|---|---|---|---|
+| (a) âm tự nhiên, theo nhóm | 0,96–0,98 | 0,87–0,92 | cận dưới ≥ 0,75 | đạt (đã biết trước) |
+| (b) âm **đã ghép**, theo nhóm | 0,55–0,59 | 0,53–0,61 | cận dưới ≥ 0,75 | **trượt ở cả bốn nhóm** |
+| (c) loại nhiễu / âm khác nhóm (cả hai giám khảo và J3) | 92% / 88% | | ≥ 90% mỗi loại | **trượt** |
+| (d) nhận bản tự ghép | 96% | | ≥ 80% | đạt |
+
+Khi âm p đã bị thay bằng q, wav2vec2 chỉ nhận q ở 15% số bản, Allosaurus 27%. Bản "đổi âm" qua đủ mọi điều kiện chỉ có 4%.
+
+**Vì sao trượt** (`splice_context.json`, phân tích thêm bằng wav2vec2): không phải do ranh giới M2. Bằng chứng mạnh nhất của giám khảo cho âm đích nằm trong khoảng M2 ở 95% nguyên âm, 98% âm xát, 92% âm tắc và 66% nhóm "khác". Giám khảo vẫn chọn âm cũ khi âm đó đã thành nhiễu: 83% nguyên âm, 100% âm xát. Thay nhiễu rộng thêm 100 ms mỗi bên, tỉ lệ này vẫn là 60% và 86%. Hai cách giải thích không tách được ở đây: giám khảo học cấu trúc từ, hoặc các âm bên cạnh mang dấu vết của âm đích.
+
+**Kết luận:** P1 vẫn bị chặn. Không ghép âm nào của tập test và hai hệ MDD chưa chấm bản ghép nào. Không lập cổng thứ ba: hai cổng đã trượt vì hai lý do khác nhau, thử tiếp tới khi đạt sẽ làm mất ý nghĩa của cổng. Muốn đi tiếp cần người nghe, hoặc một bộ phân loại chỉ nghe riêng đoạn âm và được kiểm độc lập.
+
+Kết quả này có ích ngoài Phase 2: bộ nhận dạng âm theo chuỗi **không** phù hợp để làm chuẩn tự động cho âm bị chỉnh sửa cục bộ.
 
 ## 3. P3: che dải tần
 
@@ -89,12 +108,10 @@ Số âm trong toàn tập test; P3 chỉ dùng 95 + 95 âm EpaDB và 40 + 40 â
 | Việc | Lý do |
 |---|---|
 | Thay âm, bảng đích × ngữ cảnh, liên hệ giữa đặc tính và điểm | cần bản ghép đạt kiểm, mà chưa có cách kiểm |
-| Kiểm giám khảo bằng mẫu xấu và mẫu tự ghép | giám khảo đã trượt ở bước trước |
-| Thư viện nguồn âm có metadata | chưa ghép âm nào |
 | Độ phẳng phổ, rolloff, độ hữu thanh, VOT | chỉ cần cho các việc trên |
 | Đánh giá bằng người | người dùng chọn không dùng người nghe; **blocker còn mở** |
 
-Code ghép âm (kéo giãn, khớp RMS, nối mềm) và các phép đo trọng tâm phổ, F1, F2 đã có test trên **tín hiệu tự tạo**, chưa chạy trên giọng nói. Đó không phải kết quả về giọng nói.
+Nguồn âm của mẫu test đã chọn và ghi lại xuất xứ trong `splice_donors.csv`, nhưng chưa dùng vì cổng trượt.
 
 ## 6. Giới hạn
 
@@ -109,11 +126,11 @@ Code ghép âm (kéo giãn, khớp RMS, nối mềm) và các phép đo trọng 
 
 | Điều kiện | Trạng thái |
 |---|---|
-| Test khứ hồi STFT và giữ nguyên ngoài vùng can thiệp | đạt. Test về nguồn âm (người nói, xuất xứ, loại bản hỏng) chưa có, phải viết trước khi ghép |
-| Nguồn âm có xuất xứ và nhãn ngữ âm | **chưa có**: không ghép âm nào |
-| Kiểm độ tự nhiên và danh tính âm | **blocker**: giám khảo trượt, không có người nghe |
+| Test khứ hồi STFT và giữ nguyên ngoài vùng can thiệp | đạt. Có test về nguồn âm và loại bản hỏng |
+| Nguồn âm có xuất xứ và nhãn ngữ âm | có (`splice_donors.csv`), chưa dùng |
+| Kiểm độ tự nhiên và danh tính âm | **blocker**: giám khảo trượt cả hai cổng, không có người nghe |
 | Phân tầng theo loại lỗi | đạt trong phạm vi nhãn có sẵn |
 | Không kết luận từ can thiệp không hợp lệ | đạt |
 | Review độc lập | ba agent đã review; bản sửa chưa được soát lại ([chi tiết](phase_2_agent_review.md)) |
 
-**Phase 2 chưa qua cổng.** Phần che dải tần đã xong; phần thay âm chờ quyết định về cách kiểm.
+**Phase 2 chưa qua cổng, và dừng ở đây.** Phần che dải tần đã xong. Phần thay âm là blocker còn mở. Người dùng đã yêu cầu làm tiếp các phase sau; các phase đó không được dựa vào counterfactual ngữ âm.

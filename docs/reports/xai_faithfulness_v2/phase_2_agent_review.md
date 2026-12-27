@@ -41,7 +41,7 @@ Chạy lại từ dữ liệu thô: bốn file kết quả trùng từng byte. A
 | 2 | cao | Phần tổng hợp P3 không có test | Thêm test từ bản ghi tới Holm |
 | 3 | vừa | `aggregate` nhận file thiếu hoặc lặp dòng | Từ chối nếu không đúng mẫu đã chốt |
 | 4 | vừa | `load` gộp cả file cũ, bỏ qua giá trị vô hạn | Từ chối cả hai |
-| 5 | thấp | Chưa có test về nguồn âm | Chưa viết: chưa ghép âm nào. Phải có trước khi gỡ chặn |
+| 5 | thấp | Chưa có test về nguồn âm | Đã viết cùng cổng thứ hai |
 
 Sau khi thêm test, tôi cài lại đúng 49 lỗi đó: bắt được 39. **Mười lỗi còn lọt:** hai lỗi bảng ký hiệu và mức sàn; hai lỗi đọc nhãn; chuẩn hóa theo câu gốc; bỏ câu đã dùng; nối mềm khi che dải; và ba chi tiết chọn dải. Các chỗ này mới chỉ được đọc lại.
 
