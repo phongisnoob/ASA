@@ -1,16 +1,10 @@
 {
  "phase": 3,
- "code_commit": "bb387e515547c504e96e97f15b92b384f5fe66e0",
+ "code_commit": "bccfc78bb0298a29a6f3b4e99ab5b5541634de1c",
  "uncommitted_files": [
-  " M docs/reports/xai_faithfulness_v2/phase_4_agent_review.md",
-  " M docs/reports/xai_faithfulness_v2/phase_5_decision_policy.md",
-  " M docs/reports/xai_faithfulness_v2/phase_5_report.md",
-  " M scripts/tests/test_xai_v2_phase5.py",
-  " M scripts/xai_v2/phase5_policy.py",
-  "?? docs/reports/xai_faithfulness_v2/phase_5_agent_review.md",
-  "?? notebooks/phase1_gpu_benchmark.ipynb",
-  "?? results/xai_faithfulness_v2/phase_5/exploratory.json",
-  "?? scripts/xai_v2/phase5_exploratory.py"
+  " M results/xai_faithfulness_v2/phase_1/phase_1_manifest.json",
+  " M results/xai_faithfulness_v2/phase_2/phase_2_manifest.json",
+  "?? notebooks/phase1_gpu_benchmark.ipynb"
  ],
  "status": {
   "grouped_removal": "done",

@@ -1,8 +1,8 @@
 {
  "phase": 2,
- "code_commit": "a5981552102d00f4c4987439587a5b4b9133c179",
+ "code_commit": "bccfc78bb0298a29a6f3b4e99ab5b5541634de1c",
  "uncommitted_files": [
-  " M scripts/xai_v2/phase2_context.py",
+  " M results/xai_faithfulness_v2/phase_1/phase_1_manifest.json",
   "?? notebooks/phase1_gpu_benchmark.ipynb"
  ],
  "status": {

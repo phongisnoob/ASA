@@ -73,8 +73,8 @@ class Inputs:
 
 
 def fingerprint() -> str:
-    """Changes with the conditions, the noise and the groups, and with nothing else: after a change of
-    the models, the data or the scoring code, move the old records away by hand."""
+    """Changes with the conditions, the noise and the groups only: after a change of the models, the
+    data or the scoring code, move the old records away by hand."""
     code = [Path(str(m.__file__)).read_bytes() for m in (pc, an, gr)]
     return hashlib.sha256(b"".join(code)).hexdigest()[:12]
 

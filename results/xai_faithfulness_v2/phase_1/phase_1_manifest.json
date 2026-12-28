@@ -1,25 +1,8 @@
 {
  "phase": 1,
- "code_commit": "7b579200acddbf99de31fc82a4c42070a2b19044",
+ "code_commit": "bccfc78bb0298a29a6f3b4e99ab5b5541634de1c",
  "uncommitted_files": [
-  " M docs/reports/xai_faithfulness_v2/phase_1_agent_review.md",
-  " M docs/reports/xai_faithfulness_v2/phase_1_report.md",
-  " M scripts/xai_v2/phase1_report.py",
-  "?? docs/reports/xai_faithfulness_v2/figures/",
-  "?? docs/reports/xai_faithfulness_v2/phase_1_tables.md",
-  "?? notebooks/phase1_gpu_benchmark.ipynb",
-  "?? results/xai_faithfulness_v2/phase_1/attribution_stability.json",
-  "?? results/xai_faithfulness_v2/phase_1/baseline_comparison.csv",
-  "?? results/xai_faithfulness_v2/phase_1/confirmatory.json",
-  "?? results/xai_faithfulness_v2/phase_1/cross_gpu.json",
-  "?? results/xai_faithfulness_v2/phase_1/exploratory.json",
-  "?? results/xai_faithfulness_v2/phase_1/faithfulness.json",
-  "?? results/xai_faithfulness_v2/phase_1/label_randomization.json",
-  "?? results/xai_faithfulness_v2/phase_1/phase_1_manifest.json",
-  "?? results/xai_faithfulness_v2/phase_1/recheck.json",
-  "?? results/xai_faithfulness_v2/phase_1/sanity_randomization.json",
-  "?? scripts/xai_v2/phase1_cross_gpu.py",
-  "?? scripts/xai_v2/phase1_exploratory.py"
+  "?? notebooks/phase1_gpu_benchmark.ipynb"
  ],
  "maps_fingerprint": "c556375d7b290ed8ed93c08f22dea8605992f835c2338238f24a6b1fefd65441",
  "sha256": {

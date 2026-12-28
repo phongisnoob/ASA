@@ -1,17 +1,11 @@
 {
  "phase": 4,
- "code_commit": "bb387e515547c504e96e97f15b92b384f5fe66e0",
+ "code_commit": "bccfc78bb0298a29a6f3b4e99ab5b5541634de1c",
  "uncommitted_files": [
-  " M docs/reports/xai_faithfulness_v2/phase_4_agent_review.md",
-  " M docs/reports/xai_faithfulness_v2/phase_5_decision_policy.md",
-  " M docs/reports/xai_faithfulness_v2/phase_5_report.md",
+  " M results/xai_faithfulness_v2/phase_1/phase_1_manifest.json",
+  " M results/xai_faithfulness_v2/phase_2/phase_2_manifest.json",
   " M results/xai_faithfulness_v2/phase_3/phase_3_manifest.json",
-  " M scripts/tests/test_xai_v2_phase5.py",
-  " M scripts/xai_v2/phase5_policy.py",
-  "?? docs/reports/xai_faithfulness_v2/phase_5_agent_review.md",
-  "?? notebooks/phase1_gpu_benchmark.ipynb",
-  "?? results/xai_faithfulness_v2/phase_5/exploratory.json",
-  "?? scripts/xai_v2/phase5_exploratory.py"
+  "?? notebooks/phase1_gpu_benchmark.ipynb"
  ],
  "status": {
   "noise_reverberation_channel": "done, all simulated",
@@ -20,8 +14,8 @@
   "third_corpus": "not done"
  },
  "sha256": {
-  "conditions.json": "508af1c46b63253c9854da6e69aad02aee4f75b5888dc602e281bfb31f6efa1a",
-  "exploratory.json": "38073896a6e35006bfec234018348d704e2f00366e63f9fb5ac90f97b5aa64be",
+  "conditions.json": "85d28d42d29d56e93a201ba10f023d6b09b2b7610495fbe5c47a92ebfbbfbae7",
+  "exploratory.json": "5eeeaa3d28e23204fce24a0460a1080a198ffcf5c81c67a5f585a35aeeaf3048",
   "head_seeds.json": "48bf90e1de2d939ae051b66fc579727194ca8f4f45146fbef3fdd897b6152e9e",
   "nuisance_probes.json": "816cdce1ceda74a89825ae761741009b71fe6c242c64f8568ee2e4909a03e889",
   "per_condition.csv": "6849e0eced0ceaf138a4af7e2f940ad1ae1f35c7b0fcf7ba64a83790d253bcd1",

@@ -1,10 +1,11 @@
 {
  "phase": 5,
- "code_commit": "0511236cc8a67f8e9e0c118d2a7bf1193d7ef216",
+ "code_commit": "bccfc78bb0298a29a6f3b4e99ab5b5541634de1c",
  "uncommitted_files": [
-  " M docs/reports/xai_faithfulness_v2/phase_5_agent_review.md",
-  " M docs/reports/xai_faithfulness_v2/phase_5_decision_policy.md",
-  " M docs/reports/xai_faithfulness_v2/phase_5_report.md",
+  " M results/xai_faithfulness_v2/phase_1/phase_1_manifest.json",
+  " M results/xai_faithfulness_v2/phase_2/phase_2_manifest.json",
+  " M results/xai_faithfulness_v2/phase_3/phase_3_manifest.json",
+  " M results/xai_faithfulness_v2/phase_4/phase_4_manifest.json",
   "?? notebooks/phase1_gpu_benchmark.ipynb"
  ],
  "status": {
@@ -15,6 +16,7 @@
  "sha256": {
   "exploratory.json": "edc7b75dcff5ae4633ce809d35d16a86bd30b13c6dc9aae72cf5384d50b53300",
   "risk_coverage.json": "eb3fa42bd285e32aa70391b6b7da962261c0fedf67661c7bfc1c135028e3c355",
+  "veto_timing.json": "f01f4763eadc04c498fb9044331dfadf84cb888035a96a3dc8c3df899a8f28e0",
   "phase_5_tables.md": "b1363c536da06c89c266773c29b04d50d338d874d348985d9edf4cf6fc7c6eed",
   "phase_5_risk_coverage.png": "72f15180544365c0b8b920b37d5b9d1639dfc084c84a7d7a2c397d6ddbf1e010"
  }
