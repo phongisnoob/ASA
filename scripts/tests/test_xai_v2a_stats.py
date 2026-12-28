@@ -57,8 +57,8 @@ def test_crossed_bootstrap_is_wider_than_speakers_alone():
     s, t = np.repeat(np.arange(12), 12), np.tile(np.arange(12), 12)
     x = rng.normal(0, 1, 12)[t] + rng.normal(0, 0.1, 144)  # varies between sentences only
     lo, hi = st.crossed_bootstrap(lambda k: x[k].mean(), s, t, 200)
-    means = [x[np.isin(s, [k])].mean() for k in range(12)]
-    assert hi - lo > 5 * np.std(means)
+    means = [x[s == k].mean() for k in range(12)]
+    assert hi - lo > 5 * np.std(means) and lo < x.mean() < hi
 
 
 def rows(**c) -> dict:

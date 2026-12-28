@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import itertools
 import math
-from collections import defaultdict
 from collections.abc import Callable, Mapping, Sequence
 
 import numpy as np
@@ -100,18 +99,18 @@ def summary(by_speaker: Mapping[str, float], test: bool = False) -> dict:
 
 
 def crossed_bootstrap(value: Callable[[np.ndarray], float], speaker: np.ndarray, text: np.ndarray,
-                      draws: int = 400, seed: int = SEED) -> list[float]:  # fmt: skip
-    """95% interval when speakers AND sentences are drawn again: value(rows), rows with repeats.
-    An utterance drawn k times in each way counts for k copies."""
-    rng, rows = np.random.default_rng(seed), defaultdict(list)
-    for i, key in enumerate(zip(speaker, text, strict=True)):
-        rows[key].append(i)
+                      draws: int = 300, seed: int = SEED) -> list[float]:  # fmt: skip
+    """95% interval of the mean over speakers of value(rows of a speaker) when speakers AND
+    sentences are drawn again. A sentence drawn k times gives its rows k times."""
+    rng = np.random.default_rng(seed)
     names, texts, out = np.unique(speaker), np.unique(text), []
+    rows = {s: np.flatnonzero(speaker == s) for s in names}
+    which = np.searchsorted(texts, text)
     for _ in range(draws):
-        a = dict(zip(names, rng.multinomial(len(names), np.full(len(names), 1 / len(names))),
-                     strict=True))  # fmt: skip
-        b = dict(zip(texts, rng.multinomial(len(texts), np.full(len(texts), 1 / len(texts))),
-                     strict=True))  # fmt: skip
-        pick = [np.repeat(v, a[s] * b[t]) for (s, t), v in rows.items() if a[s] * b[t]]
-        out.append(value(np.concatenate(pick)) if pick else math.nan)
+        times = np.bincount(rng.integers(0, len(texts), len(texts)), minlength=len(texts))
+        got = []
+        for s, k in zip(*np.unique(rng.choice(names, len(names)), return_counts=True), strict=True):
+            pick = np.repeat(rows[s], times[which[rows[s]]])
+            got += [value(pick) if len(pick) else math.nan] * int(k)
+        out.append(np.nanmean(got) if np.isfinite(got).any() else math.nan)
     return [float(q) for q in np.nanquantile(out, (0.025, 0.975))]
