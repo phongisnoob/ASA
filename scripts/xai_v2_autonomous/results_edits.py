@@ -230,15 +230,29 @@ def recipient_effect(cells: list[dict], kind: str, ok: Accept) -> list[tuple[str
     return out
 
 
-def moved(cells: list[dict], kind: str, what: str, ok: Accept, size: bool) -> list:
+def moved(cells: list[dict], kind: str, what: str, ok: Accept, size: bool,
+          labels: tuple = (True, False)) -> list:  # fmt: skip
     """Change of the logit against the intact recording: with sign, or its size."""
     out = []
     for c in cells:
         d = [number(x["logit"][kind]) - number(r["waves"][0]["logit"][kind])
-             for r in c["recipients"] for x in r["waves"] if x["what"] == what and ok(x)
+             for r in c["recipients"] for x in r["waves"]
+             if r["wrong"] in labels and x["what"] == what and ok(x)
              and (what != "donor" or x["donor_wrong"] == r["wrong"])]  # fmt: skip
         if d:
             out.append((c["speaker"], float(np.nanmean(np.abs(d) if size else d))))
+    return out
+
+
+def into_correct(cells: list[dict], kind: str) -> list[tuple[str, float]]:
+    """A correct reading that receives a real error of the same phone, against the intact one."""
+    out = []
+    for c in cells:
+        d = [number(x["logit"][kind]) - number(r["waves"][0]["logit"][kind])
+             for r in c["recipients"] if not r["wrong"] for x in r["waves"]
+             if x["what"] == "donor" and x["donor_wrong"]]  # fmt: skip
+        if d:
+            out.append((c["speaker"], float(np.nanmean(d))))
     return out
 
 
@@ -292,6 +306,11 @@ def crossover(data: dict, rule: dict) -> dict:
                                             ("same phone, same label", "donor", kinds["all"]),
                                             ("other phone", "other phone", kinds["all"]),
                                             ("elsewhere", "elsewhere", kinds["all"]))}
+        one["another_phone_in_a_correct_reading"] = {
+            n: st.summary(per_speaker(moved(cells, kind, "other phone", ok, False, (False,))))
+            for n, ok in list(kinds.items())[:2]}  # fmt: skip
+        one["error_put_in_a_correct_reading"] = st.summary(per_speaker(
+            into_correct(cells, kind)))
         out["detectors"][kind] = one
     return out
 

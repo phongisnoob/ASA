@@ -342,6 +342,7 @@ def main() -> None:
     p.add_argument("--part", choices=("test", "fresh"), required=True)
     p.add_argument("--dev", required=True, help="id of the finished population run on dev")
     p.add_argument("--run", required=True, help="id of the finished population run on the part")
+    p.add_argument("--only", choices=("text_and_audio", "abstention"), required=True)
     p.add_argument("--data-root", type=Path, required=True)
     p.add_argument("--v2-work", type=Path, required=True)
     o = p.parse_args()
@@ -354,8 +355,10 @@ def main() -> None:
     oof = ev.dev_directmd(dev, dx)
     dev |= {f"oof/{c}": oof[:, i] for i, c in enumerate(CONDITIONS)}
     source = {"runs": {"dev": o.dev, o.part: o.run}, "part": o.part}
-    numbers = text_and_audio(dev, dx, t, x, set(dev["text"]))
-    pv.write_once(pv.RESULTS / o.part / "text_and_audio.json", source | numbers)
+    if o.only == "text_and_audio":
+        pv.write_once(pv.RESULTS / o.part / "text_and_audio.json",
+                      source | text_and_audio(dev, dx, t, x, set(dev["text"])))  # fmt: skip
+        return
     cut = cutoffs(d, sorted(set(dev["phone"]) | set(t["phone"])))
     text = [ev.held_out(dev, dev["speaker"], ev.text_scores)[:, 1], ev.text_scores(dev, t)[:, 1]]
     seeds = [seeds_on_dev(dev, dx), seeds_on(t, x, d, o.v2_work)]
@@ -364,7 +367,7 @@ def main() -> None:
         a = policy_table(dev, kind, "oof" if kind == "directmd" else kind, cut[kind], text[0],
                          seeds[0])  # fmt: skip
         b = policy_table(t, kind, kind, cut[kind], text[1], seeds[1])
-        out[kind] = abstention(a, b, numbers["eligible_speakers"])
+        out[kind] = abstention(a, b, eligible(t))
     pv.write_once(pv.RESULTS / o.part / "abstention.json", source | {"detectors": out})
 
 

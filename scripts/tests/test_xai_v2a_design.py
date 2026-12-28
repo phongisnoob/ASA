@@ -46,6 +46,8 @@ def test_crossed_cells_use_four_utterances():
     assert list(got) == ["x/a"]
     tokens = [t for v in got["x/a"].values() for t in v]
     assert len({t.sid for t in tokens}) == 4 and sum(t.wrong for t in tokens) == 2
+    utts[0].segments[0].t_end = 0.9  # too long for any swap, so another error is taken
+    assert "x0" not in {t.sid for t in pr.crossed_cells(utts, 1)["x/a"][True]}
 
 
 def test_context_split_covers_the_speech_context_once():
@@ -117,7 +119,7 @@ def test_crossover_helpers():
     assert len(cx.own_twice(x)) == 1600 and not np.array_equal(cx.own_twice(x), x)
     assert cx.fits(150, 100) and not cx.fits(151, 100) and cx.fits(100, 150)
     u = utterance("u", "x", "abc")
-    assert cx.frame(u, 0)[0] == "#" and cx.frame(u, 2)[1] == "#"
+    assert pr.neighbours(u, 0)[0] == "#" and pr.neighbours(u, 2)[1] == "#"
 
 
 def test_repeated_scoring_is_compared_number_by_number():

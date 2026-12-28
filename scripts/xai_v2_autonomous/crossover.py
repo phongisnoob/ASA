@@ -3,7 +3,7 @@
 python -m scripts.xai_v2_autonomous.crossover --part test --data-root ... --v2-work ... --new-run
 
 A cell is a phone of a speaker with two correct and two substituted tokens, by the human labels,
-from different sentences or recordings. Every token (recipient) gets the audio of each other one
+from four recordings (pairs.crossed_cells). Every token (recipient) gets the audio of each other one
 (donor) at the recipient's length and level. So the donor's label varies with the recipient, the
 canonical phone, the speaker and the editing held fixed, and the other way round.
 Controls: the recipient's own audio stretched and back; another phone of the speaker; the same kind
@@ -44,12 +44,6 @@ def cut(u, i: int) -> np.ndarray:
     wav = u.wave()
     a, b = pa.samples(*span(u, i), len(wav))
     return wav[a:b]
-
-
-def frame(u, i: int) -> tuple[str, str]:
-    """Kind of the neighbours; # at the edge."""
-    s = u.segments
-    return (group(s[i - 1].phone) if i else "#", group(s[i + 1].phone) if i + 1 < len(s) else "#")
 
 
 def own_twice(piece: np.ndarray) -> np.ndarray:
@@ -108,7 +102,7 @@ def work(e, d: dt.Data, task, pools: dict, extra) -> dict:
                 continue
             info = {"donor": f"{o.sid}/{o.at}", "donor_wrong": o.wrong,
                     "stretch": round((b - a) / len(piece), 3),
-                    "same_neighbours": frame(u, t.at) == frame(v, o.at),
+                    "same_neighbours": pr.neighbours(u, t.at) == pr.neighbours(v, o.at),
                     "donor_said": d.about[o.sid].said.get(o.at)}  # fmt: skip
             waves.append(pa.replace_phone(wav, target, piece))
             about.append({"what": "donor"} | info)

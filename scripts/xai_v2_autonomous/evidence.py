@@ -169,10 +169,10 @@ def apply_head(head, t: Table, x: np.ndarray) -> np.ndarray:
 
 def dev_directmd(t: Table, x: np.ndarray, seed: int = 42) -> np.ndarray:
     """[row, condition]: DirectMD on dev, every speaker by a head that did not train on it."""
-    out = np.full((len(t["wrong"]), len(CONDITIONS)), np.nan)
+    out = np.full(x.shape[:2], np.nan)
     for fold in speaker_folds(t["speaker"]):
         k = np.isin(t["speaker"], list(fold))
         head = train_head(take(t, ~k), x[~k, 0], seed)
-        for c in range(len(CONDITIONS)):
+        for c in range(x.shape[1]):
             out[k, c] = apply_head(head, take(t, k), x[k, c])
     return out

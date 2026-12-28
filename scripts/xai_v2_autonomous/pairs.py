@@ -6,8 +6,11 @@ from __future__ import annotations
 
 from collections import defaultdict
 from dataclasses import dataclass
+from itertools import combinations
 
 import numpy as np
+
+from scripts.xai_v2.phase2_tokens import group
 
 MIN_SECONDS = 0.04
 
@@ -70,15 +73,33 @@ def matched_pairs(utts: list, per_speaker: int, seed: int) -> list[tuple[Token, 
     return out
 
 
-def crossed_cells(utts: list, seed: int, most: int = 2) -> dict[str, dict[bool, list[Token]]]:
-    """{speaker/phone: {wrong: 2 or more tokens}}: every token can then receive another token of
-    its own label and one of the other label."""
+def crossed_cells(utts: list, seed: int, stretch: float = 1.5) -> dict[str, dict]:
+    """{speaker/phone: {wrong: 2 tokens}} from four utterances: every token can then receive another
+    one of its own label and those of the other label. Among the first 8 tokens of each label the
+    four with most possible swaps are taken (length ratio up to `stretch`), then those with most
+    swaps between equal kinds of neighbours. The detectors play no part."""
+    about = {(u.sid, i): (s.t_end - s.t_start, neighbours(u, i)) for u in utts
+             for i, s in enumerate(u.segments)}  # fmt: skip
+
+    def worth(four: tuple[Token, ...]) -> tuple[int, int]:
+        fit = same = 0
+        for a, b in combinations([about[t.sid, t.at] for t in four], 2):
+            ok = max(a[0], b[0]) <= stretch * min(a[0], b[0])
+            fit, same = fit + ok, same + (ok and a[1] == b[1])
+        return fit, same
+
     out = {}
     for (s, p), c in sorted(cells(utts).items()):
-        got = {w: apart(shuffled(c[w], seed, s, p, w), most) for w in (True, False)}
-        used = {t.sid for t in got[True]}
-        got[False] = apart([t for t in shuffled(c[False], seed, s, p, False)
-                            if t.sid not in used], most)  # fmt: skip
-        if min(map(len, got.values())) >= 2:
-            out[f"{s}/{p}"] = got
+        wrong, right = (apart(shuffled(c[w], seed, s, p, w), 8) for w in (True, False))
+        four = [(*w, *r) for w in combinations(wrong, 2) for r in combinations(right, 2)
+                if len({t.sid for t in (*w, *r)}) == 4]  # fmt: skip
+        if four:
+            best = max(four, key=worth)  # the first of equals, in the drawn order
+            out[f"{s}/{p}"] = {True: list(best[:2]), False: list(best[2:])}
     return out
+
+
+def neighbours(u, i: int) -> tuple[str, str]:
+    """Kind of the phones before and after; # at the edge."""
+    s = u.segments
+    return (group(s[i - 1].phone) if i else "#", group(s[i + 1].phone) if i + 1 < len(s) else "#")
