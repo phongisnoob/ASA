@@ -27,6 +27,7 @@ Các kết luận chính khác của V2 được Agent H tính lại và khớp.
 | Đặc trưng bỏ vùng không có lợi với mô hình rủi ro đã khớp, có thể hơi hại ở DirectMD | ước lượng, 21 và 30 người | "XAI vô ích cho MDD" |
 | Phép hoán đổi qua bảng kiểm bốn thước đo vật lý | Phase 2 | "Nghe tự nhiên"; "đã được người kiểm" |
 | Kết quả dưới nhiễu và kênh **mô phỏng** | Phase 4 | "Bền trong thực tế" |
+| IG và bỏ vùng thường chỉ vào hai vùng khác nhau cho cùng một âm | Phase 1, 60 âm test | "Bỏ vùng đúng, IG sai"; diễn giải bản đồ của một âm riêng lẻ |
 
 ## 3. Các cụm bị cấm
 

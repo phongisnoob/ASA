@@ -124,7 +124,7 @@ def fig_planted(r: dict):
         for y, g in enumerate(REGION):
             mark(ax, y + 0.2 * (k - 1), r["regions"][g]["found"][m] | {"ci95": [np.nan] * 2}, color)
     ax.set_xlim(-0.03, 1.03)
-    ax.set_xlabel("Share of recordings where the method points to the region with the planted tone")
+    ax.set_xlabel("Share of recordings where the method finds the planted tone")
     legend(fig, methods)
     title(fig, "Known cause")
     return fig

@@ -32,7 +32,31 @@ Ngoặc vuông: khoảng 95% theo người nói. p đã hiệu chỉnh Holm trê
 
 ### Phase 1: phương pháp giải thích có tìm đúng nguyên nhân không
 
-@@PHASE1@@
+Chỉ trên 10 người test, mô tả. Agent H chưa soát phần này.
+
+**IG so với bỏ vùng, cùng giải thích một hiệu số** (60 âm, chênh giữa hai tổng ≤ 0,006 logit):
+
+| Vùng lớn nhất trùng nhau | DirectMD | 7c19bf8 |
+|---|---|---|
+| IG so với bỏ vùng | 47% | 53% |
+| IG với baseline nhiễu so với baseline số 0 | 42% | 42% |
+| Bỏ vùng với hai đoạn nền khác nhau | 63% | 70% |
+
+IG và bỏ vùng thường chỉ vào hai vùng khác nhau, dù cùng điểm đầu và điểm cuối. Bỏ vùng cũng không ổn định hoàn toàn cho **từng âm**: chỉ đổi đoạn nền, vùng lớn nhất đã đổi ở 30–37% số âm. Vì vậy báo cáo này chỉ kết luận từ trung bình theo người nói, không từ bản đồ của một âm.
+
+**Tiếng bíp cài sẵn** (40 bản thu, đoán mò đúng 25%). Mỗi đầu được dạy chỉ báo tiếng bíp ở một vùng:
+
+| Vùng có bíp | Đầu học được đến đâu (AUC) | Bỏ vùng, Shapley | IG có dấu | IG trị tuyệt đối, nền nhiễu | IG trị tuyệt đối, nền 0 |
+|---|---|---|---|---|---|
+| Âm đích | 0,997 | 83% | 85% | 75% | 78% |
+| Gần | 0,87 | 33% | 50% | 8% | 8% |
+| Xa | 0,71 | 28% | 33% | 78% | 85% |
+| Khoảng lặng | 0,73 | 3% | 3% | 13% | 23% |
+
+- Chỉ hàng đầu là phép thử có giá trị. Ở đó mọi phương pháp đều tìm đúng khoảng ba phần tư số ca trở lên, và 40 bản thu không đủ để xếp hạng chúng.
+- Ba đầu còn lại học kém, nên không biết đáp án "đúng" thật sự là gì. Tỉ lệ cao của IG tuyệt đối ở vùng xa không phải bằng chứng tốt: vùng xa dài nhất, và IG tuyệt đối dồn phần lớn vào vùng dài.
+- Không có ngưỡng "đầu đã học được" đặt trước. Đó là thiếu sót của thiết kế.
+- **Kết luận: chưa đủ để nói phương pháp nào đáng tin hơn.** Qua được phép thử với âm đích cũng chỉ là qua với một nguyên nhân to và đơn giản.
 
 ### Phase 2: hoán đổi audio thật
 
@@ -111,7 +135,8 @@ Khoảng tin cậy và mọi điều kiện: [bảng](tables_fresh.md), [hình](
 | Chiều của K1–K4 trên test rồi trên nhóm mới | REPRODUCED |
 | Bỏ vùng giúp im lặng | EXPERIMENT-RUN, NOT-SUPPORTED |
 | Bất đồng giữa seed giúp im lặng | EXPERIMENT-RUN, NOT-SUPPORTED |
-| Tiếng bíp cài sẵn, IG so với Shapley | @@STATUS1@@ |
+| IG so với Shapley cùng điểm đầu, cuối | EXPERIMENT-RUN, chỉ mô tả |
+| Tiếng bíp cài sẵn | EXPERIMENT-RUN, INCONCLUSIVE: ba trong bốn đầu học kém |
 | Nhiễu và kênh mô phỏng | EXPERIMENT-RUN, UNIT-TESTED; chỉ mô tả |
 | Mức tăng K1 với bảng lời câu lớn hơn | EXPERIMENT-RUN, hậu nghiệm; nhỏ hơn nhiều |
 | Câu mới không có ở dev | INCONCLUSIVE: 434 cặp, K1 +0,10 [−0,01; 0,22] và +0,15 [0,02; 0,29] |

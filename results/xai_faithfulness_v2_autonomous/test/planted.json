@@ -1,0 +1,341 @@
+{
+ "run": "planted-test-2a08d876adc7",
+ "part": "test",
+ "analysis_code": "14ee81d813bf35839ae222d612c453d5d08b690c030b92798ddc4e8ed976d6b1",
+ "recordings": 40,
+ "chance": 0.25,
+ "regions": {
+  "target": {
+   "learned_auc": 0.9965625,
+   "learned_auc_against_the_tone_elsewhere": 0.9966666666666667,
+   "found": {
+    "removal_shapley": {
+     "n_speakers": 10,
+     "without_value": [],
+     "mean": 0.825,
+     "min": 0.5,
+     "max": 1.0,
+     "above_0": 10,
+     "sd": 0.1687371394276382,
+     "ci95": [
+      0.704292722016704,
+      0.9457072779832959
+     ],
+     "effect_in_sd": 4.889261503415469
+    },
+    "remove_one_region": {
+     "n_speakers": 10,
+     "without_value": [],
+     "mean": 0.825,
+     "min": 0.5,
+     "max": 1.0,
+     "above_0": 10,
+     "sd": 0.1687371394276382,
+     "ci95": [
+      0.704292722016704,
+      0.9457072779832959
+     ],
+     "effect_in_sd": 4.889261503415469
+    },
+    "ig_room_signed": {
+     "n_speakers": 10,
+     "without_value": [],
+     "mean": 0.85,
+     "min": 0.5,
+     "max": 1.0,
+     "above_0": 10,
+     "sd": 0.17480147469502527,
+     "ci95": [
+      0.7249545579030573,
+      0.9750454420969427
+     ],
+     "effect_in_sd": 4.862659205152521
+    },
+    "ig_room_absolute": {
+     "n_speakers": 10,
+     "without_value": [],
+     "mean": 0.75,
+     "min": 0.5,
+     "max": 1.0,
+     "above_0": 10,
+     "sd": 0.2041241452319315,
+     "ci95": [
+      0.6039783830329789,
+      0.8960216169670211
+     ],
+     "effect_in_sd": 3.6742346141747673
+    },
+    "ig_zero_absolute": {
+     "n_speakers": 10,
+     "without_value": [],
+     "mean": 0.775,
+     "min": 0.25,
+     "max": 1.0,
+     "above_0": 10,
+     "sd": 0.21889875894272826,
+     "ci95": [
+      0.6184092610819116,
+      0.9315907389180884
+     ],
+     "effect_in_sd": 3.5404494924649974
+    }
+   },
+   "share_of_the_right_region": {
+    "removal_shapley": 0.601139642589749,
+    "remove_one_region": 0.6098073302205667,
+    "ig_room_signed": 0.6571584111739922,
+    "ig_room_absolute": 0.4276791982570723,
+    "ig_zero_absolute": 0.4289419639052044
+   }
+  },
+  "near": {
+   "learned_auc": 0.8675,
+   "learned_auc_against_the_tone_elsewhere": 0.8770833333333333,
+   "found": {
+    "removal_shapley": {
+     "n_speakers": 10,
+     "without_value": [],
+     "mean": 0.325,
+     "min": 0.25,
+     "max": 0.5,
+     "above_0": 10,
+     "sd": 0.12076147288491199,
+     "ci95": [
+      0.23861244639658907,
+      0.41138755360341095
+     ],
+     "effect_in_sd": 2.6912556814351816
+    },
+    "remove_one_region": {
+     "n_speakers": 10,
+     "without_value": [],
+     "mean": 0.175,
+     "min": 0.0,
+     "max": 0.25,
+     "above_0": 7,
+     "sd": 0.12076147288491199,
+     "ci95": [
+      0.08861244639658904,
+      0.2613875536034109
+     ],
+     "effect_in_sd": 1.4491376746189437
+    },
+    "ig_room_signed": {
+     "n_speakers": 10,
+     "without_value": [],
+     "mean": 0.5,
+     "min": 0.25,
+     "max": 1.0,
+     "above_0": 10,
+     "sd": 0.23570226039551584,
+     "ci95": [
+      0.3313887602731719,
+      0.6686112397268281
+     ],
+     "effect_in_sd": 2.1213203435596424
+    },
+    "ig_room_absolute": {
+     "n_speakers": 10,
+     "without_value": [],
+     "mean": 0.075,
+     "min": 0.0,
+     "max": 0.5,
+     "above_0": 2,
+     "sd": 0.1687371394276382,
+     "ci95": [
+      -0.04570727798329591,
+      0.1957072779832959
+     ],
+     "effect_in_sd": 0.44447831849231534
+    },
+    "ig_zero_absolute": {
+     "n_speakers": 10,
+     "without_value": [],
+     "mean": 0.075,
+     "min": 0.0,
+     "max": 0.5,
+     "above_0": 2,
+     "sd": 0.1687371394276382,
+     "ci95": [
+      -0.04570727798329591,
+      0.1957072779832959
+     ],
+     "effect_in_sd": 0.44447831849231534
+    }
+   },
+   "share_of_the_right_region": {
+    "removal_shapley": 0.2783905193178418,
+    "remove_one_region": 0.2538209025724677,
+    "ig_room_signed": 0.3537895411550368,
+    "ig_room_absolute": 0.2040867213334932,
+    "ig_zero_absolute": 0.19870431413972317
+   }
+  },
+  "far": {
+   "learned_auc": 0.71046875,
+   "learned_auc_against_the_tone_elsewhere": 0.7654166666666666,
+   "found": {
+    "removal_shapley": {
+     "n_speakers": 10,
+     "without_value": [],
+     "mean": 0.275,
+     "min": 0.0,
+     "max": 0.5,
+     "above_0": 8,
+     "sd": 0.18446619684315546,
+     "ci95": [
+      0.14304083217010474,
+      0.4069591678298953
+     ],
+     "effect_in_sd": 1.4907880397936646
+    },
+    "remove_one_region": {
+     "n_speakers": 10,
+     "without_value": [],
+     "mean": 0.075,
+     "min": 0.0,
+     "max": 0.5,
+     "above_0": 2,
+     "sd": 0.1687371394276382,
+     "ci95": [
+      -0.04570727798329591,
+      0.1957072779832959
+     ],
+     "effect_in_sd": 0.44447831849231534
+    },
+    "ig_room_signed": {
+     "n_speakers": 10,
+     "without_value": [],
+     "mean": 0.325,
+     "min": 0.0,
+     "max": 0.75,
+     "above_0": 7,
+     "sd": 0.2898754521821014,
+     "ci95": [
+      0.11763559341016458,
+      0.5323644065898354
+     ],
+     "effect_in_sd": 1.1211711704233347
+    },
+    "ig_room_absolute": {
+     "n_speakers": 10,
+     "without_value": [],
+     "mean": 0.775,
+     "min": 0.5,
+     "max": 1.0,
+     "above_0": 10,
+     "sd": 0.18446619684315546,
+     "ci95": [
+      0.6430408321701048,
+      0.9069591678298953
+     ],
+     "effect_in_sd": 4.2013117485094185
+    },
+    "ig_zero_absolute": {
+     "n_speakers": 10,
+     "without_value": [],
+     "mean": 0.85,
+     "min": 0.5,
+     "max": 1.0,
+     "above_0": 10,
+     "sd": 0.17480147469502527,
+     "ci95": [
+      0.7249545579030573,
+      0.9750454420969427
+     ],
+     "effect_in_sd": 4.862659205152521
+    }
+   },
+   "share_of_the_right_region": {
+    "removal_shapley": 0.24433601206791203,
+    "remove_one_region": 0.13724765722796495,
+    "ig_room_signed": 0.28367802577613954,
+    "ig_room_absolute": 0.4076861105321884,
+    "ig_zero_absolute": 0.4076056992917447
+   }
+  },
+  "silence": {
+   "learned_auc": 0.7284375,
+   "learned_auc_against_the_tone_elsewhere": 0.7616666666666667,
+   "found": {
+    "removal_shapley": {
+     "n_speakers": 10,
+     "without_value": [],
+     "mean": 0.025,
+     "min": 0.0,
+     "max": 0.25,
+     "above_0": 1,
+     "sd": 0.07905694150420949,
+     "ci95": [
+      -0.03155392906995512,
+      0.08155392906995512
+     ],
+     "effect_in_sd": 0.31622776601683794
+    },
+    "remove_one_region": {
+     "n_speakers": 10,
+     "without_value": [],
+     "mean": 0.025,
+     "min": 0.0,
+     "max": 0.25,
+     "above_0": 1,
+     "sd": 0.07905694150420949,
+     "ci95": [
+      -0.03155392906995512,
+      0.08155392906995512
+     ],
+     "effect_in_sd": 0.31622776601683794
+    },
+    "ig_room_signed": {
+     "n_speakers": 10,
+     "without_value": [],
+     "mean": 0.025,
+     "min": 0.0,
+     "max": 0.25,
+     "above_0": 1,
+     "sd": 0.07905694150420949,
+     "ci95": [
+      -0.03155392906995512,
+      0.08155392906995512
+     ],
+     "effect_in_sd": 0.31622776601683794
+    },
+    "ig_room_absolute": {
+     "n_speakers": 10,
+     "without_value": [],
+     "mean": 0.125,
+     "min": 0.0,
+     "max": 0.25,
+     "above_0": 5,
+     "sd": 0.13176156917368248,
+     "ci95": [
+      0.03074345155007481,
+      0.2192565484499252
+     ],
+     "effect_in_sd": 0.9486832980505138
+    },
+    "ig_zero_absolute": {
+     "n_speakers": 10,
+     "without_value": [],
+     "mean": 0.225,
+     "min": 0.0,
+     "max": 0.5,
+     "above_0": 7,
+     "sd": 0.18446619684315546,
+     "ci95": [
+      0.09304083217010473,
+      0.3569591678298953
+     ],
+     "effect_in_sd": 1.2197356689220893
+    }
+   },
+   "share_of_the_right_region": {
+    "removal_shapley": 0.11422589443718903,
+    "remove_one_region": 0.08093705730722225,
+    "ig_room_signed": 0.11786418412559985,
+    "ig_room_absolute": 0.25587147072862504,
+    "ig_zero_absolute": 0.3030745113098017
+   }
+  }
+ }
+}
