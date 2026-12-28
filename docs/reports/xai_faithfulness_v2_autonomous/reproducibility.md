@@ -43,6 +43,14 @@ $PY -m scripts.xai_v2_autonomous.figures --part $P
 
 Mã của các lượt đã dùng nằm ở đầu mỗi file JSON (`run`, `runs`). File kết quả đã tồn tại với nội dung khác thì lệnh dừng, không ghi đè.
 
+Kiểm hậu nghiệm với bảng lời câu lớn hơn:
+
+```bash
+$PY -m scripts.xai_v2_autonomous.posthoc_text --runs <mã dev> <mã test> <mã fresh> --data-root D:/Project/ASA-platform
+```
+
+Manifest của các lượt trên nhóm mới ghi `dirty: true` vì lúc đó có báo cáo và kết quả chưa commit. Agent H đối chiếu từng file code trong manifest: tất cả khớp `2c92a82`.
+
 ## Kiểm thử
 
 ```bash

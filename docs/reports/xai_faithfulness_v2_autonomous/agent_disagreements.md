@@ -12,5 +12,6 @@
 | 6 | H thấy nền donor phần lớn là tiếng ù, nhưng kết luận của V2 về DirectMD không đổi khi san đều nền | H chấm lại 150 cặp trên CPU | Không sửa kết quả V2. Mọi lượt chạy mới dùng nền đã lọc và san đều |
 | 8 | Agent chính coi "cùng âm, cùng người" là đủ cho K2 và K3. D cho thấy bản sai vẫn nằm trong chuỗi âm dễ sai hơn | Chênh lệch điểm lời câu dương ở mọi người mới đủ điều kiện (22/22 và 27/27), tính từ nhãn | D đúng. Khóa thêm ước lượng ở cùng mức lời câu; thiếu nó thì không được nói "vượt ngoài lời câu" |
 | 7 | Cặp so sánh: V2 rút âm ngẫu nhiên. A, C và H đều yêu cầu cùng một âm | Chỉ 1 trong 150 cặp EpaDB của V2 là cùng âm | Mọi cặp mới cùng âm, cùng người nói |
+| 9 | Agent chính viết audio thêm 0,041 AUC. H cho thấy phần lớn là do bảng lời câu chỉ học từ 10 người | Agent chính tính lại độc lập: +0,013 và +0,017 với bảng 49 người | H đúng. Phán quyết K1 giữ nguyên vì protocol hỏi về bảng dev; số hậu nghiệm được đưa lên phần kết luận |
 
 Các con số của C và D về mốc không âm thanh được tính độc lập bằng hai đoạn code khác nhau và ra cùng kết quả (0,916 và 0,803). Agent chính viết lại lần thứ ba, có test, trong `scripts/xai_v2_autonomous/evidence.py`.
