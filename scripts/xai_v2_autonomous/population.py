@@ -3,8 +3,8 @@
 python -m scripts.xai_v2_autonomous.population --part test --data-root D:/Project/ASA-platform \
     --v2-work D:/Project/ASA-xai-faithfulness-v2/.tmp/xai_v2 --new-run
 
-Removal: the region is replaced by background noise of other speakers at the level of this
-recording's own silence, with the normalisation of the original wave (Phase 3 of V2).
+Removal: the region is replaced by evened silence of other speakers at the level of this
+recording's own silence (audio.py), with the normalisation of the original wave.
   no_target   the target phone is gone      no_context  all other speech is gone
   silence     all speech is gone            nothing     the whole recording is gone
 The pooled layer-18 features of the target phone are stored next to the records.
@@ -20,8 +20,8 @@ import numpy as np
 
 from scripts.xai.adapters import SR
 from scripts.xai_v2 import phase3_groups as gr
-from scripts.xai_v2 import phase4_conditions as pc
-from scripts.xai_v2.additive_noise import add_noise, seed_of
+from scripts.xai_v2.additive_noise import seed_of
+from scripts.xai_v2_autonomous import audio as au
 from scripts.xai_v2_autonomous import data as dt
 from scripts.xai_v2_autonomous import provenance as pv
 
@@ -49,19 +49,18 @@ def utterance(e, d: dt.Data, u, pool: np.ndarray) -> tuple[dict, np.ndarray]:
     wav, only = u.wave(), sorted(u.phones)
     scored = [u.segments[i] for i in only]
     text = d.about[u.sid].text
-    noise = {k: pc.noise_of(k, u, text, len(wav), d.talk, pool, SEED) for k in pc.NOISES}
     mild = []
     for name in BENIGN:
         k, scope, snr = name.split("/")
-        mild.append(add_noise(wav, noise[k], u.segments, float(snr), scope))
+        noise = au.noise_of(k, u, text, len(wav), d.talk, pool, SEED)
+        mild.append(au.add_noise(wav, noise, u.segments, float(snr), scope))
     free = np.stack([wav, *mild])
     h = e.hidden(free)
     logit = e.logits(h, scored)
     op = e.decisions(h, logit, u.segments, only)
     features = [e.pooled(h, scored).cpu().numpy()]
     stats = (float(wav.mean()), float(wav.std()))
-    fill = gr.background(np.roll(pool, -(seed_of(SEED, u.sid, "fill") % len(pool))), wav,
-                         u.silences)  # fmt: skip
+    fill = au.fill("room", wav, u.silences, pool, seed_of(SEED, u.sid, "fill"))
     gone = e.hidden(edits(wav, u, only, fill), stats)
     n = len(only)
     all_logit, all_pooled = e.logits(gone, scored), e.pooled(gone, scored).cpu().numpy()
@@ -97,11 +96,12 @@ def main() -> None:
     pv.add_arguments(a)
     o = a.parse_args()
     d = dt.Data(o.data_root, (o.part,))
-    utts, donors = d.utts[o.part], d.donors(o.part)
+    utts = d.utts[o.part]
+    pools = au.silence_pools(utts, SEED)
     keys = [u.sid for u in utts]
     content = dt.manifest(
         d, entry=[Path(__file__)], config={"conditions": list(CONDITIONS), "part": o.part},
-        seeds=[SEED], device=o.device, donors={k: v["wav"] for k, v in donors.items()},
+        seeds=[SEED], device=o.device, donors=pools,
         samples=keys, v2_work=o.v2_work)  # fmt: skip
     run = pv.start(pv.Run(f"population-{o.part}", content), o, len(keys))
     if run is None:
@@ -113,9 +113,9 @@ def main() -> None:
     for n, u in enumerate(utts, start=1):
         if u.sid in run.data:
             continue
-        row, features = utterance(e, d, u, donors[u.speaker]["wav"])
+        row, features = utterance(e, d, u, pools[u.speaker])
         if n % RECHECK == 0:
-            worst = max(worst, difference(row, utterance(e, d, u, donors[u.speaker]["wav"])[0]))
+            worst = max(worst, difference(row, utterance(e, d, u, pools[u.speaker])[0]))
         np.save(run.folder / f"features/{u.sid}.npy", features)
         run.add(u.sid, row)
         if n % 25 == 0:

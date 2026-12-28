@@ -106,10 +106,6 @@ class Data:
             self.excluded[sid] = "no M2 alignment"
         return sorted(out, key=lambda u: u.sid)
 
-    def donors(self, part: str) -> dict:
-        """Background noise for every speaker, cut from the silences of the others of the part."""
-        return self.rd.make_donors(self.utts[part], set())
-
     def counts(self) -> dict:
         out = {}
         for part, utts in self.utts.items():
