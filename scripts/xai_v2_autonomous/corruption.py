@@ -32,8 +32,8 @@ def work(e, d: dt.Data, u, pools: dict, extra) -> dict:
              for k in au.NOISES}  # fmt: skip
     waves = {"clean": wav}
     for name in NOISY:
-        k, where, snr = name.split("/")
-        waves[name] = au.add_noise(wav, noise[k], u.segments, float(snr), where)
+        k, where, level = name.split("/")
+        waves[name] = au.add_noise(wav, noise[k], u.segments, float(level), where)
     waves |= {name: change(wav, u) for name, change in au.CHANNEL.items()}
     phones = [(s.t_start, s.t_end) for s in u.segments]
     snr = {k: min(99.0, round(au.measured_snr(wav, waves[k], phones), 2)) for k in NOISY}

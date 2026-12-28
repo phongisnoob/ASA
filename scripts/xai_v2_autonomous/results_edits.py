@@ -34,7 +34,7 @@ LEAST_CELLS, LEAST_PAIRS = 3, 5  # of a speaker that enters K2 and K3
 
 def per_speaker(rows: list[tuple[str, float]], least: int = 1) -> dict[str, float]:
     """Mean of every speaker with `least` finite values or more."""
-    cells = defaultdict(list)
+    cells: dict[str, list[float]] = defaultdict(list)
     for s, v in rows:
         cells[s] += [v] if math.isfinite(v) else []
     return {s: float(np.mean(v)) if len(v) >= least else math.nan for s, v in cells.items()}
@@ -59,8 +59,8 @@ def coalitions(data: dict, prior: dict[str, float]) -> dict:
     for r in data.values():
         pairs[r["pair"]][r["wrong"]] = r
     rows = [(p[True]["speaker"], p) for p in pairs.values()]
-    gap = [np.subtract(*(prior[f"{p[w]['sid']}/{p[w]['at']}"] for w in (True, False)))
-           for _, p in rows]  # fmt: skip
+    text = [[prior[f"{p[w]['sid']}/{p[w]['at']}"] for w in (True, False)] for _, p in rows]
+    gap = [a - b for a, b in text]
     out: dict = {"pairs": len(rows), "speakers": len({s for s, _ in rows}),
                  "phones": dict(Counter(p[True]["phone"] for _, p in rows).most_common()),
                  "detectors": {}}  # fmt: skip

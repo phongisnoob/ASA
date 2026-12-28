@@ -43,7 +43,8 @@ def by_region(attr, groups: dict) -> dict[str, list[float]]:
 
 
 def plan(d: dt.Data, utts: list) -> dict:
-    out, seen = {}, Counter()
+    out: dict = {}
+    seen: Counter = Counter()
     for key, (n, t) in co.plan(d, utts).items():
         if seen[t.speaker] < 2 * PER_SPEAKER:
             seen[t.speaker] += 1

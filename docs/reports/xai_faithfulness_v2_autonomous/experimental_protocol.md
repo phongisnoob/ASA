@@ -1,6 +1,6 @@
 # Protocol: khóa trước khi chấm 30 người nói mới
 
-Phiên bản `autonomous-1`, viết ngày 2026-12-28. Commit chứa file này là mốc khóa. Trước mốc đó chưa có người nào trong 30 người mới được hai hệ chấm, kể cả chạy thử; chỉ có số đếm nhãn và kiểm tra file đầu vào.
+Phiên bản `autonomous-1`, viết ngày 2026-12-28. Commit chứa file này là mốc khóa. Trước mốc đó chưa có người nào trong 30 người mới được hai hệ chấm, kể cả chạy thử; chỉ có số đếm nhãn và kiểm tra file đầu vào. Khóa lần đầu ở `d5fdfb4`; commit ngay sau đó chỉ sửa chú thích kiểu để qua `mypy` của CI, cũng trước khi mở.
 
 ## 1. Dữ liệu
 

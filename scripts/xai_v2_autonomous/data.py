@@ -54,7 +54,9 @@ class Data:
         csv.field_size_limit(10**8)
         with ab.MANIFEST.open(encoding="utf-8", newline="") as f:
             rows = {r["utterance_id"]: r for r in csv.DictReader(f) if r["dataset"] == "epadb"}
-        self.rows, self.about, self.excluded = rows, {}, {}
+        self.rows = rows
+        self.about: dict = {}
+        self.excluded: dict = {}
         self.utts = {p: self._load(ab, p) for p in parts}
         self.talk = [an.Talk(k, r["speaker_id"], self._text(r), _path(r))
                      for k, r in rows.items() if r["split_role"] == ROLES["fresh"]]  # fmt: skip

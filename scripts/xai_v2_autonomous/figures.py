@@ -64,8 +64,8 @@ def fig_text(r: dict):
     for y, n in enumerate(names):
         mark(ax, y, r["scores"][n]["within_phone"], "#257de0")
     ax.set_xlabel("AUC among cases of the same phone (0.5 = no information), 95% interval")
-    n = len(r["eligible_speakers"])
-    title(fig, f"What a table of neighbouring phones knows, and what audio adds ({n} speakers)")
+    count = len(r["eligible_speakers"])
+    title(fig, f"What a table of neighbouring phones knows, and what audio adds ({count} speakers)")
     return fig
 
 

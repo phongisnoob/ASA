@@ -157,9 +157,11 @@ def codec(wav: np.ndarray, kind: str) -> np.ndarray:
     """Through a real encoder of libsndfile at a peak of -3 dBFS. A constant delay is removed."""
     import soundfile as sf
 
-    how = {"mp3": {"format": "MP3", "subtype": "MPEG_LAYER_III", "compression_level": 0.9},
-           "opus": {"format": "OGG", "subtype": "OPUS", "compression_level": 0.9},
-           "ulaw_8k": {"format": "WAV", "subtype": "ULAW"}}[kind]  # fmt: skip
+    ways: dict[str, dict] = {
+        "mp3": {"format": "MP3", "subtype": "MPEG_LAYER_III", "compression_level": 0.9},
+        "opus": {"format": "OGG", "subtype": "OPUS", "compression_level": 0.9},
+        "ulaw_8k": {"format": "WAV", "subtype": "ULAW"}}  # fmt: skip
+    how = ways[kind]
     peak = max(float(np.abs(wav).max()), 1e-9) / 0.7
     x, rate = np.asarray(wav, np.float64) / peak, SR
     if kind == "ulaw_8k":

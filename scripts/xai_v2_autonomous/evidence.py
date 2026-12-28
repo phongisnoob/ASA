@@ -20,7 +20,8 @@ HEARS = {"everything": "clean", "target_audio": "no_context", "context_audio": "
 
 def table(d: dt.Data, run: pv.Run, part: str) -> tuple[Table, np.ndarray]:
     """One row per labelled phone; and pooled features [phone, condition, 2H] (float16)."""
-    cols, feats = defaultdict(list), []
+    cols: dict[str, list] = defaultdict(list)
+    feats = []
     for u in d.utts[part]:
         r, a = run.data[u.sid], d.about[u.sid]
         n = len(u.segments)

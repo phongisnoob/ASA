@@ -19,7 +19,7 @@ ALPHA, SMALL = 0.05, 0.001  # AUGRC below which evidence from removal is called 
 
 
 def collect(files: dict[str, dict]) -> dict[str, dict]:
-    out = {}
+    out: dict = {}
     for kind in KINDS:
         out |= {f"K1/{kind}": files["text_and_audio"]["K1"][kind],
                 f"K2/{kind}": files["crossover"]["detectors"][kind]["K2"],

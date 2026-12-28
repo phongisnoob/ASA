@@ -92,7 +92,8 @@ def work(e, d: dt.Data, task, pools: dict, extra) -> dict:
         u = utts[t.sid]
         wav, target = u.wave(), span(u, t.at)
         a, b = pa.samples(*target, len(wav))
-        waves, about = [wav], [{"what": "intact"}]
+        waves = [wav]
+        about: list[dict] = [{"what": "intact"}]
         waves.append(pa.replace_phone(wav, target, own_twice(wav[a:b])))
         about.append({"what": "own audio"})
         for o in tokens:

@@ -31,7 +31,7 @@ CONFIG = {"per_speaker": PER_SPEAKER, "fills": list(FILLS), "edges": list(EDGES)
 
 
 def plan(d: dt.Data, utts: list) -> dict:
-    out = {}
+    out: dict = {}
     for n, (w, r) in enumerate(pr.matched_pairs(utts, PER_SPEAKER, SEED)):
         out |= {f"{n:04d}/{'wrong' if t.wrong else 'right'}": (n, t) for t in (w, r)}
     return out

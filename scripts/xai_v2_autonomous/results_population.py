@@ -97,8 +97,8 @@ def all_scores(dev: ev.Table, dx: np.ndarray, t: ev.Table, x: np.ndarray) -> dic
 
         mine = np.full(len(dev["wrong"]), np.nan)
         for fold in ev.speaker_folds(dev["speaker"]):
-            k = np.isin(dev["speaker"], list(fold))
-            mine[k] = fitted((ev.take(dev, ~k), dx[~k]), (ev.take(dev, k), dx[k]))
+            q = np.isin(dev["speaker"], list(fold))
+            mine[q] = fitted((ev.take(dev, ~q), dx[~q]), (ev.take(dev, q), dx[q]))
         out[f"retrained/{name}"] = fitted((dev, dx), (t, x))
         more[f"retrained/{name}"] = (mine, out[f"retrained/{name}"])
     blind = ev.train_head(dev, dx[:, 0], 42, phone=False)
@@ -318,9 +318,12 @@ def abstention(dev: dict, f: dict, who: list[str]) -> dict:
     for key, one, other in (("K4", "base", "margins"),
                             ("removal_beyond_text", "base+removal", "base")):  # fmt: skip
         a, b, w = r[one][ok], r[other][ok], f["wrong"][ok]
+
+        def value(k, a=a, b=b, w=w):
+            return augrc(a[k], w[k]) - augrc(b[k], w[k])
+
         out[key]["ci95_speakers_and_sentences"] = st.crossed_bootstrap(
-            lambda k, a=a, b=b, w=w: augrc(a[k], w[k]) - augrc(b[k], w[k]),
-            f["speaker"][ok], f["text_id"][ok])  # fmt: skip
+            value, f["speaker"][ok], f["text_id"][ok])  # fmt: skip
     cut = {p: np.quantile(risk(dev, dev, POLICIES[p]), COVERAGE) for p in POLICIES}
     out["learner"] = {"answer_everything": {}}
     rules = {"answer_everything": np.ones(len(group), bool)} | {
