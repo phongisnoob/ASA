@@ -15,7 +15,7 @@ Bản soát cuối toàn nhánh, 2026-12-28. Số liệu lấy từ `results/xai
 
 | | |
 |---|---|
-| Nhánh | `feat/xai-faithfulness-v2`, **chưa push** |
+| Nhánh | `feat/xai-faithfulness-v2`, đã push lên `origin` ngày 2026-12-28; chưa merge, chưa mở PR |
 | Tách từ | `feat/xai-faithfulness-audit` tại `dfc58af`; nhánh đó và `main` không bị sửa |
 | Commit cuối của phần thí nghiệm | `c9418d9`; bản soát cuối là commit chứa file này |
 | Thay đổi so với gốc | chỉ thêm file (gồm `.gitattributes`); ngoại lệ duy nhất là 3 dòng ở `.github/workflows/ci.yml` |
@@ -122,7 +122,7 @@ Các lỗi trước đó nằm trong `phase_N_agent_review.md` của từng phas
 | `scripts/tests`, `tools/tests` (CPU, máy này) | 341 | 0 | 0 | 2 test đánh dấu hỏng có chủ ý (`xfail`): hành vi cũ của v1 (R01, R12) |
 | `ruff check .`, `mypy` ở gốc | đạt | 0 | – | 125 file |
 | `modules/m2`, `m3`, `m4` | – | – | – | không chạy lại: nhánh không sửa gì trong `modules/`; kết quả cũ ở Phase 0 |
-| CI trên GitHub | – | – | – | **BLOCKED**, cần push. Bản clone sạch chỉ chạy trên Windows, có chặn các gói CI không cài |
+| CI trên GitHub (Linux, Python 3.12), commit `41376e9` | 11 job | 0 | – | [lần chạy 52214068929](https://github.com/phongisnoob/ASA/actions/runs/52214068929) |
 
 - **Chấm lại trên GPU** (`final_gpu_recheck.json`, RTX 3050, 2 câu mỗi phần): Phase 3, 4 và 5 trùng từng giá trị với bản ghi đã dùng trong báo cáo.
 - **Chạy tiếp sau khi thiếu bản ghi cuối** (Phase 4): đủ bản ghi và trùng bản cũ.
@@ -156,7 +156,7 @@ VRAM đo ở lần chấm lại vài câu, nên câu dài hơn có thể cần n
 
 ## K. Lệnh chạy lại
 
-Cần dữ liệu và trọng số không nằm trong git, liệt kê trong [phase_0_reproducibility.md](phase_0_reproducibility.md). Môi trường đã dùng: Windows, Python 3.14.4, torch 2.11.0+cu128, transformers 4.57.6, numpy 2.5.2, scipy 1.18.1, scikit-learn 1.10.0, matplotlib 3.11.2, captum 0.9.0, praat-parselmouth 0.4.7. Trên Linux chỉ Phase 1 đã chạy (Colab); các phase khác chưa thử.
+Cần dữ liệu và trọng số không nằm trong git, liệt kê trong [phase_0_reproducibility.md](phase_0_reproducibility.md). Môi trường đã dùng: Windows, Python 3.14.4, torch 2.11.0+cu128, transformers 4.57.6, numpy 2.5.2, scipy 1.18.1, scikit-learn 1.10.0, matplotlib 3.11.2, captum 0.9.0, praat-parselmouth 0.4.7. Trên Linux chỉ Phase 1 đã chạy (Colab); với các phase khác, mới có unit test chạy trên Linux (CI).
 
 Chạy từ thư mục gốc của nhánh. Thay hai đường dẫn cho đúng máy.
 
@@ -218,5 +218,4 @@ Các lệnh `aggregate` và báo cáo **ghi đè** file trong `results/`. `phase
 | Câu mới, học tắt giữa người nói | cần bộ dữ liệu khác, nhiều người hơn |
 | Thử chính sách và câu phản hồi với người học | cần người học và giáo viên |
 | Nối chính sách vào M4 | không đạt tiêu chuẩn; còn thiếu phần đổi `substitution`/`deletion` thành `error` |
-| Chạy CI thật trên GitHub | cần push |
 | Sao lưu đầu vào ngoài git (R22) | cần bạn chọn nơi lưu |
