@@ -73,14 +73,19 @@ class Inputs:
 
 
 def fingerprint() -> str:
-    """Results made with other conditions or other code never mix with these."""
+    """Changes with the conditions, the noise and the groups, and with nothing else: after a change of
+    the models, the data or the scoring code, move the old records away by hand."""
     code = [Path(str(m.__file__)).read_bytes() for m in (pc, an, gr)]
     return hashlib.sha256(b"".join(code)).hexdigest()[:12]
 
 
 def finished(path: Path) -> set[str]:
+    """Keys on file. A last line cut off by a crash is removed, so its utterance is scored again."""
     if not path.is_file():
         return set()
+    whole = path.read_bytes()
+    if not whole.endswith(b"\n"):
+        path.write_bytes(whole[: whole.rfind(b"\n") + 1])
     return {json.loads(x)["key"] for x in path.read_text(encoding="utf-8").splitlines()}
 
 

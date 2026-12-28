@@ -34,7 +34,7 @@
     1.7,
     1.2
    ],
-   "measured_s": 0.29999995583291866
+   "measured_s": 0.30000001718256025
   },
   {
    "wanted_s": 0.3,
@@ -53,7 +53,7 @@
     2.2,
     1.1
    ],
-   "measured_s": 0.2999999809940108
+   "measured_s": 0.30000000304585955
   },
   {
    "wanted_s": 0.3,
@@ -72,7 +72,7 @@
     2.1,
     1.2
    ],
-   "measured_s": 0.2999999989798709
+   "measured_s": 0.30000000000619104
   },
   {
    "wanted_s": 0.6,
@@ -91,7 +91,7 @@
     1.7,
     1.2
    ],
-   "measured_s": 0.600000116216812
+   "measured_s": 0.5999998641754161
   },
   {
    "wanted_s": 0.6,
@@ -110,7 +110,7 @@
     2.2,
     1.1
    ],
-   "measured_s": 0.5999998889798619
+   "measured_s": 0.6000000256785903
   },
   {
    "wanted_s": 0.6,
@@ -129,9 +129,10 @@
     2.1,
     1.2
    ],
-   "measured_s": 0.5999999910692744
+   "measured_s": 0.6000278727509523
   }
  ],
+ "reverberation_echoes": "high-passed at 100 Hz (phase4_reverb.py)",
  "telephone": "300-3400 Hz (Butterworth 4, zero phase), 8 kHz, 8-bit mu-law",
  "low_pass": "4 kHz (Butterworth 8, zero phase)",
  "all_simulated": true

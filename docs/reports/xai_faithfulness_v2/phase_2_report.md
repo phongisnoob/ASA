@@ -32,7 +32,7 @@ Bài kiểm trên dùng **lỗi thật của người học**, vốn hay nằm g
 | Nhóm âm | wav2vec2-espeak | Allosaurus | Lỗi thuộc các cặp đã tính |
 |---|---|---|---|
 | Nguyên âm | 0,948 [0,940; 0,955] | 0,871 [0,857; 0,884] | 88% |
-| Âm xát | 0,957 [0,920; 0,982] | 0,911 [0,880; 0,940] | 77% |
+| Âm xát | 0,957 [0,920; 0,982] | 0,911 [0,880; 0,940] | 76% |
 | Âm tắc | 0,973 [0,962; 0,983] | 0,904 [0,881; 0,923] | 57% |
 | Khác | 0,981 [0,970; 0,990] | 0,935 [0,906; 0,957] | 67% |
 
@@ -53,7 +53,7 @@ Người dùng chọn lập cổng mới: chỉ chiều đúng → sai, giám kh
 
 Khi âm p đã bị thay bằng q, tỉ lệ bản được wav2vec2 / Allosaurus nhận là q (đủ cả ngưỡng LLR lẫn GOP) chỉ là 15% / 27%. Bản "đổi âm" qua đủ mọi điều kiện chỉ có 4%. Ở điều kiện (c), phần lớn việc loại bản xấu đến từ phép đo âm học J3, không phải từ giám khảo.
 
-**Vì sao trượt.** Reviewer độc lập dựng lại toàn bộ 2.450 bản và xác nhận phép ghép đúng chỗ, điểm và ngưỡng đúng; đây không phải lỗi code. Theo reviewer, điểm của giám khảo có dịch về phía q ở khoảng 71–72% số bản, nhưng mức dịch trung vị (0,71 và 1,12) nhỏ hơn nhiều so với mức cần để vượt ngưỡng (4,69 và 3,01). Nghĩa là giám khảo **chủ yếu dựa vào phần nằm ngoài đoạn bị thay**, và chỉ phản ứng yếu với chính đoạn đó.
+**Vì sao trượt.** Reviewer độc lập dựng lại toàn bộ 2.450 bản và xác nhận phép ghép đúng chỗ, điểm và ngưỡng đúng; đây không phải lỗi code. Theo reviewer, điểm của giám khảo có dịch về phía q ở khoảng 71–72% số bản, nhưng mức dịch trung vị (0,71 và 1,12) nhỏ hơn nhiều so với mức cần để vượt ngưỡng (4,69 và 3,01). (Các số của reviewer trong đoạn này không được lưu thành artifact trong repo, nên không truy lại được từ đây.) Nghĩa là giám khảo **chủ yếu dựa vào phần nằm ngoài đoạn bị thay**, và chỉ phản ứng yếu với chính đoạn đó.
 
 Phân tích thêm bằng wav2vec2 (`splice_context.json`), thay âm đích bằng nhiễu rồi hỏi "p hay q" (đoán mò là 50%):
 
@@ -65,7 +65,7 @@ Phân tích thêm bằng wav2vec2 (`splice_context.json`), thay âm đích bằn
 
 Đỉnh bằng chứng nằm trong khoảng M2 ở 92–98% số âm của ba nhóm đầu, nhưng chỉ 66% ở nhóm "khác"; với nhóm này không loại trừ được lỗi ranh giới. Không tách được ba cách giải thích: giám khảo học cấu trúc từ; âm bên cạnh mang dấu vết của âm đích; hoặc riêng đoạn âm (trung vị khoảng 60 ms) vốn đã mơ hồ.
 
-**Kết luận:** P1 vẫn bị chặn. Không ghép âm nào của tập test và hai hệ MDD chưa chấm bản ghép nào. Không lập cổng thứ ba: hai cổng đã trượt vì hai lý do khác nhau, thử tiếp tới khi đạt sẽ làm mất ý nghĩa của cổng. Muốn đi tiếp cần người nghe. Một bộ phân loại chỉ nghe riêng đoạn âm có thể cũng không đủ: bản thử đơn giản của reviewer chỉ đạt 0,77 trên âm tự nhiên.
+**Kết luận:** P1 vẫn bị chặn. Không ghép âm nào của tập test và hai hệ MDD chưa chấm bản ghép nào. Không lập cổng thứ ba: hai cổng đã trượt vì hai lý do khác nhau, thử tiếp tới khi đạt sẽ làm mất ý nghĩa của cổng. Muốn đi tiếp cần người nghe. Một bộ phân loại chỉ nghe riêng đoạn âm có thể cũng không đủ: bản thử đơn giản của reviewer chỉ đạt 0,77 trên âm tự nhiên (số này cũng không có artifact).
 
 Giới hạn: kết quả này thuộc về hai bộ nhận dạng và một cách chấm; nhóm "khác" của EpaDB chỉ gồm một cặp (/ɹ/ → /ɝ/).
 
@@ -125,6 +125,7 @@ Nguồn âm của mẫu test đã chọn và ghi lại xuất xứ trong `splice
 
 ## 6. Giới hạn
 
+- **Quyết định OP1/OP2 của 7c19bf8 ở phase này** dùng cách phủ quyết của v1 (so theo tâm khung), không phải cách của M4 (cả vùng thu nhận), như R06 trong sổ rủi ro. P3 chỉ dùng logit nên không bị ảnh hưởng.
 - Âm thanh bị che dải tần là dữ liệu lạ với model. P3 chỉ đo độ nhạy, không đo model dùng thông tin gì khi nghe bình thường.
 - Căn chỉnh M2 có thể lệch ranh giới, nên một phần âm bên cạnh có thể bị che theo.
 - Dải đặc trưng lấy bằng quy tắc thống kê cho cả nhóm, nên thô về ngữ âm. Dải 4–8 kHz hợp với /s, z/ hơn với /v, ð/. Với âm tắc, các dải gần như ngang điểm, nên việc EpaDB và L2-ARCTIC ra hai dải khác nhau không phải phát hiện ngữ âm; khoảng đóng, tiếng bật và VOT bị trộn chung.

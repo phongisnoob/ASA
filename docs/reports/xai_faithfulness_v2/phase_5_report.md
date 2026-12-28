@@ -4,13 +4,13 @@ Mọi số lấy từ `results/xai_faithfulness_v2/phase_5/risk_coverage.json`; 
 
 ## 1. Trả lời ngắn
 - **Không đạt điều kiện "có ích" đã chốt.** Điều kiện là chính sách B (thêm bằng chứng XAI) phải tốt hơn có ý nghĩa so với **cả hai** đối chứng C và C2. Không hệ nào đạt.
-- **7c19bf8: chưa kết luận được.** B tốt hơn C2 (p Holm 0,008) nhưng so với C thì p Holm 0,059, và kết quả thay đổi theo cách lập mô hình (mục 3). **DirectMD không có lợi ích** so với C2 (p 0,78).
+- **7c19bf8: chưa kết luận được.** B tốt hơn C2 (p Holm 0,008) nhưng so với C thì p Holm 0,059, và kết quả thay đổi theo cách lập mô hình (mục 3). **DirectMD: không thấy bằng chứng có lợi** so với C2 (−0,0001 [−0,0006; 0,0005], p 0,78).
 - **Dù có thật, mức lợi rất nhỏ:** diện tích rủi ro của 7c19bf8 giảm từ 0,0328 xuống 0,0320, tức khoảng 2,5%.
 - **Im lặng nhiều thì mất phần lớn cảnh báo đúng.** DirectMD ở mức 80%: báo oan giảm từ 8,0% xuống 0,6–0,8%, nhưng tỉ lệ lỗi được báo giảm từ 73% xuống 22–25%. Ở mức 90%, tỉ lệ này còn 52%.
 - **Quyết định: không nối vào M4.**
 
 ## 2. Cách làm
-EpaDB. Học và đặt ngưỡng trên 10 người dev, đo trên 10 người khác: 5.426 và 5.698 âm với DirectMD, 5.425 và 5.696 với 7c19bf8 (loại 1 và 2 âm không có điểm). OP1 của DirectMD sai 17,0% trên dev nhưng 11,5% trên test, nên độ phủ thật trên test cao hơn mức đặt. Phán đoán OP1 không đổi; chính sách chỉ được giấu nó. Đặc trưng XAI: điểm dao động thế nào khi thêm nhiễu nhẹ, điểm đổi bao nhiêu khi bỏ âm đích và khi bỏ ngữ cảnh. Không dùng đặc trưng counterfactual vì Phase 2 trượt cổng.
+EpaDB. Học và đặt ngưỡng trên 10 người dev, đo trên 10 người khác: 5.426 và 5.698 âm với DirectMD, 5.425 và 5.696 với 7c19bf8 (loại 1 và 2 âm không có điểm). Có 340 trên 343 câu dev và 353 trên 355 câu test; 5 câu còn lại không có file căn chỉnh M2. OP1 của DirectMD sai 17,0% trên dev nhưng 11,5% trên test, nên độ phủ thật trên test cao hơn mức đặt. Phán đoán OP1 không đổi; chính sách chỉ được giấu nó. Đặc trưng XAI: điểm dao động thế nào khi thêm nhiễu nhẹ, điểm đổi bao nhiêu khi bỏ âm đích và khi bỏ ngữ cảnh. Không dùng đặc trưng counterfactual vì Phase 2 trượt cổng.
 
 | Chính sách | Biết gì |
 |---|---|
@@ -43,10 +43,12 @@ Ba đường gần như trùng nhau. **Ablation:** với 7c19bf8, phần có tí
 |---|---|---|---|---|
 | Như kế hoạch, khớp mô hình tới hội tụ | −0,0008 | 0,023 | −0,0006 | 0,002 |
 | Mọi chính sách biết âm nào M4 "không chắc" | −0,0009 | 0,010 | −0,0006 | 0,002 |
-| Mọi chính sách biết tên âm | −0,0009 | 0,004 | −0,0007 | 0,002 |
+| Mọi chính sách biết tên âm | −0,0008 | 0,004 | −0,0007 | 0,002 |
 | Bỏ các âm M4 "không chắc" | −0,0005 | 0,053 | −0,0002 | 0,072 |
 
 "Không chắc" trong bảng chỉ là 456 âm ở mục 2. Vài biến thể thuận lợi, vài biến thể không. Tôi không chọn biến thể nào thay cho phép thử đã chốt. DirectMD không hơn C2 ở biến thể nào.
+
+**Cách phủ quyết (tìm ra ở lần soát cuối, `veto_timing.json`).** OP1 của 7c19bf8 ở đây dùng cách phủ quyết của v1 (so theo tâm khung), không phải của M4 (cả vùng thu nhận). Tính lại theo M4 trên cả năm bản âm thanh: p Holm của B − C từ 0,059 thành 0,065, B − C2 vẫn 0,008, kết luận giữ nguyên. Nếu chỉ sửa bản sạch, p là 0,047, tức **qua** ngưỡng. Phép thử này nằm sát ngưỡng, thêm một lý do để đọc là "chưa kết luận được".
 
 ## 4. Người học nhận được gì
 Ngưỡng đặt trên dev cho độ phủ 90% và 80%, rồi đóng băng.

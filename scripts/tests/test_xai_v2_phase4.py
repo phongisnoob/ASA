@@ -319,3 +319,12 @@ def test_a_planted_feature_has_the_asked_strength():
     excess = np.array([u.wrong.mean() for u in some])
     who = np.array([u.speaker for u in some])
     assert np.corrcoef(z[who == "s1"], excess[who == "s1"])[0, 1] > 0.99
+
+
+def test_a_record_cut_off_by_a_crash_is_scored_again(tmp_path):
+    path = tmp_path / "records.jsonl"
+    path.write_bytes(b'{"key": "a"}\n{"key": "b"}\n{"key": "c", "sco')
+    assert p4.finished(path) == {"a", "b"}
+    assert path.read_bytes() == b'{"key": "a"}\n{"key": "b"}\n'
+    path.write_bytes(b'{"key"')
+    assert p4.finished(path) == set() and p4.finished(tmp_path / "none") == set()

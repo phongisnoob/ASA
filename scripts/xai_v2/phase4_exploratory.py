@@ -112,6 +112,13 @@ def room_noise(x: p4.Inputs, corpus: str) -> list[float]:
     return [float(q) for q in np.quantile(out, (0.05, 0.25, 0.5, 0.75, 0.95))]
 
 
+def without_renormalising(rows: list[dict], kind: str) -> dict:
+    """The planned test of noise in the silence, with the mean and spread of the clean utterance."""
+    t = p4.Table(rows, kind)
+    change = np.mean([t.auc(f"{n}/frozen") for n in p4.FROZEN], 0) - t.auc("clean")
+    return p4.over_speakers(change, True)
+
+
 def main() -> None:
     a = argparse.ArgumentParser()
     a.add_argument("--data-root", type=Path, required=True)
@@ -123,6 +130,9 @@ def main() -> None:
         some = {k: v for k, v in data.items() if v[0].key.startswith(c)}
         out[c] = {
             "detectors": {k: against_the_phone(mine, pp.folds_of(data, c), k) for k in p4.KINDS},
+            "noise_in_silence_10db_without_renormalising": {
+                k: without_renormalising(mine, k) for k in p4.KINDS
+            },
             "probe_finds_a_planted_cue": power(some, c),
             "room_noise_in_the_silence_db_at_nominal_10_quantiles_5_25_50_75_95": room_noise(x, c),
         }

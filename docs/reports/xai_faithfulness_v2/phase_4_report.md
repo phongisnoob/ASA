@@ -7,12 +7,12 @@ Mọi số lấy từ `results/xai_faithfulness_v2/phase_4/`; bảng đủ ở [
 ## 1. Trả lời ngắn
 - **Cả hai hệ kém đi khi có nhiễu trên cả câu, vang 0,6 giây và băng điện thoại.** Trên EpaDB, ROC-AUC giảm 0,005–0,026 (DirectMD) và 0,013–0,051 (7c19bf8). Babble 5 dB làm giảm đến 0,036 và 0,083.
 - **Hại thực tế lớn nhất là báo sai oan.** Với ngưỡng OP1 giữ nguyên, 7c19bf8 đánh dấu 6,3% âm đúng khi sạch, 13,1% với babble 10 dB và 19,6% với babble 5 dB (EpaDB).
-- **Nhiễu chỉ ở khoảng lặng: mức giảm rất nhỏ, không có ý nghĩa sau Holm** (−0,003 và −0,004).
+- **Nhiễu chỉ ở khoảng lặng: mức giảm rất nhỏ** (−0,003 và −0,004), không có ý nghĩa sau Holm ở phép thử chính. **Với 7c19bf8, kết luận này phụ thuộc cách chuẩn hóa:** giữ nguyên chuẩn hóa của câu sạch thì mức giảm gần như cũ nhưng có ý nghĩa (mục 3).
 - **Không tìm thấy bằng chứng hai hệ học tắt qua nền hay kênh thu**, nhưng probe chỉ bắt được dấu hiệu mạnh, nên chưa loại trừ được (mục 5).
 - **Chỉ biết âm đích là âm gì đã đoán lỗi khá tốt:** AUC 0,851 trên EpaDB test, 0,756 trên L2-ARCTIC. **Trên EpaDB, điểm thô của 7c19bf8 (0,765) thấp hơn mức đó**; DirectMD (0,914) cao hơn 0,063.
 
 ## 2. Dữ liệu và rò rỉ
-EpaDB test: 10 người, 353 câu, 5.698 âm, 979 lỗi. L2-ARCTIC: 4 người, 600 câu, 20.122 âm, 4.905 lỗi. 7c19bf8 không chấm được 2 và 34 âm (không chứa tâm khung nào) ở mọi điều kiện như nhau; các âm này bị loại khỏi hệ đó. Cách loại này được thêm sau kế hoạch; 25 trong 36 âm là âm sai, nên recall của 7c19bf8 cao hơn thật một chút.
+EpaDB test: 10 người, 353 câu (của 355; 2 câu không có file căn chỉnh M2), 5.698 âm, 979 lỗi. L2-ARCTIC: 4 người, 600 câu, 20.122 âm, 4.905 lỗi. 7c19bf8 không chấm được 2 và 34 âm (không chứa tâm khung nào) ở mọi điều kiện như nhau; các âm này bị loại khỏi hệ đó. Cách loại này được thêm sau kế hoạch; 25 trong 36 âm là âm sai, nên recall của 7c19bf8 cao hơn thật một chút.
 
 | Kiểm tra (`split_audit.json`) | Kết quả |
 |---|---|
@@ -36,6 +36,8 @@ Lời câu trùng nghĩa là kết quả nói về **người nói mới trên c
 | Điện thoại | −0,005 [−0,009; −0,002] | 0,029 | −0,013 [−0,022; −0,003] | 0,031 |
 
 Trước khi sửa, vang cho −0,018 (p 0,016) và −0,029 (p 0,039).
+
+**Nhiễu ở khoảng lặng, giữ nguyên chuẩn hóa của câu sạch.** Kế hoạch có đối chứng này, bản đầu của báo cáo quên nêu; lần soát cuối phát hiện. DirectMD: −0,003 [−0,009; 0,003], p 0,23. 7c19bf8: −0,0045 [−0,0076; −0,0013], p 0,018; thay vào họ 8 phép thì p Holm là 0,035. Trên L2-ARCTIC cả hai gần 0 (−0,001 và −0,000).
 
 Hai dòng nhiễu lặp lại kết quả đã có ở nhánh tham chiếu; vang và điện thoại là mới. Trên L2-ARCTIC cả bốn điều kiện cùng dấu ở cả hai hệ (vang: −0,042 và −0,044). Năm đầu DirectMD huấn luyện với seed khác nhau cho kết quả gần nhau (vang: −0,019 đến −0,028 trên EpaDB).
 
@@ -68,9 +70,10 @@ Ngưỡng OP1 đóng băng từ dev, bộ EpaDB:
 | Điện thoại | 10,1% [8,1; 12,1] | 74,5% | 6,9% [4,9; 9,0] | 50,0% |
 
 - Báo oan tăng ở cả hai hệ. Với 7c19bf8 số lỗi bắt được cũng tăng, vì điểm bị đẩy **lên** cho mọi âm; chỉ nhìn recall sẽ tưởng hệ tốt lên. Với DirectMD, nhiễu làm số lỗi bắt được **giảm**.
+- **Quyết định OP1/OP2 của 7c19bf8 ở phase này** dùng cách phủ quyết của v1 (so theo tâm khung), không phải cách của M4 (cả vùng thu nhận), như R06 trong sổ rủi ro. Tính lại trên bản sạch EpaDB test (`phase_5/veto_timing.json`): 3 quyết định đổi, báo oan 6,35% → 6,32%, bắt được lỗi 46,7% → 46,9%. AUC không bị ảnh hưởng. Các điều kiện nhiễu chưa được tính lại đầy đủ.
 - **Khác nhau nhiều giữa người nói:** với babble 5 dB, 7c19bf8 báo oan từ 10,4% đến 35,1% tùy người.
 - Vang 0,6 giây ảnh hưởng âm tắc rõ nhất: tỉ lệ âm tắc bị đánh dấu tăng từ 16,7% lên 30,7% (DirectMD) và 10,9% lên 26,9% (7c19bf8), tính trên cả âm đúng và sai.
-- **Nhiễu chỉ ở âm đích** (10 dB, mẫu Phase 3) đổi điểm 1,30 và 1,72 logit; nhiễu chỉ ở 100 ms xung quanh đổi 0,70 và 0,83. Nhiễu quanh âm đích làm khoảng cách sai–đúng của DirectMD giảm 0,44 [0,23; 0,66] trên EpaDB; ở 7c19bf8 và ở L2-ARCTIC cùng dấu nhưng khoảng tin cậy chạm 0.
+- **Nhiễu chỉ ở âm đích** (10 dB, mẫu Phase 3) đổi điểm 1,30 và 1,72 logit; nhiễu chỉ ở 100 ms xung quanh đổi 0,70 và 0,83. Nhiễu ở chính âm đích làm khoảng cách sai–đúng của 7c19bf8 giảm 0,99 [0,33; 1,65] trên EpaDB và của cả hai hệ giảm 1,47 và 1,87 trên L2-ARCTIC; ở DirectMD trên EpaDB không rõ (0,21 [−0,26; 0,69]). Nhiễu quanh âm đích làm khoảng cách sai–đúng của DirectMD giảm 0,44 [0,23; 0,66] trên EpaDB; ở 7c19bf8 và ở L2-ARCTIC cùng dấu nhưng khoảng tin cậy chạm 0.
 - Tiếng nền phòng trên EpaDB không đều: ở mức 10 dB danh nghĩa, tỉ số thật trong khoảng lặng trải từ −9 đến 33 dB (5–95%). Kết quả gần 0 của riêng loại nhiễu này vì thế yếu hơn; nhiễu hồng và babble không phụ thuộc điều này.
 
 ## 5. Nhạy, dự đoán được nhãn, hay học tắt?
@@ -109,7 +112,7 @@ Trên L2-ARCTIC, đặc trưng nền giải thích 23% phương sai điểm trun
 | Với các biến đổi mô phỏng này, hai hệ mất 0,005–0,051 AUC ở ba điều kiện có ý nghĩa | Hệ bền (hoặc không bền) ở lớp học, điện thoại thật |
 | Báo oan tăng khi có nhiễu và vang | Nhiễu giúp bắt được nhiều lỗi hơn |
 | Không tìm thấy bằng chứng học tắt qua nền trong từng người nói | Hai hệ không học tắt |
-| Nhiễu ở khoảng lặng không làm AUC giảm có ý nghĩa sau Holm | Hai hệ không nghe khoảng lặng |
+| Nhiễu ở khoảng lặng chỉ làm AUC giảm rất ít (dưới 0,005); với 7c19bf8, có ý nghĩa hay không tùy cách chuẩn hóa | Hai hệ không nghe khoảng lặng |
 
 ## 7. Còn chặn
 | Việc | Cần gì |

@@ -1,0 +1,124 @@
+{
+ "what": "7c19bf8 OP1 with the veto of the greedy decoding matched over the full receptive field, as in M4, instead of frame centres, as in v1 and in Phases 2 to 5. EpaDB. Decisions recomputed on CPU by the auditor of the final check; rates and tests by phase5_selective.",
+ "decisions_that_differ_between_cpu_and_gpu_with_the_same_rule": 4,
+ "clean_decisions_changed": {
+  "dev": 4,
+  "test": 3
+ },
+ "frame_centre": {
+  "rates": {
+   "false_rejection": 0.0634720442809309,
+   "error_recall": 0.46665581017110175
+  },
+  "augrc_change": {
+   "directmd_margin": {
+    "mean": -0.00035858186046310443,
+    "t_ci95": [
+     -0.0006823920357645103,
+     -3.4771685161698654e-05
+    ],
+    "p_holm": 0.0703125
+   },
+   "directmd_mean_margin": {
+    "mean": -6.817246929372058e-05,
+    "t_ci95": [
+     -0.0005931013887141498,
+     0.0004567564501267087
+    ],
+    "p_holm": 0.779296875
+   },
+   "linear_l18_margin": {
+    "mean": -0.000805305617501441,
+    "t_ci95": [
+     -0.0014002760840166877,
+     -0.00021033515098619433
+    ],
+    "p_holm": 0.05859375
+   },
+   "linear_l18_mean_margin": {
+    "mean": -0.0005650300334389926,
+    "t_ci95": [
+     -0.0008776835129001761,
+     -0.000252376553977809
+    ],
+    "p_holm": 0.0078125
+   }
+  }
+ },
+ "receptive_field_on_the_clean_input_only": {
+  "rates": {
+   "false_rejection": 0.0632226677223274,
+   "error_recall": 0.4686370711509964
+  },
+  "augrc_change": {
+   "directmd_margin": {
+    "mean": -0.00035858186046310443,
+    "t_ci95": [
+     -0.0006823920357645103,
+     -3.4771685161698654e-05
+    ],
+    "p_holm": 0.0703125
+   },
+   "directmd_mean_margin": {
+    "mean": -6.817246929372058e-05,
+    "t_ci95": [
+     -0.0005931013887141498,
+     0.0004567564501267087
+    ],
+    "p_holm": 0.779296875
+   },
+   "linear_l18_margin": {
+    "mean": -0.000819784118110637,
+    "t_ci95": [
+     -0.0014201196049617591,
+     -0.00021944863125951495
+    ],
+    "p_holm": 0.046875
+   },
+   "linear_l18_mean_margin": {
+    "mean": -0.0005776965085627207,
+    "t_ci95": [
+     -0.0008986061232774699,
+     -0.0002567868938479716
+    ],
+    "p_holm": 0.0078125
+   }
+  }
+ },
+ "receptive_field_on_all_five_inputs": {
+  "augrc_change": {
+   "directmd_margin": {
+    "mean": -0.00035858186046310443,
+    "t_ci95": [
+     -0.0006823920357645103,
+     -3.4771685161698654e-05
+    ],
+    "p_holm": 0.0703125
+   },
+   "directmd_mean_margin": {
+    "mean": -6.817246929372058e-05,
+    "t_ci95": [
+     -0.0005931013887141498,
+     0.0004567564501267087
+    ],
+    "p_holm": 0.779296875
+   },
+   "linear_l18_margin": {
+    "mean": -0.0008139039579737458,
+    "t_ci95": [
+     -0.0014207111885791313,
+     -0.00020709672736836035
+    ],
+    "p_holm": 0.064453125
+   },
+   "linear_l18_mean_margin": {
+    "mean": -0.0005718163484258295,
+    "t_ci95": [
+     -0.0008857216646251786,
+     -0.0002579110322264804
+    ],
+    "p_holm": 0.0078125
+   }
+  }
+ }
+}

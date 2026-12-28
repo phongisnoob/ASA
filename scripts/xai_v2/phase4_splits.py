@@ -16,6 +16,7 @@ from pathlib import Path
 
 from scripts.xai_v2 import phase4_conditions as pc
 from scripts.xai_v2.phase0_baseline import write_json
+from scripts.xai_v2.phase4_reverb import HIGH_PASS, impulse_response
 from scripts.xai_v2.phase4_run import RESULTS, Inputs, fingerprint
 
 Row = tuple[str, str, str]  # speaker, sentence, sha256 of the audio
@@ -40,8 +41,9 @@ def conditions() -> dict:
         "snr_db": pc.SNRS,
         "reverberation": [{"wanted_s": s, "room_m": pc.ROOMS[k][0], "source_m": pc.ROOMS[k][1],
                            "microphone_m": pc.ROOMS[k][2], "measured_s":
-                           pc.reverberation_time(pc.impulse_response(k, s))}
+                           pc.reverberation_time(impulse_response(k, s))}
                           for s in pc.REVERB for k in range(len(pc.ROOMS))],
+        "reverberation_echoes": f"high-passed at {HIGH_PASS:.0f} Hz (phase4_reverb.py)",
         "telephone": "300-3400 Hz (Butterworth 4, zero phase), 8 kHz, 8-bit mu-law",
         "low_pass": "4 kHz (Butterworth 8, zero phase)",
         "all_simulated": True,

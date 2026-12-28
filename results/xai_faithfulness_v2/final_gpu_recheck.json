@@ -1,0 +1,52 @@
+{
+ "gpu": "NVIDIA GeForce RTX 3050 Laptop GPU",
+ "torch": "2.11.0+cu128",
+ "utterances_per_part": 2,
+ "runs": {
+  "phase3": {
+   "seconds_with_loading": 45.5,
+   "peak_vram_allocated_gib": 1.46,
+   "peak_vram_reserved_gib": 2.51,
+   "peak_ram_of_process_so_far_gib": 2.05
+  },
+  "phase4": {
+   "seconds_with_loading": 23.9,
+   "peak_vram_allocated_gib": 1.84,
+   "peak_vram_reserved_gib": 2.51,
+   "peak_ram_of_process_so_far_gib": 2.93
+  },
+  "phase4 resumed": {
+   "seconds_with_loading": 10.0,
+   "peak_vram_allocated_gib": 1.22,
+   "peak_vram_reserved_gib": 1.29,
+   "peak_ram_of_process_so_far_gib": 2.93
+  },
+  "phase5": {
+   "seconds_with_loading": 95.2,
+   "peak_vram_allocated_gib": 1.4,
+   "peak_vram_reserved_gib": 2.54,
+   "peak_ram_of_process_so_far_gib": 2.93
+  }
+ },
+ "against_the_stored_records": {
+  "phase4": {
+   "values": 34895,
+   "max_abs_difference": 0,
+   "other_differences": 0
+  },
+  "phase5": {
+   "values": 1667,
+   "max_abs_difference": 0,
+   "other_differences": 0
+  },
+  "phase3": {
+   "values": 3152,
+   "max_abs_difference": 0,
+   "other_differences": 0
+  }
+ },
+ "resume_after_a_missing_last_record": {
+  "complete": true,
+  "identical": true
+ }
+}

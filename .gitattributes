@@ -1,0 +1,2 @@
+# The names of the stored Phase 4 and 5 records hold a hash of these files
+scripts/xai_v2/*.py text eol=lf

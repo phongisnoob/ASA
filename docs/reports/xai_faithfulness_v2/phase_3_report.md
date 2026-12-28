@@ -5,8 +5,8 @@ Mọi số lấy từ `results/xai_faithfulness_v2/phase_3/`; bảng đầy đ�
 ## 1. Trả lời ngắn
 
 - **Âm đích là vùng quan trọng nhất cho cả hai hệ.** Bỏ nó làm khoảng cách điểm giữa âm sai và âm đúng giảm 3,36 (DirectMD) và 3,22 logit (7c19bf8) trên EpaDB. Một đoạn xa dài bằng âm đích chỉ làm điểm đổi 0,23–0,30, so với 3,27 và 4,44 khi bỏ âm đích.
-- **Khoảng cách điểm của DirectMD được lợi từ âm đích nhiều hơn khi còn ngữ cảnh** (H1: +1,95 [0,74; 3,15], p Holm 0,008). Với 7c19bf8 không thấy điều này ở khoảng cách (−0,05 [−0,97; 0,87]), nhưng **điểm của từng âm ở cả hai hệ đều có tương tác** (mục 3): 7c19bf8 không phải hệ cộng tính.
-- **Không kết luận được âm đích quan trọng hơn toàn bộ tiếng nói còn lại** (H2: +0,35 [−0,47; 1,17] và +1,24 [−0,14; 2,63]).
+- **Khoảng cách điểm của DirectMD được lợi từ âm đích nhiều hơn khi còn ngữ cảnh** (H1: +1,95 [0,74; 3,15], p Holm 0,008). Với 7c19bf8 không thấy điều này ở khoảng cách (−0,05 [−0,97; 0,87]), nhưng **điểm của từng âm ở cả hai hệ đều có tương tác trên EpaDB** (mục 3): 7c19bf8 không phải hệ cộng tính.
+- **Không kết luận được âm đích quan trọng hơn toàn bộ tiếng nói còn lại** (H2: +0,35 [−0,47; 1,17] và +1,24 [−0,14; 2,63]); H2 còn phụ thuộc cách điền (mục 3).
 - **DirectMD giữ 3,11 trong 7,53 logit khoảng cách khi mọi âm thanh đã bị thay bằng tiếng nền.** Gần như toàn bộ phần này đoán được chỉ từ việc âm đích là âm gì (2,96 trong 3,11, hậu nghiệm). Ở 7c19bf8 phần này ngược chiều trên EpaDB (−1,33 [−1,88; −0,78]) và gần 0 trên L2-ARCTIC.
 - **Khoảng lặng đóng góp rất ít:** 0,25 [0,10; 0,39] và 0,01 [−0,16; 0,18] logit.
 
@@ -24,7 +24,7 @@ Mỗi câu một âm sai và một âm đúng. EpaDB: 10 người, 150 câu (141
 | H2 đích trừ ngữ cảnh | DirectMD | +0,35 [−0,47; 1,17] | 0,70 | không thấy |
 | H2 | 7c19bf8 | +1,24 [−0,14; 2,63] | 0,22 | không thấy |
 
-**Có phụ thuộc cách điền không?** H1 của DirectMD dương với cả ba đoạn nền (1,68–2,12; ba vị trí khác nhau trong cùng một băng nền 12–13 giây, không phải ba nguồn độc lập), số 0 (2,41), nhiễu hồng (1,47) và chuẩn hóa tự do (1,76), khoảng tin cậy đều trên 0. Chỉ trên 41 câu chưa từng dùng, giá trị gần như cũ nhưng khoảng rộng hơn và chạm 0: 1,82 [−0,23; 3,87]. Trên L2-ARCTIC cùng dấu nhưng chưa chắc: 1,52 [−0,73; 3,77]. H1 của 7c19bf8 **phụ thuộc** cách điền: nhiễu hồng cho +0,98 [0,19; 1,77], nền thật cho gần 0.
+**Có phụ thuộc cách điền không?** H1 của DirectMD dương với cả ba đoạn nền (1,68–2,12; ba vị trí khác nhau trong cùng một băng nền 12–13 giây, không phải ba nguồn độc lập), số 0 (2,41), nhiễu hồng (1,47) và chuẩn hóa tự do (1,76), khoảng tin cậy đều trên 0. Chỉ trên 41 câu chưa từng dùng, giá trị gần như cũ nhưng khoảng rộng hơn và chạm 0: 1,82 [−0,23; 3,87]. Trên L2-ARCTIC cùng dấu nhưng chưa chắc: 1,52 [−0,73; 3,77]. H1 của 7c19bf8 **phụ thuộc** cách điền: nhiễu hồng cho +0,98 [0,19; 1,77], nền thật cho gần 0. **H2 cũng phụ thuộc:** với DirectMD, nhiễu hồng đổi dấu (−0,27 [−0,92; 0,37]); với 7c19bf8, khoảng tin cậy nằm trên 0 khi điền số 0 (1,40 [0,27; 2,53]) hoặc nhiễu hồng (1,30 [0,14; 2,46]). Các khoảng này chưa hiệu chỉnh, nên H2 vẫn là chưa kết luận.
 
 **Tương tác trên điểm của từng âm (hậu nghiệm, EpaDB).** H1 đo trên hiệu điểm (sai − đúng), nên hai tương tác giống nhau sẽ triệt tiêu:
 
@@ -33,7 +33,7 @@ Mỗi câu một âm sai và một âm đúng. EpaDB: 10 người, 150 câu (141
 | DirectMD | −1,23 [−1,98; −0,48] | −3,18 [−3,94; −2,42] |
 | 7c19bf8 | −1,34 [−2,12; −0,55] | −1,29 [−2,06; −0,52] |
 
-Số âm nghĩa là có đủ cả âm đích và ngữ cảnh thì điểm nghi sai hạ nhiều hơn tổng hai phần riêng. H1 của DirectMD dương vì hiệu ứng này mạnh hơn ở âm đúng. Ở 7c19bf8 nó bằng nhau ở hai loại âm nên H1 gần 0. Hiệu H1 giữa hai hệ: +2,00 [0,78; 3,22], p = 0,006 trên EpaDB; +0,91 [−0,42; 2,24] trên L2-ARCTIC (hậu nghiệm, chưa hiệu chỉnh).
+Số âm nghĩa là có đủ cả âm đích và ngữ cảnh thì điểm nghi sai hạ nhiều hơn tổng hai phần riêng. H1 của DirectMD dương vì hiệu ứng này mạnh hơn ở âm đúng. Ở 7c19bf8 nó bằng nhau ở hai loại âm nên H1 gần 0. Hiệu H1 giữa hai hệ: +2,00 [0,78; 3,22], p = 0,006 trên EpaDB; +0,91 [−0,42; 2,24] trên L2-ARCTIC (hậu nghiệm, chưa hiệu chỉnh). **Trên L2-ARCTIC tương tác của từng âm ở DirectMD không lặp lại:** +1,48 [−0,32; 3,27] ở âm sai và −0,04 [−2,68; 2,59] ở âm đúng.
 
 ## 4. Từng nhóm
 ![Mất khoảng cách khi bỏ từng nhóm](figures/phase_3_groups.png)
@@ -82,11 +82,12 @@ Shapley chính xác trên đủ 16 liên minh (sai số tổng < 10⁻¹⁴) cho
 |---|---|
 | Với phép bỏ vùng này, cả hai hệ mất khoảng cách nhiều nhất khi mất âm đích | Hệ chỉ nghe âm đích |
 | Khoảng cách của DirectMD không cộng tính giữa âm đích và ngữ cảnh | 7c19bf8 cộng tính, không dùng ngữ cảnh |
-| Điểm của âm phụ thuộc cả ngữ cảnh ở hai hệ | Ngữ cảnh *gây ra* phán đoán; hệ học tắt qua ngữ cảnh |
+| Bỏ ngữ cảnh làm điểm của âm đổi ở hai hệ | Ngữ cảnh *gây ra* phán đoán; hệ học tắt qua ngữ cảnh |
 | Một phần khoảng cách của DirectMD còn lại khi không có âm thanh | Hệ không cần nghe |
 | Khoảng lặng đóng góp rất ít khi thay bằng nền cùng mức | Mọi thay đổi ở nền đều vô hại (xem Phase 4) |
 
 ## 9. Giới hạn
+- **Quyết định OP1/OP2 của 7c19bf8 ở phase này** dùng cách phủ quyết của v1 (so theo tâm khung), không phải cách của M4 (cả vùng thu nhận), như R06 trong sổ rủi ro. Logit, tương tác và Shapley không bị ảnh hưởng; các tỉ lệ đổi quyết định có thể lệch rất nhẹ, chưa tính lại.
 - Câu bị khoét là câu không tự nhiên. Không người nào nghe kiểm.
 - M2 căn thời gian; với âm bị bỏ, "âm đích" không chứa âm đó. Chỉ 9 ca bỏ âm ở EpaDB, không kết luận riêng được.
 - 28 trong 120 âm L2-ARCTIC nằm trong câu không có khoảng lặng nào ≥ 0,1 giây, nên tiếng nền giữ mức gốc của nguồn thay vì khớp với câu.

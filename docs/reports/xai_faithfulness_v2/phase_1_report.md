@@ -30,7 +30,7 @@ Khuyến nghị (chưa thử với người học): không dùng một bản đ�
 | **H3** log₂ mức tập trung, so với model ngẫu nhiên | −0,187 [−0,259; −0,114], p = 0,014 | 0,060 [−0,045; 0,165], p = 0,71 | DirectMDHead **ngược** dự đoán; 7c19bf8 không phát hiện khác biệt |
 | **H4** seed trừ hoán vị nhãn | 0,313 [0,265; 0,361], p = 0,014 | không áp dụng | đúng dự đoán |
 
-p đã hiệu chỉnh Holm trên 7 phép. 0,0137 là mức nhỏ nhất có thể đạt với 10 người nói. **Bỏ các ca có cờ không làm đổi kết luận nào**; vẫn đủ 10 người nói.
+p đã hiệu chỉnh Holm trên 7 phép. 0,0137 là mức nhỏ nhất có thể đạt với 10 người nói. **Bỏ các ca có cờ không làm đổi kết luận nào**; vẫn đủ 10 người nói. Theo kế hoạch, cờ `low_delta` của model ngẫu nhiên và head học nhãn hoán vị không phải lý do loại.
 
 **Khoảng tin cậy theo câu** (bootstrap, chỉ nói về đúng 10 người này) hẹp hơn: H1 của 7c19bf8 là [0,006; 0,064], không chứa 0. Khoảng theo người nói thì chứa 0, nên không phát biểu được cho người nói mới. Các phép còn lại cho cùng kết luận ở cả hai khoảng.
 
@@ -112,7 +112,7 @@ IG hơn bản dịch ngẫu nhiên ở cả bốn dòng, khoảng tin cậy củ
 
 - Khoảng tin cậy cho người nói mới dựa trên 10 người EpaDB. Bốn người L2-ARCTIC không đủ để kiểm định.
 - IG tính trên khung CNN, không phải trên waveform. Kết luận không tự động áp dụng cho IG trên waveform.
-- Spearman trên mọi khung bị ảnh hưởng bởi nhiều khung có giá trị nhỏ. Với các biến đổi nhỏ, cosine cao hơn (0,68 và 0,62 khi thêm nhiễu) nhưng vẫn cách xa 1. Khi đổi baseline, cosine còn thấp hơn Spearman.
+- Spearman trên mọi khung bị ảnh hưởng bởi nhiều khung có giá trị nhỏ. Với các biến đổi nhỏ, cosine cao hơn (0,68 và 0,62 khi thêm nhiễu) nhưng vẫn cách xa 1. Khi đổi từ im lặng sang pink noise, cosine còn thấp hơn Spearman.
 - H3 chỉ nói về cửa sổ ± 40 ms; xem mục 6. Model DirectMDHead ngẫu nhiên có 40–57% bản đồ với \|Δf\| dưới 0,1 logit (7c19bf8: 8–12%). Agent review tính lại H3 khi chỉ giữ các ca trên ngưỡng này và vẫn được kết quả ngược dấu.
 - Mẫu EpaDB **không có ca mất âm** và phân tầng theo quyết định đổi chỉ có 8 câu.
 - **Khác nhau giữa hai GPU:** so 202 bản đồ IG có sẵn từ RTX 3050 với L4, trung vị của 1 − cosine là 1,6e-6, nhưng 5 ca vượt 0,001, cao nhất 0,039 (Spearman 0,91). Tất cả là model đã học, trên **một** người nói EpaDB. 24 ca dừng ở **số bước IG khác nhau**, gồm cả 5 ca trên; khi cùng số bước, lệch cao nhất 0,0004. Vì sao số bước khác nhau thì chưa rõ. Quy tắc dừng kiểm completeness, tức kiểm tổng, nên không bảo đảm từng khung đã hội tụ. Mức lệch này nhỏ so với các thay đổi ở mục 4 và 5, và mọi bản đồ dùng cho kết luận đều tính trên cùng loại GPU.

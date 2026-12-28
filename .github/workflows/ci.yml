@@ -88,6 +88,9 @@ jobs:
       - run: python -m pip install -e modules/m2 --no-deps
       - run: python -m pip install -e modules/m4 --no-deps
       - run: python -m pip install -e modules/m3 --no-deps
+      # scripts/xai_v2 fits its risk model with scikit-learn, draws with matplotlib and measures
+      # pitch and formants with parselmouth; M3 itself does not need them.
+      - run: python -m pip install scikit-learn==1.10.0 matplotlib==3.11.2 praat-parselmouth==0.4.7
       - run: python -m pytest scripts/tests tools/tests -q
 
   m4:
