@@ -33,7 +33,7 @@ def speaker_values(every: ev.Table, s: str, test: list[str]) -> dict[str, float]
         k = fit["speaker"] == r
         seen[k] = ev.text_scores(ev.take(rest, rest["speaker"] != r), ev.take(fit, k))
     text = ev.text_scores(rest, mine)
-    out = {}
+    out: dict = {}
     for kind in dt.KINDS:
         alone, both = ev.added(fit, seen, fit[f"{kind}/clean"], text, mine[f"{kind}/clean"])
         ok = np.isfinite(both)
