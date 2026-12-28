@@ -23,7 +23,7 @@ Hiệu DirectMD trừ "vị trí trong câu": 0,002 [−0,007; 0,010] với AUC;
 Điều này **có nghĩa**: với cách chia hiện tại, AUC của DirectMD không chứng minh được phần nào do nghe. **Không có nghĩa** DirectMD không nghe: Phase 3 cho thấy bỏ âm đích làm mất 3,36 logit khoảng cách, và hai hệ có AUC bằng nhau vẫn có thể dùng thông tin khác nhau.
 
 Giới hạn của phép kiểm:
-1. Hậu nghiệm, trên test đã mở, chưa ai soát lại. Code nằm ngoài repo: `C:/Users/doans/AppData/Local/Temp/claude/s/876522451058/scratchpad/agentc/prior.py`. Cần viết lại, có test, trước khi trích dẫn.
+1. Hậu nghiệm, trên test đã mở, chưa ai soát lại. Code nằm ngoài repo: `<thư mục tạm>/agentc/prior.py`. Cần viết lại, có test, trước khi trích dẫn.
 2. Chuỗi âm chuẩn của cùng một câu không cố định: 39 trong 67 câu có hơn một chuỗi, và 28% số bản thu không dùng chuỗi phổ biến nhất. Nếu biến thể được chọn dựa trên âm thanh hay nhãn, bộ đoán không hoàn toàn "không âm thanh". Chỉ trên các bản thu dùng chuỗi phổ biến nhất, kết quả vẫn thế: 0,920 so với DirectMD 0,918. Nguồn gốc biến thể tôi chưa truy.
 3. Tái lập được số đã công bố: DirectMD 0,914 và 0,830; 7c19bf8 0,765 và 0,683. Mốc "chỉ biết âm đích" ra 0,853 thay vì 0,851 vì tôi dùng bảng đếm, không dùng hồi quy logistic.
 

@@ -54,7 +54,7 @@ IG và bỏ vùng thường chỉ vào hai vùng khác nhau, dù cùng điểm �
 | Khoảng lặng | 0,73 | 3% | 3% | 13% | 23% |
 
 - Chỉ hàng đầu là phép thử có giá trị. Ở đó mọi phương pháp đều tìm đúng khoảng ba phần tư số ca trở lên, và 40 bản thu không đủ để xếp hạng chúng.
-- Ba đầu còn lại học kém, nên không biết đáp án "đúng" thật sự là gì. Tỉ lệ cao của IG tuyệt đối ở vùng xa không phải bằng chứng tốt: vùng xa dài nhất, và IG tuyệt đối dồn phần lớn vào vùng dài.
+- Ba đầu còn lại học kém, nên không biết đáp án "đúng" thật sự là gì. Tỉ lệ cao của IG tuyệt đối ở vùng xa không phải bằng chứng tốt: với ba đầu này, IG nền nhiễu chỉ vào vùng xa ở 78–83% số ca, dù bíp nằm ở đâu.
 - Không có ngưỡng "đầu đã học được" đặt trước. Đó là thiếu sót của thiết kế.
 - **Kết luận: chưa đủ để nói phương pháp nào đáng tin hơn.** Qua được phép thử với âm đích cũng chỉ là qua với một nguyên nhân to và đơn giản.
 

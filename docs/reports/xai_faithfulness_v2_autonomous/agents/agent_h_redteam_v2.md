@@ -163,4 +163,4 @@ Khóa là `corpus/sid` (`phase4_run.py:150,159`), nhưng âm được chọn đ�
 - Probe nền của Phase 4: chỉ đọc code, không thấy lỗi, không chạy lại.
 - Không chạy gì trên GPU, không nghe audio.
 
-Script: `C:/Users/doans/AppData/Local/Temp/claude/s/876522451058/scratchpad/agent_h/` (`rec.py`, `p3.py`, `keys.py`, `audio.py`, `reverb.py`, `snr.py`, `misc.py`, `check.py`, `swap.py`, `refill.py`). Thư mục này là tạm.
+Script: `<thư mục tạm>/agent_h/` (`rec.py`, `p3.py`, `keys.py`, `audio.py`, `reverb.py`, `snr.py`, `misc.py`, `check.py`, `swap.py`, `refill.py`). Thư mục này là tạm.

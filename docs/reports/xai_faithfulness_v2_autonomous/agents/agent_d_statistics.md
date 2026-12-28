@@ -18,7 +18,7 @@ Ngày 2026-12-28. Chỉ dùng CPU, đọc code và bản ghi thô của V2. Kho�
 - Tính lại từ `phase5/scores_d900453fea39.jsonl` (dev và test, bản sạch) và các file trong `results/xai_faithfulness_v2/`.
 - Với 30 người nói dự trữ, tôi **chỉ đếm số âm và số nhãn**. Tôi không tính hay đọc điểm nào của detector trên họ.
 - Các phân tích mới ở mục 4 là hậu nghiệm, trên tập test đã mở. Tôi chọn mức làm trơn của bảng tra một lần, không dò.
-- Script: `C:/Users/doans/AppData/Local/Temp/claude/s/876522451058/scratchpad/agent_d/` (`a1.py` đến `a6.py`). Đây là thư mục tạm, cần viết lại thành code có test nếu muốn trích số.
+- Script: `<thư mục tạm>/agent_d/` (`a1.py` đến `a6.py`). Đây là thư mục tạm, cần viết lại thành code có test nếu muốn trích số.
 
 ## 3. Kiểm tra từng mục
 
