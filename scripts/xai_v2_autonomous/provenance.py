@@ -134,6 +134,17 @@ def code_closure(entry: Iterable[Path], root: Path = REPO,
     return dict(sorted(seen.items()))
 
 
+def analysis_code(entry: Path, part: str) -> str:
+    """One hash of the code behind a result file. The reserved speakers are only summarised by
+    committed code."""
+    if part == "fresh":
+        got = subprocess.run(["git", "-C", str(REPO), "status", "--porcelain", "--", "scripts"],
+                             capture_output=True, check=True).stdout  # fmt: skip
+        if got:
+            raise SystemExit("Commit the code in scripts/ before summarising the fresh speakers")
+    return digest(code_closure([entry]))
+
+
 def git_state(root: Path = REPO) -> dict:
     """Commit and one hash over all uncommitted changes, untracked files included."""
 

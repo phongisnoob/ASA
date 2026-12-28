@@ -13,10 +13,13 @@ import json
 import math
 from collections import Counter, defaultdict
 from collections.abc import Callable
+from pathlib import Path
 
 import numpy as np
 
 from scripts.xai_v2 import phase3_groups as gr
+from scripts.xai_v2_autonomous import data as dt
+from scripts.xai_v2_autonomous import evidence as ev
 from scripts.xai_v2_autonomous import provenance as pv
 from scripts.xai_v2_autonomous import stats as st
 from scripts.xai_v2_autonomous import validity as va
@@ -26,6 +29,7 @@ from scripts.xai_v2_autonomous.data import KINDS
 
 CONTEXT = [gr.GROUPS.index(g) for g in ("near", "far")]
 TARGET = gr.GROUPS.index("target")
+LEAST_CELLS, LEAST_PAIRS = 3, 5  # of a speaker that enters K2 and K3
 
 
 def per_speaker(rows: list[tuple[str, float]], least: int = 1) -> dict[str, float]:
@@ -48,13 +52,15 @@ def values(row: dict, kind: str, fill: str) -> np.ndarray:
     return np.array([number(v[f"{fill}/{s}"]) for s in range(gr.FULL)] + [number(v["full"])])
 
 
-def coalitions(data: dict) -> dict:
+def coalitions(data: dict, prior: dict[str, float]) -> dict:
     """D = logit(error) - logit(correct) for the same phone and speaker. Its Shapley values say how
     much every region adds to telling the two apart. The phone cancels in D."""
     pairs: dict = defaultdict(dict)
     for r in data.values():
         pairs[r["pair"]][r["wrong"]] = r
     rows = [(p[True]["speaker"], p) for p in pairs.values()]
+    gap = [np.subtract(*(prior[f"{p[w]['sid']}/{p[w]['at']}"] for w in (True, False)))
+           for _, p in rows]  # fmt: skip
     out: dict = {"pairs": len(rows), "speakers": len({s for s, _ in rows}),
                  "phones": dict(Counter(p[True]["phone"] for _, p in rows).most_common()),
                  "detectors": {}}  # fmt: skip
@@ -85,7 +91,12 @@ def coalitions(data: dict) -> dict:
                     "target_alone": float(np.mean(d[:, gr.bits("target")] > 0)),
                     "context_alone": float(np.mean(d[:, gr.CONTEXT] > 0))},
             }  # fmt: skip
-        one["K3"] = stat(mean[0][:, CONTEXT].sum(1), True)
+        share = mean[0][:, CONTEXT].sum(1)
+        one["K3"] = st.summary(per_speaker([(s, v) for (s, _), v in zip(rows, share, strict=True)],
+                                           LEAST_PAIRS), True)  # fmt: skip
+        one["K3_at_equal_text"] = st.at_equal_text(
+            [(s, v, g) for (s, _), v, g in zip(rows, share, gap, strict=True)], LEAST_PAIRS)
+        one["K3_all_speakers"] = stat(share)
         one["K3_by_fill"] = {f: stat(m[:, CONTEXT].sum(1)) for f, m in
                              zip(FILLS, mean, strict=True)}  # fmt: skip
         full, kept = [np.array([number(p[w]["logit"][kind]["full"]) for _, p in rows])
@@ -215,6 +226,17 @@ def donor_effect(cells: list[dict], kind: str, what: str, ok: Accept) -> list[tu
     return out
 
 
+def donor_gap(cells: list[dict], kind: str, prior: dict[str, float]) -> list:
+    """(speaker, donor effect, text score of the wrong donors minus the right ones) of a cell,
+    averaged in the same way."""
+    text = [c | {"recipients": [r | {"waves": [
+        x | {"logit": {kind: prior[x["donor"]]}} for x in r["waves"] if x["what"] == "donor"]}
+        for r in c["recipients"]]} for c in cells]  # fmt: skip
+    return [(s, e, g) for (s, e), (_, g) in zip(
+        donor_effect(cells, kind, "donor", lambda x: True),
+        donor_effect(text, kind, "donor", lambda x: True), strict=True)]  # fmt: skip
+
+
 def recipient_effect(cells: list[dict], kind: str, ok: Accept) -> list[tuple[str, float]]:
     """Per donor: mean logit in recipients read wrong minus in those read right."""
     out = []
@@ -256,7 +278,7 @@ def into_correct(cells: list[dict], kind: str) -> list[tuple[str, float]]:
     return out
 
 
-def crossover(data: dict, rule: dict) -> dict:
+def crossover(data: dict, rule: dict, prior: dict[str, float]) -> dict:
     cells = list(data.values())
     waves = [(x, r) for c in cells for r in c["recipients"] for x in r["waves"]]
 
@@ -285,8 +307,9 @@ def crossover(data: dict, rule: dict) -> dict:
         "detectors": {},
     }  # fmt: skip
     for kind in KINDS:
-        one: dict = {"K2": st.summary(per_speaker(donor_effect(cells, kind, "donor", kinds["all"])),
-                                      True)}  # fmt: skip
+        one: dict = {"K2": st.summary(per_speaker(donor_effect(cells, kind, "donor", kinds["all"]),
+                                                  LEAST_CELLS), True)}  # fmt: skip
+        one["K2_at_equal_text"] = st.at_equal_text(donor_gap(cells, kind, prior), LEAST_CELLS)
         one["donor_effect"] = {n: st.summary(per_speaker(donor_effect(cells, kind, "donor", ok)))
                                | {"cells": len(donor_effect(cells, kind, "donor", ok))}
                                for n, ok in kinds.items()}  # fmt: skip
@@ -355,24 +378,42 @@ def corruption(data: dict) -> dict:
     return out
 
 
+def text_prior(data_root: Path, part: str, dev: str, run: str) -> dict[str, float]:
+    """{recording/position: log-odds of an error by the text table of dev}."""
+    d = dt.Data(data_root, ("dev", part))
+    a, _ = ev.table(d, pv.open_run(dev), "dev")
+    b, _ = ev.table(d, pv.open_run(run), part)
+    names = [f"{s}/{i}" for s, i in zip(b["sid"], b["at"], strict=True)]
+    return dict(zip(names, ev.text_scores(a, b)[:, 1].tolist(), strict=True))
+
+
 def main() -> None:
     p = argparse.ArgumentParser()
     p.add_argument("--part", choices=("test", "fresh"), required=True)
     p.add_argument("--runs", nargs="+", required=True)
+    p.add_argument("--population", nargs=2, metavar=("DEV", "PART"), required=True,
+                   help="ids of the finished population runs on dev and on the part")
+    p.add_argument("--data-root", type=Path, required=True)
     o = p.parse_args()
+    code = pv.analysis_code(Path(__file__), o.part)
     runs = {r.split("-")[0]: pv.open_run(r) for r in o.runs}
+    prior = {}
+    if {"coalitions", "crossover"} & set(runs):
+        prior = text_prior(o.data_root, o.part, *o.population)
     for kind, run in runs.items():
         if run.content["config"]["part"] != o.part:
             raise SystemExit(f"{run.id} is not of part {o.part}")
-        source: dict = {"run": run.id, "part": o.part}
+        source: dict = {"run": run.id, "part": o.part, "analysis_code": code}
         if kind == "attribution":
             source["removal_run"] = runs["coalitions"].id
             got = attribution(run.data, runs["coalitions"].data)
         elif kind == "crossover":
             path = pv.RESULTS / "validity_thresholds.json"
-            got = crossover(run.data, json.loads(path.read_text(encoding="utf-8")))
+            got = crossover(run.data, json.loads(path.read_text(encoding="utf-8")), prior)
+        elif kind == "coalitions":
+            got = coalitions(run.data, prior)
         else:
-            got = {"coalitions": coalitions, "planted": planted, "corruption": corruption}[kind](
+            got = {"planted": planted, "corruption": corruption}[kind](
                 run.data)
         pv.write_once(pv.RESULTS / o.part / f"{kind}.json", source | got)
 

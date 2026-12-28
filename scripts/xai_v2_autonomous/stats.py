@@ -85,7 +85,7 @@ def summary(by_speaker: Mapping[str, float], test: bool = False) -> dict:
     v = np.array(list(ok.values()))
     out: dict = {"n_speakers": len(v), "without_value": sorted(set(by_speaker) - set(ok))}
     if not len(v):
-        return out | {"mean": None}
+        return out | {"mean": None} | ({"p": None} if test else {})
     out |= {"mean": float(v.mean()), "min": float(v.min()), "max": float(v.max()),
             "above_0": int((v > 0).sum())}  # fmt: skip
     if len(v) > 1:
@@ -96,6 +96,35 @@ def summary(by_speaker: Mapping[str, float], test: bool = False) -> dict:
     if test:
         out["p"] = flip_p(v)
     return out
+
+
+def at_equal_text(rows: Sequence[tuple[str, float, float]], least: int = 1,
+                  draws: int = 5000, seed: int = SEED) -> dict:  # fmt: skip
+    """rows: (speaker, effect, gap of the text score between the two readings). The mean over
+    speakers of effect - slope * gap, one slope inside speakers for all; the interval draws
+    speakers again and fits the slope again each time."""
+    by: dict[str, list[tuple[float, float]]] = {}
+    for s, e, g in rows:
+        if math.isfinite(e) and math.isfinite(g):
+            by.setdefault(s, []).append((e, g))
+    x = {s: np.array(v) for s, v in sorted(by.items()) if len(v) >= least}
+    if len(x) < 2:
+        return {"n_speakers": len(x), "mean": None}
+    mean = np.array([v.mean(0) for v in x.values()])  # effect, gap
+    cross = np.array([((v[:, 0] - v[:, 0].mean()) * (v[:, 1] - v[:, 1].mean())).sum()
+                      for v in x.values()])  # fmt: skip
+    square = np.array([((v[:, 1] - v[:, 1].mean()) ** 2).sum() for v in x.values()])
+
+    def fit(k: np.ndarray) -> tuple[float, float]:
+        slope = cross[k].sum() / square[k].sum() if square[k].sum() > 0 else 0.0
+        return float((mean[k, 0] - slope * mean[k, 1]).mean()), float(slope)
+
+    rng, every = np.random.default_rng(seed), np.arange(len(x))
+    drawn = [fit(rng.integers(0, len(x), len(x)))[0] for _ in range(draws)]
+    value, slope = fit(every)
+    return {"n_speakers": len(x), "mean": value, "slope": slope,
+            "mean_gap": float(mean[:, 1].mean()),
+            "ci95": [float(q) for q in np.quantile(drawn, (0.025, 0.975))]}  # fmt: skip
 
 
 def crossed_bootstrap(value: Callable[[np.ndarray], float], speaker: np.ndarray, text: np.ndarray,

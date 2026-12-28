@@ -31,7 +31,7 @@ REMOVAL = ("target", "context", "share")
 POLICIES = {
     "margin": ("margin",), "mean_margin": ("mean_margin",), "text": ("margin", "text"),
     "seeds": ("margin", "seeds"), "stability": ("margin", "spread", "flips"), "base": BASE,
-    "removal_only": ("margin", *REMOVAL), "base+removal": (*BASE, *REMOVAL),
+    "margins": BASE[:2], "removal_only": ("margin", *REMOVAL), "base+removal": (*BASE, *REMOVAL),
     "all": (*BASE, *REMOVAL, "spread", "flips", "seeds"),
 }  # fmt: skip
 
@@ -133,6 +133,7 @@ def by_speaker(t: ev.Table, score: np.ndarray, who, how: str) -> dict[str, float
 
 def gain(t, a: np.ndarray, b: np.ndarray, who, test=False, boot=False) -> dict:
     """Within-phone AUC of a minus that of b, per speaker."""
+    a, b = (np.where(np.isfinite(a) & np.isfinite(b), v, np.nan) for v in (a, b))  # same phones
     x, y = by_speaker(t, a, who, "within"), by_speaker(t, b, who, "within")
     out = st.summary({s: x[s] - y[s] for s in who}, test)
     if boot:
@@ -281,7 +282,7 @@ def abstention(dev: dict, f: dict, who: list[str]) -> dict:
     r = {p: risk(dev, f, c) for p, c in POLICIES.items()}
     group = np.array([names.index(s) % 5 for s in f["speaker"]])
     inside = {}
-    for p in ("base", "base+removal", "mean_margin", "all"):
+    for p in ("base", "base+removal", "margins"):
         inside[p] = np.empty(len(group))
         for g in range(5):
             k = group == g
@@ -302,18 +303,24 @@ def abstention(dev: dict, f: dict, who: list[str]) -> dict:
         "augrc": {p: st.summary(area(r[p])) for p in POLICIES},
         "augrc_of_a_perfect_ranking": st.summary({s: e * e / 2 for s, e in base_rate.items()}),
         "augrc_of_a_random_ranking": st.summary({s: e / 2 for s, e in base_rate.items()}),
-        "K4": change("base+removal", "base", test=True),
+        "K4": change("base", "margins", test=True),
+        "removal_beyond_text": change("base+removal", "base"),
         "changes": {f"{a} minus {b}": change(a, b) for a, b in (
             ("mean_margin", "margin"), ("text", "margin"), ("seeds", "margin"),
             ("stability", "margin"), ("removal_only", "margin"), ("all", "mean_margin"),
-            ("all", "base"), ("base", "mean_margin"))},
-        "K4_all_speakers": change("base+removal", "base", speakers=names),
-        "K4_risk_model_fitted_inside_the_part": change("base+removal", "base", inside),
+            ("all", "base"))},
+        "K4_all_speakers": change("base", "margins", speakers=names),
+        "removal_beyond_text_all_speakers": change("base+removal", "base", speakers=names),
+        "fitted_inside_the_part": {"K4": change("base", "margins", inside),
+                                   "removal_beyond_text": change("base+removal", "base", inside)},
     }  # fmt: skip
-    a, b = r["base+removal"], r["base"]
-    out["K4"]["ci95_speakers_and_sentences"] = st.crossed_bootstrap(
-        lambda k: augrc(a[k], f["wrong"][k]) - augrc(b[k], f["wrong"][k]),
-        np.where(np.isin(f["speaker"], who), f["speaker"], who[0]), f["text_id"], 200)
+    ok = np.isin(f["speaker"], who)
+    for key, one, other in (("K4", "base", "margins"),
+                            ("removal_beyond_text", "base+removal", "base")):  # fmt: skip
+        a, b, w = r[one][ok], r[other][ok], f["wrong"][ok]
+        out[key]["ci95_speakers_and_sentences"] = st.crossed_bootstrap(
+            lambda k, a=a, b=b, w=w: augrc(a[k], w[k]) - augrc(b[k], w[k]),
+            f["speaker"][ok], f["text_id"][ok])  # fmt: skip
     cut = {p: np.quantile(risk(dev, dev, POLICIES[p]), COVERAGE) for p in POLICIES}
     out["learner"] = {"answer_everything": {}}
     rules = {"answer_everything": np.ones(len(group), bool)} | {
@@ -349,12 +356,16 @@ def main() -> None:
     import torch
 
     torch.set_num_threads(4)
+    code = pv.analysis_code(Path(__file__), o.part)
     d = dt.Data(o.data_root, ("dev", o.part))
+    for run, part in ((o.dev, "dev"), (o.run, o.part)):
+        if not run.startswith(f"population-{part}-"):
+            raise SystemExit(f"{run} is not a population run of part {part}")
     dev, dx = ev.table(d, pv.open_run(o.dev), "dev")
     t, x = ev.table(d, pv.open_run(o.run), o.part)
     oof = ev.dev_directmd(dev, dx)
     dev |= {f"oof/{c}": oof[:, i] for i, c in enumerate(CONDITIONS)}
-    source = {"runs": {"dev": o.dev, o.part: o.run}, "part": o.part}
+    source = {"runs": {"dev": o.dev, o.part: o.run}, "part": o.part, "analysis_code": code}
     if o.only == "text_and_audio":
         pv.write_once(pv.RESULTS / o.part / "text_and_audio.json",
                       source | text_and_audio(dev, dx, t, x, set(dev["text"])))  # fmt: skip

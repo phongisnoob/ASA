@@ -100,3 +100,14 @@ def test_audio_adds_to_text_only_if_it_carries_information():
         alone, both = ev.added({"wrong": wrong[fit]}, text[fit], x[fit], text[ask], x[ask])
         gain = [st.within_phone(s, wrong[ask], phone[ask])[0] for s in (alone, both)]
         assert gain[0] == pytest.approx(0.5) and low < gain[1] - gain[0] < high
+
+
+def test_an_effect_that_is_only_text_disappears_at_equal_text():
+    rng = np.random.default_rng(1)
+    gap = [(f"s{n % 20}", g) for n, g in enumerate(rng.normal(1, 1, 200))]
+    text = st.at_equal_text([(s, 2 * g + e, g) for (s, g), e in
+                             zip(gap, rng.normal(0, 0.3, 200), strict=True)])  # fmt: skip
+    assert abs(text["mean"]) < 0.15 and text["ci95"][0] < 0 < text["ci95"][1]
+    both = st.at_equal_text([(s, 2 * g + 1, g) for s, g in gap])
+    assert abs(both["mean"] - 1) < 1e-9 and abs(both["slope"] - 2) < 1e-9
+    assert st.at_equal_text([("a", 1.0, 0.0)])["mean"] is None

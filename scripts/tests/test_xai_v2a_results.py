@@ -22,13 +22,15 @@ def coalition_row(pair: int, speaker: str, wrong: bool, f) -> dict:
 
 
 def test_regions_get_what_they_add_and_the_phone_cancels():
-    prior = 7.0  # the same for both members of a pair, because the phone is the same
+    phone = 7.0  # the same for both members of a pair, because the phone is the same
     data = {}
-    for n in range(6):
+    for n in range(15):
         s = "abc"[n % 3]
-        data[f"{n}w"] = coalition_row(n, s, True, lambda t, c, f, q: prior + 2 * t + c + t * f)
-        data[f"{n}r"] = coalition_row(n, s, False, lambda t, c, f, q: prior)
-    got = re.coalitions(data)["detectors"]["directmd"]
+        data[f"{n}w"] = coalition_row(n, s, True, lambda t, c, f, q: phone + 2 * t + c + t * f)
+        data[f"{n}r"] = coalition_row(n, s, False, lambda t, c, f, q: phone)
+    data = {k: r | {"sid": k, "at": 0} for k, r in data.items()}
+    prior = {f"{k}/0": 1.0 * r["wrong"] for k, r in data.items()}
+    got = re.coalitions(data, prior)["detectors"]["directmd"]
     fill = got["fills"]["room_a"]
     assert [round(fill["shapley"][g]["mean"], 6) for g in gr.GROUPS] == [2.5, 1.0, 0.5, 0.0]
     assert fill["difference_nothing_left"]["mean"] == 0 and fill["difference_full"]["mean"] == 4
@@ -61,14 +63,16 @@ def cell(donor: float, recipient: float, joint: float) -> dict:
 
 def test_donor_and_recipient_effects_are_told_apart(monkeypatch):
     monkeypatch.setattr(re.va, "passes", lambda js, rule: all(j["level"] < 1 for j in js))
+    text = dict.fromkeys("abcd", 0.5)
     a, b = cell(3, 1, 0.0), cell(3, 1, 2.0) | {"speaker": "t"}
-    got = re.crossover({"1": a, "2": b}, {})
+    got = re.crossover({f"{n}{c['speaker']}": c for c in (a, b) for n in range(3)}, {}, text)
     one = got["detectors"]["directmd"]
     assert one["K2"]["mean"] == pytest.approx(3) and one["K2"]["n_speakers"] == 2
     assert one["recipient_effect"]["all"]["mean"] == pytest.approx(1)
     assert one["difference_of_intact_recordings"]["mean"] == pytest.approx(4)
+    assert re.crossover({"1": a, "2": b}, {}, text)["detectors"]["directmd"]["K2"]["mean"] is None
     assert one["donor_effect"]["valid_joints"]["n_speakers"] == 1
-    assert got["share_with_valid_joints"]["donor"] == 0.5 and got["donor_swaps"] == 24
+    assert got["share_with_valid_joints"]["donor"] == 0.5 and got["donor_swaps"] == 72
     assert one["controls"]["same phone, same label"]["size"]["mean"] == 0
 
 
@@ -89,9 +93,33 @@ def test_abstention_prefers_the_column_that_knows():
           "text_id": rng.integers(0, 20, n).astype(str)}  # fmt: skip
     f["target"] = f["target"] - 3 * wrong  # weak support where the decision is wrong
     got = rp.abstention(f, f, list("abcde"))
-    assert got["K4"]["mean"] < -0.02 and got["K4"]["max"] < 0
+    assert got["removal_beyond_text"]["mean"] < -0.02 and got["removal_beyond_text"]["max"] < 0
+    assert abs(got["K4"]["mean"]) < 0.01  # the text knows nothing here
     low, high = got["augrc_of_a_perfect_ranking"]["mean"], got["augrc_of_a_random_ranking"]["mean"]
     assert low < got["augrc"]["base+removal"]["mean"] < got["augrc"]["base"]["mean"] < high * 1.1
     assert got["learner"]["answer_everything"]["coverage"]["mean"] == 1
     f["target"] = rng.normal(size=n)
-    assert abs(rp.abstention(f, f, list("abcde"))["K4"]["mean"]) < 0.005
+    assert abs(rp.abstention(f, f, list("abcde"))["removal_beyond_text"]["mean"]) < 0.005
+
+
+def test_the_eight_tests_share_one_correction():
+    from scripts.xai_v2_autonomous import confirm as co
+
+    tests = {f"{k}/{d}": {"mean": 1.0, "p": 0.001 * n} for n, (k, d) in enumerate(
+        ((k, d) for k in ("K1", "K2", "K3", "K4") for d in ("directmd", "linear_l18")), start=1)}
+    got = co.decide(tests)
+    assert got["K1/directmd"]["p_holm"] == pytest.approx(0.008)
+    assert got["K2/directmd"]["p_holm"] == pytest.approx(0.018)
+    assert got["K1/directmd"]["verdict"] == "supported"
+    assert got["K4/directmd"]["verdict"] == "contradicted"  # knowing the text made it worse
+    assert got["K3/directmd"]["verdict"] == "supported, context helps"
+    tests["K1/directmd"]["p"] = 0.3
+    assert co.decide(tests)["K1/directmd"]["verdict"] == "inconclusive"
+    tests["K1/directmd"]["p"] = None
+    got = co.decide(tests)
+    assert got["K1/directmd"]["verdict"] == "not computable"
+    assert got["K1/linear_l18"]["p_holm"] == pytest.approx(0.016)  # still one of eight
+    assert co.beyond("K3", {"mean": -1, "ci95": [-2, -0.5]})
+    assert not co.beyond("K2", {"mean": -1, "ci95": [-2, -0.5]})
+    assert co.negligible({"ci95": [-0.0005, 0.0009]})
+    assert not co.negligible({"ci95": [-0.0005, 0.0011]})

@@ -64,7 +64,8 @@ def fig_text(r: dict):
     for y, n in enumerate(names):
         mark(ax, y, r["scores"][n]["within_phone"], "#257de0")
     ax.set_xlabel("AUC among cases of the same phone (0.5 = no information), 95% interval")
-    title(fig, f"Most of the score is already in the text ({len(r['eligible_speakers'])} speakers)")
+    n = len(r["eligible_speakers"])
+    title(fig, f"What a table of neighbouring phones knows, and what audio adds ({n} speakers)")
     return fig
 
 
@@ -87,6 +88,7 @@ def fig_regions(r: dict):
 def fig_crossover(r: dict):
     rows = {"Intact recordings, wrong - right": ("difference_of_intact_recordings",),
             "Donor wrong - donor right": ("donor_effect", "all"),
+            "  at equal text score": ("K2_at_equal_text",),
             "  joints that pass the panel": ("donor_effect", "valid_joints"),
             "  same kind of neighbours": ("donor_effect", "same_kind_of_neighbours"),
             "  hard cuts": ("donor_effect", "hard_cut"),
@@ -175,6 +177,13 @@ def cell(r: dict, digits: int = 3) -> str:
 def tables(got: dict) -> str:
     out = ["Sinh tự động bởi `scripts/xai_v2_autonomous/figures.py`, không sửa tay. Ngoặc vuông: "
            "khoảng t 95% theo người nói.\n"]  # fmt: skip
+    if r := got.get("tests"):
+        label = "khẳng định" if r["status"] == "confirmatory" else "thăm dò"
+        out += [f"## Tám phép thử ({label})\n", table(
+            ["Phép thử", "Giá trị", "Người", "p", "p sau Holm", "Kết luận", "Ở cùng mức lời câu"],
+            [[k, cell(v, 4), v["n_speakers"], *("-" if v[q] is None else f"{v[q]:.2g}"
+                                                for q in ("p", "p_holm")), v["verdict"],
+              cell(r["at_equal_text"].get(k, {}))] for k, v in r["tests"].items()])]  # fmt: skip
     if r := got.get("text_and_audio"):
         out += ["## Lời câu và âm thanh\n", table(["Điểm", "AUC", "AUC trong cùng âm"], [
             [k, cell(v["auc"]), cell(v["within_phone"])] for k, v in r["scores"].items()])]

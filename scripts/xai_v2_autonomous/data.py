@@ -127,6 +127,15 @@ def _path(r: dict) -> Path:
     return Path(r["audio_path"].replace("\\", "/"))
 
 
+def _device(device: str) -> str:
+    """With the name of the GPU: two kinds differ in the last digits and must not share a run."""
+    if device == "cuda":
+        import torch
+
+        return f"cuda {torch.cuda.get_device_name(0)}"
+    return device
+
+
 def head_files(rd, v2_work: Path) -> dict[str, Path]:
     return {"directmd": rd.HEADS / "epadb.pt", "linear_l18": rd.linear_checkpoint(FOLD),
             **{f"seed_{s}": v2_work / f"phase1/heads/epadb_true_s{s}.pt"
@@ -146,7 +155,7 @@ def manifest(d: Data, *, entry: list[Path], config: dict, seeds: list[int], devi
     if wrong:
         raise SystemExit(f"{len(wrong)} audio files differ from the corpus manifest: {wrong[:3]}")
     return {
-        "code": pv.code_closure(entry), "config": config, "seeds": seeds, "device": device,
+        "code": pv.code_closure(entry), "config": config, "seeds": seeds, "device": _device(device),
         "precision": "float32", "packages": pv.packages(), "encoder": pv.files(encoder),
         "detectors": pv.files(head_files(rd, v2_work)),
         "thresholds": pv.files({**{op: rd.op_artifact(FOLD, op) for op in ("OP1", "OP2")},
