@@ -60,7 +60,7 @@ ruff check scripts
 
 Kết quả lần cuối (máy này, chia bốn phần chạy song song): 404 đạt, 1 hỏng, 2 `xfail` có chủ ý. Test hỏng là `test_demo_cli.py::test_asa_m3_predict_uses_saved_layer_18_with_fake_encoder`. Nó hỏng y như vậy trên `51f96bf` chưa sửa, vì encoder giả nằm ở CPU khi máy có GPU. Đặt `CUDA_VISIBLE_DEVICES=-1` thì cả file đạt (33/33). Không sửa ở nhánh này.
 
-`mypy` với torch và matplotlib bị bỏ qua (gần giống môi trường CI): package mới không có lỗi; còn 4 lỗi có sẵn trong `scripts/xai/run_xai_demo.py`. CI trên GitHub chưa chạy vì chưa push.
+`mypy` với torch và matplotlib bị bỏ qua (gần giống môi trường CI): package mới không có lỗi; còn 4 lỗi có sẵn trong `scripts/xai/run_xai_demo.py`. CI trên GitHub (Linux) ở commit `98d38d6`: 11/11 job đạt, [lần chạy 52241876020](https://github.com/phongisnoob/ASA/actions/runs/52241876020).
 
 ## Điều không tái lập được tới bit
 
