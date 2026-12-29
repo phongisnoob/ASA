@@ -1,6 +1,6 @@
 # Bàn giao
 
-Branch: `research/asa-unified-pronunciation-assessment`. Commit nội dung giai đoạn 1: `CONTENT_SHA`. Bản đầu, đã được thay: `443c72c`.
+Branch: `research/asa-unified-pronunciation-assessment`. Commit nội dung giai đoạn 1: `f1dfbb1d228d056e93b00cb962f197718c810f3b`. Bản đầu, đã được thay: `443c72c`.
 
 ## Trạng thái
 
