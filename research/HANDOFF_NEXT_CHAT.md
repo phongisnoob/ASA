@@ -9,7 +9,7 @@ Branch: `research/asa-unified-pronunciation-assessment`. Commit nội dung giai 
 | Hướng nghiên cứu | H5 **bản thu hẹp**, người phụ trách đã duyệt 2026-12-29 |
 | Hai bài chặn (B16, N10) | **Chưa đọc được.** Springer trả lỗi 503 ngày 2026-12-29 |
 | Protocol | Bản nháp đủ mục, **chưa khóa** |
-| Phản biện độc lập cho protocol | Xong, hai reviewer; góp ý đã sửa ở commit `REVIEW_SHA` |
+| Phản biện độc lập cho protocol | Xong, hai reviewer; góp ý đã sửa ở commit `f7e5918` |
 | Mô phỏng và test | Xong, seed 20261229 |
 | Kiểm kê corpus | Xong. Giấy phép EpaDB còn mâu thuẫn |
 | Hướng dẫn gán nhãn | Có đề xuất, chưa áp dụng |
