@@ -1,6 +1,6 @@
 # Bàn giao
 
-Branch: `research/asa-unified-pronunciation-assessment`. Commit nội dung giai đoạn 2: `CONTENT_SHA`. Giai đoạn 1: `f1dfbb1`.
+Branch: `research/asa-unified-pronunciation-assessment`. Commit nội dung giai đoạn 2: `b65c99f17f856541329c997a7da298e93636b4ca`. Giai đoạn 1: `f1dfbb1`.
 
 ## Trạng thái
 
