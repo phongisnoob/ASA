@@ -32,3 +32,7 @@ Yêu cầu chi tiết của giai đoạn 1 đến sau bản đầu. Chỉ thêm 
 - "Sang corpus khác thì lời hứa hụt" đổi thành "chưa kết luận được".
 - 10/15 người hiệu chuẩn đã từng tham gia chọn epoch của mô hình gốc. Đã ghi rõ; phải loại ở giai đoạn 2.
 - Điểm khả thi và chi phí của hướng đã chọn hạ từ 4 xuống 3.
+
+## 2026-12-29: chốt hướng
+
+Người phụ trách đồng ý hướng H5, kiểm soát báo oan cho từng người học. Chưa bắt đầu giai đoạn 2.

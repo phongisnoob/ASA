@@ -4,6 +4,8 @@ Ngày 2026-12-29. Dựa trên [REPOSITORY_FORENSIC_AUDIT.md](REPOSITORY_FORENSIC
 
 Mọi con số trong mục 1 là **thăm dò** trên các tập đã xem trước. Chúng dùng để chọn hướng, không phải kết quả của paper.
 
+**Trạng thái:** đã chốt, người phụ trách đồng ý ngày 2026-12-29. Vẫn phải xem lại nếu B16 hoặc bài FDSE 2022 đã đo báo oan theo người học (mục 7).
+
 ## Quyết định
 
 **Bài về kiểm soát báo oan cho từng người học trong phát hiện lỗi phát âm mức âm vị (MDD).**

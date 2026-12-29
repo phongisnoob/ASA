@@ -9,7 +9,7 @@ Branch: `research/asa-unified-pronunciation-assessment`. Commit nội dung giai 
 | Forensic audit | Xong. Số PER và phần lớn metric chỉ đối chiếu với JSON, chưa tính lại từ đầu |
 | Ma trận tài liệu | 96 nguồn. "Full text" nghĩa là đọc các mục ghi trong bảng, không phải đọc hết bài |
 | So sánh cuộc thi và rubric | Xong, có script kiểm tra công thức |
-| Hướng nghiên cứu | Đã chọn một hướng, chờ tác giả xác nhận |
+| Hướng nghiên cứu | **Đã chốt** (H5), người phụ trách đồng ý ngày 2026-12-29 |
 | Protocol | **Chưa có bản khóa** |
 | Nhãn HANU | Chưa có |
 | Train hoặc sửa mô hình | Chưa làm |
@@ -24,7 +24,7 @@ Branch: `research/asa-unified-pronunciation-assessment`. Commit nội dung giai 
 
 ## Việc cần con người
 
-- Xác nhận hướng và chia ranh giới với các bài khác của nhóm.
+- Chia ranh giới với các bài khác của nhóm.
 - Lấy toàn văn B16 (10.1007/978-981-96-3358-6_40) và bài FDSE 2022 (10.1007/978-981-19-8069-5_48).
 - Hồ sơ đồng thuận, đạo đức và quyền công bố của HANU.
 - Người gán nhãn cho HANU-Test, sau khi sửa hướng dẫn.
