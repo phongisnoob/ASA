@@ -1,4 +1,4 @@
-"""Simulated design numbers for research/04_protocol_draft.md. Assumptions are not measurements.
+"""Simulated design numbers for the HANU C - L comparison and the precision of FRR (assumptions).
 
 Speaker effects and seed effects are Gaussian; the sampling error of one speaker's AUC difference
 is 0.075 / sqrt(phones), a value fitted to the exploratory scores.

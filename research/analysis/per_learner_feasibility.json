@@ -1,0 +1,2204 @@
+{
+ "status": "exploratory, inspected sets",
+ "budget": 0.05,
+ "spread": {
+  "A eval_600": {
+   "speakers": 4,
+   "mean_frr": 0.05063886824626976,
+   "min_frr": 0.03903391070992925,
+   "max_frr": 0.06178510312528146,
+   "share_within_budget": 0.4166666666666667,
+   "sd_sampling": 0.003828064089117069,
+   "sd_between": 0.012198844747100306,
+   "sd_between_bootstrap95": [
+    0.0,
+    0.01406
+   ]
+  },
+  "A gmu": {
+   "speakers": 11,
+   "mean_frr": 0.050350808234947184,
+   "min_frr": 0.023655913978494623,
+   "max_frr": 0.10730593607305934,
+   "share_within_budget": 0.5757575757575757,
+   "sd_sampling": 0.022959248250580395,
+   "sd_between": 0.021222418791289565,
+   "sd_between_bootstrap95": [
+    0.0,
+    0.03097
+   ]
+  },
+  "A l2arctic_6spk": {
+   "speakers": 5,
+   "mean_frr": 0.05100826026976648,
+   "min_frr": 0.029636419187289948,
+   "max_frr": 0.08698677800974253,
+   "share_within_budget": 0.6666666666666666,
+   "sd_sampling": 0.0036067656806869123,
+   "sd_between": 0.022428326575492215,
+   "sd_between_bootstrap95": [
+    0.00524,
+    0.03011
+   ]
+  },
+  "A epadb_test": {
+   "speakers": 10,
+   "mean_frr": 0.04944179558335723,
+   "min_frr": 0.011404872991187143,
+   "max_frr": 0.08333333333333333,
+   "share_within_budget": 0.5333333333333333,
+   "sd_sampling": 0.010663409668501427,
+   "sd_between": 0.022531714826252686,
+   "sd_between_bootstrap95": [
+    0.01063,
+    0.02846
+   ]
+  },
+  "A l2arctic_all": {
+   "speakers": 14,
+   "mean_frr": 0.05058564314446058,
+   "min_frr": 0.02650473571646807,
+   "max_frr": 0.07051728137323127,
+   "share_within_budget": 0.5238095238095238,
+   "sd_sampling": 0.004027389857795064,
+   "sd_between": 0.014665298162569772,
+   "sd_between_bootstrap95": [
+    0.01079,
+    0.01696
+   ]
+  },
+  "A epadb_all": {
+   "speakers": 20,
+   "mean_frr": 0.05349139197167962,
+   "min_frr": 0.008812856402280975,
+   "max_frr": 0.15566037735849056,
+   "share_within_budget": 0.5666666666666667,
+   "sd_sampling": 0.012009716163564752,
+   "sd_between": 0.030392038187699012,
+   "sd_between_bootstrap95": [
+    0.01235,
+    0.04351
+   ]
+  },
+  "B eval_600": {
+   "speakers": 4,
+   "mean_frr": 0.049854282777097796,
+   "min_frr": 0.04382360996987127,
+   "max_frr": 0.06241556336125372,
+   "share_within_budget": 0.75,
+   "sd_sampling": 0.0036935578921744737,
+   "sd_between": 0.008238846017682,
+   "sd_between_bootstrap95": [
+    0.0,
+    0.01037
+   ]
+  },
+  "B gmu": {
+   "speakers": 11,
+   "mean_frr": 0.04982050722565984,
+   "min_frr": 0.01935483870967742,
+   "max_frr": 0.1048689138576779,
+   "share_within_budget": 0.5454545454545454,
+   "sd_sampling": 0.023146335975290564,
+   "sd_between": 0.013853092034266353,
+   "sd_between_bootstrap95": [
+    0.0,
+    0.02658
+   ]
+  },
+  "B l2arctic_6spk": {
+   "speakers": 5,
+   "mean_frr": 0.05124819058175048,
+   "min_frr": 0.02451879010082493,
+   "max_frr": 0.08690945642928942,
+   "share_within_budget": 0.6,
+   "sd_sampling": 0.003578392004650095,
+   "sd_between": 0.02382611275644226,
+   "sd_between_bootstrap95": [
+    0.00754,
+    0.0312
+   ]
+  },
+  "B epadb_test": {
+   "speakers": 10,
+   "mean_frr": 0.04802442860083127,
+   "min_frr": 0.011923276308968377,
+   "max_frr": 0.08783783783783783,
+   "share_within_budget": 0.5333333333333333,
+   "sd_sampling": 0.010333969813227371,
+   "sd_between": 0.022775710050844323,
+   "sd_between_bootstrap95": [
+    0.0108,
+    0.02907
+   ]
+  },
+  "B l2arctic_all": {
+   "speakers": 14,
+   "mean_frr": 0.050151258090673986,
+   "min_frr": 0.024977085242896425,
+   "max_frr": 0.07492461145905822,
+   "share_within_budget": 0.5714285714285714,
+   "sd_sampling": 0.0038528954330476085,
+   "sd_between": 0.014673069057135325,
+   "sd_between_bootstrap95": [
+    0.0095,
+    0.01809
+   ]
+  },
+  "B epadb_all": {
+   "speakers": 20,
+   "mean_frr": 0.05228041631734745,
+   "min_frr": 0.01088646967340591,
+   "max_frr": 0.12421383647798741,
+   "share_within_budget": 0.5333333333333333,
+   "sd_sampling": 0.011563030320872573,
+   "sd_between": 0.0249847654139411,
+   "sd_between_bootstrap95": [
+    0.01355,
+    0.0332
+   ]
+  },
+  "C eval_600": {
+   "speakers": 4,
+   "mean_frr": 0.050807483171030676,
+   "min_frr": 0.03277222086687811,
+   "max_frr": 0.06268576060524182,
+   "share_within_budget": 0.3333333333333333,
+   "sd_sampling": 0.003975983942367008,
+   "sd_between": 0.012397783979804745,
+   "sd_between_bootstrap95": [
+    0.0,
+    0.01534
+   ]
+  },
+  "C gmu": {
+   "speakers": 11,
+   "mean_frr": 0.05173470044577842,
+   "min_frr": 0.01675977653631285,
+   "max_frr": 0.15296803652968036,
+   "share_within_budget": 0.6363636363636364,
+   "sd_sampling": 0.02920738147182821,
+   "sd_between": 0.029492686736618434,
+   "sd_between_bootstrap95": [
+    0.0,
+    0.04605
+   ]
+  },
+  "C l2arctic_6spk": {
+   "speakers": 5,
+   "mean_frr": 0.051602795733117296,
+   "min_frr": 0.022761992056217536,
+   "max_frr": 0.09216732390010052,
+   "share_within_budget": 0.6,
+   "sd_sampling": 0.003518431299733315,
+   "sd_between": 0.025465382311605268,
+   "sd_between_bootstrap95": [
+    0.00473,
+    0.03464
+   ]
+  },
+  "C epadb_test": {
+   "speakers": 10,
+   "mean_frr": 0.04986274406277512,
+   "min_frr": 0.0062208398133748065,
+   "max_frr": 0.0900900900900901,
+   "share_within_budget": 0.39999999999999997,
+   "sd_sampling": 0.010579196611302482,
+   "sd_between": 0.024384253158591326,
+   "sd_between_bootstrap95": [
+    0.0084,
+    0.03154
+   ]
+  },
+  "C l2arctic_all": {
+   "speakers": 14,
+   "mean_frr": 0.05054543537664037,
+   "min_frr": 0.018637335777574093,
+   "max_frr": 0.07007115194091686,
+   "share_within_budget": 0.5,
+   "sd_sampling": 0.004008637800735444,
+   "sd_between": 0.01600296568966532,
+   "sd_between_bootstrap95": [
+    0.01016,
+    0.0196
+   ]
+  },
+  "C epadb_all": {
+   "speakers": 20,
+   "mean_frr": 0.05488559904378668,
+   "min_frr": 0.004665629860031105,
+   "max_frr": 0.1886792452830189,
+   "share_within_budget": 0.6,
+   "sd_sampling": 0.012793233101951039,
+   "sd_between": 0.03803959242604383,
+   "sd_between_bootstrap95": [
+    0.01583,
+    0.05627
+   ]
+  },
+  "D eval_600": {
+   "speakers": 4,
+   "mean_frr": 0.05076679812899548,
+   "min_frr": 0.03569976417012279,
+   "max_frr": 0.06187516887327749,
+   "share_within_budget": 0.4166666666666667,
+   "sd_sampling": 0.004081053891605421,
+   "sd_between": 0.011239900691851436,
+   "sd_between_bootstrap95": [
+    0.0,
+    0.01383
+   ]
+  },
+  "D gmu": {
+   "speakers": 11,
+   "mean_frr": 0.05192819965084627,
+   "min_frr": 0.01935483870967742,
+   "max_frr": 0.1324200913242009,
+   "share_within_budget": 0.6363636363636364,
+   "sd_sampling": 0.026359100470068297,
+   "sd_between": 0.027214181281219402,
+   "sd_between_bootstrap95": [
+    0.0,
+    0.03944
+   ]
+  },
+  "D l2arctic_6spk": {
+   "speakers": 5,
+   "mean_frr": 0.051491624223691045,
+   "min_frr": 0.023296669721967613,
+   "max_frr": 0.09410036341142813,
+   "share_within_budget": 0.6,
+   "sd_sampling": 0.0035480855318855324,
+   "sd_between": 0.026334632371001275,
+   "sd_between_bootstrap95": [
+    0.0051,
+    0.03533
+   ]
+  },
+  "D epadb_test": {
+   "speakers": 10,
+   "mean_frr": 0.04839299148452734,
+   "min_frr": 0.009331259720062208,
+   "max_frr": 0.08648648648648649,
+   "share_within_budget": 0.5,
+   "sd_sampling": 0.010442990223544796,
+   "sd_between": 0.022057878594650932,
+   "sd_between_bootstrap95": [
+    0.00867,
+    0.02897
+   ]
+  },
+  "D l2arctic_all": {
+   "speakers": 14,
+   "mean_frr": 0.05047799096912347,
+   "min_frr": 0.019706691109074245,
+   "max_frr": 0.07237299930410578,
+   "share_within_budget": 0.5,
+   "sd_sampling": 0.004009000625505204,
+   "sd_between": 0.015844650373348233,
+   "sd_between_bootstrap95": [
+    0.01062,
+    0.01934
+   ]
+  },
+  "D epadb_all": {
+   "speakers": 20,
+   "mean_frr": 0.054470036341392074,
+   "min_frr": 0.0062208398133748065,
+   "max_frr": 0.18396226415094338,
+   "share_within_budget": 0.5499999999999999,
+   "sd_sampling": 0.01212202245682741,
+   "sd_between": 0.036382391596129944,
+   "sd_between_bootstrap95": [
+    0.01327,
+    0.05548
+   ]
+  },
+  "L eval_600": {
+   "speakers": 4,
+   "mean_frr": 0.050364904588628606,
+   "min_frr": 0.035781084817435145,
+   "max_frr": 0.06097451139331713,
+   "share_within_budget": 0.4166666666666667,
+   "sd_sampling": 0.003927400621010743,
+   "sd_between": 0.010373855481085005,
+   "sd_between_bootstrap95": [
+    0.0,
+    0.01281
+   ]
+  },
+  "L gmu": {
+   "speakers": 11,
+   "mean_frr": 0.052110345515604374,
+   "min_frr": 0.01935483870967742,
+   "max_frr": 0.13013698630136986,
+   "share_within_budget": 0.606060606060606,
+   "sd_sampling": 0.027606193172185583,
+   "sd_between": 0.01943504247586337,
+   "sd_between_bootstrap95": [
+    0.0,
+    0.03268
+   ]
+  },
+  "L l2arctic_6spk": {
+   "speakers": 5,
+   "mean_frr": 0.05095652311830685,
+   "min_frr": 0.02260922700886037,
+   "max_frr": 0.08868785277971082,
+   "share_within_budget": 0.6,
+   "sd_sampling": 0.0034693434796417943,
+   "sd_between": 0.02417842941428304,
+   "sd_between_bootstrap95": [
+    0.00477,
+    0.03327
+   ]
+  },
+  "L epadb_test": {
+   "speakers": 10,
+   "mean_frr": 0.04993123522977816,
+   "min_frr": 0.0062208398133748065,
+   "max_frr": 0.09144144144144145,
+   "share_within_budget": 0.4000000000000001,
+   "sd_sampling": 0.010659029580191472,
+   "sd_between": 0.025208055563655272,
+   "sd_between_bootstrap95": [
+    0.01031,
+    0.03268
+   ]
+  },
+  "L l2arctic_all": {
+   "speakers": 14,
+   "mean_frr": 0.05043822717203329,
+   "min_frr": 0.019706691109074245,
+   "max_frr": 0.07113585401685611,
+   "share_within_budget": 0.5,
+   "sd_sampling": 0.00393731818719621,
+   "sd_between": 0.015466522671526048,
+   "sd_between_bootstrap95": [
+    0.01014,
+    0.01877
+   ]
+  },
+  "L epadb_all": {
+   "speakers": 20,
+   "mean_frr": 0.05453353836691191,
+   "min_frr": 0.005184033177812338,
+   "max_frr": 0.16666666666666666,
+   "share_within_budget": 0.5333333333333333,
+   "sd_sampling": 0.012315008482222254,
+   "sd_between": 0.03385105607742047,
+   "sd_between_bootstrap95": [
+    0.01468,
+    0.04836
+   ]
+  }
+ },
+ "rules": {
+  "A raw pooled -> eval_600": {
+   "calibration_speakers": 15,
+   "mean_frr": 0.0490950942543338,
+   "speakers_over_budget_per_seed": [
+    2,
+    0,
+    3
+   ],
+   "speakers": 4,
+   "recall": 0.3182719094211515
+  },
+  "A raw pooled -> gmu": {
+   "calibration_speakers": 15,
+   "mean_frr": 0.07401457519602193,
+   "speakers_over_budget_per_seed": [
+    7,
+    6,
+    10
+   ],
+   "speakers": 11,
+   "recall": 0.3823861019877915
+  },
+  "A raw pooled -> l2arctic_6spk": {
+   "calibration_speakers": 15,
+   "mean_frr": 0.038781947417921944,
+   "speakers_over_budget_per_seed": [
+    1,
+    1,
+    1
+   ],
+   "speakers": 5,
+   "recall": 0.26446689944596585
+  },
+  "A raw pooled -> epadb_test": {
+   "calibration_speakers": 15,
+   "mean_frr": 0.03973693957734401,
+   "speakers_over_budget_per_seed": [
+    2,
+    1,
+    5
+   ],
+   "speakers": 10,
+   "recall": 0.48083769262800596
+  },
+  "A raw speaker_80 -> eval_600": {
+   "calibration_speakers": 15,
+   "mean_frr": 0.029908541390213626,
+   "speakers_over_budget_per_seed": [
+    0,
+    0,
+    0
+   ],
+   "speakers": 4,
+   "recall": 0.21849481784110558
+  },
+  "A raw speaker_80 -> gmu": {
+   "calibration_speakers": 15,
+   "mean_frr": 0.045657828830779075,
+   "speakers_over_budget_per_seed": [
+    4,
+    5,
+    4
+   ],
+   "speakers": 11,
+   "recall": 0.29036684630934495
+  },
+  "A raw speaker_80 -> l2arctic_6spk": {
+   "calibration_speakers": 15,
+   "mean_frr": 0.02328402284147201,
+   "speakers_over_budget_per_seed": [
+    0,
+    0,
+    0
+   ],
+   "speakers": 5,
+   "recall": 0.19020127406419582
+  },
+  "A raw speaker_80 -> epadb_test": {
+   "calibration_speakers": 15,
+   "mean_frr": 0.022739663541885786,
+   "speakers_over_budget_per_seed": [
+    0,
+    0,
+    0
+   ],
+   "speakers": 10,
+   "recall": 0.37460143464254764
+  },
+  "A raw speaker_90 -> eval_600": {
+   "calibration_speakers": 15,
+   "mean_frr": 0.013932983730788554,
+   "speakers_over_budget_per_seed": [
+    0,
+    0,
+    0
+   ],
+   "speakers": 4,
+   "recall": 0.10987018560647557
+  },
+  "A raw speaker_90 -> gmu": {
+   "calibration_speakers": 15,
+   "mean_frr": 0.023749118244284828,
+   "speakers_over_budget_per_seed": [
+    0,
+    1,
+    0
+   ],
+   "speakers": 11,
+   "recall": 0.19380635909454783
+  },
+  "A raw speaker_90 -> l2arctic_6spk": {
+   "calibration_speakers": 15,
+   "mean_frr": 0.010549266354129345,
+   "speakers_over_budget_per_seed": [
+    0,
+    0,
+    0
+   ],
+   "speakers": 5,
+   "recall": 0.10667251787994454
+  },
+  "A raw speaker_90 -> epadb_test": {
+   "calibration_speakers": 15,
+   "mean_frr": 0.010665820471341602,
+   "speakers_over_budget_per_seed": [
+    0,
+    0,
+    0
+   ],
+   "speakers": 10,
+   "recall": 0.2590354839342207
+  },
+  "A centred pooled -> eval_600": {
+   "calibration_speakers": 15,
+   "mean_frr": 0.026266823317048067,
+   "speakers_over_budget_per_seed": [
+    0,
+    0,
+    0
+   ],
+   "speakers": 4,
+   "recall": 0.19351114278363615
+  },
+  "A centred pooled -> gmu": {
+   "calibration_speakers": 15,
+   "mean_frr": 0.027445231501330006,
+   "speakers_over_budget_per_seed": [
+    0,
+    1,
+    1
+   ],
+   "speakers": 11,
+   "recall": 0.22360905642871612
+  },
+  "A centred pooled -> l2arctic_6spk": {
+   "calibration_speakers": 15,
+   "mean_frr": 0.05038410140065892,
+   "speakers_over_budget_per_seed": [
+    4,
+    3,
+    1
+   ],
+   "speakers": 5,
+   "recall": 0.32184806738053134
+  },
+  "A centred pooled -> epadb_test": {
+   "calibration_speakers": 15,
+   "mean_frr": 0.07373003626762745,
+   "speakers_over_budget_per_seed": [
+    6,
+    7,
+    8
+   ],
+   "speakers": 10,
+   "recall": 0.6208270093212981
+  },
+  "A centred speaker_80 -> eval_600": {
+   "calibration_speakers": 15,
+   "mean_frr": 0.011101254144289217,
+   "speakers_over_budget_per_seed": [
+    0,
+    0,
+    0
+   ],
+   "speakers": 4,
+   "recall": 0.08831191758629627
+  },
+  "A centred speaker_80 -> gmu": {
+   "calibration_speakers": 15,
+   "mean_frr": 0.012105137357767987,
+   "speakers_over_budget_per_seed": [
+    0,
+    0,
+    0
+   ],
+   "speakers": 11,
+   "recall": 0.13666730107531738
+  },
+  "A centred speaker_80 -> l2arctic_6spk": {
+   "calibration_speakers": 15,
+   "mean_frr": 0.022338867632890697,
+   "speakers_over_budget_per_seed": [
+    0,
+    0,
+    0
+   ],
+   "speakers": 5,
+   "recall": 0.18776766864492583
+  },
+  "A centred speaker_80 -> epadb_test": {
+   "calibration_speakers": 15,
+   "mean_frr": 0.03352755803310538,
+   "speakers_over_budget_per_seed": [
+    1,
+    2,
+    1
+   ],
+   "speakers": 10,
+   "recall": 0.44440918537770974
+  },
+  "A centred speaker_90 -> eval_600": {
+   "calibration_speakers": 15,
+   "mean_frr": 0.00583345142281552,
+   "speakers_over_budget_per_seed": [
+    0,
+    0,
+    0
+   ],
+   "speakers": 4,
+   "recall": 0.05242700054842695
+  },
+  "A centred speaker_90 -> gmu": {
+   "calibration_speakers": 15,
+   "mean_frr": 0.006172960953994762,
+   "speakers_over_budget_per_seed": [
+    0,
+    0,
+    0
+   ],
+   "speakers": 11,
+   "recall": 0.10308013076633697
+  },
+  "A centred speaker_90 -> l2arctic_6spk": {
+   "calibration_speakers": 15,
+   "mean_frr": 0.012199356290886903,
+   "speakers_over_budget_per_seed": [
+    0,
+    0,
+    0
+   ],
+   "speakers": 5,
+   "recall": 0.1270594645245615
+  },
+  "A centred speaker_90 -> epadb_test": {
+   "calibration_speakers": 15,
+   "mean_frr": 0.019195001372623595,
+   "speakers_over_budget_per_seed": [
+    0,
+    0,
+    0
+   ],
+   "speakers": 10,
+   "recall": 0.3601031674262925
+  },
+  "B raw pooled -> eval_600": {
+   "calibration_speakers": 15,
+   "mean_frr": 0.03994257549837323,
+   "speakers_over_budget_per_seed": [
+    0,
+    0,
+    1
+   ],
+   "speakers": 4,
+   "recall": 0.29466804154110604
+  },
+  "B raw pooled -> gmu": {
+   "calibration_speakers": 15,
+   "mean_frr": 0.046878239638899616,
+   "speakers_over_budget_per_seed": [
+    5,
+    5,
+    5
+   ],
+   "speakers": 11,
+   "recall": 0.30038244070321257
+  },
+  "B raw pooled -> l2arctic_6spk": {
+   "calibration_speakers": 15,
+   "mean_frr": 0.04027011072618743,
+   "speakers_over_budget_per_seed": [
+    1,
+    1,
+    1
+   ],
+   "speakers": 5,
+   "recall": 0.3015860647090473
+  },
+  "B raw pooled -> epadb_test": {
+   "calibration_speakers": 15,
+   "mean_frr": 0.041851426281057265,
+   "speakers_over_budget_per_seed": [
+    4,
+    6,
+    4
+   ],
+   "speakers": 10,
+   "recall": 0.52648313926239
+  },
+  "B raw speaker_80 -> eval_600": {
+   "calibration_speakers": 15,
+   "mean_frr": 0.01976182944908123,
+   "speakers_over_budget_per_seed": [
+    0,
+    0,
+    0
+   ],
+   "speakers": 4,
+   "recall": 0.1689173657266555
+  },
+  "B raw speaker_80 -> gmu": {
+   "calibration_speakers": 15,
+   "mean_frr": 0.024082813207092657,
+   "speakers_over_budget_per_seed": [
+    1,
+    1,
+    2
+   ],
+   "speakers": 11,
+   "recall": 0.20573441106233067
+  },
+  "B raw speaker_80 -> l2arctic_6spk": {
+   "calibration_speakers": 15,
+   "mean_frr": 0.020641044232280515,
+   "speakers_over_budget_per_seed": [
+    0,
+    0,
+    0
+   ],
+   "speakers": 5,
+   "recall": 0.19343410497807087
+  },
+  "B raw speaker_80 -> epadb_test": {
+   "calibration_speakers": 15,
+   "mean_frr": 0.022562942559819547,
+   "speakers_over_budget_per_seed": [
+    0,
+    0,
+    0
+   ],
+   "speakers": 10,
+   "recall": 0.40523865357089744
+  },
+  "B raw speaker_90 -> eval_600": {
+   "calibration_speakers": 15,
+   "mean_frr": 0.013446736928613508,
+   "speakers_over_budget_per_seed": [
+    0,
+    0,
+    0
+   ],
+   "speakers": 4,
+   "recall": 0.12261929657681658
+  },
+  "B raw speaker_90 -> gmu": {
+   "calibration_speakers": 15,
+   "mean_frr": 0.016894579297575752,
+   "speakers_over_budget_per_seed": [
+    1,
+    0,
+    1
+   ],
+   "speakers": 11,
+   "recall": 0.16926657264494355
+  },
+  "B raw speaker_90 -> l2arctic_6spk": {
+   "calibration_speakers": 15,
+   "mean_frr": 0.014240403083986905,
+   "speakers_over_budget_per_seed": [
+    0,
+    0,
+    0
+   ],
+   "speakers": 5,
+   "recall": 0.14635028116973076
+  },
+  "B raw speaker_90 -> epadb_test": {
+   "calibration_speakers": 15,
+   "mean_frr": 0.016342619075635625,
+   "speakers_over_budget_per_seed": [
+    0,
+    0,
+    0
+   ],
+   "speakers": 10,
+   "recall": 0.34801209923021925
+  },
+  "B centred pooled -> eval_600": {
+   "calibration_speakers": 15,
+   "mean_frr": 0.024949977179128533,
+   "speakers_over_budget_per_seed": [
+    0,
+    0,
+    0
+   ],
+   "speakers": 4,
+   "recall": 0.19644987968116062
+  },
+  "B centred pooled -> gmu": {
+   "calibration_speakers": 15,
+   "mean_frr": 0.02256685165090334,
+   "speakers_over_budget_per_seed": [
+    1,
+    1,
+    1
+   ],
+   "speakers": 11,
+   "recall": 0.2036786955728262
+  },
+  "B centred pooled -> l2arctic_6spk": {
+   "calibration_speakers": 15,
+   "mean_frr": 0.0501498571801494,
+   "speakers_over_budget_per_seed": [
+    3,
+    2,
+    3
+   ],
+   "speakers": 5,
+   "recall": 0.35470241699014415
+  },
+  "B centred pooled -> epadb_test": {
+   "calibration_speakers": 15,
+   "mean_frr": 0.06158285187797817,
+   "speakers_over_budget_per_seed": [
+    5,
+    6,
+    7
+   ],
+   "speakers": 10,
+   "recall": 0.6237432077327261
+  },
+  "B centred speaker_80 -> eval_600": {
+   "calibration_speakers": 15,
+   "mean_frr": 0.008384384890325437,
+   "speakers_over_budget_per_seed": [
+    0,
+    0,
+    0
+   ],
+   "speakers": 4,
+   "recall": 0.08521439155114897
+  },
+  "B centred speaker_80 -> gmu": {
+   "calibration_speakers": 15,
+   "mean_frr": 0.008921837013413468,
+   "speakers_over_budget_per_seed": [
+    0,
+    0,
+    0
+   ],
+   "speakers": 11,
+   "recall": 0.11566875750953086
+  },
+  "B centred speaker_80 -> l2arctic_6spk": {
+   "calibration_speakers": 15,
+   "mean_frr": 0.020958986884709898,
+   "speakers_over_budget_per_seed": [
+    0,
+    0,
+    0
+   ],
+   "speakers": 5,
+   "recall": 0.20034792778481303
+  },
+  "B centred speaker_80 -> epadb_test": {
+   "calibration_speakers": 15,
+   "mean_frr": 0.028915074480437526,
+   "speakers_over_budget_per_seed": [
+    2,
+    2,
+    1
+   ],
+   "speakers": 10,
+   "recall": 0.45736401981926555
+  },
+  "B centred speaker_90 -> eval_600": {
+   "calibration_speakers": 15,
+   "mean_frr": 0.0061442569765087236,
+   "speakers_over_budget_per_seed": [
+    0,
+    0,
+    0
+   ],
+   "speakers": 4,
+   "recall": 0.0650425714680837
+  },
+  "B centred speaker_90 -> gmu": {
+   "calibration_speakers": 15,
+   "mean_frr": 0.006144242448000375,
+   "speakers_over_budget_per_seed": [
+    0,
+    0,
+    0
+   ],
+   "speakers": 11,
+   "recall": 0.09811413300850008
+  },
+  "B centred speaker_90 -> l2arctic_6spk": {
+   "calibration_speakers": 15,
+   "mean_frr": 0.015834063449530603,
+   "speakers_over_budget_per_seed": [
+    0,
+    0,
+    0
+   ],
+   "speakers": 5,
+   "recall": 0.16892160143862575
+  },
+  "B centred speaker_90 -> epadb_test": {
+   "calibration_speakers": 15,
+   "mean_frr": 0.023688349562766255,
+   "speakers_over_budget_per_seed": [
+    0,
+    1,
+    1
+   ],
+   "speakers": 10,
+   "recall": 0.41871345438197044
+  },
+  "C raw pooled -> eval_600": {
+   "calibration_speakers": 15,
+   "mean_frr": 0.049916716978673684,
+   "speakers_over_budget_per_seed": [
+    3,
+    2,
+    2
+   ],
+   "speakers": 4,
+   "recall": 0.37358297024655596
+  },
+  "C raw pooled -> gmu": {
+   "calibration_speakers": 15,
+   "mean_frr": 0.08718620846616897,
+   "speakers_over_budget_per_seed": [
+    7,
+    8,
+    8
+   ],
+   "speakers": 11,
+   "recall": 0.4293744210319424
+  },
+  "C raw pooled -> l2arctic_6spk": {
+   "calibration_speakers": 15,
+   "mean_frr": 0.0345392641040591,
+   "speakers_over_budget_per_seed": [
+    1,
+    1,
+    1
+   ],
+   "speakers": 5,
+   "recall": 0.26662002717122407
+  },
+  "C raw pooled -> epadb_test": {
+   "calibration_speakers": 15,
+   "mean_frr": 0.040140826980468745,
+   "speakers_over_budget_per_seed": [
+    3,
+    4,
+    3
+   ],
+   "speakers": 10,
+   "recall": 0.5133414402305504
+  },
+  "C raw speaker_80 -> eval_600": {
+   "calibration_speakers": 15,
+   "mean_frr": 0.023111754312070933,
+   "speakers_over_budget_per_seed": [
+    0,
+    0,
+    0
+   ],
+   "speakers": 4,
+   "recall": 0.21865655570547282
+  },
+  "C raw speaker_80 -> gmu": {
+   "calibration_speakers": 15,
+   "mean_frr": 0.04351180312708196,
+   "speakers_over_budget_per_seed": [
+    4,
+    4,
+    4
+   ],
+   "speakers": 11,
+   "recall": 0.2947482499654724
+  },
+  "C raw speaker_80 -> l2arctic_6spk": {
+   "calibration_speakers": 15,
+   "mean_frr": 0.015386041077265425,
+   "speakers_over_budget_per_seed": [
+    0,
+    0,
+    0
+   ],
+   "speakers": 5,
+   "recall": 0.14614528342961797
+  },
+  "C raw speaker_80 -> epadb_test": {
+   "calibration_speakers": 15,
+   "mean_frr": 0.020058272281664048,
+   "speakers_over_budget_per_seed": [
+    0,
+    0,
+    0
+   ],
+   "speakers": 10,
+   "recall": 0.3649926981581499
+  },
+  "C raw speaker_90 -> eval_600": {
+   "calibration_speakers": 15,
+   "mean_frr": 0.005887267637607319,
+   "speakers_over_budget_per_seed": [
+    0,
+    0,
+    0
+   ],
+   "speakers": 4,
+   "recall": 0.07529260523084323
+  },
+  "C raw speaker_90 -> gmu": {
+   "calibration_speakers": 15,
+   "mean_frr": 0.01606483826586104,
+   "speakers_over_budget_per_seed": [
+    1,
+    0,
+    0
+   ],
+   "speakers": 11,
+   "recall": 0.16235401156657436
+  },
+  "C raw speaker_90 -> l2arctic_6spk": {
+   "calibration_speakers": 15,
+   "mean_frr": 0.0033043151776428865,
+   "speakers_over_budget_per_seed": [
+    0,
+    0,
+    0
+   ],
+   "speakers": 5,
+   "recall": 0.040145163949620685
+  },
+  "C raw speaker_90 -> epadb_test": {
+   "calibration_speakers": 15,
+   "mean_frr": 0.006376696129258168,
+   "speakers_over_budget_per_seed": [
+    0,
+    0,
+    0
+   ],
+   "speakers": 10,
+   "recall": 0.1778221919845403
+  },
+  "C centred pooled -> eval_600": {
+   "calibration_speakers": 15,
+   "mean_frr": 0.027883723326964437,
+   "speakers_over_budget_per_seed": [
+    0,
+    0,
+    0
+   ],
+   "speakers": 4,
+   "recall": 0.24372669099098226
+  },
+  "C centred pooled -> gmu": {
+   "calibration_speakers": 15,
+   "mean_frr": 0.02701178415146073,
+   "speakers_over_budget_per_seed": [
+    2,
+    1,
+    2
+   ],
+   "speakers": 11,
+   "recall": 0.24776187218552093
+  },
+  "C centred pooled -> l2arctic_6spk": {
+   "calibration_speakers": 15,
+   "mean_frr": 0.04781237963826568,
+   "speakers_over_budget_per_seed": [
+    3,
+    2,
+    3
+   ],
+   "speakers": 5,
+   "recall": 0.34785285437300983
+  },
+  "C centred pooled -> epadb_test": {
+   "calibration_speakers": 15,
+   "mean_frr": 0.06082103681389649,
+   "speakers_over_budget_per_seed": [
+    6,
+    6,
+    6
+   ],
+   "speakers": 10,
+   "recall": 0.6117279674020496
+  },
+  "C centred speaker_80 -> eval_600": {
+   "calibration_speakers": 15,
+   "mean_frr": 0.012129625804631537,
+   "speakers_over_budget_per_seed": [
+    0,
+    0,
+    0
+   ],
+   "speakers": 4,
+   "recall": 0.13547393129296068
+  },
+  "C centred speaker_80 -> gmu": {
+   "calibration_speakers": 15,
+   "mean_frr": 0.016797882177682754,
+   "speakers_over_budget_per_seed": [
+    1,
+    0,
+    0
+   ],
+   "speakers": 11,
+   "recall": 0.17790961479155987
+  },
+  "C centred speaker_80 -> l2arctic_6spk": {
+   "calibration_speakers": 15,
+   "mean_frr": 0.023981196754975585,
+   "speakers_over_budget_per_seed": [
+    0,
+    0,
+    0
+   ],
+   "speakers": 5,
+   "recall": 0.21424361202013106
+  },
+  "C centred speaker_80 -> epadb_test": {
+   "calibration_speakers": 15,
+   "mean_frr": 0.032485624474896134,
+   "speakers_over_budget_per_seed": [
+    3,
+    2,
+    1
+   ],
+   "speakers": 10,
+   "recall": 0.4803095364435664
+  },
+  "C centred speaker_90 -> eval_600": {
+   "calibration_speakers": 15,
+   "mean_frr": 0.008513677835578078,
+   "speakers_over_budget_per_seed": [
+    0,
+    0,
+    0
+   ],
+   "speakers": 4,
+   "recall": 0.10151137136391855
+  },
+  "C centred speaker_90 -> gmu": {
+   "calibration_speakers": 15,
+   "mean_frr": 0.012576255429368178,
+   "speakers_over_budget_per_seed": [
+    0,
+    0,
+    0
+   ],
+   "speakers": 11,
+   "recall": 0.13999275013169146
+  },
+  "C centred speaker_90 -> l2arctic_6spk": {
+   "calibration_speakers": 15,
+   "mean_frr": 0.016580348612342827,
+   "speakers_over_budget_per_seed": [
+    0,
+    0,
+    0
+   ],
+   "speakers": 5,
+   "recall": 0.16538366032405333
+  },
+  "C centred speaker_90 -> epadb_test": {
+   "calibration_speakers": 15,
+   "mean_frr": 0.023861519007178207,
+   "speakers_over_budget_per_seed": [
+    0,
+    1,
+    1
+   ],
+   "speakers": 10,
+   "recall": 0.41794408109589576
+  },
+  "D raw pooled -> eval_600": {
+   "calibration_speakers": 15,
+   "mean_frr": 0.047902873709425975,
+   "speakers_over_budget_per_seed": [
+    2,
+    1,
+    2
+   ],
+   "speakers": 4,
+   "recall": 0.34595423631188266
+  },
+  "D raw pooled -> gmu": {
+   "calibration_speakers": 15,
+   "mean_frr": 0.08095640281233653,
+   "speakers_over_budget_per_seed": [
+    8,
+    7,
+    9
+   ],
+   "speakers": 11,
+   "recall": 0.40115620209224373
+  },
+  "D raw pooled -> l2arctic_6spk": {
+   "calibration_speakers": 15,
+   "mean_frr": 0.035112755566688914,
+   "speakers_over_budget_per_seed": [
+    1,
+    1,
+    1
+   ],
+   "speakers": 5,
+   "recall": 0.25698157390856335
+  },
+  "D raw pooled -> epadb_test": {
+   "calibration_speakers": 15,
+   "mean_frr": 0.04097384744503507,
+   "speakers_over_budget_per_seed": [
+    3,
+    4,
+    3
+   ],
+   "speakers": 10,
+   "recall": 0.5132065747470118
+  },
+  "D raw speaker_80 -> eval_600": {
+   "calibration_speakers": 15,
+   "mean_frr": 0.021365520677106356,
+   "speakers_over_budget_per_seed": [
+    0,
+    0,
+    0
+   ],
+   "speakers": 4,
+   "recall": 0.18771780274097444
+  },
+  "D raw speaker_80 -> gmu": {
+   "calibration_speakers": 15,
+   "mean_frr": 0.03894058570326217,
+   "speakers_over_budget_per_seed": [
+    4,
+    3,
+    4
+   ],
+   "speakers": 11,
+   "recall": 0.2654230211977159
+  },
+  "D raw speaker_80 -> l2arctic_6spk": {
+   "calibration_speakers": 15,
+   "mean_frr": 0.01529397321584575,
+   "speakers_over_budget_per_seed": [
+    0,
+    0,
+    0
+   ],
+   "speakers": 5,
+   "recall": 0.14555144054679053
+  },
+  "D raw speaker_80 -> epadb_test": {
+   "calibration_speakers": 15,
+   "mean_frr": 0.01935214658214999,
+   "speakers_over_budget_per_seed": [
+    0,
+    0,
+    0
+   ],
+   "speakers": 10,
+   "recall": 0.3573608079463079
+  },
+  "D raw speaker_90 -> eval_600": {
+   "calibration_speakers": 15,
+   "mean_frr": 0.010382800946059381,
+   "speakers_over_budget_per_seed": [
+    0,
+    0,
+    0
+   ],
+   "speakers": 4,
+   "recall": 0.10153855645286443
+  },
+  "D raw speaker_90 -> gmu": {
+   "calibration_speakers": 15,
+   "mean_frr": 0.023160210676178003,
+   "speakers_over_budget_per_seed": [
+    1,
+    1,
+    0
+   ],
+   "speakers": 11,
+   "recall": 0.18374782575070617
+  },
+  "D raw speaker_90 -> l2arctic_6spk": {
+   "calibration_speakers": 15,
+   "mean_frr": 0.0073538665921192665,
+   "speakers_over_budget_per_seed": [
+    0,
+    0,
+    0
+   ],
+   "speakers": 5,
+   "recall": 0.07832219073506605
+  },
+  "D raw speaker_90 -> epadb_test": {
+   "calibration_speakers": 15,
+   "mean_frr": 0.010889774386165124,
+   "speakers_over_budget_per_seed": [
+    0,
+    0,
+    0
+   ],
+   "speakers": 10,
+   "recall": 0.25009229650143716
+  },
+  "D centred pooled -> eval_600": {
+   "calibration_speakers": 15,
+   "mean_frr": 0.02618726132911262,
+   "speakers_over_budget_per_seed": [
+    0,
+    0,
+    0
+   ],
+   "speakers": 4,
+   "recall": 0.21487581596116695
+  },
+  "D centred pooled -> gmu": {
+   "calibration_speakers": 15,
+   "mean_frr": 0.025638852565407624,
+   "speakers_over_budget_per_seed": [
+    1,
+    1,
+    1
+   ],
+   "speakers": 11,
+   "recall": 0.22698211989238237
+  },
+  "D centred pooled -> l2arctic_6spk": {
+   "calibration_speakers": 15,
+   "mean_frr": 0.04813683770199347,
+   "speakers_over_budget_per_seed": [
+    3,
+    2,
+    3
+   ],
+   "speakers": 5,
+   "recall": 0.3359744112933079
+  },
+  "D centred pooled -> epadb_test": {
+   "calibration_speakers": 15,
+   "mean_frr": 0.06258700240765011,
+   "speakers_over_budget_per_seed": [
+    5,
+    7,
+    4
+   ],
+   "speakers": 10,
+   "recall": 0.619553667087293
+  },
+  "D centred speaker_80 -> eval_600": {
+   "calibration_speakers": 15,
+   "mean_frr": 0.010295651810275044,
+   "speakers_over_budget_per_seed": [
+    0,
+    0,
+    0
+   ],
+   "speakers": 4,
+   "recall": 0.10008423521565245
+  },
+  "D centred speaker_80 -> gmu": {
+   "calibration_speakers": 15,
+   "mean_frr": 0.012832751412049747,
+   "speakers_over_budget_per_seed": [
+    0,
+    0,
+    0
+   ],
+   "speakers": 11,
+   "recall": 0.1458139364339291
+  },
+  "D centred speaker_80 -> l2arctic_6spk": {
+   "calibration_speakers": 15,
+   "mean_frr": 0.02145578143347948,
+   "speakers_over_budget_per_seed": [
+    0,
+    0,
+    0
+   ],
+   "speakers": 5,
+   "recall": 0.18975859620364488
+  },
+  "D centred speaker_80 -> epadb_test": {
+   "calibration_speakers": 15,
+   "mean_frr": 0.02971700337351932,
+   "speakers_over_budget_per_seed": [
+    2,
+    1,
+    1
+   ],
+   "speakers": 10,
+   "recall": 0.4592488126630784
+  },
+  "D centred speaker_90 -> eval_600": {
+   "calibration_speakers": 15,
+   "mean_frr": 0.006852462292597474,
+   "speakers_over_budget_per_seed": [
+    0,
+    0,
+    0
+   ],
+   "speakers": 4,
+   "recall": 0.07178772544262878
+  },
+  "D centred speaker_90 -> gmu": {
+   "calibration_speakers": 15,
+   "mean_frr": 0.009531661034686964,
+   "speakers_over_budget_per_seed": [
+    0,
+    0,
+    0
+   ],
+   "speakers": 11,
+   "recall": 0.12281015422519617
+  },
+  "D centred speaker_90 -> l2arctic_6spk": {
+   "calibration_speakers": 15,
+   "mean_frr": 0.014410949276200662,
+   "speakers_over_budget_per_seed": [
+    0,
+    0,
+    0
+   ],
+   "speakers": 5,
+   "recall": 0.14560964177146102
+  },
+  "D centred speaker_90 -> epadb_test": {
+   "calibration_speakers": 15,
+   "mean_frr": 0.021576361802682204,
+   "speakers_over_budget_per_seed": [
+    0,
+    0,
+    1
+   ],
+   "speakers": 10,
+   "recall": 0.39932391613260776
+  },
+  "L raw pooled -> eval_600": {
+   "calibration_speakers": 15,
+   "mean_frr": 0.047960818058683345,
+   "speakers_over_budget_per_seed": [
+    2,
+    1,
+    2
+   ],
+   "speakers": 4,
+   "recall": 0.34635536433570846
+  },
+  "L raw pooled -> gmu": {
+   "calibration_speakers": 15,
+   "mean_frr": 0.08042356773474932,
+   "speakers_over_budget_per_seed": [
+    8,
+    7,
+    8
+   ],
+   "speakers": 11,
+   "recall": 0.40148870191096075
+  },
+  "L raw pooled -> l2arctic_6spk": {
+   "calibration_speakers": 15,
+   "mean_frr": 0.036308124392583636,
+   "speakers_over_budget_per_seed": [
+    1,
+    1,
+    1
+   ],
+   "speakers": 5,
+   "recall": 0.27686842890642993
+  },
+  "L raw pooled -> epadb_test": {
+   "calibration_speakers": 15,
+   "mean_frr": 0.04327115765284796,
+   "speakers_over_budget_per_seed": [
+    4,
+    5,
+    5
+   ],
+   "speakers": 10,
+   "recall": 0.5262064002571419
+  },
+  "L raw speaker_80 -> eval_600": {
+   "calibration_speakers": 15,
+   "mean_frr": 0.01755702907100667,
+   "speakers_over_budget_per_seed": [
+    0,
+    0,
+    0
+   ],
+   "speakers": 4,
+   "recall": 0.16983998204312387
+  },
+  "L raw speaker_80 -> gmu": {
+   "calibration_speakers": 15,
+   "mean_frr": 0.03319270488033659,
+   "speakers_over_budget_per_seed": [
+    2,
+    2,
+    4
+   ],
+   "speakers": 11,
+   "recall": 0.2513144759380394
+  },
+  "L raw speaker_80 -> l2arctic_6spk": {
+   "calibration_speakers": 15,
+   "mean_frr": 0.013511638778656734,
+   "speakers_over_budget_per_seed": [
+    0,
+    0,
+    0
+   ],
+   "speakers": 5,
+   "recall": 0.14148261783631672
+  },
+  "L raw speaker_80 -> epadb_test": {
+   "calibration_speakers": 15,
+   "mean_frr": 0.018224520657801217,
+   "speakers_over_budget_per_seed": [
+    0,
+    0,
+    0
+   ],
+   "speakers": 10,
+   "recall": 0.3535724220237758
+  },
+  "L raw speaker_90 -> eval_600": {
+   "calibration_speakers": 15,
+   "mean_frr": 0.007326132172641354,
+   "speakers_over_budget_per_seed": [
+    0,
+    0,
+    0
+   ],
+   "speakers": 4,
+   "recall": 0.08211283271600361
+  },
+  "L raw speaker_90 -> gmu": {
+   "calibration_speakers": 15,
+   "mean_frr": 0.017965447444082388,
+   "speakers_over_budget_per_seed": [
+    1,
+    0,
+    0
+   ],
+   "speakers": 11,
+   "recall": 0.16291185452102933
+  },
+  "L raw speaker_90 -> l2arctic_6spk": {
+   "calibration_speakers": 15,
+   "mean_frr": 0.005615668836546975,
+   "speakers_over_budget_per_seed": [
+    0,
+    0,
+    0
+   ],
+   "speakers": 5,
+   "recall": 0.06650612551617258
+  },
+  "L raw speaker_90 -> epadb_test": {
+   "calibration_speakers": 15,
+   "mean_frr": 0.009467997855951307,
+   "speakers_over_budget_per_seed": [
+    0,
+    0,
+    0
+   ],
+   "speakers": 10,
+   "recall": 0.23359166587990038
+  },
+  "L centred pooled -> eval_600": {
+   "calibration_speakers": 15,
+   "mean_frr": 0.024459981415137676,
+   "speakers_over_budget_per_seed": [
+    0,
+    0,
+    0
+   ],
+   "speakers": 4,
+   "recall": 0.21119028248270663
+  },
+  "L centred pooled -> gmu": {
+   "calibration_speakers": 15,
+   "mean_frr": 0.023091872378650943,
+   "speakers_over_budget_per_seed": [
+    1,
+    0,
+    2
+   ],
+   "speakers": 11,
+   "recall": 0.21641458498179159
+  },
+  "L centred pooled -> l2arctic_6spk": {
+   "calibration_speakers": 15,
+   "mean_frr": 0.050588493318356055,
+   "speakers_over_budget_per_seed": [
+    3,
+    2,
+    3
+   ],
+   "speakers": 5,
+   "recall": 0.3590781703127774
+  },
+  "L centred pooled -> epadb_test": {
+   "calibration_speakers": 15,
+   "mean_frr": 0.06289683232444768,
+   "speakers_over_budget_per_seed": [
+    6,
+    7,
+    6
+   ],
+   "speakers": 10,
+   "recall": 0.6247963317478552
+  },
+  "L centred speaker_80 -> eval_600": {
+   "calibration_speakers": 15,
+   "mean_frr": 0.00843466522410315,
+   "speakers_over_budget_per_seed": [
+    0,
+    0,
+    0
+   ],
+   "speakers": 4,
+   "recall": 0.09446878963462327
+  },
+  "L centred speaker_80 -> gmu": {
+   "calibration_speakers": 15,
+   "mean_frr": 0.00987429657811833,
+   "speakers_over_budget_per_seed": [
+    0,
+    0,
+    0
+   ],
+   "speakers": 11,
+   "recall": 0.12944113691871792
+  },
+  "L centred speaker_80 -> l2arctic_6spk": {
+   "calibration_speakers": 15,
+   "mean_frr": 0.02185846126308256,
+   "speakers_over_budget_per_seed": [
+    0,
+    0,
+    0
+   ],
+   "speakers": 5,
+   "recall": 0.20506568125369937
+  },
+  "L centred speaker_80 -> epadb_test": {
+   "calibration_speakers": 15,
+   "mean_frr": 0.030460084620000466,
+   "speakers_over_budget_per_seed": [
+    2,
+    1,
+    1
+   ],
+   "speakers": 10,
+   "recall": 0.46474262785088555
+  },
+  "L centred speaker_90 -> eval_600": {
+   "calibration_speakers": 15,
+   "mean_frr": 0.0055368404209288884,
+   "speakers_over_budget_per_seed": [
+    0,
+    0,
+    0
+   ],
+   "speakers": 4,
+   "recall": 0.0657429086790423
+  },
+  "L centred speaker_90 -> gmu": {
+   "calibration_speakers": 15,
+   "mean_frr": 0.006776058047714051,
+   "speakers_over_budget_per_seed": [
+    0,
+    0,
+    0
+   ],
+   "speakers": 11,
+   "recall": 0.10290559341022205
+  },
+  "L centred speaker_90 -> l2arctic_6spk": {
+   "calibration_speakers": 15,
+   "mean_frr": 0.014862912670968226,
+   "speakers_over_budget_per_seed": [
+    0,
+    0,
+    0
+   ],
+   "speakers": 5,
+   "recall": 0.1576378493207439
+  },
+  "L centred speaker_90 -> epadb_test": {
+   "calibration_speakers": 15,
+   "mean_frr": 0.02290505324419025,
+   "speakers_over_budget_per_seed": [
+    0,
+    1,
+    1
+   ],
+   "speakers": 10,
+   "recall": 0.4103544787698385
+  }
+ },
+ "source": {
+  "A vietnamese -> gmu": {
+   "calibration_speakers": 4,
+   "mean_frr": 0.07661052900093139,
+   "recall": 0.38719472867833704
+  },
+  "A not_vietnamese -> gmu": {
+   "calibration_speakers": 15,
+   "mean_frr": 0.07401457519602193,
+   "recall": 0.3823861019877915
+  },
+  "B vietnamese -> gmu": {
+   "calibration_speakers": 4,
+   "mean_frr": 0.05901627341029862,
+   "recall": 0.34505867607812757
+  },
+  "B not_vietnamese -> gmu": {
+   "calibration_speakers": 15,
+   "mean_frr": 0.046878239638899616,
+   "recall": 0.30038244070321257
+  },
+  "C vietnamese -> gmu": {
+   "calibration_speakers": 4,
+   "mean_frr": 0.08894597756374906,
+   "recall": 0.4283508839045405
+  },
+  "C not_vietnamese -> gmu": {
+   "calibration_speakers": 15,
+   "mean_frr": 0.08718620846616897,
+   "recall": 0.4293744210319424
+  },
+  "D vietnamese -> gmu": {
+   "calibration_speakers": 4,
+   "mean_frr": 0.08409263497371068,
+   "recall": 0.4157295998577901
+  },
+  "D not_vietnamese -> gmu": {
+   "calibration_speakers": 15,
+   "mean_frr": 0.08095640281233653,
+   "recall": 0.40115620209224373
+  },
+  "L vietnamese -> gmu": {
+   "calibration_speakers": 4,
+   "mean_frr": 0.0835263674756478,
+   "recall": 0.4080116470981243
+  },
+  "L not_vietnamese -> gmu": {
+   "calibration_speakers": 15,
+   "mean_frr": 0.08042356773474932,
+   "recall": 0.40148870191096075
+  }
+ },
+ "matched": {
+  "A eval_600 protected 0.8": {
+   "raw": 0.2876155805690703,
+   "centred": 0.25122022645837744
+  },
+  "A eval_600 protected 0.9": {
+   "raw": 0.2876155805690703,
+   "centred": 0.25122022645837744
+  },
+  "A gmu protected 0.8": {
+   "raw": 0.25212307738927053,
+   "centred": 0.26918033910723815
+  },
+  "A gmu protected 0.9": {
+   "raw": 0.22952349053811041,
+   "centred": 0.252795474299634
+  },
+  "A l2arctic_6spk protected 0.8": {
+   "raw": 0.2980359760218273,
+   "centred": 0.29865700609532236
+  },
+  "A l2arctic_6spk protected 0.9": {
+   "raw": 0.22986903859555724,
+   "centred": 0.2824460236951298
+  },
+  "A epadb_test protected 0.8": {
+   "raw": 0.4728831255246318,
+   "centred": 0.46485077963004956
+  },
+  "A epadb_test protected 0.9": {
+   "raw": 0.43953314657967246,
+   "centred": 0.44965256054428804
+  },
+  "A l2arctic_all protected 0.8": {
+   "raw": 0.2592691710787752,
+   "centred": 0.24259250691858208
+  },
+  "A l2arctic_all protected 0.9": {
+   "raw": 0.25693394853951,
+   "centred": 0.22850132854816335
+  },
+  "A epadb_all protected 0.8": {
+   "raw": 0.4285238264557895,
+   "centred": 0.41452030127441447
+  },
+  "A epadb_all protected 0.9": {
+   "raw": 0.38328406621163275,
+   "centred": 0.3853359082481267
+  },
+  "B eval_600 protected 0.8": {
+   "raw": 0.30463428417115407,
+   "centred": 0.283652970219418
+  },
+  "B eval_600 protected 0.9": {
+   "raw": 0.30463428417115407,
+   "centred": 0.283652970219418
+  },
+  "B gmu protected 0.8": {
+   "raw": 0.27636059716477185,
+   "centred": 0.24491484926995608
+  },
+  "B gmu protected 0.9": {
+   "raw": 0.2140126043141847,
+   "centred": 0.23646513726795432
+  },
+  "B l2arctic_6spk protected 0.8": {
+   "raw": 0.31181130200523505,
+   "centred": 0.3178862212966285
+  },
+  "B l2arctic_6spk protected 0.9": {
+   "raw": 0.2529953779740983,
+   "centred": 0.3132009961607229
+  },
+  "B epadb_test protected 0.8": {
+   "raw": 0.49470824294360877,
+   "centred": 0.49230828707529434
+  },
+  "B epadb_test protected 0.9": {
+   "raw": 0.4768163626217424,
+   "centred": 0.4532539164221262
+  },
+  "B l2arctic_all protected 0.8": {
+   "raw": 0.2819193106607206,
+   "centred": 0.2505501608268941
+  },
+  "B l2arctic_all protected 0.9": {
+   "raw": 0.25535103952548377,
+   "centred": 0.24655209629659436
+  },
+  "B epadb_all protected 0.8": {
+   "raw": 0.46231645320290604,
+   "centred": 0.4317624274690885
+  },
+  "B epadb_all protected 0.9": {
+   "raw": 0.40235058585991873,
+   "centred": 0.3964648256370252
+  },
+  "C eval_600 protected 0.8": {
+   "raw": 0.31943742057477814,
+   "centred": 0.3302473751424124
+  },
+  "C eval_600 protected 0.9": {
+   "raw": 0.31943742057477814,
+   "centred": 0.3302473751424124
+  },
+  "C gmu protected 0.8": {
+   "raw": 0.2630755002862974,
+   "centred": 0.2884722134113767
+  },
+  "C gmu protected 0.9": {
+   "raw": 0.19402217577608044,
+   "centred": 0.25610851889629355
+  },
+  "C l2arctic_6spk protected 0.8": {
+   "raw": 0.32576207428385556,
+   "centred": 0.31677713361823945
+  },
+  "C l2arctic_6spk protected 0.9": {
+   "raw": 0.24029328177075535,
+   "centred": 0.31250187528106704
+  },
+  "C epadb_test protected 0.8": {
+   "raw": 0.4919610441630716,
+   "centred": 0.4888307134244327
+  },
+  "C epadb_test protected 0.9": {
+   "raw": 0.4593789516917354,
+   "centred": 0.4606907275989804
+  },
+  "C l2arctic_all protected 0.8": {
+   "raw": 0.2869689163096959,
+   "centred": 0.2705400796109562
+  },
+  "C l2arctic_all protected 0.9": {
+   "raw": 0.275968940668041,
+   "centred": 0.2669116775479942
+  },
+  "C epadb_all protected 0.8": {
+   "raw": 0.4606239620631611,
+   "centred": 0.45032846010699656
+  },
+  "C epadb_all protected 0.9": {
+   "raw": 0.37994404119759856,
+   "centred": 0.41269437276105964
+  },
+  "D eval_600 protected 0.8": {
+   "raw": 0.3088579369513517,
+   "centred": 0.29462888624362193
+  },
+  "D eval_600 protected 0.9": {
+   "raw": 0.3088579369513517,
+   "centred": 0.29462888624362193
+  },
+  "D gmu protected 0.8": {
+   "raw": 0.22904880496232596,
+   "centred": 0.2665159326669146
+  },
+  "D gmu protected 0.9": {
+   "raw": 0.20647087336418227,
+   "centred": 0.2610066263559813
+  },
+  "D l2arctic_6spk protected 0.8": {
+   "raw": 0.31199896883892225,
+   "centred": 0.3111165391511447
+  },
+  "D l2arctic_6spk protected 0.9": {
+   "raw": 0.2231379457140293,
+   "centred": 0.3023930766072514
+  },
+  "D epadb_test protected 0.8": {
+   "raw": 0.4956827418042613,
+   "centred": 0.49149905360196294
+  },
+  "D epadb_test protected 0.9": {
+   "raw": 0.4602265474221706,
+   "centred": 0.4687460592129646
+  },
+  "D l2arctic_all protected 0.8": {
+   "raw": 0.2712608464197841,
+   "centred": 0.25767628099381035
+  },
+  "D l2arctic_all protected 0.9": {
+   "raw": 0.26042774173821565,
+   "centred": 0.2513568250743093
+  },
+  "D epadb_all protected 0.8": {
+   "raw": 0.4544934432731428,
+   "centred": 0.43715123147239
+  },
+  "D epadb_all protected 0.9": {
+   "raw": 0.3690463704647286,
+   "centred": 0.39625633283309225
+  },
+  "L eval_600 protected 0.8": {
+   "raw": 0.3082959880150073,
+   "centred": 0.2922804242083305
+  },
+  "L eval_600 protected 0.9": {
+   "raw": 0.3082959880150073,
+   "centred": 0.2922804242083305
+  },
+  "L gmu protected 0.8": {
+   "raw": 0.246926710206014,
+   "centred": 0.26921342564210554
+  },
+  "L gmu protected 0.9": {
+   "raw": 0.20857503417546136,
+   "centred": 0.23104199326189107
+  },
+  "L l2arctic_6spk protected 0.8": {
+   "raw": 0.3207612043954044,
+   "centred": 0.32109377617634344
+  },
+  "L l2arctic_6spk protected 0.9": {
+   "raw": 0.24030342117023193,
+   "centred": 0.3077544374162176
+  },
+  "L epadb_test protected 0.8": {
+   "raw": 0.4937224168294527,
+   "centred": 0.49197843026071014
+  },
+  "L epadb_test protected 0.9": {
+   "raw": 0.4614845067298253,
+   "centred": 0.4660830236919108
+  },
+  "L l2arctic_all protected 0.8": {
+   "raw": 0.28186514895088355,
+   "centred": 0.2581206452616346
+  },
+  "L l2arctic_all protected 0.9": {
+   "raw": 0.27941525859345057,
+   "centred": 0.24639248684579415
+  },
+  "L epadb_all protected 0.8": {
+   "raw": 0.456138450040311,
+   "centred": 0.4459458713177335
+  },
+  "L epadb_all protected 0.9": {
+   "raw": 0.3645030694642616,
+   "centred": 0.4082473506565989
+  }
+ },
+ "in_domain": {
+  "A raw": {
+   "speakers": 34,
+   "calibration_speakers": 20,
+   "pooled": {
+    "share_within_budget": 0.48657142857142843,
+    "mean_frr": 0.05483412790627609,
+    "recall": 0.4273222698355297
+   },
+   "speaker_80": {
+    "share_within_budget": 0.8134285714285703,
+    "mean_frr": 0.03916142285684611,
+    "recall": 0.3560975788469655
+   },
+   "speaker_90": {
+    "share_within_budget": 0.9049999999999984,
+    "mean_frr": 0.02988103277786157,
+    "recall": 0.3026173142043237
+   }
+  },
+  "A centred": {
+   "speakers": 34,
+   "calibration_speakers": 20,
+   "pooled": {
+    "share_within_budget": 0.3947142857142855,
+    "mean_frr": 0.06438290293779671,
+    "recall": 0.46551008821835865
+   },
+   "speaker_80": {
+    "share_within_budget": 0.806857142857142,
+    "mean_frr": 0.03257366346564604,
+    "recall": 0.32561978673289355
+   },
+   "speaker_90": {
+    "share_within_budget": 0.904857142857142,
+    "mean_frr": 0.025438381385748648,
+    "recall": 0.2874941086721858
+   }
+  },
+  "B raw": {
+   "speakers": 34,
+   "calibration_speakers": 20,
+   "pooled": {
+    "share_within_budget": 0.4830000000000001,
+    "mean_frr": 0.05529133464959908,
+    "recall": 0.4680039970039668
+   },
+   "speaker_80": {
+    "share_within_budget": 0.8029999999999986,
+    "mean_frr": 0.037793818128427734,
+    "recall": 0.37781268588054756
+   },
+   "speaker_90": {
+    "share_within_budget": 0.9002857142857144,
+    "mean_frr": 0.028592010868434766,
+    "recall": 0.32173056158066443
+   }
+  },
+  "B centred": {
+   "speakers": 34,
+   "calibration_speakers": 20,
+   "pooled": {
+    "share_within_budget": 0.4195714285714282,
+    "mean_frr": 0.060692272607901464,
+    "recall": 0.4873423255459262
+   },
+   "speaker_80": {
+    "share_within_budget": 0.8075714285714273,
+    "mean_frr": 0.0319058929538106,
+    "recall": 0.3464346952603105
+   },
+   "speaker_90": {
+    "share_within_budget": 0.9021428571428567,
+    "mean_frr": 0.023649413311274254,
+    "recall": 0.2967975896059462
+   }
+  },
+  "C raw": {
+   "speakers": 34,
+   "calibration_speakers": 20,
+   "pooled": {
+    "share_within_budget": 0.43214285714285683,
+    "mean_frr": 0.057831281572019014,
+    "recall": 0.469928688837129
+   },
+   "speaker_80": {
+    "share_within_budget": 0.8114285714285703,
+    "mean_frr": 0.03923034235332061,
+    "recall": 0.38135747574328177
+   },
+   "speaker_90": {
+    "share_within_budget": 0.9034285714285711,
+    "mean_frr": 0.02776899131195956,
+    "recall": 0.30469468075476935
+   }
+  },
+  "C centred": {
+   "speakers": 34,
+   "calibration_speakers": 20,
+   "pooled": {
+    "share_within_budget": 0.4069999999999999,
+    "mean_frr": 0.06029065206011384,
+    "recall": 0.4925806465677186
+   },
+   "speaker_80": {
+    "share_within_budget": 0.8052857142857139,
+    "mean_frr": 0.033363550783432165,
+    "recall": 0.3633286676785034
+   },
+   "speaker_90": {
+    "share_within_budget": 0.9045714285714275,
+    "mean_frr": 0.025908051362573056,
+    "recall": 0.31551761150155866
+   }
+  },
+  "D raw": {
+   "speakers": 34,
+   "calibration_speakers": 20,
+   "pooled": {
+    "share_within_budget": 0.4208571428571424,
+    "mean_frr": 0.05806929340935632,
+    "recall": 0.4625549867343474
+   },
+   "speaker_80": {
+    "share_within_budget": 0.8161428571428566,
+    "mean_frr": 0.03859286730573394,
+    "recall": 0.37161183269545467
+   },
+   "speaker_90": {
+    "share_within_budget": 0.9111428571428563,
+    "mean_frr": 0.026630001050184933,
+    "recall": 0.2955444178576163
+   }
+  },
+  "D centred": {
+   "speakers": 34,
+   "calibration_speakers": 20,
+   "pooled": {
+    "share_within_budget": 0.42071428571428593,
+    "mean_frr": 0.06029778531310576,
+    "recall": 0.4797925141720816
+   },
+   "speaker_80": {
+    "share_within_budget": 0.8141428571428562,
+    "mean_frr": 0.03163821237657343,
+    "recall": 0.3423825808348795
+   },
+   "speaker_90": {
+    "share_within_budget": 0.9079999999999988,
+    "mean_frr": 0.02366858495175493,
+    "recall": 0.295113181809099
+   }
+  },
+  "L raw": {
+   "speakers": 34,
+   "calibration_speakers": 20,
+   "pooled": {
+    "share_within_budget": 0.394571428571428,
+    "mean_frr": 0.05839123876041877,
+    "recall": 0.47361574285034624
+   },
+   "speaker_80": {
+    "share_within_budget": 0.8098571428571432,
+    "mean_frr": 0.03823406109231606,
+    "recall": 0.37750585388623803
+   },
+   "speaker_90": {
+    "share_within_budget": 0.9047142857142851,
+    "mean_frr": 0.025729412207787614,
+    "recall": 0.29762155518159034
+   }
+  },
+  "L centred": {
+   "speakers": 34,
+   "calibration_speakers": 20,
+   "pooled": {
+    "share_within_budget": 0.4119999999999999,
+    "mean_frr": 0.0602123156798453,
+    "recall": 0.4851869567744523
+   },
+   "speaker_80": {
+    "share_within_budget": 0.811714285714285,
+    "mean_frr": 0.031583296021949765,
+    "recall": 0.350424132770064
+   },
+   "speaker_90": {
+    "share_within_budget": 0.902285714285714,
+    "mean_frr": 0.023939674341444304,
+    "recall": 0.30197960095596316
+   }
+  }
+ }
+}
