@@ -4,7 +4,7 @@ Ngày 2026-12-29. Dựa trên [REPOSITORY_FORENSIC_AUDIT.md](REPOSITORY_FORENSIC
 
 Mọi con số trong mục 1 là **thăm dò** trên các tập đã xem trước. Chúng dùng để chọn hướng, không phải kết quả của paper.
 
-**Trạng thái:** đã chốt, người phụ trách đồng ý ngày 2026-12-29. Vẫn phải xem lại nếu B16 hoặc bài FDSE 2022 đã đo báo oan theo người học (mục 7).
+**Trạng thái:** người phụ trách đồng ý hướng H5 ngày 2026-12-29. **Giai đoạn 2 đã thu hẹp H5; mục 8 thay thế các mục 2–4, 6 và 7 ở chỗ nào khác nhau.** Bản thu hẹp chờ người phụ trách duyệt.
 
 ## Quyết định
 
@@ -157,3 +157,45 @@ Khoảng cách không lớn: nếu trừ 2 điểm ở cả tính mới lẫn r�
 
 5. Khóa bằng một commit riêng: detector, checkpoint, ngưỡng, quy tắc, code và SHA-256. HANU-Test là 20 người P1S01–P1S20. Ghi rõ đầu ra không nhãn trên tập này đã bị xem ít nhất ba lần. Mở nhãn một lần.
 6. Có hồ sơ đồng thuận, đạo đức và quyền công bố của HANU.
+
+## 8. Cập nhật giai đoạn 2: H5 bị thu hẹp
+
+### Phần nào đã bị bác bỏ
+
+| Ý ở giai đoạn 1 | Kết quả kiểm tra | Nguồn |
+|---|---|---|
+| "Phép đo thì chưa thấy" | **Sai.** FRR từng người đã được in cho 5 người, một âm | N01 |
+| Quy trình hiệu chuẩn theo người nói là đóng góp số 2 | **Đã có đúng quy tắc này** | S01, Algorithm 2 |
+| Ngưỡng riêng cho từng người | Đã có từ 2000 và 2009 | A01, N03 |
+| "Sang GMU, lời hứa có thể hụt" | Phần lớn có thể do bản thu chỉ có 4 câu. Cắt người hiệu chuẩn còn 4 câu thì số người vượt mức ở cấu hình C giảm từ 4 xuống khoảng 3 | [pilot_variance.json](analysis/pilot_variance.json) |
+| "Chuẩn hóa có hại trong corpus sạch, có lợi khi đổi corpus" | Chưa kết luận được. Sai số chuẩn 2–5 điểm, lớn bằng hoặc hơn hiệu quan sát được | như trên |
+| Chỉ có điểm cho 45 người | Chỉ đúng với họ cấu hình HANU | [DATASET_ELIGIBILITY_MATRIX.md](protocol/DATASET_ELIGIBILITY_MATRIX.md) |
+
+### Phần nào còn lại
+
+> Chưa tìm thấy bài nào đặt ngưỡng MDD nhiều âm cho người học L2 theo một mục tiêu FRR **cho từng người học mới**, rồi báo cái giá bằng số lỗi bị bỏ sót và kiểm tra khi đổi corpus.
+
+Đây là đóng góp **thực nghiệm**, không phải phương pháp. Câu trên còn phụ thuộc hai bài chưa đọc được (B16, N10).
+
+**Tên tạm mới:** *Five Percent for Whom? The Cost and Transfer of Per-Learner False-Alarm Budgets in Phone-Level Mispronunciation Detection*
+
+### Chấm lại
+
+| Tiêu chí | H3 cũ → mới | H4 cũ → mới | H5 cũ → mới | Lý do |
+|---|---|---|---|---|
+| Tính mới | 2 → 2 | 3 → 3 | 3 → **2** | N01, S01, N03 |
+| Khả thi | 3 → 4 | 4 → 5 | 3 → 4 | speechocean762 có 250 người hợp lệ cho cả hai detector |
+| Chi phí tính toán | 4 → 4 | 4 → 4 | 3 → 4 | Không phải train, chỉ chạy suy luận |
+| Rủi ro trùng lặp | 1 → 1 | 2 → 2 | 4 → **3** | Đo từng người rất dễ làm; nhóm khác có thể thêm nhanh |
+| Các tiêu chí khác | giữ | giữ | giữ | |
+| **Tổng** | 23 → **24** | 27 → **28** | 31 → **31** | |
+
+H1 (20) và H2 (14) không có bằng chứng mới. Điểm là đánh giá của lead, không phải số đo. H5 hơn H4 **3 điểm**, ít hơn trước.
+
+**Quyết định: giữ H5 bản thu hẹp, H4 là dự phòng.** Lý do: câu hỏi về cái giá vẫn chưa thấy ai trả lời, kết quả âm vẫn viết được, và H4 dùng lại được cùng dữ liệu và code. Không có hướng thay thế nào mạnh hơn rõ rệt.
+
+### Đính chính số liệu
+
+- Mục 6 ghi HANU-Test bác lời hứa khi tối đa 12/20 người đạt, p = 0,032. Quy tắc giữ nguyên nhưng **p đúng là 0,042**, vì 20 người dùng chung một ngưỡng. Công suất khi thật ra chỉ bảo vệ 50% là 0,87.
+- Mục 7, việc 2 (hai annotator của EpaDB) chưa làm được: nhãn người thứ hai không có trên máy.
+- FRR từng người trên EpaDB ở mục 1 bị lệch vì repo bỏ 54% số câu, và bỏ nhiều hơn ở người yếu. Không dùng để kết luận.

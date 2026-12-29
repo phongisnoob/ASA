@@ -36,3 +36,21 @@ Yêu cầu chi tiết của giai đoạn 1 đến sau bản đầu. Chỉ thêm 
 ## 2026-12-29: chốt hướng
 
 Người phụ trách đồng ý hướng H5, kiểm soát báo oan cho từng người học. Chưa bắt đầu giai đoạn 2.
+
+## 2026-12-29: Giai đoạn 2, thử bác bỏ và viết protocol
+
+Không train, không đổi checkpoint, không mở dữ liệu hay nhãn HANU-Test.
+
+- **Subagent:** ba luồng (tính mới, thống kê, corpus). Reviewer độc lập đã được giao nhưng **kết quả chưa được đưa vào** khi commit.
+- **Lead tự kiểm tra:** hai bảng của N01; đoạn ngưỡng của N03; Algorithm 2 và Theorem 2 của S01; đoạn gán lại nhãn của N08; tương quan loại trừ của EpaDB; checkpoint của D2 có trên máy.
+- **Chưa làm được:** đọc B16 và N10. Springer trả lỗi 503 cho curl, công cụ đọc web và trình duyệt.
+
+**Điều đã đổi:**
+
+1. "Đo FRR từng người" và "quy tắc theo người nói" không còn là đóng góp.
+2. Kiểm định đổi dấu theo cặp người nói bị loại: mô phỏng cho mức sai 15–27% thay vì 5%.
+3. RQ2 chuyển sang speechocean762, vì L2-ARCTIC và EpaDB không đủ người.
+4. Bảo vệ đo bằng leave-one-out trong một corpus luôn đúng do cách tính. Không dùng làm bằng chứng.
+5. Phải cho người hiệu chuẩn và người đích có bản thu dài như nhau.
+
+**Script mới:** `learner_rules.py`, `protocol_simulation.py`, `pilot_variance.py`, `test_learner_rules.py`. Seed 20261229.

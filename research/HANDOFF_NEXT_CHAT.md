@@ -1,48 +1,55 @@
 # Bàn giao
 
-Branch: `research/asa-unified-pronunciation-assessment`. Commit nội dung giai đoạn 1: `f1dfbb1d228d056e93b00cb962f197718c810f3b`. Bản đầu, đã được thay: `443c72c`.
+Branch: `research/asa-unified-pronunciation-assessment`. Commit nội dung giai đoạn 2: `CONTENT_SHA`. Giai đoạn 1: `f1dfbb1`.
 
 ## Trạng thái
 
 | Hạng mục | Trạng thái |
 |---|---|
-| Forensic audit | Xong. Số PER và phần lớn metric chỉ đối chiếu với JSON, chưa tính lại từ đầu |
-| Ma trận tài liệu | 96 nguồn. "Full text" nghĩa là đọc các mục ghi trong bảng, không phải đọc hết bài |
-| So sánh cuộc thi và rubric | Xong, có script kiểm tra công thức |
-| Hướng nghiên cứu | **Đã chốt** (H5), người phụ trách đồng ý ngày 2026-12-29 |
-| Protocol | **Chưa có bản khóa** |
-| Nhãn HANU | Chưa có |
-| Train hoặc sửa mô hình | Chưa làm |
+| Hướng nghiên cứu | H5 **bản thu hẹp**, chờ người phụ trách duyệt |
+| Hai bài chặn (B16, N10) | **Chưa đọc được.** Springer trả lỗi 503 ngày 2026-12-29 |
+| Protocol | Bản nháp đủ mục, **chưa khóa** |
+| Phản biện độc lập cho protocol | **Chưa xong**; phải làm trước khi khóa |
+| Mô phỏng và test | Xong, seed 20261229 |
+| Kiểm kê corpus | Xong. Giấy phép EpaDB còn mâu thuẫn |
+| Hướng dẫn gán nhãn | Có đề xuất, chưa áp dụng |
+| Train, đổi checkpoint, mở HANU-Test | Chưa làm |
 
 ## Kết luận chính
 
-1. **Hướng:** kiểm soát báo oan cho từng người học trong MDD mức âm vị. Xem [RESEARCH_DIRECTION_DECISION.md](RESEARCH_DIRECTION_DECISION.md).
-2. **Không dùng** "hierarchical", "assessment" hay "L1 shift" làm luận điểm. DPAC-Net (IEEE Access 2026) đã làm hiệu chuẩn theo L1, có cả fold người Việt.
-3. **HANU** không có nhãn của người, nên chỉ là phần xác nhận có điều kiện.
-4. **96,4% câu test LOSO** có văn bản trùng tập train. Mọi kết quả phải kèm baseline lời câu.
-5. Mọi con số về từng người học hiện có là thăm dò trên tập đã xem.
+1. **H5 mất hai đóng góp:** đo FRR từng người (N01 đã làm) và quy tắc đặt ngưỡng theo người nói (S01 đã có). Còn lại là cái giá về recall và khả năng chuyển corpus.
+2. **speechocean762 là corpus chính** cho RQ1 và RQ2: 250 người hợp lệ với cả hai detector, không trùng văn bản, 5 chuyên gia chấm. Không có nó thì chỉ còn 20 người.
+3. **Không phải train gì.** Cần chạy suy luận cho D2 trên speechocean762.
+4. **Kiểm định theo cặp người nói sai 15–27%** vì dùng chung ngưỡng. Phải bootstrap và đặt lại ngưỡng mỗi lần.
+5. **Lời hứa 80% chỉ là trung bình**, không phải bảo đảm cho từng người.
 
-## Việc cần con người
+Đọc theo thứ tự: [RESEARCH_DIRECTION_DECISION.md](RESEARCH_DIRECTION_DECISION.md) mục 8, [RESEARCH_PROTOCOL_DRAFT.md](protocol/RESEARCH_PROTOCOL_DRAFT.md), [PROTOCOL_RISKS.md](protocol/PROTOCOL_RISKS.md).
 
-- Chia ranh giới với các bài khác của nhóm.
-- Lấy toàn văn B16 (10.1007/978-981-96-3358-6_40) và bài FDSE 2022 (10.1007/978-981-19-8069-5_48).
-- Hồ sơ đồng thuận, đạo đức và quyền công bố của HANU.
-- Người gán nhãn cho HANU-Test, sau khi sửa hướng dẫn.
-- Quyền dùng GPU để chạy detector trên toàn bộ người nói có nhãn.
+## Việc cần con người trước khi khóa
 
-## Giai đoạn 2 đề xuất
+1. Duyệt hoặc bác hướng thu hẹp.
+2. Lấy toàn văn B16 (10.1007/978-981-96-3358-6_40) và N10 (10.1007/978-981-19-8069-5_48).
+3. Hỏi tác giả EpaDB về giấy phép và nhãn chính thức từng âm.
+4. Chia ranh giới với các bài khác của nhóm.
+5. Hồ sơ đồng thuận, đạo đức và quyền công bố HANU (chỉ cần cho RQ4).
 
-1. Đọc hai bài còn thiếu. Dừng nếu một bài đã đo báo oan theo người học.
-2. Lập danh sách người nói có nhãn âm vị của L2-ARCTIC, EpaDB, GMU và speechocean762, và định nghĩa "âm đúng" cho từng corpus.
-3. Loại 10 người EpaDB dev khỏi nhóm hiệu chuẩn. Ước lượng gộp mức bất đồng annotator của EpaDB.
-4. Viết bộ đánh giá theo người học kèm test: đường (tỷ lệ người được bảo vệ, tỷ lệ bắt lỗi), nhiễu lấy mẫu, các baseline L01, ngưỡng theo âm, lời câu. Ưu tiên kiểm tra chuẩn hóa theo người học khi đổi corpus, vì đó là tín hiệu đáng theo nhất.
-5. Lên kế hoạch chạy hai detector khác backbone, không người nào vừa train vừa kiểm tra.
-6. Sửa hướng dẫn gán nhãn, viết protocol để khóa. Chưa mở nhãn HANU-Test.
+## Giai đoạn 3 đề xuất
 
-## Chạy lại các script
+1. Cho một reviewer độc lập soát protocol (giai đoạn 2 dừng trước khi có kết quả), rồi sửa theo góp ý và hai bài còn thiếu.
+2. Viết code đánh giá từ `learner_rules.py`, kèm test trên dữ liệu tổng hợp và kiểm tra trùng người nói.
+3. Thống nhất quy tắc `*`/`err` của L2-ARCTIC.
+4. **Commit khóa** protocol, code, SHA-256 checkpoint và danh sách người nói.
+5. Dừng để duyệt. Chỉ chạy suy luận và phân tích sau khi khóa.
 
-`per_learner_feasibility.py`, `selective_feasibility.py` và `speaker_level_and_text_baseline.py` cần file điểm riêng, **không có trong repo**. `shared_task_metrics.py` và `design_simulation.py` chạy được ngay từ GitHub.
+## Chạy lại
+
+```
+python -m pytest research/analysis -q
+python research/analysis/protocol_simulation.py OUT_JSON
+```
+
+`pilot_variance.py` cần file điểm riêng, **không có trong repo**.
 
 ## Prompt gợi ý cho chat sau
 
-> Tiếp tục branch `research/asa-unified-pronunciation-assessment` của repo ASA. Đọc `research/HANDOFF_NEXT_CHAT.md` và `research/RESEARCH_DIRECTION_DECISION.md`, rồi thực hiện Giai đoạn 2 đúng như mục "Giai đoạn 2 đề xuất". Giữ các quy tắc cũ: không merge nhánh HANU, không mở nhãn HANU-Test, không đưa dữ liệu riêng vào repo. Commit, push branch nghiên cứu, cập nhật handoff rồi dừng.
+> Tiếp tục branch `research/asa-unified-pronunciation-assessment` của repo ASA. Đọc `research/HANDOFF_NEXT_CHAT.md`, `research/RESEARCH_DIRECTION_DECISION.md` mục 8 và toàn bộ `research/protocol/`, rồi thực hiện Giai đoạn 3 đúng như mục "Giai đoạn 3 đề xuất". Giữ các quy tắc cũ: không merge nhánh HANU, không mở nhãn HANU-Test, không train, không đưa dữ liệu riêng vào repo. Commit, push branch nghiên cứu, cập nhật handoff rồi dừng.
