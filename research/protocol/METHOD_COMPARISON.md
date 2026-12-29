@@ -22,7 +22,7 @@ Ký hiệu: `s` điểm thô, `i` người, `p` âm, `t` ngưỡng chung theo qu
 | 3 | Quy tắc theo người nói / conformal | `s > t` | Người hiệu chuẩn có nhãn, mỗi người nhiều câu | **Câu biên** (S01) | Dùng được |
 | 4 | Conformal mức tin cậy cao | `s > max q_i` | 14 người cho 80%, 29 cho 90% (độ tin 95%) | **PAC** (S08, S13) | Dùng được |
 | 5 | Theo nhóm (L1, tuổi) | `s > t_g` | Ít nhất 4 người **mỗi nhóm** cho 80%, 9 cho 90% | Câu biên trong từng nhóm (S05) | Phải biết nhóm |
-| 6 | Trừ trung vị của người học | `s − med_i > t` | Bản thu **không nhãn** của người mới | Câu biên, nếu mọi người qua cùng phép biến đổi | Phải có bản thu trước |
+| 6 | Trừ trung vị của người học | `s − med_i > t` | Bản thu **không nhãn** của người mới | Câu biên, nếu mọi người qua cùng phép biến đổi | Chấm sau khi đọc xong cả bài |
 | 7 | Từ chối dựa vào điểm thứ hai | Báo khi `s > t` và điểm thứ hai đồng ý | Như 2 hoặc 8 | Câu biên, nếu đặt ngưỡng trên quyết định cuối | Dùng được |
 | 8 | Chỉ lời câu | `log-odds(lỗi của p) > t` | Bảng lỗi theo âm từ người khác | Câu biên | Dùng được |
 
@@ -60,6 +60,7 @@ Mục tiêu bảo vệ 80%. Mỗi ô là phần trăm người trong mức / rec
 | Người nói khác nhau nhiều | 66/37 | 81/29 | 81/30 | 82/38 | 82/37 | 81/16 | 81/34 |
 
 **Đọc bảng:**
+- Trung vị ở đây tính cả 4 câu đầu vốn không đem đánh giá. Vì vậy ở dòng "người mới 4 câu" nó dùng 8 câu, và số 71% có thể còn lạc quan.
 - Trừ trung vị chỉ có lợi khi người nói **khác nhau về mức điểm**. Nếu họ giống nhau, nó làm mất khoảng 2 điểm.
 - Nó chịu được lệch tịnh tiến nhưng **gãy nặng hơn điểm thô** khi độ rộng phân bố đổi, và che lỗi của người sai nhiều.
 - Mô phỏng này dựng lệch theo kiểu tịnh tiến, nên **vốn thiên vị** cho cách trừ trung vị. Vì vậy cần dữ liệu thật.
@@ -77,13 +78,14 @@ Mục tiêu bảo vệ 80%. Mỗi ô là phần trăm người trong mức / rec
 | Cùng chính sách từ chối | Âm từ chối ở lại mẫu số |
 | Báo đủ | Bảo vệ, recall, FAR, độ phủ, FDR, FRR cao nhất |
 
-**Không chọn "phương pháp thắng" trên người hiệu chuẩn.** Chọn 1 trong 4 cách trên chính 19 người hiệu chuẩn làm tỷ lệ vượt mức tăng từ 10% lên khoảng 17% nếu bốn cách độc lập nhau (tính chính xác). Protocol đăng ký trước một so sánh chính.
+**Không chọn "phương pháp thắng" trên người hiệu chuẩn.** Chọn 1 trong 4 cách trên chính 19 người hiệu chuẩn làm tỷ lệ vượt mức tăng từ 10% lên khoảng 17% khi mục tiêu bảo vệ là 90%, hoặc từ 20% lên khoảng 29% khi mục tiêu là 80%, nếu bốn cách độc lập nhau (tính chính xác). Protocol đăng ký trước một so sánh chính.
 
 ## 6. Chọn gì
 
-- **So sánh chính:** cách 6 với cách 3. Đây là cách duy nhất không cần nhãn mới, có thể dời đường đánh đổi, và có tín hiệu trái chiều trong dữ liệu thăm dò.
-- **Baseline bắt buộc:** 1, 2, 8 và audio + lời câu.
-- **Phụ:** 5 (trẻ em và người lớn), 7, và chuẩn hóa kiểu L01.
+- **So sánh chính:** cách 6 với cách 3. Trong các cách không cần nhãn của người mới và có thể dời đường đánh đổi, đây là cách duy nhất dùng thông tin của **chính người học** và không cần bảng học từ người khác, nên dùng được đủ 250 người. Hướng tác động chưa rõ.
+- **Baseline bắt buộc:** 1, 2, 8, audio + lời câu, và chuẩn hóa kiểu L01.
+- **Phụ:** 5 (trẻ em và người lớn) và 7.
+- Cách 2, 8 và audio + lời câu học bảng trên 125 người *train* và so với điểm thô trên 125 người *test*. **Không** đặt cạnh con số 250 người của so sánh chính.
 - **Không đưa vào:** ngưỡng riêng từ vài câu có nhãn chỉ là mốc tham khảo, vì tốn công gán nhãn của mỗi người học.
 
 ## 7. Kiến thức cổ điển, không nhận là mới

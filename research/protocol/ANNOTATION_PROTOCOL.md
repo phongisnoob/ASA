@@ -14,14 +14,14 @@
 |---|---|---|
 | TextGrid điền sẵn âm chuẩn | Người gán dễ để nguyên, làm **ít lỗi giả tạo** | Nghe mù ở lượt 1 |
 | Câu có `*`/`err` bị bỏ cả câu | Mất dữ liệu nhiều hơn ở người yếu | Che đúng âm đó |
-| Không phân biệt "đã nghe, đúng" với "chưa nghe" | Không kiểm tra được | Mỗi âm phải có một quyết định |
-| Âm tắc cuối không bật hơi tính là đúng | Hợp lý, nhưng máy hay báo sai ở đây | Thêm nhãn riêng, chấm cả hai cách |
+| Không phân biệt "đã nghe, đúng" với "chưa nghe" | Không kiểm tra được | Lượt 1 bắt buộc ghi đủ mọi từ; phần mềm báo từ còn trống |
+| Âm tắc cuối không nhả tính là đúng | Hợp lý, nhưng máy hay báo sai ở đây | Thêm nhãn riêng, chấm cả hai cách |
 | Chỉ 4 người nói có hai lượt gán | Không ước lượng được sai số giữa người gán | Gán đôi cho **cả 20** người |
 
 ## 3. Quy trình cho mỗi câu
 
 1. **Lượt 1, nghe mù.** Chỉ thấy chữ viết và ranh giới từ. Không thấy âm chuẩn, kết quả mô hình hay bản của người khác. Ghi **âm nghe được**.
-2. **Lượt 2, đối chiếu.** Phần mềm căn chuỗi nghe được với các dạng chuẩn. Người gán chỉ xác nhận các chỗ khác nhau. **Lưu cả hai lượt**; báo số nhãn đổi giữa hai lượt.
+2. **Lượt 2, đối chiếu.** Phần mềm căn chuỗi nghe được với các dạng chuẩn. Chỗ khớp tự nhận nhãn `đúng` (quyết định đã có từ lượt 1). Người gán xem các chỗ khác nhau **và một mẫu 10% chỗ khớp chọn ngẫu nhiên**, để không chỉ sửa theo một chiều. **Lưu cả hai lượt**; báo số nhãn đổi giữa hai lượt.
 3. Người thứ hai làm lại hai bước, độc lập.
 
 **Người thấy chữ viết vẫn bị ảnh hưởng.** Không thể bỏ hẳn, nhưng nên có một mẫu nhỏ chỉ nghe từng đoạn ngắn không kèm chữ để đo mức ảnh hưởng.
@@ -32,24 +32,34 @@
 |---|---|---|
 | `đúng` | Nghe ra âm chuẩn hoặc một biến thể được chấp nhận | Đúng |
 | `thay` + âm nghe được | Nghe ra âm khác trong bộ 39 âm | Sai |
-| `lệch` + âm gần nhất | Nằm giữa hai âm hoặc không phải âm tiếng Anh | Sai, báo riêng |
+| `lệch` + âm gần nhất | Nằm giữa hai âm hoặc không phải âm tiếng Anh | Sai. Như `*` của L2-ARCTIC. Độ nhạy: che |
 | `bỏ` | Không có âm nào | Sai |
 | `thêm` + âm | Có âm thừa | Báo riêng, không vào FRR |
-| `không bật` | Âm tắc cuối từ không bật hơi | Chính: đúng. Độ nhạy: sai |
+| `không nhả` | Âm tắc cuối từ có khép nhưng không nhả (unreleased) | Chính: đúng. Độ nhạy: sai |
 | `không chắc` | Nghe nhiều lần vẫn không quyết được | Che, báo tỷ lệ theo người |
 | `không nghe được` | Nhiễu, ho, mất tiếng | Che, báo tỷ lệ theo người |
 
-Thêm một ô **độ chắc chắn** (chắc / không chắc) và cờ **ranh giới mờ**. Cờ này chỉ dùng để tính lại kết quả khi bỏ các âm đó.
+Thêm một ô **độ tin** (cao / thấp) cho các âm vẫn có nhãn, và cờ **ranh giới mờ**. Cờ này chỉ dùng để tính lại kết quả khi bỏ các âm đó.
 
-**Biến thể được chấp nhận** phải chốt trước thành danh sách: dạng yếu của từ chức năng, âm vỗ, âm tắc cuối không bật hơi, nối âm, các phát âm khác nhau trong từ điển. Tránh lỗi của cách làm EpaDB trong repo, nơi mọi thứ khác dạng từ điển đều thành lỗi.
+**Tình huống đặc biệt** (giữ như hướng dẫn cũ, thêm cách tính):
+
+| Tình huống | Cách ghi |
+|---|---|
+| Bỏ cả từ | `bỏ` cho từng âm, cờ **mức từ**. Độ nhạy: loại các từ này |
+| Đọc thành từ khác | Gán theo âm của từ mẫu, cờ **mức từ** |
+| Lặp hoặc tự sửa | Chấm lần cuối; phần trước không gán |
+
+**Ghép với hệ thống:** nhãn gắn vào âm chuẩn do M2 sinh ra. Âm không ghép được thì bỏ và báo tỷ lệ theo người, như với speechocean762.
+
+**Biến thể được chấp nhận** phải chốt trước thành danh sách: dạng yếu của từ chức năng, âm vỗ, âm tắc cuối không nhả, nối âm, các phát âm khác nhau trong từ điển. Tránh lỗi của cách làm EpaDB trong repo, nơi mọi thứ khác dạng từ điển đều thành lỗi.
 
 ## 5. Người gán và phân xử
 
 - Hai người gán, cả hai có đào tạo ngữ âm. Ghi mã người gán, không ghi tên.
-- **Phân xử:** người thứ ba quyết định chỗ khác nhau, sau khi đã lưu hai bản độc lập. Hai bản gốc không bao giờ bị sửa.
+- **Phân xử:** người thứ ba quyết định chỗ khác nhau, sau khi đã lưu hai bản độc lập. Người này không biết bản nào của ai, nghe trước rồi mới thấy hai nhãn, và không thấy kết quả mô hình. Hai bản gốc không bao giờ bị sửa.
 - **Nhãn chính** là bản đã phân xử. Độ nhạy: tính lại với bản của từng người.
 - **Tập luyện** trên người HANU-Train không thuộc 20 người test. Sửa hướng dẫn chỉ trong giai đoạn này.
-- Hai người chia đều thứ tự ngẫu nhiên. Cùng một người nói không gán liền một mạch, để giảm việc quen giọng.
+- Cả hai người gán **toàn bộ** dữ liệu, mỗi người theo một thứ tự ngẫu nhiên riêng. Câu của cùng một người nói không xếp liền nhau, để giảm việc quen giọng.
 
 ## 6. Độ đồng thuận
 

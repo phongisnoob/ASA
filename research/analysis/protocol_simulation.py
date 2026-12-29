@@ -37,15 +37,21 @@ def draw(
     prevalence: float = 0.2,
     scale: float = 1.0,
     phones: int = PHONES,
+    concentration: float = 20,
+    skill_corr: float = 0.0,
 ) -> dict[str, np.ndarray]:
+    """skill_corr: correlation of the score offset with the speaker's error rate (normal scale)."""
     shape = (speakers, utterances * phones)
     kind = rng.integers(KINDS, size=shape)
-    skill = stats.logistic.ppf(
-        np.clip(rng.beta(20 * prevalence, 20 * (1 - prevalence), speakers), 0.02, 0.98)
-    )[:, None]
+    beta = (concentration * prevalence, concentration * (1 - prevalence))
+    rate = rng.beta(*beta, speakers)
+    skill = stats.logistic.ppf(np.clip(rate, 0.02 if concentration == 20 else 0.002, 0.98))[:, None]
     wrong = rng.random(shape) < 1 / (1 + np.exp(-(skill + kind_logit[kind])))
     wrong[:, :2] = (True, False)  # every speaker has one phone of each class
-    a = shift + rng.normal(0, sd_speaker, (speakers, 1))
+    a = shift + np.sqrt(1 - skill_corr**2) * rng.normal(0, sd_speaker, (speakers, 1))
+    if skill_corr:
+        rank = np.clip(stats.beta.cdf(rate, *beta), 1e-3, 1 - 1e-3)
+        a += skill_corr * sd_speaker * stats.norm.ppf(rank)[:, None]
     b = rng.normal(0, SD_SEPARATION, (speakers, 1))
     u = np.repeat(rng.normal(0, SD_UTTERANCE, (speakers, utterances)), phones, axis=1)
     score = a + u + kind_effect[kind] + rng.normal(0, scale, shape) + wrong * (D_WRONG + b)
@@ -170,7 +176,9 @@ def test_size(
             )
             for _ in range(2)
         ]
-        valid.append(rules.recalibrated_bootstrap(two[0], two[1], PROTECTION, 400, rng)["p"])
+        valid.append(
+            rules.recalibrated_bootstrap([(1, two[0]), (-1, two[1])], PROTECTION, 400, rng)["p"]
+        )
         each = []
         for s in two:
             cuts = [rules.speaker_cut(np.delete(s.own, i), PROTECTION) for i in range(people)]
@@ -192,20 +200,24 @@ def power(
     **design: float,
 ) -> dict[str, float]:
     """Centred against raw scores with the recalibrated bootstrap, no corpus shift."""
-    p, gain = [], []
+    p, gain, counted = [], [], []
     for _ in range(reps):
         g = draw(rng, people, 20, *world(rng), sd_speaker=sd, **design)  # type: ignore[arg-type]
         centred = g["score"] - np.median(g["score"], axis=1, keepdims=True)
         got = rules.recalibrated_bootstrap(
-            as_speakers(centred, g["wrong"], min_errors),
-            as_speakers(g["score"], g["wrong"], min_errors),
+            [
+                (1, as_speakers(centred, g["wrong"], min_errors)),
+                (-1, as_speakers(g["score"], g["wrong"], min_errors)),
+            ],
             PROTECTION,
             400,
             rng,
         )
         p.append(got["p"])
+        counted.append((g["wrong"].sum(1) >= min_errors).sum())
         gain.append(got["difference"])
     return {
+        "speakers_counted_in_recall": float(np.mean(counted)),
         "mean_gain": float(np.mean(gain)),
         "sd_of_gain": float(np.std(gain)),
         "power": float((np.array(p) <= 0.05).mean()),
@@ -234,16 +246,27 @@ def main(out: Path) -> None:
         for n in (14, 24, 45, 70)
         for sd in (0.2, 0.3, 0.45)
     ]
-    # Like speechocean762: 20 short utterances (19 phones) and about 5% clear errors per speaker.
-    many = {"min_errors": 5, "phones": 19, "prevalence": 0.05}
+    # Like speechocean762 under majority labels: 18 scoreable phones per utterance and error counts
+    # close to the real label counts (median 4 per speaker; 118 of 250 speakers have 5 or more).
+    many = {"phones": 18, "prevalence": 0.04, "concentration": 5}
     jobs += [
-        ("test_size", f"people={n}, few errors", test_size, (300, n), many) for n in (125, 250)
+        (
+            "test_size",
+            f"speechocean762-like 250, at least {e} errors",
+            test_size,
+            (400, 250, e),
+            many,
+        )
+        for e in (3, 5)
     ]
     jobs += [
-        ("power_centred_vs_raw", f"people={n}, few errors, speaker offset SD={sd}", power,
-         (200, n, sd), many)
-        for n in (125, 250)
+        ("power_centred_vs_raw",
+         f"speechocean762-like 250, at least {e} errors, speaker offset SD={sd}, "
+         f"offset-error correlation {c}",
+         power, (200, 250, sd, e), {**many, "skill_corr": c})
+        for e in (3, 5)
         for sd in (0.2, 0.3)
+        for c in (0.0, 0.5)
     ]  # fmt: skip
     seeds = np.random.SeedSequence(SEED).spawn(len(jobs))
     result: dict = {
@@ -268,12 +291,12 @@ def main(out: Path) -> None:
             for n in (10, 14, 20, 40, 125, 250)
         },
         "transfer_power": {
-            f"calibration {c}, {n} new speakers": {
-                f"true share {q}": rules.transfer_power(c, PROTECTION, n, q)
+            f"calibration 125, {n} new speakers, alpha {alpha}": {
+                f"true share {q}": rules.transfer_power(125, PROTECTION, n, q, alpha)
                 for q in (0.7, 0.6, 0.5, 0.4)
             }
-            for c in (125, 250)
-            for n in (10, 14, 20, 24, 39)
+            for alpha in (0.05, 0.0125)  # 0.0125: first Holm step of four tests
+            for n in (10, 20, 43)
         },
         "kappa_phones": {
             f"kappa {k}, half width {h}, design effect 2": rules.kappa_phones(k, 0.2, h, 2)

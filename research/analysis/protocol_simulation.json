@@ -80,65 +80,41 @@
   ]
  },
  "transfer_power": {
-  "calibration 125, 10 new speakers": {
+  "calibration 125, 10 new speakers, alpha 0.05": {
    "true share 0.7": 0.1503,
    "true share 0.6": 0.3669,
    "true share 0.5": 0.623,
    "true share 0.4": 0.8338
   },
-  "calibration 125, 14 new speakers": {
-   "true share 0.7": 0.0933,
-   "true share 0.6": 0.3075,
-   "true share 0.5": 0.6047,
-   "true share 0.4": 0.8499
-  },
-  "calibration 125, 20 new speakers": {
+  "calibration 125, 20 new speakers, alpha 0.05": {
    "true share 0.7": 0.2277,
    "true share 0.6": 0.5841,
    "true share 0.5": 0.8684,
    "true share 0.4": 0.979
   },
-  "calibration 125, 24 new speakers": {
-   "true share 0.7": 0.275,
-   "true share 0.6": 0.6721,
-   "true share 0.5": 0.9242,
-   "true share 0.4": 0.9925
+  "calibration 125, 43 new speakers, alpha 0.05": {
+   "true share 0.7": 0.2919,
+   "true share 0.6": 0.7987,
+   "true share 0.5": 0.9842,
+   "true share 0.4": 0.9997
   },
-  "calibration 125, 39 new speakers": {
-   "true share 0.7": 0.2603,
-   "true share 0.6": 0.7516,
-   "true share 0.5": 0.9734,
-   "true share 0.4": 0.9993
+  "calibration 125, 10 new speakers, alpha 0.0125": {
+   "true share 0.7": 0.0473,
+   "true share 0.6": 0.1662,
+   "true share 0.5": 0.377,
+   "true share 0.4": 0.6331
   },
-  "calibration 250, 10 new speakers": {
-   "true share 0.7": 0.1503,
-   "true share 0.6": 0.3669,
-   "true share 0.5": 0.623,
-   "true share 0.4": 0.8338
+  "calibration 125, 20 new speakers, alpha 0.0125": {
+   "true share 0.7": 0.048,
+   "true share 0.6": 0.2447,
+   "true share 0.5": 0.5881,
+   "true share 0.4": 0.8725
   },
-  "calibration 250, 14 new speakers": {
-   "true share 0.7": 0.2195,
-   "true share 0.6": 0.5141,
-   "true share 0.5": 0.788,
-   "true share 0.4": 0.9417
-  },
-  "calibration 250, 20 new speakers": {
-   "true share 0.7": 0.2277,
-   "true share 0.6": 0.5841,
-   "true share 0.5": 0.8684,
-   "true share 0.4": 0.979
-  },
-  "calibration 250, 24 new speakers": {
-   "true share 0.7": 0.275,
-   "true share 0.6": 0.6721,
-   "true share 0.5": 0.9242,
-   "true share 0.4": 0.9925
-  },
-  "calibration 250, 39 new speakers": {
-   "true share 0.7": 0.3818,
-   "true share 0.6": 0.8446,
-   "true share 0.5": 0.9881,
-   "true share 0.4": 0.9998
+  "calibration 125, 43 new speakers, alpha 0.0125": {
+   "true share 0.7": 0.1169,
+   "true share 0.6": 0.5822,
+   "true share 0.5": 0.9369,
+   "true share 0.4": 0.9979
   }
  },
  "kappa_phones": {
@@ -824,95 +800,135 @@
    "sign_flip_shared_thresholds": 0.2325,
    "recalibrated_bootstrap": 0.04
   },
-  "people=125, few errors": {
-   "sign_flip_shared_thresholds": 0.1567,
-   "recalibrated_bootstrap": 0.0333
+  "speechocean762-like 250, at least 3 errors": {
+   "sign_flip_shared_thresholds": 0.0925,
+   "recalibrated_bootstrap": 0.0425
   },
-  "people=250, few errors": {
-   "sign_flip_shared_thresholds": 0.15,
-   "recalibrated_bootstrap": 0.02
+  "speechocean762-like 250, at least 5 errors": {
+   "sign_flip_shared_thresholds": 0.1125,
+   "recalibrated_bootstrap": 0.0525
   }
  },
  "power_centred_vs_raw": {
   "people=14, speaker offset SD=0.2": {
+   "speakers_counted_in_recall": 14.0,
    "mean_gain": 0.0216,
    "sd_of_gain": 0.0289,
    "power": 0.06
   },
   "people=14, speaker offset SD=0.3": {
+   "speakers_counted_in_recall": 14.0,
    "mean_gain": 0.0572,
    "sd_of_gain": 0.035,
    "power": 0.28
   },
   "people=14, speaker offset SD=0.45": {
+   "speakers_counted_in_recall": 14.0,
    "mean_gain": 0.0881,
    "sd_of_gain": 0.039,
    "power": 0.505
   },
   "people=24, speaker offset SD=0.2": {
+   "speakers_counted_in_recall": 24.0,
    "mean_gain": 0.0159,
    "sd_of_gain": 0.022,
    "power": 0.075
   },
   "people=24, speaker offset SD=0.3": {
+   "speakers_counted_in_recall": 24.0,
    "mean_gain": 0.0416,
    "sd_of_gain": 0.026,
    "power": 0.285
   },
   "people=24, speaker offset SD=0.45": {
+   "speakers_counted_in_recall": 24.0,
    "mean_gain": 0.0736,
    "sd_of_gain": 0.0304,
    "power": 0.57
   },
   "people=45, speaker offset SD=0.2": {
+   "speakers_counted_in_recall": 45.0,
    "mean_gain": 0.0112,
    "sd_of_gain": 0.0159,
    "power": 0.105
   },
   "people=45, speaker offset SD=0.3": {
+   "speakers_counted_in_recall": 45.0,
    "mean_gain": 0.0345,
    "sd_of_gain": 0.0184,
    "power": 0.485
   },
   "people=45, speaker offset SD=0.45": {
+   "speakers_counted_in_recall": 45.0,
    "mean_gain": 0.0648,
    "sd_of_gain": 0.0217,
    "power": 0.765
   },
   "people=70, speaker offset SD=0.2": {
+   "speakers_counted_in_recall": 70.0,
    "mean_gain": 0.0117,
    "sd_of_gain": 0.0126,
    "power": 0.16
   },
   "people=70, speaker offset SD=0.3": {
+   "speakers_counted_in_recall": 70.0,
    "mean_gain": 0.0323,
    "sd_of_gain": 0.0143,
    "power": 0.565
   },
   "people=70, speaker offset SD=0.45": {
+   "speakers_counted_in_recall": 70.0,
    "mean_gain": 0.0619,
    "sd_of_gain": 0.0188,
    "power": 0.88
   },
-  "people=125, few errors, speaker offset SD=0.2": {
-   "mean_gain": 0.0276,
-   "sd_of_gain": 0.0104,
-   "power": 0.74
+  "speechocean762-like 250, at least 3 errors, speaker offset SD=0.2, offset-error correlation 0.0": {
+   "speakers_counted_in_recall": 157.885,
+   "mean_gain": 0.0081,
+   "sd_of_gain": 0.0103,
+   "power": 0.105
   },
-  "people=125, few errors, speaker offset SD=0.3": {
-   "mean_gain": 0.0485,
-   "sd_of_gain": 0.0112,
-   "power": 0.98
+  "speechocean762-like 250, at least 3 errors, speaker offset SD=0.2, offset-error correlation 0.5": {
+   "speakers_counted_in_recall": 156.63,
+   "mean_gain": -0.0092,
+   "sd_of_gain": 0.01,
+   "power": 0.155
   },
-  "people=250, few errors, speaker offset SD=0.2": {
-   "mean_gain": 0.0259,
-   "sd_of_gain": 0.0069,
-   "power": 0.955
+  "speechocean762-like 250, at least 3 errors, speaker offset SD=0.3, offset-error correlation 0.0": {
+   "speakers_counted_in_recall": 158.24,
+   "mean_gain": 0.0303,
+   "sd_of_gain": 0.0122,
+   "power": 0.645
   },
-  "people=250, few errors, speaker offset SD=0.3": {
-   "mean_gain": 0.0479,
-   "sd_of_gain": 0.0084,
-   "power": 1.0
+  "speechocean762-like 250, at least 3 errors, speaker offset SD=0.3, offset-error correlation 0.5": {
+   "speakers_counted_in_recall": 155.535,
+   "mean_gain": 0.0055,
+   "sd_of_gain": 0.0117,
+   "power": 0.045
+  },
+  "speechocean762-like 250, at least 5 errors, speaker offset SD=0.2, offset-error correlation 0.0": {
+   "speakers_counted_in_recall": 114.91,
+   "mean_gain": -0.0021,
+   "sd_of_gain": 0.01,
+   "power": 0.03
+  },
+  "speechocean762-like 250, at least 5 errors, speaker offset SD=0.2, offset-error correlation 0.5": {
+   "speakers_counted_in_recall": 115.505,
+   "mean_gain": -0.033,
+   "sd_of_gain": 0.0106,
+   "power": 0.86
+  },
+  "speechocean762-like 250, at least 5 errors, speaker offset SD=0.3, offset-error correlation 0.0": {
+   "speakers_counted_in_recall": 114.5,
+   "mean_gain": 0.0197,
+   "sd_of_gain": 0.0132,
+   "power": 0.31
+  },
+  "speechocean762-like 250, at least 5 errors, speaker offset SD=0.3, offset-error correlation 0.5": {
+   "speakers_counted_in_recall": 115.565,
+   "mean_gain": -0.0228,
+   "sd_of_gain": 0.0117,
+   "power": 0.41
   }
  }
 }

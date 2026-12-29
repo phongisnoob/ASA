@@ -41,16 +41,33 @@ Người phụ trách đồng ý hướng H5, kiểm soát báo oan cho từng n
 
 Không train, không đổi checkpoint, không mở dữ liệu hay nhãn HANU-Test.
 
-- **Subagent:** ba luồng (tính mới, thống kê, corpus). Reviewer độc lập đã được giao nhưng **kết quả chưa được đưa vào** khi commit.
+- **Subagent:** ba luồng (tính mới, thống kê, corpus). Phản biện độc lập làm sau, ở mục dưới.
 - **Lead tự kiểm tra:** hai bảng của N01; đoạn ngưỡng của N03; Algorithm 2 và Theorem 2 của S01; đoạn gán lại nhãn của N08; tương quan loại trừ của EpaDB; checkpoint của D2 có trên máy.
 - **Chưa làm được:** đọc B16 và N10. Springer trả lỗi 503 cho curl, công cụ đọc web và trình duyệt.
 
 **Điều đã đổi:**
 
 1. "Đo FRR từng người" và "quy tắc theo người nói" không còn là đóng góp.
-2. Kiểm định đổi dấu theo cặp người nói bị loại: mô phỏng cho mức sai 15–27% thay vì 5%.
+2. Kiểm định đổi dấu theo cặp người nói bị loại: mô phỏng cho mức sai tới 27% thay vì 5%.
 3. RQ2 chuyển sang speechocean762, vì L2-ARCTIC và EpaDB không đủ người.
 4. Bảo vệ đo bằng leave-one-out trong một corpus luôn đúng do cách tính. Không dùng làm bằng chứng.
 5. Phải cho người hiệu chuẩn và người đích có bản thu dài như nhau.
 
 **Script mới:** `learner_rules.py`, `protocol_simulation.py`, `pilot_variance.py`, `test_learner_rules.py`. Seed 20261229.
+
+## 2026-12-29: Giai đoạn 2, phản biện độc lập và sửa protocol
+
+Người phụ trách duyệt H5 bản thu hẹp. Hai reviewer độc lập (thống kê; dữ liệu và tính mới) soát protocol. Lead đếm lại nhãn và viết lại code trước khi sửa.
+
+| Lỗi tìm thấy | Đã sửa |
+|---|---|
+| 30% âm "sai" của speechocean762 được đa số chuyên gia cho là đúng | Nhãn chính theo đa số |
+| Chưa định nghĩa điểm số và trung vị | Định nghĩa duy nhất ở mục 1 của kế hoạch thống kê |
+| Bảng kết luận chồng nhau | Quy tắc hai bước, mỗi detector đúng một loại |
+| Phép ghép ba seed và khoảng tin cậy chưa có code | Có code và test |
+| Công suất RQ2 96–100% là quá lạc quan | Mô phỏng lại với số lỗi thật; chỉ vừa đủ cho 3 điểm |
+| Cắt độ dài sai chiều cho L2-ARCTIC | Cắt phía dài hơn |
+| Số đếm chưa trừ âm không ghép được với M2 | Đếm lại bằng đúng hàm ghép của repo |
+| Nhiều chỗ mơ hồ trong quy trình gán nhãn | Sửa từng chỗ |
+
+**Kiểm tra bổ sung:** test chung của repo 420 đạt, 2 bỏ qua, 2 xfail; `tools/tests` 12 đạt; CI của commit `3488bbb` đạt 11/11; mô phỏng chạy lại cho đúng JSON cũ trước khi sửa. Springer vẫn trả lỗi 503.

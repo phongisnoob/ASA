@@ -110,8 +110,35 @@ def test_centring_ignores_a_speaker_offset():
 
 def test_equal_scores_have_no_difference():
     s = sim.as_speakers(group()["score"], group()["wrong"])
-    got = rules.recalibrated_bootstrap(s, s, 0.8, 50, np.random.default_rng(0))
-    assert got == {"difference": 0.0, "se": 0.0, "p": 1.0}
+    got = rules.recalibrated_bootstrap([(1, s), (-1, s)], 0.8, 50, np.random.default_rng(0))
+    assert got == {"difference": 0.0, "se": 0.0, "low": 0.0, "high": 0.0, "p": 1.0}
+
+
+def test_seed_average_shares_the_resampled_speakers():
+    g = [group(seed=s) for s in range(3)]
+    raw = [sim.as_speakers(x["score"], x["wrong"]) for x in g]
+    centred = [
+        sim.as_speakers(x["score"] - np.median(x["score"], 1, keepdims=True), x["wrong"]) for x in g
+    ]
+
+    def run(terms: list) -> dict:
+        return rules.recalibrated_bootstrap(terms, 0.8, 400, np.random.default_rng(0))
+
+    each = [run([(1, a), (-1, b)]) for a, b in zip(centred, raw, strict=True)]
+    mean = run([(1 / 3, a) for a in centred] + [(-1 / 3, b) for b in raw])
+    assert mean["difference"] == pytest.approx(np.mean([e["difference"] for e in each]))
+    # The same seed three times must not look more precise than one seed.
+    same = run([(1 / 3, centred[0]), (-1 / 3, raw[0])] * 3)
+    assert same["se"] == pytest.approx(each[0]["se"])
+    assert mean["low"] < mean["difference"] < mean["high"]
+
+
+def test_offset_error_correlation():
+    rng = np.random.default_rng(0)
+    g = sim.draw(rng, 3000, 5, *sim.world(rng), concentration=5, skill_corr=0.5)
+    skill = np.argsort(np.argsort(g["wrong"].mean(1)))
+    assert np.corrcoef(skill, g["a"][:, 0])[0, 1] == pytest.approx(0.47, abs=0.06)
+    assert g["a"].std() == pytest.approx(sim.SD_SPEAKER, rel=0.05)
 
 
 def test_kappa_sample_size_gives_the_requested_interval():

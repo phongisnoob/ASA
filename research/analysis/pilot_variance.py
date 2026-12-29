@@ -46,16 +46,18 @@ def main(raw: Path, out: Path) -> None:
     }
     for c in base.CONFIGS:
         for name, sets in WITHIN.items():
-            got = []
-            for seed in base.SEEDS:
-                two = [reduced(pilot.merged(data, sets, c, seed, x)) for x in (True, False)]
-                got.append(rules.recalibrated_bootstrap(two[0], two[1], PROTECTION, 1000, rng))
-            n = len(two[0].own)
-            se = float(np.mean([g["se"] for g in got]))
+            terms = [
+                (w, reduced(pilot.merged(data, sets, c, seed, x)))
+                for seed in base.SEEDS
+                for x, w in ((True, 1 / 3), (False, -1 / 3))
+            ]
+            # As in the plan: the seeds are averaged and share the resampled speakers.
+            got = rules.recalibrated_bootstrap(terms, PROTECTION, 1000, rng)
+            n, se = len(terms[0][1].own), got["se"]
             result["centred"][f"{c} {name}"] = {
                 "speakers": n,
-                "recall_difference_by_seed": [g["difference"] for g in got],
-                "mean_se": se,
+                "recall_difference": got["difference"],
+                "se": se,
                 # (1.96 + 0.84)^2 * SE^2 * n / 0.03^2: 80% power for 3 points, two-sided 5%
                 "speakers_for_3_points": int(np.ceil(7.85 * se**2 * n / 0.03**2)),
             }

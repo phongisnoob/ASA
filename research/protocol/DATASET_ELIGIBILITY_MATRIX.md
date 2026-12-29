@@ -10,11 +10,11 @@ Kiểm kê ngày 2026-12-29 từ file nhãn và metadata có trên máy, cùng t
 | **Mã người nói** | Số; chia chính thức 125/125 | Mã 3–5 chữ | `spkr…`; chia chính thức 30/20 | `vietnamese1`… |
 | **L1** | Quan Thoại; 122 người từ 17 tuổi trở xuống | Ả Rập, Quan Thoại, Hindi, Hàn, Tây Ban Nha, Việt; mỗi L1 4 người | Tây Ban Nha (Argentina) | Việt |
 | **Loại nhãn** | Điểm 0–2 mỗi âm | Âm thực đọc: thay, bỏ, thêm | Phiên âm hẹp, nhiều biến thể được chấp nhận | IPA hẹp, **không có nhãn lỗi** |
-| **Người chấm** | 5 chuyên gia, **độc lập** [V] | 3 nghiên cứu sinh (bài 2018) [R]; các bản sau không ghi rõ. **Không** gán đôi độc lập | 1 người gán hết; người thứ hai gán 4 câu mỗi người [V] | 2–4 người, một bản thống nhất [V] |
+| **Người chấm** | 5 chuyên gia, **độc lập** [V] | 3 nghiên cứu sinh (bài 2018) [R]; các bản sau không ghi rõ. **Không** gán đôi độc lập | 1 người gán hết; người thứ hai gán 4 câu mỗi người; bản tải về chỉ có 29/50 người nói [V] | 2–4 người, một bản thống nhất [V] |
 | **Đồng thuận** | Fleiss kappa 0,48 cho "2 hay thấp hơn", 0,60 cho "0 hay cao hơn" (tự tính, 94.445 âm) | Không công bố. Gán lại 100 câu: F1 phát hiện lỗi 42,25 so với nhãn gốc (N08) | Kappa từng âm 0,07–0,57 (F02) | "Cao", không có số |
-| **"Âm đúng" là** | Cả 5 người cho 2 | Nhãn không bị sửa | Trùng một biến thể được chấp nhận. Repo lại so với **một** dạng từ điển | Repo tự suy ra từ IPA |
-| **Tỷ lệ lỗi mỗi người** (thấp / giữa / cao) | Dưới 1,5: 0 / 3,4 / 54%. Dưới 2: 5 / 15 / 71% | 7 / 13 / 27% (nhãn gốc) | 5 / 19 / 34% (repo) | 19 / 25 / 42% |
-| **Âm đúng mỗi người** | 125 / 314 / 446 | 3.698 / 4.328 / 4.586 (nhãn gốc) | **32** / 375 / 784 (repo) | 129 / 164 / 179 |
+| **"Âm đúng" là** | Ít nhất 3/5 người cho 2 (nhãn chính của protocol) | Nhãn không bị sửa | Trùng một biến thể được chấp nhận. Repo lại so với **một** dạng từ điển | Repo tự suy ra từ IPA |
+| **Tỷ lệ lỗi mỗi người** (thấp / giữa / cao) | Theo đa số: 0 / 1,3 / 45%. Trung bình dưới 1,5: 0 / 3,4 / 54%. Dưới 2: 5 / 15 / 71% | 7 / 13 / 27% (nhãn gốc) | 5 / 19 / 34% (repo) | 19 / 25 / 42% |
+| **Âm đúng mỗi người** | 160 / 344 / 454 (đa số, âm chấm được). Cả 5 người: 125 / 314 / 446 | 3.698 / 4.328 / 4.586 (nhãn gốc) | **32** / 375 / 784 (repo) | 129 / 164 / 179 |
 | **Audio và nhãn** | Có, tải công khai | Có, qua biểu mẫu | Audio và nhãn người 1 có; **nhãn người 2 và nhãn chính thức từng âm chưa có trên máy** | Có |
 | **Giấy phép** | [CC BY 4.0](https://www.openslr.org/101/) [V] | [CC BY-NC 4.0](https://psi.engr.tamu.edu/l2-arctic-corpus/) [V] | **Mâu thuẫn:** BY-NC [V], BY-NC-ND [R], BY-NC-SA 2.5 AR [S] | [CC BY-NC-SA 4.0](http://accent.gmu.edu/howto/) [V] |
 | **Vai trò** | **RQ1, RQ2, nguồn của RQ3** | Đích RQ3 | Đích RQ3, sau khi có nhãn chính thức | Mô tả |
@@ -53,7 +53,8 @@ Chia theo người nói **không** sửa được điều này. speechocean762 c
 1. **Loại trừ lệch theo người học ở EpaDB.** Repo bỏ 1.718/3.160 câu (54%), từ 17% đến 95% tùy người. Tương quan hạng với tỷ lệ lỗi của người đó là 0,79. Chỉ 153 câu bị bỏ vì `*`/`err`; phần còn lại vì có ký hiệu ngoài bộ 39 âm. Người yếu mất nhiều dữ liệu nhất, nên FRR từng người hiện tại **không dùng được để kết luận**.
 2. **L2-ARCTIC có ba quy tắc `*`/`err`** trong repo: tính là lỗi, che âm, hoặc bỏ cả câu. Protocol chọn che âm.
 3. **Kiểm tra annotator của EpaDB** nêu ở giai đoạn 1 chưa làm được, vì nhãn người thứ hai không có trên máy. Bản gốc có cho 29 người, không ai thuộc phần test.
-4. **speechocean762 đo mức chấp nhận**, không đo âm thực đọc. Kết quả của nó là "báo oan so với chuyên gia chấm điểm".
+4. **speechocean762 mất âm khi ghép với M2.** Còn 88.250/94.445 âm, trong đó 83.707 đúng và 4.543 sai theo đa số. 39 câu không căn chỉnh được. Số người có từ 3 âm sai: 175; từ 5: 118.
+5. **speechocean762 đo mức chấp nhận**, không đo âm thực đọc. Kết quả của nó là "báo oan so với chuyên gia chấm điểm".
 
 ## 5. Corpus không dùng hoặc chưa rõ
 

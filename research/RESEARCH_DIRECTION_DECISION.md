@@ -4,7 +4,7 @@ Ngày 2026-12-29. Dựa trên [REPOSITORY_FORENSIC_AUDIT.md](REPOSITORY_FORENSIC
 
 Mọi con số trong mục 1 là **thăm dò** trên các tập đã xem trước. Chúng dùng để chọn hướng, không phải kết quả của paper.
 
-**Trạng thái:** người phụ trách đồng ý hướng H5 ngày 2026-12-29. **Giai đoạn 2 đã thu hẹp H5; mục 8 thay thế các mục 2–4, 6 và 7 ở chỗ nào khác nhau.** Bản thu hẹp chờ người phụ trách duyệt.
+**Trạng thái:** người phụ trách đồng ý hướng H5 ngày 2026-12-29. **Giai đoạn 2 đã thu hẹp H5; mục 8 thay thế các mục 2–4, 6 và 7 ở chỗ nào khác nhau.** Người phụ trách **đã duyệt bản thu hẹp** ngày 2026-12-29. Số RQ ở các mục 1–7 là số cũ; số hiện hành ở [protocol](protocol/RESEARCH_PROTOCOL_DRAFT.md).
 
 ## Quyết định
 
@@ -167,8 +167,8 @@ Khoảng cách không lớn: nếu trừ 2 điểm ở cả tính mới lẫn r�
 | "Phép đo thì chưa thấy" | **Sai.** FRR từng người đã được in cho 5 người, một âm | N01 |
 | Quy trình hiệu chuẩn theo người nói là đóng góp số 2 | **Đã có đúng quy tắc này** | S01, Algorithm 2 |
 | Ngưỡng riêng cho từng người | Đã có từ 2000 và 2009 | A01, N03 |
-| "Sang GMU, lời hứa có thể hụt" | Phần lớn có thể do bản thu chỉ có 4 câu. Cắt người hiệu chuẩn còn 4 câu thì số người vượt mức ở cấu hình C giảm từ 4 xuống khoảng 3 | [pilot_variance.json](analysis/pilot_variance.json) |
-| "Chuẩn hóa có hại trong corpus sạch, có lợi khi đổi corpus" | Chưa kết luận được. Sai số chuẩn 2–5 điểm, lớn bằng hoặc hơn hiệu quan sát được | như trên |
+| "Sang GMU, lời hứa có thể hụt" | Phần lớn có thể do bản thu chỉ có 4 câu. Cắt người hiệu chuẩn còn 4 câu thì số người vượt mức ở cấu hình C giảm từ 4 xuống 3 | [pilot_variance.json](analysis/pilot_variance.json) |
+| "Chuẩn hóa có hại trong corpus sạch, có lợi khi đổi corpus" | Chưa kết luận được. Sai số chuẩn 1,9–4,6 điểm, hiệu quan sát được từ −3,2 đến +0,9 điểm | như trên |
 | Chỉ có điểm cho 45 người | Chỉ đúng với họ cấu hình HANU | [DATASET_ELIGIBILITY_MATRIX.md](protocol/DATASET_ELIGIBILITY_MATRIX.md) |
 
 ### Phần nào còn lại
@@ -190,7 +190,7 @@ Khoảng cách không lớn: nếu trừ 2 điểm ở cả tính mới lẫn r�
 | Các tiêu chí khác | giữ | giữ | giữ | |
 | **Tổng** | 23 → **24** | 27 → **28** | 31 → **31** | |
 
-H1 (20) và H2 (14) không có bằng chứng mới. Điểm là đánh giá của lead, không phải số đo. H5 hơn H4 **3 điểm**, ít hơn trước.
+H1 (20) và H2 (14) không có bằng chứng mới. Điểm là đánh giá của lead, không phải số đo. H5 hơn H4 **3 điểm**, ít hơn trước. Cần nói thẳng: hai đóng góp chính ban đầu của H5 đều mất, và tổng giữ được 31 chỉ nhờ tăng điểm khả thi và chi phí tính toán, không phải nhờ ý tưởng mạnh hơn.
 
 **Quyết định: giữ H5 bản thu hẹp, H4 là dự phòng.** Lý do: câu hỏi về cái giá vẫn chưa thấy ai trả lời, kết quả âm vẫn viết được, và H4 dùng lại được cùng dữ liệu và code. Không có hướng thay thế nào mạnh hơn rõ rệt.
 
@@ -198,4 +198,5 @@ H1 (20) và H2 (14) không có bằng chứng mới. Điểm là đánh giá c�
 
 - Mục 6 ghi HANU-Test bác lời hứa khi tối đa 12/20 người đạt, p = 0,032. Quy tắc giữ nguyên nhưng **p đúng là 0,042**, vì 20 người dùng chung một ngưỡng. Công suất khi thật ra chỉ bảo vệ 50% là 0,87.
 - Mục 7, việc 2 (hai annotator của EpaDB) chưa làm được: nhãn người thứ hai không có trên máy.
+- Nhãn chính của speechocean762 đổi sang **đa số chuyên gia** sau phản biện độc lập. Xem mục 6 của [kế hoạch thống kê](protocol/STATISTICAL_ANALYSIS_PLAN.md).
 - FRR từng người trên EpaDB ở mục 1 bị lệch vì repo bỏ 54% số câu, và bỏ nhiều hơn ở người yếu. Không dùng để kết luận.

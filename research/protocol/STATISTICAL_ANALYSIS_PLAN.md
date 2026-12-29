@@ -4,7 +4,17 @@ Code: [learner_rules.py](../analysis/learner_rules.py), test: [test_learner_rule
 
 ## 1. Quy ước
 
-Điểm `s` càng cao thì càng giống lỗi. Âm bị **báo lỗi** khi `s > t`. "Đúng" và "sai" là theo **nhãn của corpus**, không phải sự thật tuyệt đối.
+Điểm `s` càng cao thì càng giống lỗi. Âm bị **báo lỗi** khi `s > t`.
+
+**Điểm dùng trong bài, định nghĩa duy nhất:**
+
+- **Điểm thô:** `s = −log_margin` của M4. Đổi dấu vì `log_margin` cao nghĩa là *giống âm chuẩn hơn*. Không dùng `peak_log_margin`, không dùng bước hiệu chuẩn xác suất của M4.
+- **Nhiệt độ:** giữ đúng giá trị đã lưu của từng detector (D2 là 1,5; D1 phải ghi lại từ artifact trước khi khóa). Nhiệt độ làm đổi thứ hạng nên không được chỉnh lại.
+- **Điểm chuẩn hóa:** `s − med_i`. `med_i` là trung vị trên **mọi âm chuẩn có điểm, trong mọi câu căn chỉnh được của người i**, kể cả âm sai và âm nhãn không chắc. Tính riêng từng seed. Không dùng nhãn ở bất kỳ bước nào.
+- `med_i` tính trên chính các câu được đánh giá. Đây là tình huống "chấm sau khi người học đọc xong cả bài", không phải chấm tức thời từng câu.
+- **Âm không có `log_margin`:** không có điểm với cả hai cách, nên bị bỏ khỏi mọi phép tính. Báo số lượng.
+
+"Đúng" và "sai" là theo **nhãn của corpus**, không phải sự thật tuyệt đối.
 
 | Thuật ngữ | Định nghĩa |
 |---|---|
@@ -49,34 +59,47 @@ Bài chỉ hứa câu 1, báo câu 4, và nêu khoảng của câu 1b. Câu 1 ch
 
 ## 4. Kiểm định chính (RQ2)
 
-**Đơn vị phân tích là người nói.**
+**Đơn vị phân tích là người nói.** Người được tính recall: có **ít nhất 3 âm sai** theo nhãn chính. Cùng một tập người cho hai loại điểm, hai detector và ba seed.
 
 - **Ước lượng:** tính tỷ lệ bắt lỗi mỗi người ở ngưỡng leave-one-out, lấy trung bình theo người, lấy hiệu hai loại điểm, rồi trung bình ba seed.
-- **Sai số chuẩn:** bootstrap 2.000 lần theo người nói, **đặt lại ngưỡng trong mỗi lần lấy mẫu**. Ba seed dùng chung mẫu người.
-- **p và khoảng 95%:** phân bố t với n − 1 bậc tự do.
-- **Nhiều phép so sánh:** Holm qua hai detector.
+- **Sai số chuẩn:** bootstrap 2.000 lần theo người nói, seed 20261229, **đặt lại ngưỡng trong mỗi lần lấy mẫu**. Ba seed dùng chung mẫu người. Code: `recalibrated_bootstrap`.
+- **p và khoảng 95%:** ước lượng ± t × sai số chuẩn, n − 1 = 249 bậc tự do.
+- **Nhiều phép so sánh:** Holm qua hai detector. Khoảng 95% là của từng detector, không chỉnh.
+- **RQ1:** cùng bootstrap. Ngưỡng gộp cũng là leave-one-speaker-out. Chỉ báo ước lượng và khoảng.
 
-**Không dùng kiểm định đổi dấu hay bootstrap thông thường theo cặp người nói.** Mọi người dùng chung nhóm hiệu chuẩn, nên khi ngưỡng lệch thì cả nhóm lệch theo. Trong mô phỏng với hai điểm số tốt ngang nhau, phép đổi dấu báo "khác biệt" 15–27% số lần thay vì 5%. Bootstrap có đặt lại ngưỡng báo 2–4%.
+**Không dùng kiểm định đổi dấu hay bootstrap thông thường theo cặp người nói.** Mọi người dùng chung nhóm hiệu chuẩn, nên khi ngưỡng lệch thì cả nhóm lệch theo. Trong mô phỏng với hai điểm số tốt ngang nhau, phép đổi dấu báo "khác biệt" 9–27% số lần thay vì 5%. Bootstrap có đặt lại ngưỡng báo 2–5%. Reviewer viết lại mô phỏng độc lập, thêm điểm lệch và đuôi dày: 4–5,2%, và khoảng 95% chứa giá trị kỳ vọng 94–97% số lần.
 
-**Cách kết luận, chốt trước:**
+**Cách kết luận, chốt trước.** Bước 1, xếp **từng detector** vào đúng một loại, theo thứ tự từ trên xuống:
 
-| Kết quả | Kết luận |
+| Loại | Điều kiện |
 |---|---|
-| Cả hai detector có ý nghĩa sau Holm, cùng dấu, và ước lượng ≥ 3 điểm | Chuẩn hóa giúp (hoặc hại) ở mức đáng kể |
-| Có ý nghĩa nhưng dưới 3 điểm | Có khác biệt nhỏ, không đáng kể về thực tế |
-| Khoảng 95% nằm trọn trong ±3 điểm | Không có khác biệt đáng kể |
-| Hai detector trái dấu, hoặc chỉ một detector có ý nghĩa | Phụ thuộc detector; không kết luận chung |
-| Còn lại | Chưa kết luận được |
+| **Đáng kể** | p sau Holm ≤ 0,05 và cả khoảng 95% nằm ngoài ±3 điểm |
+| **Tương đương** | Cả khoảng 95% nằm trong ±3 điểm |
+| **Có khác biệt, chưa rõ độ lớn** | p sau Holm ≤ 0,05 |
+| **Chưa kết luận** | Còn lại |
+
+Khoảng 95% nằm trong ±3 là tiêu chuẩn chặt hơn khoảng 90% thường dùng cho kiểm định tương đương.
+
+Bước 2, kết luận chung:
+
+- Hai detector cùng loại, và cùng dấu nếu không phải loại "tương đương": nêu kết luận chung.
+- Khác nhau: báo riêng. Chỉ nói "phụ thuộc detector" khi khoảng 95% của **hiệu giữa hai detector** không chứa 0.
+- Một detector bị loại theo điều kiện dừng: Holm vẫn chia cho 2, và không có kết luận chung.
+
+**Phân tích độ nhạy không đổi kết luận chính.** Nếu chúng trái chiều thì ghi rõ trong tóm tắt của bài.
 
 ## 5. Chuyển giao (RQ3)
 
 Khóa ngưỡng từ 125 người (`k = 101`). Trên mỗi corpus đích, đếm số người vượt 5%. Nếu người đích hoán đổi được với người hiệu chuẩn, số này theo phân bố **beta-binomial** (S11). Không dùng nhị thức, vì mọi người đích chung một ngưỡng.
 
+- **Điểm:** kết luận dựa trên **điểm thô**. Điểm chuẩn hóa là phân tích phụ.
 - **p một phía:** xác suất có ít nhất chừng đó người vượt.
 - **Seed:** ngưỡng và số đếm tính riêng từng seed. Kết luận dùng p **lớn nhất** trong ba seed.
-- **Holm** qua 4 phép (hai corpus × hai detector).
+- **Holm** qua 4 phép (hai corpus × hai detector). Giữ hệ số 4 kể cả khi phải bỏ EpaDB.
 
-**Tách ảnh hưởng của độ dài.** Chạy lại với người hiệu chuẩn bị cắt còn cùng số câu và số âm đúng như người đích, lấy nguyên câu, 200 lần, báo trung bình. Nếu số người vượt mức trở về gần kỳ vọng thì nguyên nhân là độ dài. Kiểm tra thăm dò trên GMU cho thấy điều này quan trọng: cấu hình C từ 4/4/4 người xuống trung bình 3,2/2,7/2,9, kỳ vọng khoảng 2.
+**Tách ảnh hưởng của độ dài.** Người L2-ARCTIC có khoảng 4.300 âm đúng, người speechocean762 khoảng 340, nên phải **cắt phía dài hơn**, ở L2-ARCTIC là người đích. Mỗi lần lặp, mỗi người ở phía dài được rút ngẫu nhiên nguyên câu cho tới khi đạt số âm đúng của một người rút ngẫu nhiên ở phía kia. Lặp 200 lần, báo trung bình số người vượt mức cạnh kỳ vọng. Đây là mô tả, không có p.
+
+Hướng sai lệch cần nhớ: người đích có bản thu *ngắn hơn* trông tệ hơn thật, còn bản thu *dài hơn* có thể **che** một lời hứa bị hỏng. Kiểm tra thăm dò trên GMU cho thấy điều này quan trọng: cấu hình C từ 4/4/4 người xuống trung bình 3,0/3,0/3,0, kỳ vọng khoảng 2 (pilot lặp 100 lần).
 
 **Thất bại ở RQ3 không chỉ ra nguyên nhân.** L1, thiết bị, văn bản và cách gán nhãn đều đổi cùng lúc.
 
@@ -84,19 +107,22 @@ Khóa ngưỡng từ 125 người (`k = 101`). Trên mỗi corpus đích, đếm
 
 ## 6. Độ tin cậy của nhãn
 
-- **Nhãn chính trên speechocean762:** đúng = cả 5 chuyên gia cho 2; sai = trung bình dưới 1,5; phần giữa **không tính** vào cả hai mẫu số (11,7% số âm) và được báo riêng.
-- **Độ nhạy:** (a) sai = trung bình dưới 2; (b) sai = trung bình dưới 1; (c) lặp lại với nhãn của từng chuyên gia riêng lẻ.
+- **Nhãn chính trên speechocean762: theo đa số.** Đúng = ít nhất 3 trong 5 chuyên gia cho 2. Sai = ít nhất 3 người cho dưới 2. Không có vùng bị loại.
+- **Khái niệm được đo:** "đa số chuyên gia không coi âm này là đúng hoàn toàn". Mức 1 là "đúng nhưng nặng giọng", nên nhãn này gồm cả giọng nặng, không chỉ đọc sai âm.
+- **Vì sao bỏ quy tắc cũ** (đúng = cả 5 người; sai = trung bình dưới 1,5): 2.140 trong 7.230 âm "sai" (30%) lại được đa số chuyên gia cho là đúng. Vùng bị loại nhiều hơn ở người yếu. Và 60% số âm chỉ có một người không đồng ý là do cùng một cột điểm.
+- **Độ nhạy:** (a) quy tắc cũ; (b) sai = trung bình dưới 2; (c) sai = ít nhất 3 người cho 0; (d) nhãn của từng **cột điểm**. Phải kiểm tra cột có ứng với một người cố định không trước khi gọi là "từng chuyên gia".
 - **L2-ARCTIC và EpaDB:** đã có số đo cho thấy nhãn nhiễu. Khi gán lại 100 câu L2-ARCTIC, F1 phát hiện lỗi so với nhãn gốc chỉ 42,25 (N08). Kappa từng âm của EpaDB là 0,07–0,57 (F02). Vì vậy viết "chênh lệch so với nhãn", không viết "lỗi của mô hình".
-- **Ba quy tắc cho `*`/`err` trong L2-ARCTIC** của repo phải thống nhất thành một: **che âm đó, giữ cả câu**.
+- **Ba quy tắc cho `*`/`err` trong L2-ARCTIC** của repo phải thống nhất thành một: **`err` thì che âm; `*` tính là sai**, vì người gán đã nghe ra âm khác, chỉ không gọi được tên. Luôn giữ cả câu. Độ nhạy: che cả hai. Cùng quy tắc này áp dụng cho HANU.
 
 ## 7. Dữ liệu thiếu và loại trừ
 
 | Tình huống | Xử lý |
 |---|---|
-| Người có dưới 100 âm đúng | Không tính FRR, báo số lượng. speechocean762: 0 người bị loại |
-| Người có dưới 5 âm sai | Vẫn dùng để đặt ngưỡng, không tính vào recall. speechocean762 còn **211** người |
-| Âm có nhãn không chắc | Che âm, giữ câu |
-| Câu không căn chỉnh được | Bỏ câu, báo tỷ lệ theo người. Không bỏ người vì điểm số |
+| Người có dưới 100 âm đúng | Không tính FRR, báo số lượng. speechocean762: 0 người bị loại (thấp nhất 160) |
+| Người có dưới 3 âm sai | Vẫn dùng để đặt ngưỡng, không tính vào recall. speechocean762 còn **175** người. Độ nhạy: mốc 5 âm sai, còn 118 người |
+| Âm có nhãn không chắc (L2-ARCTIC, HANU) | Che âm, giữ câu |
+| Âm chuẩn của corpus không khớp âm đích của M2 | Bỏ âm đó, theo đúng `align_sequences` trong `run_m4_benchmarks.py`. speechocean762 còn **88.250/94.445** âm; mất 1–26% tùy người, tương quan 0,28 với tỷ lệ lỗi. Báo theo người |
+| Câu không căn chỉnh được (speechocean762: 39 câu) | Bỏ câu, báo tỷ lệ theo người. Không bỏ người vì điểm số |
 | EpaDB | Repo đang bỏ 54% số câu, từ 17% đến 95% tùy người, và tương quan 0,79 với tỷ lệ lỗi của người đó. **Phải lấy nhãn chính thức trước khi dùng EpaDB cho RQ3** |
 
 Loại trừ lệch theo người học làm hỏng chính đại lượng đang đo. Mọi bảng đều kèm tỷ lệ dữ liệu bị bỏ của từng người.

@@ -115,28 +115,39 @@ class Speakers:
 
 
 def recalibrated_bootstrap(
-    a: Speakers, b: Speakers, protection: float, draws: int, rng: np.random.Generator
+    terms: list[tuple[float, Speakers]], protection: float, draws: int, rng: np.random.Generator
 ) -> dict[str, float]:
-    """Recall of a minus b, with speakers resampled AND the thresholds set again every time."""
-    n = len(a.own)
+    """Weighted sum of mean recalls, speakers resampled AND the thresholds set again every time.
+
+    All terms share the resampled speakers. Two scores over three seeds: weights +1/3 and -1/3.
+    A difference between detectors: the four-way contrast, same weights with opposite signs.
+    """
+    n = len(terms[0][1].own)
     copies = rng.multinomial(n, np.full(n, 1 / n), size=draws)
     copies = copies[(copies > 0).sum(1) > 5]
     one = np.ones((1, n), int)
-    seen = float((a.leave_one_out(protection, one) - b.leave_one_out(protection, one))[0])
-    d = a.leave_one_out(protection, copies) - b.leave_one_out(protection, copies)
-    se = float(d.std(ddof=1))
+
+    def total(c: np.ndarray) -> np.ndarray:
+        return np.sum([w * s.leave_one_out(protection, c) for w, s in terms], axis=0)
+
+    seen, se = float(total(one)[0]), float(total(copies).std(ddof=1))
+    half = float(stats.t.ppf(0.975, n - 1)) * se
     return {
         "difference": seen,
         "se": se,
+        "low": seen - half,
+        "high": seen + half,
         "p": float(2 * stats.t.sf(abs(seen) / se, n - 1)) if se else 1.0,
     }
 
 
-def transfer_power(n_cal: int, protection: float, n_test: int, true_share: float) -> float:
-    """Power to show, at one-sided 5%, that fewer than `protection` of new speakers are safe."""
+def transfer_power(
+    n_cal: int, protection: float, n_test: int, true_share: float, alpha: float = 0.05
+) -> float:
+    """Power to show, at one-sided `alpha`, that fewer than `protection` of speakers are safe."""
     k = rank_for(n_cal, protection)
     assert k
-    reject = next(v for v in range(n_test + 2) if violations_pvalue(n_cal, k, n_test, v) <= 0.05)
+    reject = next(v for v in range(n_test + 2) if violations_pvalue(n_cal, k, n_test, v) <= alpha)
     return float(stats.binom(n_test, 1 - true_share).sf(reject - 1))
 
 
