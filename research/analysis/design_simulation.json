@@ -1,0 +1,34 @@
+{
+ "status": "simulation under assumed Gaussian effects",
+ "speaker_bootstrap_coverage": {
+  "4": 0.807,
+  "6": 0.858,
+  "11": 0.911,
+  "20": 0.925
+ },
+ "power_auc_difference_20_speakers": {
+  "effect 0.003, speaker SD 0.0035, 3 seeds": 0.4,
+  "effect 0.003, speaker SD 0.0035, 5 seeds": 0.54,
+  "effect 0.003, speaker SD 0.0035, 10 seeds": 0.68,
+  "effect 0.003, speaker SD 0.006, 3 seeds": 0.3,
+  "effect 0.003, speaker SD 0.006, 5 seeds": 0.37,
+  "effect 0.003, speaker SD 0.006, 10 seeds": 0.43,
+  "effect 0.005, speaker SD 0.0035, 3 seeds": 0.74,
+  "effect 0.005, speaker SD 0.0035, 5 seeds": 0.93,
+  "effect 0.005, speaker SD 0.0035, 10 seeds": 0.98,
+  "effect 0.005, speaker SD 0.006, 3 seeds": 0.66,
+  "effect 0.005, speaker SD 0.006, 5 seeds": 0.78,
+  "effect 0.005, speaker SD 0.006, 10 seeds": 0.84,
+  "effect 0.01, speaker SD 0.0035, 3 seeds": 0.99,
+  "effect 0.01, speaker SD 0.0035, 5 seeds": 1.0,
+  "effect 0.01, speaker SD 0.0035, 10 seeds": 1.0,
+  "effect 0.01, speaker SD 0.006, 3 seeds": 0.99,
+  "effect 0.01, speaker SD 0.006, 5 seeds": 1.0,
+  "effect 0.01, speaker SD 0.006, 10 seeds": 1.0
+ },
+ "frr_t95_half_width_20_speakers": {
+  "speaker SD 0.013": 0.0076,
+  "speaker SD 0.02": 0.0104,
+  "speaker SD 0.05": 0.0238
+ }
+}
