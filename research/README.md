@@ -1,10 +1,11 @@
 # Nghiên cứu: kiểm soát báo oan cho từng người học trong MDD mức âm vị
 
-**Trạng thái 2026-12-31: H5 và H6 đều NO-GO.** Chưa có hướng nào được duyệt. Bắt đầu từ [h6/H6_GO_NO_GO.md](h6/H6_GO_NO_GO.md), rồi [phase2_5/PHASE2_5_MASTER_AUDIT.md](phase2_5/PHASE2_5_MASTER_AUDIT.md).
+**Trạng thái 2026-12-31: H5, H6 và việc gán nhãn HANU đều NO-GO.** Chưa có hướng nào được duyệt. Bắt đầu từ [phase3_hanu/GO_NO_GO_DECISION.md](phase3_hanu/GO_NO_GO_DECISION.md), rồi [h6/H6_GO_NO_GO.md](h6/H6_GO_NO_GO.md), rồi [phase2_5/PHASE2_5_MASTER_AUDIT.md](phase2_5/PHASE2_5_MASTER_AUDIT.md).
 
 
 | File | Nội dung |
 |---|---|
+| [phase3_hanu/](phase3_hanu/) | Giai đoạn 3: [quyết định](phase3_hanu/GO_NO_GO_DECISION.md), [báo cáo chính](phase3_hanu/PHASE3_MASTER_REPORT.md), protocol gán nhãn V2, thống kê, đạo đức, phản biện |
 | [phase2_5/](phase2_5/) | Giai đoạn 2.5: [tổng hợp](phase2_5/PHASE2_5_MASTER_AUDIT.md), [quyết định](phase2_5/GO_NO_GO_DECISION.md), chín báo cáo, báo cáo gốc của reviewer |
 | [RESEARCH_DIRECTION_DECISION.md](RESEARCH_DIRECTION_DECISION.md) | Hướng đã chọn, câu hỏi nghiên cứu, red-team, điều kiện tối thiểu |
 | [REPOSITORY_FORENSIC_AUDIT.md](REPOSITORY_FORENSIC_AUDIT.md) | Code, dữ liệu, HANU, sổ kiểm tra từng con số |

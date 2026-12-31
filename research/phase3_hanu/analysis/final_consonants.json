@@ -1,0 +1,37 @@
+{
+ "speakers": 3,
+ "utterances": 450,
+ "prompts": 150,
+ "groups": {
+  "final_consonants": {
+   "targets_per_10_sentences": 64.6,
+   "range_5_95": [
+    53.0,
+    76.0
+   ],
+   "error_share": 0.4571133310368584,
+   "deleted_share": 0.23217361350327248,
+   "kappa_half_width_20_speakers": 0.05985089916268484
+  },
+  "final_stops": {
+   "targets_per_10_sentences": 23.133333333333333,
+   "range_5_95": [
+    16.0,
+    30.0
+   ],
+   "error_share": 0.47256977863330124,
+   "deleted_share": 0.29547641963426374,
+   "kappa_half_width_20_speakers": 0.09980555173706261
+  },
+  "final_voiceless_stops": {
+   "targets_per_10_sentences": 12.333333333333334,
+   "range_5_95": [
+    7.0,
+    18.0
+   ],
+   "error_share": 0.3783783783783784,
+   "deleted_share": 0.24864864864864866,
+   "kappa_half_width_20_speakers": 0.1405593512056914
+  }
+ }
+}
