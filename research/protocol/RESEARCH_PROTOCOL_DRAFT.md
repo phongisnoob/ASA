@@ -1,61 +1,63 @@
-# Protocol nghiên cứu (bản nháp, CHƯA KHÓA)
+# Protocol nghiên cứu H5 (bản sửa sau giai đoạn 2.5)
 
-Ngày 2026-12-29. Chi tiết thống kê ở [STATISTICAL_ANALYSIS_PLAN.md](STATISTICAL_ANALYSIS_PLAN.md), phương pháp ở [METHOD_COMPARISON.md](METHOD_COMPARISON.md), dữ liệu ở [DATASET_ELIGIBILITY_MATRIX.md](DATASET_ELIGIBILITY_MATRIX.md).
+> **Trạng thái 2026-12-31: NO-GO.** Không khóa và không chạy theo tài liệu này. Nó được sửa cho đúng để lưu lại và để dùng lại từng phần. Lý do: [GO_NO_GO_DECISION.md](../phase2_5/GO_NO_GO_DECISION.md).
 
-**Tên tạm:** *Five Percent for Whom? The Cost and Transfer of Per-Learner False-Alarm Budgets in Phone-Level Mispronunciation Detection*
+Thống kê: [STATISTICAL_ANALYSIS_PLAN.md](STATISTICAL_ANALYSIS_PLAN.md). Phương pháp: [METHOD_COMPARISON.md](METHOD_COMPARISON.md). Dữ liệu: [DATASET_ELIGIBILITY_MATRIX.md](DATASET_ELIGIBILITY_MATRIX.md). Mọi thay đổi: [PROTOCOL_REVISION_LOG.md](../phase2_5/PROTOCOL_REVISION_LOG.md).
 
-## 1. Bài này nói gì và không nói gì
+**Tên trung thực nếu có ngày chạy:** *How Much Recall Do Learner Differences Cost? Per-Learner False-Alarm Budgets for Phone-Level Mispronunciation Detection in Mandarin Speakers of English*
 
-**Bối cảnh.** Hệ phát hiện lỗi phát âm thường được chỉnh để báo oan khoảng 5% số âm đọc đúng, tính gộp mọi người. Một người học cụ thể có thể bị báo oan nhiều hơn hẳn.
+## 1. Nghiên cứu gì và không nghiên cứu gì
 
-**Đại lượng cần hứa:** "với một người học mới, xác suất họ bị báo oan quá 5% không vượt 20%, **trung bình qua các lần hiệu chuẩn**". Quy tắc đặt ngưỡng để đạt lời hứa này **đã có sẵn** (S01: Duchi và cộng sự, 2025).
+**Nghiên cứu:** khi buộc mức báo oan của từng người học phải dưới 5% (với xác suất trung bình 80% cho người mới), bao nhiêu phần recall mất đi là **do người học khác nhau**, và bao nhiêu chỉ do bản thu ngắn.
 
-**Đóng góp còn lại sau khi thử bác bỏ:**
+**Không nghiên cứu, không tuyên bố:**
 
-| | Đóng góp | Bằng chứng cần có |
+- Phương pháp hiệu chuẩn mới. Quy tắc là của S01.
+- Đo báo oan từng người lần đầu (N01, N12, A01), hay cái giá của ngưỡng riêng lần đầu (N11, N14).
+- Chẩn đoán lỗi. speechocean762 không ghi âm thực đọc.
+- Bảo đảm cho mọi người học, cho một người cụ thể, hay cho một nhóm.
+- Lời hứa chuyển được sang corpus, L1 hay người Việt.
+
+## 2. Câu hỏi
+
+| | Câu hỏi | Vai trò |
 |---|---|---|
-| 1 | **Cái giá**: hứa theo từng người học làm mất bao nhiêu lỗi thật, trên nhiều corpus và hai encoder | RQ1 |
-| 2 | **So sánh công bằng** các cách làm ở cùng quy tắc bảo vệ, có chuẩn hóa không cần nhãn, lời câu và từ chối trả lời | RQ2 |
-| 3 | **Chuyển giao**: lời hứa còn đúng khi sang corpus khác không, tách khỏi ảnh hưởng của bản thu ngắn | RQ3 |
-| 4 | Xác nhận trên người Việt (có điều kiện) | RQ4, cần nhãn HANU-Test |
+| **RQ1** (chính) | Recall mất thêm bao nhiêu vì người học khác nhau, sau khi trừ phần do nhiễu? | Ước lượng kèm khoảng 95% |
+| **RQ2** (phụ) | Trừ trung vị đổi recall của ai, theo hướng nào? | Ước lượng, báo theo nhóm lỗi |
+| **RQ3** (mô tả) | Ngưỡng từ speechocean762 cho bao nhiêu người L2-ARCTIC vượt mức? | Mô tả, không kiểm định |
+| **RQ4** | Người Việt (HANU) | Khóa |
 
-**Không tuyên bố:** đo FRR từng người đầu tiên (N01 đã làm), ngưỡng riêng từng người đầu tiên (A01, N03), phương pháp thống kê mới, bảo đảm cho *mọi* người học, điểm phát âm.
+## 3. Endpoint chính, chỉ một
 
-## 2. Câu hỏi nghiên cứu
+| Mục | Định nghĩa |
+|---|---|
+| **Đơn vị** | Người học |
+| **Quần thể** | Người Quan Thoại đọc câu tiếng Anh ngắn, giống người nói của speechocean762 |
+| **Điểm** | `s = −log_margin` của M4, cao là giống lỗi |
+| **Nhãn** | Đúng: ít nhất 3/5 cột cho 2. Sai: ít nhất 3/5 cột cho 0. Còn lại: che, báo số lượng |
+| **Người được tính** | Có ít nhất 1 âm sai: **202** trong 250 người |
+| **Quy tắc** | Ngưỡng theo người nói, 5%/80% (kế hoạch thống kê, mục 3) |
+| **Đại lượng** | Recall trung bình theo người tại ngưỡng thật, **trừ** recall tại ngưỡng đặt trên "người học xáo trộn" |
+| **Người học xáo trộn** | Trộn các câu của mọi người rồi chia lại, cùng số câu mỗi người. Người học khi đó giống nhau, chỉ còn nhiễu |
+| **Suy luận** | Khoảng 95% bằng bootstrap theo người nói, đặt lại mọi ngưỡng. Không kiểm định |
+| **Diễn giải** | Báo cạnh tổng chi phí và phần nhiễu. Không có mốc "đáng kể" |
+| **Nhiều phép so sánh** | Hai detector báo riêng; không có p nên không chỉnh |
 
-| | Câu hỏi | Loại |
+**Còn thiếu:** hàm `split_cost` mới cho giá trị điểm. Phần leave-one-out và khoảng tin cậy **chưa được viết hay kiểm chứng**.
+
+**Endpoint phụ:** tổng chi phí; đường chi phí theo mức bảo vệ 50–95% và theo độ dài bản thu; recall theo người *và* theo lỗi; FPR gộp, trung bình và cao nhất; tỷ lệ báo oan trong các lần báo lỗi (FDR); số người vượt mức cạnh số người vượt mức nếu ai cũng giống nhau.
+
+## 4. Corpus
+
+| Corpus | Vai trò | D1 / D2 |
 |---|---|---|
-| **RQ1** | So với ngưỡng gộp 5%, quy tắc 5%/80% theo người nói làm giảm tỷ lệ bắt lỗi bao nhiêu? | Ước lượng, không kiểm định (mất mát là tất yếu) |
-| **RQ2** (chính) | Ở cùng quy tắc 5%/80%, trừ trung vị điểm của từng người học có làm thay đổi tỷ lệ bắt lỗi so với điểm thô không? | Kiểm định hai phía |
-| **RQ3** (phụ quan trọng) | Ngưỡng đặt trên speechocean762 có giữ lời hứa 80% trên L2-ARCTIC và EpaDB không? | Kiểm định một phía |
-| **RQ4** (có điều kiện) | RQ3 trên 20 người HANU-Test | Chỉ khi có nhãn và quyền công bố |
+| speechocean762 | RQ1, RQ2 | 250 / 250 |
+| L2-ARCTIC, trừ người Việt | RQ3, mô tả | 20 / 10 |
+| GMU | Mô tả | 11 / 11 |
+| EpaDB | **Không dùng** cho đến khi có nhãn chính thức và giấy phép rõ | – |
+| HANU-Test | Khóa | – |
 
-Hai phía ở RQ2 vì hướng chưa rõ. Dữ liệu thăm dò cho hiệu từ −3,2 đến +0,9 điểm, âm ở 9/10 trường hợp nhưng phần lớn nhỏ hơn hai lần sai số chuẩn. Trong mô phỏng, dấu của hiệu đổi theo việc điểm của người học yếu có lệch cao hơn hay không.
-
-## 3. Endpoint
-
-**Endpoint chính (một).** Hiệu tỷ lệ bắt lỗi trung bình theo người học, *chuẩn hóa trừ thô*, trên speechocean762, quy tắc 5%/80%, ngưỡng leave-one-speaker-out từ 250 người. Recall tính trên **175 người có ít nhất 3 âm sai**, nhãn theo đa số chuyên gia. Định nghĩa điểm và nhãn: mục 1 và 6 của kế hoạch thống kê. Ngưỡng ý nghĩa thực tế: **3 điểm phần trăm**.
-
-**Endpoint phụ:**
-- RQ1: hiệu tỷ lệ bắt lỗi giữa quy tắc theo người nói và ngưỡng gộp.
-- RQ3: số người vượt mức trên từng corpus đích.
-- Các phương pháp khác so với điểm thô; quy tắc 5%/90%.
-- FRR gộp (micro) và trung bình theo người (macro), FRR cao nhất, FDR, độ phủ khi có từ chối.
-- Tỷ lệ bắt lỗi theo nhóm người học ít lỗi, vừa, nhiều lỗi. Chuẩn hóa có thể che lỗi của chính người nhiều lỗi.
-
-## 4. Dữ liệu và vai trò
-
-| Corpus | Vai trò | Người nói hợp lệ, D1 / D2 |
-|---|---|---|
-| speechocean762 | RQ1, RQ2; nguồn hiệu chuẩn cho RQ3 | 250 / 250 |
-| L2-ARCTIC | Đích của RQ3; RQ1 mô tả | 20 / 10, không tính người Việt |
-| EpaDB | Đích của RQ3; RQ1 mô tả | 50 / 10, trước khi áp sàn 100 âm đúng |
-| GMU (người Việt) | Mô tả; bản thu quá ngắn | 11 / 11 |
-| HANU-Test | RQ4, đang khóa | 20 |
-
-**Không gộp corpus.** Mỗi nơi định nghĩa "âm đúng" một kiểu.
-
-**Người Việt trong L2-ARCTIC** (4 người) đã giúp chọn tầng 18 của D1, nên chỉ báo riêng, không nằm trong kiểm định.
+Không gộp corpus.
 
 ## 5. Detector
 
@@ -64,44 +66,54 @@ Hai phía ở RQ2 vì hướng chưa rõ. Dữ liệu thăm dò cho hiệu từ 
 | Tên trong repo | `7c19bf8`, fold 4 | Zero-VN 6-spk |
 | Encoder | XLS-R 300M, đóng băng, tầng 18 | XLSR-53 (bản espeak), fine-tune |
 | Train | 3 người Việt của L2-ARCTIC | 8 người L2-ARCTIC, 27 EpaDB, 32 Buckeye |
-| Chọn epoch | PER trên 12% số câu của chính 3 người train | EpaDB dev, nên **loại EpaDB dev** khỏi mọi đánh giá D2 |
+| Chọn epoch | PER trên 12% số câu của chính 3 người train | EpaDB dev |
 | Seed | 42, 52, 62 | 42, 52, 62 (epoch 11, 13, 12; T = 1,5) |
-| Điểm | `−log_margin` của M4, chưa hiệu chuẩn | Như D1 |
 
-- **Không train, không chọn lại checkpoint.** Cần chạy suy luận: D2 trên speechocean762 (4.961 câu căn chỉnh được trong 5.000), và những phần D1 mới có posterior.
-- Hai encoder khác checkpoint và dữ liệu pretrain nhưng **cùng kiến trúc wav2vec 2.0 large**. Viết "hai encoder", không viết "hai kiến trúc".
-- Không run nào của D1 hay D2 train trên speechocean762.
+- Không train, không chọn lại checkpoint. Không run nào train trên speechocean762.
+- Hai encoder cùng kiến trúc wav2vec 2.0 large. Viết "hai encoder".
+- Kết luận chỉ cho **ba checkpoint cố định** của mỗi detector, không cho các lần train sau này.
 
 ## 6. Chia người nói
 
-- **RQ1, RQ2:** leave-one-speaker-out trên 250 người. Khi đánh giá một người, ngưỡng lấy từ 249 người kia.
-- **RQ3:** ngưỡng khóa từ 125 người của phần *train* chính thức. Phần *test* chính thức (125 người) dùng để kiểm tra code trong cùng corpus. L2-ARCTIC và EpaDB là đích.
-- **Phần học được** (bảng theo âm, bảng lời câu) học trên 125 người phần *train* của speechocean762, rồi so với điểm thô bằng leave-one-out trên 125 người phần *test*. Không học trên dữ liệu train của D2, vì điểm của D2 ở đó bị quá khớp. RQ2 không có phần học nào nên dùng đủ 250 người.
+- **RQ1, RQ2:** leave-one-speaker-out trên 250 người.
+- **Kiểm tra code:** ngưỡng từ 125 người *train* chính thức, áp cho 125 người *test* chính thức.
+- **RQ3:** cùng ngưỡng 125 người đó.
+- **Bảng lời câu:** học trên phần *train*, so trên phần *test*, không đặt cạnh số 250 người.
 
-## 7. Thứ tự thực hiện
+## 7. "Chuyển giao" nghĩa là gì
 
-1. Người phụ trách duyệt protocol. Giải quyết các mục "phải xong trước khi khóa" ở [PROTOCOL_RISKS.md](PROTOCOL_RISKS.md).
-2. Viết code đánh giá và test trên dữ liệu tổng hợp. Phép so sánh chính đã có code và test; RQ1, RQ3 và phần đọc dữ liệu thì chưa.
-3. **Commit khóa:** protocol, code, SHA-256 của checkpoint, danh sách người nói, seed. Từ đây chỉ được sửa bằng phụ lục có ngày.
-4. Chạy suy luận, rồi chạy phân tích **một lần**.
-5. Báo mọi kết quả đã đăng ký, kể cả kết quả âm.
+| Câu | Cần gì | Dữ liệu hiện có |
+|---|---|---|
+| Phát hiện lời hứa bị hỏng | Số người vượt mức nhiều bất thường | Chỉ thấy được khi hỏng nặng |
+| Không bác bỏ được | Không chứng minh gì | – |
+| **Chứng minh lời hứa giữ được** | Cận dưới của tỷ lệ bảo vệ ≥ 80%. Cần 94 người nếu thật ra là 90%, 398 người nếu là 85% | **Không thể**: có 20 và 10 người |
+| Hai quần thể giống nhau | Thiết kế khác hẳn | Không thể |
 
-**Mức xác nhận.** Người nói speechocean762 *không* phải dữ liệu chưa ai xem: repo đã báo AUC và FRR gộp trên phần test, báo riêng trẻ em và người lớn, và đã dùng phần *train* để hiệu chuẩn ngưỡng của M4. Điểm thô không dùng bước hiệu chuẩn đó. Chưa thấy ai trong repo xem FRR từng người hay so chuẩn hóa ở đây. Gọi đúng tên: **phân tích đăng ký trước trên dữ liệu đã dùng**. Chỉ RQ4 mới có người nói với nhãn hoàn toàn mới.
+Ngoài ra nhãn của hai corpus đo hai khái niệm khác nhau, và L2-ARCTIC là miền nhà của cả hai detector.
 
 ## 8. Điều kiện tối thiểu
 
-| Điều kiện | Đạt? | Hệ quả |
-|---|---|---|
-| Ít nhất 70 người nói | **Có, chỉ nhờ speechocean762.** Cả hai detector: 270. Không có corpus này: 20 | RQ2 chỉ kết luận cho speechocean762 |
-| Hai detector khác backbone | Có, nhưng cùng kiến trúc | "Hai encoder wav2vec 2.0" |
-| Ba dataset | Có: speechocean762, L2-ARCTIC, EpaDB. Giấy phép EpaDB còn mâu thuẫn | Phải hỏi tác giả EpaDB trước khi công bố |
-| Không trùng người nói | Có, sau khi loại EpaDB dev khỏi D2 | Kiểm tra bằng code trước khi chạy |
-| Trùng văn bản được nêu rõ | speechocean762 và GMU: 0 câu trùng. L2-ARCTIC và EpaDB: gần như trùng hết với D2 | RQ3 phải báo riêng và kèm baseline lời câu |
-| Có xét sai số nhãn | speechocean762 có 5 chuyên gia độc lập | Nhãn theo đa số, thêm phân tích độ nhạy theo từng cột điểm |
+| Điều kiện | Đạt? |
+|---|---|
+| Ít nhất 70 người nói | Có, chỉ nhờ speechocean762 |
+| Hai backbone | Hai encoder, **cùng** kiến trúc |
+| Ba dataset | **Không đạt.** Chỉ một corpus dùng được để kết luận |
+| Không trùng người nói, văn bản | Có, với speechocean762 |
+| Có xét sai số nhãn | Có, theo từng cột điểm. Nhưng mức 5% nằm trong vùng bất đồng của người chấm |
 
-## 9. Điều kiện dừng
+## 9. Mức xác nhận
 
-- Một trong hai bài chưa đọc (B16, N10) đã làm RQ2 hoặc RQ3: dừng và xem lại hướng.
-- AUC của điểm thô, nhãn chính, trung bình theo người rồi theo ba seed, dưới 0,65 ở một detector: báo detector đó là không dùng được, không diễn giải RQ2 cho nó.
-- Kiểm tra trùng người nói thất bại: dừng.
-- Không cách nào hơn điểm thô: **vẫn viết**, kết luận là chi phí của lời hứa và không có cách giảm giá.
+speechocean762 không phải dữ liệu chưa ai xem. Repo đã báo AUC và FPR gộp trên phần *test*, tách trẻ em và người lớn, và dùng phần *train* để hiệu chuẩn M4. Giai đoạn 2.5 đã xem nhãn theo từng cột và từng người. Điểm của D2, và FPR từng người của cả hai detector, chưa ai xem.
+
+## 10. Kết luận không được bằng chứng hỗ trợ
+
+1. "Bảo vệ từng người học tốn X điểm recall" mà không tách phần nhiễu.
+2. "Một nửa người học bị báo oan quá mức" mà không nói rằng nếu mọi người *giống hệt nhau* thì con số đó vẫn khoảng 46%.
+3. "Chuẩn hóa không ảnh hưởng" chỉ dựa vào trung bình theo người.
+4. "Lời hứa chuyển được sang corpus khác".
+5. "Máy báo oan" khi chưa nói so với cột điểm nào.
+6. Mọi câu về người Việt, về chẩn đoán lỗi, hay về "người học L2" nói chung.
+
+## 11. Điều kiện để mở lại H5
+
+Đủ cả năm: (a) B16 và N10 đã đọc toàn văn; (b) code cho endpoint chính có khoảng tin cậy và đã kiểm chứng bằng mô phỏng; (c) một corpus thứ hai có nhãn tương thích và giấy phép rõ; (d) lý do thực tế cho mức 5%/80%, hoặc chỉ báo cả đường cong; (e) ít nhất một baseline công khai.

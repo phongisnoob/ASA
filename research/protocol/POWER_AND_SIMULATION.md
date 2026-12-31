@@ -1,5 +1,9 @@
 # Công suất và mô phỏng
 
+> **Trạng thái 2026-12-31: NO-GO.** Không khóa và không chạy theo tài liệu này. Nó được sửa cho đúng để lưu lại và để dùng lại từng phần. Lý do: [GO_NO_GO_DECISION.md](../phase2_5/GO_NO_GO_DECISION.md).
+
+> **Mục 4 (RQ2, RQ3) đã lỗi thời.** Reviewer cho thấy sai số chuẩn của RQ2 phụ thuộc mạnh vào giả định: 0,5–0,9 điểm nếu người nói lệch ít và gộp ba seed, 1,6–1,9 nếu lệch nhiều. Bảng dưới dùng một seed và chưa chỉnh Holm. Số hiện hành: [TEST_AND_SIMULATION_REPORT.md](../phase2_5/TEST_AND_SIMULATION_REPORT.md).
+
 > Mọi số ở mục 1–4 là **mô phỏng hoặc tính chính xác** theo giả định. Không phải bằng chứng về người học thật. Mục 5 dùng dữ liệu thật đã xem trước, chỉ để lập kế hoạch.
 
 | Thông tin | Giá trị |
@@ -8,7 +12,7 @@
 | Kết quả | [protocol_simulation.json](../analysis/protocol_simulation.json), [pilot_variance.json](../analysis/pilot_variance.json) |
 | Seed | 20261229; mỗi tình huống có luồng ngẫu nhiên riêng |
 | Lặp | 200 (phương pháp, công suất), 300 (nhóm), 400 (mức sai) |
-| Test | 15 test, `python -m pytest research/analysis -q` |
+| Test | Xem `python -m pytest research/analysis -q` |
 
 ## 1. Giả định của mô phỏng
 
@@ -32,7 +36,7 @@ Các hằng số đặt bằng tay cho gần với dữ liệu thăm dò. Phân 
 | 90% | 9 | 22 | 29 |
 | 95% | 19 | 45 | 59 |
 
-Hai cột phải dùng ngưỡng chặt nhất và cần người nói độc lập.
+Hai cột phải là số người *ít nhất*, khi đó phải dùng ngưỡng chặt nhất. Nhiều người hơn thì hạng nới dần: 108/125, 211/250 cho 80% với độ tin 95%.
 
 **Một ngưỡng đã khóa thật ra bảo vệ bao nhiêu?** Mục tiêu 80%, khoảng 90% qua các lần chọn nhóm hiệu chuẩn:
 

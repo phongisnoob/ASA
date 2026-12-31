@@ -1,0 +1,124 @@
+{
+ "status": "labels only; the columns were inspected before any protocol lock",
+ "seed": 20261231,
+ "budget": 0.05,
+ "learners": 250,
+ "phones": 94445,
+ "majority_below_2": 5090,
+ "of_which_majority_0": 4489,
+ "majority_2_with_a_dissenter": 13153,
+ "alarm_below_2": [
+  {
+   "pooled_fpr": 0.0203,
+   "pooled_recall": 0.7559,
+   "learners_over_budget": 6,
+   "share_over_budget": 0.024,
+   "share_95ci_speaker_bootstrap": [
+    0.008,
+    0.044
+   ],
+   "ties_left_out": 2885
+  },
+  {
+   "pooled_fpr": 0.0915,
+   "pooled_recall": 0.8748,
+   "learners_over_budget": 241,
+   "share_over_budget": 0.964,
+   "share_95ci_speaker_bootstrap": [
+    0.94,
+    0.984
+   ],
+   "ties_left_out": 2115
+  },
+  {
+   "pooled_fpr": 0.0358,
+   "pooled_recall": 0.878,
+   "learners_over_budget": 77,
+   "share_over_budget": 0.308,
+   "share_95ci_speaker_bootstrap": [
+    0.252,
+    0.368
+   ],
+   "ties_left_out": 2495
+  },
+  {
+   "pooled_fpr": 0.0232,
+   "pooled_recall": 0.8013,
+   "learners_over_budget": 41,
+   "share_over_budget": 0.164,
+   "share_95ci_speaker_bootstrap": [
+    0.12,
+    0.212
+   ],
+   "ties_left_out": 2956
+  },
+  {
+   "pooled_fpr": 0.0133,
+   "pooled_recall": 0.7227,
+   "learners_over_budget": 10,
+   "share_over_budget": 0.04,
+   "share_95ci_speaker_bootstrap": [
+    0.0199,
+    0.064
+   ],
+   "ties_left_out": 2980
+  }
+ ],
+ "alarm_score_0": [
+  {
+   "pooled_fpr": 0.0119,
+   "pooled_recall": 0.778,
+   "learners_over_budget": 3,
+   "share_over_budget": 0.012,
+   "share_95ci_speaker_bootstrap": [
+    0.0,
+    0.028
+   ],
+   "ties_left_out": 1789
+  },
+  {
+   "pooled_fpr": 0.0302,
+   "pooled_recall": 0.8707,
+   "learners_over_budget": 37,
+   "share_over_budget": 0.148,
+   "share_95ci_speaker_bootstrap": [
+    0.104,
+    0.192
+   ],
+   "ties_left_out": 1622
+  },
+  {
+   "pooled_fpr": 0.016,
+   "pooled_recall": 0.8632,
+   "learners_over_budget": 10,
+   "share_over_budget": 0.04,
+   "share_95ci_speaker_bootstrap": [
+    0.02,
+    0.068
+   ],
+   "ties_left_out": 1774
+  },
+  {
+   "pooled_fpr": 0.0223,
+   "pooled_recall": 0.8497,
+   "learners_over_budget": 36,
+   "share_over_budget": 0.144,
+   "share_95ci_speaker_bootstrap": [
+    0.1,
+    0.188
+   ],
+   "ties_left_out": 1657
+  },
+  {
+   "pooled_fpr": 0.0135,
+   "pooled_recall": 0.7786,
+   "learners_over_budget": 11,
+   "share_over_budget": 0.044,
+   "share_95ci_speaker_bootstrap": [
+    0.02,
+    0.068
+   ],
+   "ties_left_out": 1597
+  }
+ ]
+}

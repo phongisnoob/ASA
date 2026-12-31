@@ -35,6 +35,14 @@ def test_wrong_phones_do_not_move_the_cut_and_missing_errors_give_nan():
     assert np.isnan(rules.rates(score[:, :40], wrong[:, :40], 1.0)[1][0])
 
 
+def test_missing_scores_are_refused():
+    s, w = np.array([[0.1, np.nan, 0.3]]), np.array([[False, False, True]])
+    with pytest.raises(ValueError):
+        rules.own_cuts(s, w, 0.05)
+    with pytest.raises(ValueError):
+        rules.rates(s, w, 0.2)
+
+
 def test_violation_pvalue_matches_simulated_ranks():
     n_cal, k, n_test = 15, 13, 11
     rng = np.random.default_rng(1)
@@ -131,6 +139,23 @@ def test_seed_average_shares_the_resampled_speakers():
     same = run([(1 / 3, centred[0]), (-1 / 3, raw[0])] * 3)
     assert same["se"] == pytest.approx(each[0]["se"])
     assert mean["low"] < mean["difference"] < mean["high"]
+
+
+def test_split_cost_blames_noise_for_identical_learners():
+    got = {}
+    for sd in (0.0, 0.6):
+        rng = np.random.default_rng(1)
+        parts = []
+        for _ in range(12):
+            g = sim.draw(rng, 250, 20, *sim.world(rng), sd_speaker=sd, phones=18)
+            parts.append(
+                list(rules.split_cost(g["score"], g["wrong"], 18, 0.05, 0.8, 10, rng).values())
+            )
+        got[sd] = np.mean(parts, axis=0)
+    total, noise, learners = got[0.0]
+    assert noise < -0.02 and abs(learners) < 0.01  # a real cost, none of it due to the learners
+    assert got[0.6][2] < -0.02  # learners that differ do cost recall
+    assert got[0.6][0] == pytest.approx(got[0.6][1] + got[0.6][2])
 
 
 def test_offset_error_correlation():

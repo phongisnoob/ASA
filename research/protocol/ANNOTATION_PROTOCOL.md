@@ -1,5 +1,7 @@
 # Đề xuất quy trình gán nhãn HANU-Test
 
+> Cập nhật 2026-12-31. H5 bị NO-GO nên RQ4 dừng. Quy trình này vẫn dùng được cho nghiên cứu khác, vì **độ bất đồng giữa người gán** là vấn đề chính của mọi hướng. Chưa tìm thấy trong repo hồ sơ đồng thuận hay phê duyệt đạo đức.
+
 **Trạng thái: đề xuất.** Chưa có nhãn nào được tạo hay mở. File [paper1_annotation_guide.md](../../docs/paper1_annotation_guide.md) chưa bị sửa. Danh sách 40 bản thu của P1S01–P1S20 **giữ nguyên**.
 
 ## 1. Điều kiện trước khi bắt đầu
@@ -28,13 +30,13 @@
 
 ## 4. Nhãn
 
-| Nhãn | Khi nào | Tính vào FRR và recall |
+| Nhãn | Khi nào | Tính vào FPR và recall |
 |---|---|---|
 | `đúng` | Nghe ra âm chuẩn hoặc một biến thể được chấp nhận | Đúng |
 | `thay` + âm nghe được | Nghe ra âm khác trong bộ 39 âm | Sai |
 | `lệch` + âm gần nhất | Nằm giữa hai âm hoặc không phải âm tiếng Anh | Sai. Như `*` của L2-ARCTIC. Độ nhạy: che |
 | `bỏ` | Không có âm nào | Sai |
-| `thêm` + âm | Có âm thừa | Báo riêng, không vào FRR |
+| `thêm` + âm | Có âm thừa | Báo riêng, không vào FPR |
 | `không nhả` | Âm tắc cuối từ có khép nhưng không nhả (unreleased) | Chính: đúng. Độ nhạy: sai |
 | `không chắc` | Nghe nhiều lần vẫn không quyết được | Che, báo tỷ lệ theo người |
 | `không nghe được` | Nhiễu, ho, mất tiếng | Che, báo tỷ lệ theo người |
@@ -65,7 +67,7 @@ Thêm một ô **độ tin** (cao / thấp) cho các âm vẫn có nhãn, và c�
 
 Báo **trước phân xử**: Cohen's kappa cho đúng/sai, tỷ lệ đồng ý riêng cho âm đúng và âm sai, kappa theo từng loại âm có ít nhất 30 trường hợp, và mức chênh giữa hai người theo từng người nói. Khoảng tin cậy lấy mẫu lại theo **người nói**.
 
-Con số quan trọng nhất cho bài này là **bao nhiêu âm người A cho đúng mà người B cho sai**, vì nó đi thẳng vào FRR.
+Con số quan trọng nhất cho bài này là **bao nhiêu âm người A cho đúng mà người B cho sai**, vì nó đi thẳng vào FPR. Ở L2-ARCTIC con số tương ứng giữa hai lần gán là 8,38% (N08).
 
 Không đặt ngưỡng kappa để loại dữ liệu sau khi xem. Nếu kappa dưới 0,4 thì RQ4 chỉ báo là mô tả.
 
@@ -73,7 +75,7 @@ Không đặt ngưỡng kappa để loại dữ liệu sau khi xem. Nếu kappa 
 
 | Mục tiêu | Số tối thiểu | Căn cứ |
 |---|---|---|
-| FRR mỗi người đủ ổn định | 200 âm đúng mỗi người | Với 5%, mức tối đa là 10 lần báo oan |
+| FPR mỗi người đủ ổn định | 200 âm đúng mỗi người | Với 5%, mức tối đa là 10 lần báo oan. Vẫn còn nhiễu lớn, xem kế hoạch thống kê mục 1 |
 | Kappa 0,5 ± 0,05 | 4.034 âm gán đôi | [POWER_AND_SIMULATION.md](POWER_AND_SIMULATION.md) mục 6 |
 | Bác lời hứa 80% | 20 người, bác khi ≥ 8 người vượt | Công suất 87% nếu thật ra chỉ bảo vệ 50% |
 

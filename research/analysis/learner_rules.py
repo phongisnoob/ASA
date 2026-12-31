@@ -1,8 +1,8 @@
 """Speaker-level false-alarm rules and the exact numbers behind them. Standard statistics.
 
 Convention: score s, larger = more likely wrong. A phone raises an alarm when s > t.
-FRR of a speaker = alarms on phones labelled correct / phones labelled correct.
-Recall = alarms on phones labelled wrong / phones labelled wrong. Miss rate (FAR) = 1 - recall.
+FPR (false alarms) of a speaker = alarms on phones labelled correct / phones labelled correct.
+Recall = alarms on phones labelled wrong / phones labelled wrong. FNR (misses) = 1 - recall.
 An abstained phone raises no alarm and stays in both denominators.
 """
 
@@ -22,6 +22,8 @@ def rank_for(n: int, protection: float) -> int | None:
 
 def own_cuts(score: np.ndarray, wrong: np.ndarray, budget: float) -> np.ndarray:
     """Per row (speaker): the smallest cut with at most `budget` of the correct phones above it."""
+    if np.isnan(score).any():
+        raise ValueError("drop phones without a score first: NaN would stay in the denominators")
     ranked = -np.sort(-np.where(wrong, -np.inf, score), axis=1)
     allowed = np.floor(budget * (~wrong).sum(1) + 1e-9).astype(int)
     return ranked[np.arange(len(score)), allowed]
@@ -37,7 +39,9 @@ def pooled_cut(score: np.ndarray, wrong: np.ndarray, budget: float) -> float:
 
 
 def rates(score: np.ndarray, wrong: np.ndarray, cut: float) -> tuple[np.ndarray, np.ndarray]:
-    """Per row: FRR and recall."""
+    """Per row: FPR and recall."""
+    if np.isnan(score).any():
+        raise ValueError("drop phones without a score first: NaN would stay in the denominators")
     alarm = score > cut
     good = ~wrong
     errors = np.where(wrong.any(1), wrong.sum(1), np.nan)  # no labelled error: recall undefined
@@ -112,6 +116,38 @@ class Speakers:
         pick = np.where(pick < np.arange(n), pick, np.searchsorted(flat, base + k + w) - start)
         recall = self.recall[order][:, order][np.arange(n), pick]
         return np.nansum(recall * w, axis=1) / (w * ~np.isnan(recall)).sum(1)
+
+
+def split_cost(
+    score: np.ndarray,
+    wrong: np.ndarray,
+    phones: int,
+    budget: float,
+    protection: float,
+    shuffles: int,
+    rng: np.random.Generator,
+) -> dict[str, float]:
+    """Split the recall cost of the speaker rule into recording noise and learner differences.
+
+    Noise part: the same rule on pseudo-learners made of utterances (blocks of `phones` columns)
+    drawn from everybody, so that learners no longer differ. All cuts are judged on the real
+    learners. Calibrated and judged on the same speakers: for large n, a point estimate only.
+    """
+
+    def recall(cut: float) -> float:
+        return float(np.nanmean(rates(score, wrong, cut)[1]))
+
+    n, m = score.shape
+    blocks = score.reshape(-1, phones), wrong.reshape(-1, phones)
+    noise = []
+    for _ in range(shuffles):
+        order = rng.permutation(len(blocks[0]))
+        s, w = (b[order].reshape(n, m) for b in blocks)
+        noise.append(recall(speaker_cut(own_cuts(s, w, budget), protection)))
+    pooled = recall(pooled_cut(score, wrong, budget))
+    real = recall(speaker_cut(own_cuts(score, wrong, budget), protection))
+    middle = float(np.mean(noise))
+    return {"total": real - pooled, "noise": middle - pooled, "learners": real - middle}
 
 
 def recalibrated_bootstrap(

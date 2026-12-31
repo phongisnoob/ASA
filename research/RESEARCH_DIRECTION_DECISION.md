@@ -4,7 +4,9 @@ Ngày 2026-12-29. Dựa trên [REPOSITORY_FORENSIC_AUDIT.md](REPOSITORY_FORENSIC
 
 Mọi con số trong mục 1 là **thăm dò** trên các tập đã xem trước. Chúng dùng để chọn hướng, không phải kết quả của paper.
 
-**Trạng thái:** người phụ trách đồng ý hướng H5 ngày 2026-12-29. **Giai đoạn 2 đã thu hẹp H5; mục 8 thay thế các mục 2–4, 6 và 7 ở chỗ nào khác nhau.** Người phụ trách **đã duyệt bản thu hẹp** ngày 2026-12-29. Số RQ ở các mục 1–7 là số cũ; số hiện hành ở [protocol](protocol/RESEARCH_PROTOCOL_DRAFT.md).
+**Cập nhật 2026-12-31: H5 bị NO-GO.** Xem mục 9. Phần dưới giữ nguyên để lưu lịch sử.
+
+**Trạng thái trước đó:** người phụ trách đồng ý hướng H5 ngày 2026-12-29. **Giai đoạn 2 đã thu hẹp H5; mục 8 thay thế các mục 2–4, 6 và 7 ở chỗ nào khác nhau.** Người phụ trách **đã duyệt bản thu hẹp** ngày 2026-12-29. Số RQ ở các mục 1–7 là số cũ; số hiện hành ở [protocol](protocol/RESEARCH_PROTOCOL_DRAFT.md).
 
 ## Quyết định
 
@@ -200,3 +202,13 @@ H1 (20) và H2 (14) không có bằng chứng mới. Điểm là đánh giá c�
 - Mục 7, việc 2 (hai annotator của EpaDB) chưa làm được: nhãn người thứ hai không có trên máy.
 - Nhãn chính của speechocean762 đổi sang **đa số chuyên gia** sau phản biện độc lập. Xem mục 6 của [kế hoạch thống kê](protocol/STATISTICAL_ANALYSIS_PLAN.md).
 - FRR từng người trên EpaDB ở mục 1 bị lệch vì repo bỏ 54% số câu, và bỏ nhiều hơn ở người yếu. Không dùng để kết luận.
+
+## 9. Kết quả giai đoạn 2.5: NO-GO
+
+Mục này thay thế quyết định ở mục 8. Đầy đủ ở [GO_NO_GO_DECISION.md](phase2_5/GO_NO_GO_DECISION.md).
+
+- **Điều bị bỏ sót ở mục 1 và 8:** phần lớn "cái giá" là nhiễu của bản thu ngắn. Con số "38% so với 47%" ở mục 1 vì thế không đo khác biệt giữa người học.
+- **Kiểm tra chuyển corpus không khả thi** với dữ liệu hiện có.
+- **Bảng điểm 31 so với 28 ở mục 8 không còn dùng được**, vì điểm khả thi của H5 dựa trên thiết kế đã bị bác.
+- **H4** không đủ thành một bài riêng.
+- **Đáng kiểm tra tiếp:** H6, ảnh hưởng của nhãn tham chiếu lên báo oan từng người học. Chưa phải hướng được duyệt.

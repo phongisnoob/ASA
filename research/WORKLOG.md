@@ -71,3 +71,13 @@ Người phụ trách duyệt H5 bản thu hẹp. Hai reviewer độc lập (th�
 | Nhiều chỗ mơ hồ trong quy trình gán nhãn | Sửa từng chỗ |
 
 **Kiểm tra bổ sung:** test chung của repo 420 đạt, 2 bỏ qua, 2 xfail; `tools/tests` 12 đạt; CI của commit `3488bbb` đạt 11/11; mô phỏng chạy lại cho đúng JSON cũ trước khi sửa. Springer vẫn trả lỗi 503.
+
+## 2026-12-31: Giai đoạn 2.5, kiểm tra độc lập và NO-GO
+
+Không train, không chạy suy luận, không mở nhãn HANU-Test. Năm subagent làm riêng: tính mới, thống kê, dữ liệu, RQ2, phản biện tạp chí.
+
+- **Quyết định:** H5 bị NO-GO. Lý do ở [GO_NO_GO_DECISION.md](phase2_5/GO_NO_GO_DECISION.md).
+- **Lead tự kiểm tra:** abstract của B16 và N10; Bảng 1 của N08; phần speechocean762 của N16; FPR theo cột điểm; phần nhiễu của cái giá; PAC, số người đích và xác suất từng loại kết luận.
+- **Lỗi của giai đoạn 2 đã tìm ra:** bỏ sót phần nhiễu của cái giá; endpoint đổi dấu theo cách lấy trung bình; F1 của N08 bị mô tả sai; điều kiện "ba dataset" bị ghi là đạt.
+- **Script mới:** `identical_learners.py`, `label_reference_audit.py`, `audit_checks.py`, hàm `split_cost`.
+- **Chưa làm được:** đọc toàn văn B16, N10, N17; khoảng tin cậy cho endpoint viết lại.

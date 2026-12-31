@@ -1,5 +1,9 @@
 # So sánh phương pháp
 
+> **Trạng thái 2026-12-31: NO-GO.** Không khóa và không chạy theo tài liệu này. Nó được sửa cho đúng để lưu lại và để dùng lại từng phần. Lý do: [GO_NO_GO_DECISION.md](../phase2_5/GO_NO_GO_DECISION.md).
+
+> Bảng quyết định giữ hay bỏ từng phương pháp, và phân loại theo loại nhãn cần dùng, nằm ở [RQ2_METHOD_AND_POWER_AUDIT.md](../phase2_5/RQ2_METHOD_AND_POWER_AUDIT.md) mục 3.
+
 Số mô phỏng lấy từ [protocol_simulation.json](../analysis/protocol_simulation.json). Chúng cho biết phương pháp *hành xử* thế nào khi giả định đúng, **không** cho biết người học thật ra sao.
 
 ## 1. Điểm mấu chốt: chỉ có hai việc khác nhau
@@ -20,7 +24,7 @@ Ký hiệu: `s` điểm thô, `i` người, `p` âm, `t` ngưỡng chung theo qu
 | 1 | Ngưỡng gộp | `s > t_gộp`, 5% trên mọi âm đúng | Người hiệu chuẩn có nhãn | Không có cho từng người | Dùng được |
 | 2 | Theo từng âm | `s − c_p > t` | Thêm bảng `c_p` từ người khác | Câu biên, nếu `c_p` học ở người ngoài nhóm hiệu chuẩn | Dùng được |
 | 3 | Quy tắc theo người nói / conformal | `s > t` | Người hiệu chuẩn có nhãn, mỗi người nhiều câu | **Câu biên** (S01) | Dùng được |
-| 4 | Conformal mức tin cậy cao | `s > max q_i` | 14 người cho 80%, 29 cho 90% (độ tin 95%) | **PAC** (S08, S13) | Dùng được |
+| 4 | Conformal mức tin cậy cao | `s > max q_i` | 14 người cho 80%, 29 cho 90% (độ tin 95%); nhiều người hơn thì hạng nới dần, như 108/125 | **PAC** (S08, S13) | Dùng được |
 | 5 | Theo nhóm (L1, tuổi) | `s > t_g` | Ít nhất 4 người **mỗi nhóm** cho 80%, 9 cho 90% | Câu biên trong từng nhóm (S05) | Phải biết nhóm |
 | 6 | Trừ trung vị của người học | `s − med_i > t` | Bản thu **không nhãn** của người mới | Câu biên, nếu mọi người qua cùng phép biến đổi | Chấm sau khi đọc xong cả bài |
 | 7 | Từ chối dựa vào điểm thứ hai | Báo khi `s > t` và điểm thứ hai đồng ý | Như 2 hoặc 8 | Câu biên, nếu đặt ngưỡng trên quyết định cuối | Dùng được |
@@ -76,17 +80,21 @@ Mục tiêu bảo vệ 80%. Mỗi ô là phần trăm người trong mức / rec
 | Cùng ngân sách hiệu chuẩn | Cùng người, cùng câu. Cách cần nhãn của người mới xếp **riêng**, không xếp hạng chung |
 | Cùng tỷ lệ lỗi | So theo cặp trên cùng người; báo thêm theo ba nhóm ít, vừa, nhiều lỗi |
 | Cùng chính sách từ chối | Âm từ chối ở lại mẫu số |
-| Báo đủ | Bảo vệ, recall, FAR, độ phủ, FDR, FRR cao nhất |
+| Báo đủ | Bảo vệ, recall, FNR, độ phủ, FDR, FPR cao nhất |
 
 **Không chọn "phương pháp thắng" trên người hiệu chuẩn.** Chọn 1 trong 4 cách trên chính 19 người hiệu chuẩn làm tỷ lệ vượt mức tăng từ 10% lên khoảng 17% khi mục tiêu bảo vệ là 90%, hoặc từ 20% lên khoảng 29% khi mục tiêu là 80%, nếu bốn cách độc lập nhau (tính chính xác). Protocol đăng ký trước một so sánh chính.
 
-## 6. Chọn gì
+## 6. Chọn gì (sau giai đoạn 2.5)
 
-- **So sánh chính:** cách 6 với cách 3. Trong các cách không cần nhãn của người mới và có thể dời đường đánh đổi, đây là cách duy nhất dùng thông tin của **chính người học** và không cần bảng học từ người khác, nên dùng được đủ 250 người. Hướng tác động chưa rõ.
-- **Baseline bắt buộc:** 1, 2, 8, audio + lời câu, và chuẩn hóa kiểu L01.
-- **Phụ:** 5 (trẻ em và người lớn) và 7.
-- Cách 2, 8 và audio + lời câu học bảng trên 125 người *train* và so với điểm thô trên 125 người *test*. **Không** đặt cạnh con số 250 người của so sánh chính.
-- **Không đưa vào:** ngưỡng riêng từ vài câu có nhãn chỉ là mốc tham khảo, vì tốn công gán nhãn của mỗi người học.
+| Vai trò | Phương pháp |
+|---|---|
+| **RQ1, chính** | 1 (ngưỡng gộp) và 3 (quy tắc theo người nói) |
+| **Phụ, chỉ ước lượng** | 6 (trừ trung vị), kèm chuẩn hóa kiểu L01 |
+| **Kiểm tra hợp lý** | 8 (chỉ lời câu) |
+| **Nhiều nhất một dòng** | 2 (theo âm) |
+| **Bỏ** | 5, 7, audio + lời câu, 4 câu có nhãn |
+
+Cách 4 chỉ là một điểm trên đường chi phí. **Trừ trung vị không cùng lượng thông tin với điểm thô:** nó dùng thêm cả bản thu không nhãn của người được chấm, nên không chấm tức thời được.
 
 ## 7. Kiến thức cổ điển, không nhận là mới
 

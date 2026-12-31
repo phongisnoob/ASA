@@ -1,0 +1,142 @@
+{
+ "status": "exact calculation under identical learners, not evidence about real learners",
+ "budget": 0.05,
+ "protection": 0.8,
+ "rows": [
+  {
+   "auc": 0.74,
+   "correct_phones": 100,
+   "latent_rate_allowed": 0.0393,
+   "share_over_budget_at_pooled_cut": 0.384,
+   "recall_pooled": 0.2312,
+   "recall_speaker_rule": 0.1978,
+   "cost_points": -3.34
+  },
+  {
+   "auc": 0.74,
+   "correct_phones": 160,
+   "latent_rate_allowed": 0.0404,
+   "share_over_budget_at_pooled_cut": 0.407,
+   "recall_pooled": 0.2312,
+   "recall_speaker_rule": 0.2014,
+   "cost_points": -2.97
+  },
+  {
+   "auc": 0.74,
+   "correct_phones": 344,
+   "latent_rate_allowed": 0.0419,
+   "share_over_budget_at_pooled_cut": 0.456,
+   "recall_pooled": 0.2312,
+   "recall_speaker_rule": 0.2064,
+   "cost_points": -2.47
+  },
+  {
+   "auc": 0.74,
+   "correct_phones": 1000,
+   "latent_rate_allowed": 0.045,
+   "share_over_budget_at_pooled_cut": 0.462,
+   "recall_pooled": 0.2312,
+   "recall_speaker_rule": 0.2162,
+   "cost_points": -1.5
+  },
+  {
+   "auc": 0.74,
+   "correct_phones": 3440,
+   "latent_rate_allowed": 0.0471,
+   "share_over_budget_at_pooled_cut": 0.48,
+   "recall_pooled": 0.2312,
+   "recall_speaker_rule": 0.2225,
+   "cost_points": -0.86
+  },
+  {
+   "auc": 0.79,
+   "correct_phones": 100,
+   "latent_rate_allowed": 0.0393,
+   "share_over_budget_at_pooled_cut": 0.384,
+   "recall_pooled": 0.307,
+   "recall_speaker_rule": 0.268,
+   "cost_points": -3.9
+  },
+  {
+   "auc": 0.79,
+   "correct_phones": 160,
+   "latent_rate_allowed": 0.0404,
+   "share_over_budget_at_pooled_cut": 0.407,
+   "recall_pooled": 0.307,
+   "recall_speaker_rule": 0.2723,
+   "cost_points": -3.47
+  },
+  {
+   "auc": 0.79,
+   "correct_phones": 344,
+   "latent_rate_allowed": 0.0419,
+   "share_over_budget_at_pooled_cut": 0.456,
+   "recall_pooled": 0.307,
+   "recall_speaker_rule": 0.2782,
+   "cost_points": -2.88
+  },
+  {
+   "auc": 0.79,
+   "correct_phones": 1000,
+   "latent_rate_allowed": 0.045,
+   "share_over_budget_at_pooled_cut": 0.462,
+   "recall_pooled": 0.307,
+   "recall_speaker_rule": 0.2896,
+   "cost_points": -1.74
+  },
+  {
+   "auc": 0.79,
+   "correct_phones": 3440,
+   "latent_rate_allowed": 0.0471,
+   "share_over_budget_at_pooled_cut": 0.48,
+   "recall_pooled": 0.307,
+   "recall_speaker_rule": 0.297,
+   "cost_points": -1.0
+  },
+  {
+   "auc": 0.83,
+   "correct_phones": 100,
+   "latent_rate_allowed": 0.0393,
+   "share_over_budget_at_pooled_cut": 0.384,
+   "recall_pooled": 0.3838,
+   "recall_speaker_rule": 0.3409,
+   "cost_points": -4.29
+  },
+  {
+   "auc": 0.83,
+   "correct_phones": 160,
+   "latent_rate_allowed": 0.0404,
+   "share_over_budget_at_pooled_cut": 0.407,
+   "recall_pooled": 0.3838,
+   "recall_speaker_rule": 0.3457,
+   "cost_points": -3.81
+  },
+  {
+   "auc": 0.83,
+   "correct_phones": 344,
+   "latent_rate_allowed": 0.0419,
+   "share_over_budget_at_pooled_cut": 0.456,
+   "recall_pooled": 0.3838,
+   "recall_speaker_rule": 0.3522,
+   "cost_points": -3.16
+  },
+  {
+   "auc": 0.83,
+   "correct_phones": 1000,
+   "latent_rate_allowed": 0.045,
+   "share_over_budget_at_pooled_cut": 0.462,
+   "recall_pooled": 0.3838,
+   "recall_speaker_rule": 0.3648,
+   "cost_points": -1.9
+  },
+  {
+   "auc": 0.83,
+   "correct_phones": 3440,
+   "latent_rate_allowed": 0.0471,
+   "share_over_budget_at_pooled_cut": 0.48,
+   "recall_pooled": 0.3838,
+   "recall_speaker_rule": 0.3729,
+   "cost_points": -1.09
+  }
+ ]
+}
