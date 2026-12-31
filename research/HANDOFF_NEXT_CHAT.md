@@ -1,6 +1,6 @@
 # Bàn giao
 
-Branch: `research/asa-unified-pronunciation-assessment`. Commit nội dung kiểm tra H6: `@@SHA@@`. Giai đoạn 2.5: `b64ea0e`. Giai đoạn 2: `f7e5918`. Giai đoạn 1: `f1dfbb1`.
+Branch: `research/asa-unified-pronunciation-assessment`. Commit nội dung kiểm tra H6: `19b21a453e8e98e5e686be8ad1bf3ddea224d15a`. Giai đoạn 2.5: `b64ea0e`. Giai đoạn 2: `f7e5918`. Giai đoạn 1: `f1dfbb1`.
 
 ## Trạng thái
 
