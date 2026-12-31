@@ -212,3 +212,5 @@ Mục này thay thế quyết định ở mục 8. Đầy đủ ở [GO_NO_GO_DE
 - **Bảng điểm 31 so với 28 ở mục 8 không còn dùng được**, vì điểm khả thi của H5 dựa trên thiết kế đã bị bác.
 - **H4** không đủ thành một bài riêng.
 - **Đáng kiểm tra tiếp:** H6, ảnh hưởng của nhãn tham chiếu lên báo oan từng người học. Chưa phải hướng được duyệt.
+
+**Cập nhật cùng ngày:** H6 đã được kiểm tra và **NO-GO**. Đổi nhãn tham chiếu làm ít người học đổi phía hơn cả việc thu âm lại họ. Xem [H6_GO_NO_GO.md](h6/H6_GO_NO_GO.md).

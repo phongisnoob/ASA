@@ -1,0 +1,144 @@
+{
+ "status": "labels already inspected; the detector scores in part 2 are synthetic",
+ "seed": 20270101,
+ "labels_only": {
+  "share_over_budget_alarm_by_reference": [
+   [
+    null,
+    0.096,
+    0.08,
+    0.092,
+    0.144
+   ],
+   [
+    0.968,
+    null,
+    0.932,
+    0.98,
+    0.976
+   ],
+   [
+    0.364,
+    0.216,
+    null,
+    0.352,
+    0.352
+   ],
+   [
+    0.208,
+    0.168,
+    0.184,
+    null,
+    0.22
+   ],
+   [
+    0.12,
+    0.084,
+    0.056,
+    0.076,
+    null
+   ]
+  ],
+  "range_when_only_reference_changes": [
+   0.064,
+   0.048,
+   0.148,
+   0.052,
+   0.064
+  ],
+  "range_when_only_alarms_change": [
+   0.848,
+   0.132,
+   0.876,
+   0.904,
+   0.832
+  ],
+  "two_references": {
+   "rank_corr": 0.916,
+   "mean_shift_points": 0.2041,
+   "sd_of_shift_points": 1.3281,
+   "learners_changing_side": 0.0601
+  },
+  "lowest_rank_corr_between_references": 0.8146,
+  "two_recordings": {
+   "rank_corr": 0.8138,
+   "mean_shift_points": 0.0054,
+   "sd_of_shift_points": 1.7835,
+   "learners_changing_side": 0.0811
+  }
+ },
+ "synthetic_detector": {
+  "AUC 0.74, learner spread 0.1": {
+   "range_of_share_over_budget": 0.0828,
+   "two_references_rank_corr": 0.9632,
+   "two_references_mean_shift_points": -0.0026,
+   "two_references_sd_of_shift_points": 0.4139,
+   "two_references_learners_changing_side": 0.067,
+   "threshold_reset_learners_changing_side": 0.073,
+   "two_recordings_rank_corr": 0.6083,
+   "two_recordings_mean_shift_points": -0.0063,
+   "two_recordings_sd_of_shift_points": 1.6618,
+   "two_recordings_learners_changing_side": 0.2832
+  },
+  "AUC 0.74, learner spread 0.3": {
+   "range_of_share_over_budget": 0.049,
+   "two_references_rank_corr": 0.9899,
+   "two_references_mean_shift_points": -0.0069,
+   "two_references_sd_of_shift_points": 0.4094,
+   "two_references_learners_changing_side": 0.0366,
+   "threshold_reset_learners_changing_side": 0.0391,
+   "two_recordings_rank_corr": 0.8613,
+   "two_recordings_mean_shift_points": -0.0052,
+   "two_recordings_sd_of_shift_points": 1.6589,
+   "two_recordings_learners_changing_side": 0.1506
+  },
+  "AUC 0.83, learner spread 0.1": {
+   "range_of_share_over_budget": 0.128,
+   "two_references_rank_corr": 0.9496,
+   "two_references_mean_shift_points": 0.0124,
+   "two_references_sd_of_shift_points": 0.5378,
+   "two_references_learners_changing_side": 0.081,
+   "threshold_reset_learners_changing_side": 0.0877,
+   "two_recordings_rank_corr": 0.6195,
+   "two_recordings_mean_shift_points": -0.0005,
+   "two_recordings_sd_of_shift_points": 1.6594,
+   "two_recordings_learners_changing_side": 0.2794
+  },
+  "AUC 0.83, learner spread 0.3": {
+   "range_of_share_over_budget": 0.0652,
+   "two_references_rank_corr": 0.9849,
+   "two_references_mean_shift_points": 0.0106,
+   "two_references_sd_of_shift_points": 0.5266,
+   "two_references_learners_changing_side": 0.0452,
+   "threshold_reset_learners_changing_side": 0.0474,
+   "two_recordings_rank_corr": 0.8606,
+   "two_recordings_mean_shift_points": -0.0143,
+   "two_recordings_sd_of_shift_points": 1.6635,
+   "two_recordings_learners_changing_side": 0.1506
+  },
+  "AUC 0.9, learner spread 0.1": {
+   "range_of_share_over_budget": 0.1728,
+   "two_references_rank_corr": 0.9349,
+   "two_references_mean_shift_points": 0.0369,
+   "two_references_sd_of_shift_points": 0.688,
+   "two_references_learners_changing_side": 0.0969,
+   "threshold_reset_learners_changing_side": 0.1034,
+   "two_recordings_rank_corr": 0.6266,
+   "two_recordings_mean_shift_points": -0.0108,
+   "two_recordings_sd_of_shift_points": 1.6784,
+   "two_recordings_learners_changing_side": 0.2832
+  },
+  "AUC 0.9, learner spread 0.3": {
+   "range_of_share_over_budget": 0.0974,
+   "two_references_rank_corr": 0.9772,
+   "two_references_mean_shift_points": 0.03,
+   "two_references_sd_of_shift_points": 0.6732,
+   "two_references_learners_changing_side": 0.056,
+   "threshold_reset_learners_changing_side": 0.0579,
+   "two_recordings_rank_corr": 0.8607,
+   "two_recordings_mean_shift_points": -0.0189,
+   "two_recordings_sd_of_shift_points": 1.6614,
+   "two_recordings_learners_changing_side": 0.1494
+  }
+ }
+}

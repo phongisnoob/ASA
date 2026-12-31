@@ -21,5 +21,7 @@ Ngày 2026-12-31. "Endpoint chính" nghĩa là thay đổi có ảnh hưởng t�
 | 15 | `*` của L2-ARCTIC: chỗ che, chỗ tính sai | Mâu thuẫn | [Phản biện](INDEPENDENT_REVIEWER_REPORT.md) | Tính là sai; `err` thì che | Không | Không |
 | 16 | "MDD", "L2 learners", "nhiều corpus", "Transfer" trong tên và tuyên bố | Dữ liệu không đỡ được | [Dữ liệu](DATASET_CONSTRUCT_VALIDITY_AUDIT.md) | "Phát hiện", "người Quan Thoại", một corpus | Không | Không |
 | 17 | Ma trận tài liệu: mô tả B16, N10, A01, L01, N03, N07, N08 | Sai hoặc thiếu | [Tính mới](LITERATURE_NOVELTY_AUDIT.md) mục 2 | Đã sửa, thêm N11–N17 | Không | Không |
+| 18 | "Ai vượt mức phụ thuộc vào người chấm" (2–96%) | Bảng đổi người báo lỗi chứ không đổi nhãn | [H6](../h6/H6_GO_NO_GO.md) mục 1–2 | Rút lại | Không | Không |
+| 19 | "speechocean762 không ghi âm thực đọc" | Bản chính thức mới hơn có ghi | [H6](../h6/H6_GO_NO_GO.md) mục 6 | Chỉ đúng với bản đang dùng | Không | Cần tải bản mới |
 
 **Không file nghiên cứu nào bị xóa.** Mục 4 của `POWER_AND_SIMULATION.md` được giữ nguyên và ghi rõ là lỗi thời.

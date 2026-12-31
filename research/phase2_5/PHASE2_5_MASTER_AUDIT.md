@@ -11,7 +11,7 @@ Ngày 2026-12-31. Điểm xuất phát: commit `a7d2c83`. Không train, không c
 1. **"Cái giá" phần lớn là nhiễu.** Người học giống hệt nhau vẫn có 46% vượt mức, và quy tắc vẫn tốn 2,5–3,2 điểm recall.
 2. **Endpoint chính cũ không ổn định.** Dấu đổi theo cách lấy trung bình.
 3. **RQ3 không chứng minh được gì theo hướng tích cực.** Quá ít người, và nhãn không tương thích.
-4. **Nhãn chi phối kết quả.** Theo từng cột điểm của speechocean762, 2% đến 96% số người học "vượt mức".
+4. ~~Nhãn chi phối kết quả~~ **Rút lại.** Con số 2–96% đo độ khắt khe của người báo lỗi, không đo ảnh hưởng của nhãn. Xem [H6](../h6/H6_GO_NO_GO.md).
 5. **Tính mới yếu.** Khoảng trống còn, nhưng chỉ là ứng dụng của các phần đã biết.
 
 ## Năm luồng kiểm tra

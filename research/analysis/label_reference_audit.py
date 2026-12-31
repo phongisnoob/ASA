@@ -26,20 +26,23 @@ def scores_of(phones: str) -> list[int]:
     return [1 if "{" in p else 0 if "(" in p else 2 for p in found]
 
 
-def load(root: Path) -> tuple[np.ndarray, np.ndarray]:
+def load(root: Path, words: bool = False) -> tuple[np.ndarray, ...]:
+    """Scores (phones x columns) and speaker index; with `words`, also a word index."""
     detail = json.loads((root / "resource/scores-detail.json").read_text("utf-8"))
     mean = json.loads((root / "resource/scores.json").read_text("utf-8"))
     pairs = [x.split() for s in ("train", "test")
              for x in (root / s / "utt2spk").read_text("utf-8").splitlines()]  # fmt: skip
     speaker = dict(pairs)
-    rows, who = [], []
+    rows, who, sizes = [], [], []
     for u, item in detail.items():
         for word, released in zip(item["words"], mean[u]["words"], strict=True):
             columns = np.array([scores_of(p) for p in word["phones"]]).T
             assert np.allclose(columns.mean(1), released["phones-accuracy"], atol=0.01), u
             rows.append(columns)
+            sizes.append(len(columns))
             who += [speaker[u]] * len(columns)
-    return np.concatenate(rows), np.unique(who, return_inverse=True)[1]
+    out = np.concatenate(rows), np.unique(who, return_inverse=True)[1]
+    return (*out, np.repeat(np.arange(len(sizes)), sizes)) if words else out
 
 
 def column_against_others(flag: np.ndarray, who: np.ndarray, column: int) -> dict:

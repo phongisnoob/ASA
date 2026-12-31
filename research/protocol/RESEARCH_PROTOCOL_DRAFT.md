@@ -14,7 +14,7 @@ Thống kê: [STATISTICAL_ANALYSIS_PLAN.md](STATISTICAL_ANALYSIS_PLAN.md). Phư�
 
 - Phương pháp hiệu chuẩn mới. Quy tắc là của S01.
 - Đo báo oan từng người lần đầu (N01, N12, A01), hay cái giá của ngưỡng riêng lần đầu (N11, N14).
-- Chẩn đoán lỗi. speechocean762 không ghi âm thực đọc.
+- Chẩn đoán lỗi. Bản speechocean762 đang dùng không ghi âm thực đọc; bản mới hơn thì có, chưa kiểm tra.
 - Bảo đảm cho mọi người học, cho một người cụ thể, hay cho một nhóm.
 - Lời hứa chuyển được sang corpus, L1 hay người Việt.
 

@@ -37,7 +37,7 @@ Tóm lược báo cáo của reviewer E, đã được lead kiểm tra. Điểm 
 
 ## Ba điểm yếu nặng nhất
 
-1. **Coi nhãn là sự thật**, trong khi nhãn tự nó làm đổi báo oan của từng người rất nhiều.
+1. **Coi nhãn là sự thật**, trong khi nhãn cũng có sai số. (Đính chính: ảnh hưởng lên FPR từng người là nhỏ, xem [H6](../h6/H6_GO_NO_GO.md).)
 2. **Ba câu hỏi đều nói được ít.** RQ1 biết trước dấu. RQ2 là phép biến đổi đã biết với khác biệt dự kiến nhỏ. RQ3 không tách được nguyên nhân.
 3. **Bằng chứng hẹp và detector yếu.** AUC của D1 là 0,74–0,83. Thiếu một baseline công khai. Ở mức báo oan 5%, khoảng 7 trong 10 lần báo lỗi là oan.
 

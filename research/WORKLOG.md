@@ -81,3 +81,12 @@ Không train, không chạy suy luận, không mở nhãn HANU-Test. Năm subage
 - **Lỗi của giai đoạn 2 đã tìm ra:** bỏ sót phần nhiễu của cái giá; endpoint đổi dấu theo cách lấy trung bình; F1 của N08 bị mô tả sai; điều kiện "ba dataset" bị ghi là đạt.
 - **Script mới:** `identical_learners.py`, `label_reference_audit.py`, `audit_checks.py`, hàm `split_cost`.
 - **Chưa làm được:** đọc toàn văn B16, N10, N17; khoảng tin cậy cho endpoint viết lại.
+
+## 2026-12-31: kiểm tra H6 và NO-GO
+
+Lead làm trực tiếp, không dùng subagent. Không train, không chạy suy luận.
+
+- **Quyết định:** H6 bị NO-GO. Xem [H6_GO_NO_GO.md](h6/H6_GO_NO_GO.md).
+- **Lỗi của giai đoạn 2.5:** đọc sai bảng "2% đến 96%"; ghi rằng speechocean762 không có âm thực đọc trong khi bản mới hơn có. Đã đính chính ở mọi báo cáo tổng hợp. Báo cáo gốc của reviewer giữ nguyên.
+- **Đã đọc:** toàn văn N17; thêm N18, N19, N20.
+- **Script mới:** `reference_effect.py` và test.

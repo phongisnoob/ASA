@@ -120,7 +120,7 @@ Nếu cần kiểm tra lời hứa hỏng nặng, số người vượt mức th
 
 - **Nhãn chính trên speechocean762: theo đa số.** Đúng = ít nhất 3 trong 5 cột cho 2. Sai = ít nhất 3 cột cho **0**. Còn lại (541 âm, 0,6%) thì che và báo số lượng.
 - **Khái niệm được đo:** "đa số người chấm cho là sai hoặc thiếu âm". Đây là **đánh giá của người nghe**, không phải âm thực đọc. Âm "đúng nhưng nặng giọng" không bị tính là lỗi.
-- **Nhãn phụ thuộc người chấm:** nếu báo lỗi khi điểm dưới 2, một cột vượt mức 5% ở 96% số người học và cột khác ở 31%. Nếu báo lỗi khi điểm bằng 0 thì cao nhất là 15%. Phải báo FPR của detector **cạnh** FPR của từng cột điểm.
+- **Các cột điểm khắt khe khác nhau:** khi cột đóng vai detector, nếu báo lỗi khi điểm dưới 2, một cột vượt mức 5% ở 96% số người học và cột khác ở 31%. Nếu báo lỗi khi điểm bằng 0 thì cao nhất là 15%. Phải báo FPR của detector **cạnh** FPR của từng cột điểm.
 - **Vì sao bỏ quy tắc cũ** (đúng = cả 5 người; sai = trung bình dưới 1,5): 2.140 trong 7.230 âm "sai" (30%) lại được đa số chuyên gia cho là đúng. Vùng bị loại nhiều hơn ở người yếu. Và 60% số âm chỉ có một người không đồng ý là do cùng một cột điểm.
 - **Độ nhạy:** (a) quy tắc cũ; (b) sai = trung bình dưới 2; (c) sai = ít nhất 3 cột cho dưới 2; (d) nhãn của từng **cột điểm**. Tài liệu của corpus không nói mỗi cột là một người cố định, nên không viết "chuyên gia 2".
 - **L2-ARCTIC và EpaDB:** đã có số đo cho thấy nhãn nhiễu. Khi gán lại 100 câu L2-ARCTIC, FPR giữa hai lần gán là **8,38%** và F1 có trọng số chẩn đoán là 42,25 (N08). Kappa từng âm của EpaDB là 0,07–0,57 (F02). Vì vậy viết "chênh lệch so với nhãn", không viết "lỗi của mô hình".

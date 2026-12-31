@@ -48,7 +48,7 @@ Hai bài không còn chặn quyết định. Vẫn phải đọc toàn văn trư
 | Chuẩn hóa điểm theo người học | L01, L02, N11 | Thống kê không nhãn của người nói có ích | Trừ trung vị dưới quy tắc này | Hẹp |
 | Bảo vệ so với recall | N11, N14, N03 | Bảo vệ thì tốn recall | Độ lớn trong MDD | Chỉ là một ước lượng |
 | Chuyển corpus | B07, N15, C12 | Ngưỡng theo âm chuyển được với chi phí vừa phải | Lời hứa theo người học có giữ không | Về nguyên tắc có; với dữ liệu hiện có thì **không** (xem kiểm tra dữ liệu) |
-| Định nghĩa nhãn khác nhau | A01, N16, N17, F03 | Người chấm khắt khe làm đổi số lỗi | Nó đổi báo oan **từng người học** bao nhiêu | **Có, chưa ai khai thác trong các nguồn đã tìm** |
+| Định nghĩa nhãn khác nhau | A01, N16, N17, F03 | Người chấm khắt khe làm đổi số lỗi | Nó đổi báo oan **từng người học** bao nhiêu | Không: ảnh hưởng nhỏ hơn nhiễu, xem [H6](../h6/H6_GO_NO_GO.md) |
 | Áp dụng vào MDD tiếng Anh L2 | Chưa thấy | – | Toàn bộ tổ hợp | Là ứng dụng |
 
 ## 4. Loại đóng góp

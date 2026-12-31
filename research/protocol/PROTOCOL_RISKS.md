@@ -9,7 +9,7 @@
 | **Cái giá đo được phần lớn là nhiễu** | Người học giống hệt nhau vẫn "tốn" 2,5–3,2 điểm recall |
 | **Kết luận RQ2 đổi theo cách lấy trung bình** | +0,2 đến −4,3 điểm trên cùng dữ liệu mô phỏng |
 | **RQ3 không thể cho bằng chứng tích cực** | Cần ít nhất 94 người đích; có 20 và 10 |
-| **Nhãn quyết định ai vượt mức** | Theo cột điểm: 2% đến 96% số người học |
+| ~~Nhãn quyết định ai vượt mức~~ | Rút lại, xem [H6](../h6/H6_GO_NO_GO.md) |
 | **Chỉ còn một corpus** | EpaDB không hợp lệ, L2-ARCTIC khác khái niệm |
 
 ## 1. Phải xong trước khi khóa
@@ -29,7 +29,7 @@
 |---|---|---|---|
 | **Tính mới còn mỏng** | Cao | Đo từng người: N01, N12. Quy tắc: S01. Ngưỡng riêng: A01, N03. Cái giá: N11, N14 | Chỉ nhận phần thực nghiệm. Không đặt tên phương pháp |
 | **Kết quả chính dựa vào một corpus** | Cao | Bỏ speechocean762 còn 20 người cho cả hai detector | Giới hạn kết luận: người Quan Thoại, gần nửa là trẻ em, câu ngắn; recall chỉ đại diện 175 người có từ 3 âm sai |
-| **Nhãn speechocean762 khác loại** | Cao | Chấm theo cảm nhận, không ghi âm thực đọc; detector học từ nhãn kiểu khác | Nhãn chính: đa số cho 0; bốn phân tích độ nhạy |
+| **Nhãn speechocean762 khác loại** | Cao | Chấm theo cảm nhận, bản đang dùng không ghi âm thực đọc; detector học từ nhãn kiểu khác | Nhãn chính: đa số cho 0; bốn phân tích độ nhạy |
 | **Detector yếu trên speechocean762** | Vừa | Repo báo AUC của `7c19bf8` là 0,74 (dưới 2) và 0,83 (dưới 1,5) | Điều kiện dừng ở AUC 0,65. Recall có thể rất thấp; báo thẳng |
 | **Trừ trung vị che lỗi người yếu** | Vừa | Mô phỏng: recall 28% so với 34% khi tỷ lệ lỗi gấp đôi; hiệu đổi dấu khi điểm người yếu lệch cao hơn | Bắt buộc báo recall theo nhóm ít, vừa, nhiều lỗi |
 | **Chênh lệch do người chấm** | Vừa | N08: FPR 8,38% giữa hai lần gán L2-ARCTIC | Viết "so với nhãn"; độ nhạy theo từng cột điểm |

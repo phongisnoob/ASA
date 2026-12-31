@@ -56,7 +56,7 @@ Chia theo người nói **không** sửa được điều này. speechocean762 c
 2. **L2-ARCTIC có ba quy tắc `*`/`err`** trong repo: tính là lỗi, che âm, hoặc bỏ cả câu. Protocol chọn: che `err`, tính `*` là sai, giữ cả câu.
 3. **Kiểm tra annotator của EpaDB** nêu ở giai đoạn 1 chưa làm được, vì nhãn người thứ hai không có trên máy. Bản gốc có cho 29 người, không ai thuộc phần test.
 4. **speechocean762 mất âm khi ghép với M2.** Còn 88.250/94.445 âm, trong đó 83.707 đúng (đa số cho 2), 4.002 sai (đa số cho 0) và 541 bị che. 39 câu không căn chỉnh được. Người có từ 1 âm sai: 202; từ 3: 132; từ 5: 95.
-5. **speechocean762 đo mức chấp nhận**, không đo âm thực đọc. Kết quả của nó là "báo oan so với người chấm điểm".
+5. **speechocean762 đo mức chấp nhận.** Bản đang dùng không có âm thực đọc; bản chính thức mới hơn có trường `mispronunciations`, chưa kiểm tra. Kết quả của nó là "báo oan so với người chấm điểm".
 
 ## 5. Corpus không dùng hoặc chưa rõ
 

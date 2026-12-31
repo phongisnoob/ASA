@@ -2,6 +2,8 @@
 
 Ngày 2026-12-31. Quyết định của lead sau năm luồng kiểm tra độc lập. Người phụ trách chưa phản hồi.
 
+**Cập nhật cùng ngày:** H6 ở mục 3–4 đã được kiểm tra và cũng **NO-GO**, xem [H6](../h6/H6_GO_NO_GO.md).
+
 **H5 không được chuyển sang giai đoạn 3.** Không khóa protocol, không chạy suy luận cho H5.
 
 ## 1. Vì sao H5 không đứng vững
@@ -11,7 +13,7 @@ Ngày 2026-12-31. Quyết định của lead sau năm luồng kiểm tra độc 
 | 1 | **Đóng góp chính đo sai thứ.** "Cái giá của việc bảo vệ từng người học" phần lớn là nhiễu của bản thu ngắn. Người học giống hệt nhau vẫn tốn 2,5–3,2 điểm recall | Tính chính xác, hai người làm độc lập |
 | 2 | **So sánh chính không có một câu trả lời.** Cùng dữ liệu cho +0,2 hoặc −4,3 điểm, tùy cách lấy trung bình | Mô phỏng trên số nhãn thật |
 | 3 | **Không chứng minh được lời hứa chuyển sang corpus khác.** Cần ít nhất 94 người đích, có 20 và 10. Nhãn hai corpus cũng đo hai khái niệm | Tính chính xác; tài liệu gốc |
-| 4 | **Ai "bị báo oan quá mức" phụ thuộc vào người chấm.** Theo từng cột điểm: từ 2% đến 96% số người học | Tính lại từ nhãn công khai |
+| 4 | ~~Ai "bị báo oan quá mức" phụ thuộc vào người chấm~~ **Rút lại**: đọc sai bảng, xem [H6](../h6/H6_GO_NO_GO.md) mục 1. Quyết định không đổi | – |
 | 5 | **Phần mới còn lại mỏng.** Quy tắc đã có; cái giá của ngưỡng riêng đã được đo ở lĩnh vực khác từ 2002 | Tài liệu gốc |
 
 **Vì sao không phải CONDITIONAL GO.** Lý do 1 và 2 sửa được bằng endpoint mới, và protocol đã được viết lại theo hướng đó. Nhưng khi đó bài chỉ còn một ước lượng, trên một corpus, một L1, với hai detector yếu. Lý do 3 cần dữ liệu chưa tồn tại. Đặt điều kiện lúc này chỉ là hoãn quyết định.

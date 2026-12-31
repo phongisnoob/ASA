@@ -6,11 +6,11 @@ Nhãn bằng chứng: **[P]** nguồn gốc, **[C]** tính lại, **[R]** tài l
 
 ## 1. speechocean762
 
-**Nhãn thực sự là gì [P]:** 2 = đúng, 1 = đúng nhưng nặng giọng, 0 = sai hoặc thiếu. Corpus **không ghi âm người học thực đọc**, nên không kiểm tra được phần chẩn đoán. Theo reviewer dữ liệu, âm không được đánh dấu sẽ mặc định là 2, và chuyên gia thấy lời câu.
+**Nhãn thực sự là gì [P]:** 2 = đúng, 1 = đúng nhưng nặng giọng, 0 = sai hoặc thiếu. Bản trên máy **không ghi âm người học thực đọc**, nên không kiểm tra được phần chẩn đoán. **Đính chính:** bản chính thức hiện nay có ghi, xem [H6](../h6/H6_GO_NO_GO.md) mục 6; chưa kiểm tra. Theo reviewer dữ liệu, âm không được đánh dấu sẽ mặc định là 2, và chuyên gia thấy lời câu.
 
 **Có lẫn giọng nặng không? [C]** Có, nhưng ít hơn giai đoạn 2 viết. Trong 5.090 âm bị đa số chấm dưới 2, 4.489 (88%) bị đa số chấm 0. Phần giọng nặng hoặc lẫn lộn chỉ 12%.
 
-**Báo oan phụ thuộc mạnh vào người chấm [C].** Mỗi cột điểm được coi như một detector, so với đa số của bốn cột còn lại:
+**Các cột điểm khắt khe rất khác nhau [C].** (Đính chính: bảng này đổi *người báo lỗi*, không đổi nhãn tham chiếu. Khi chỉ đổi nhãn tham chiếu thì ảnh hưởng nhỏ, xem [H6](../h6/H6_GO_NO_GO.md).) Mỗi cột điểm được coi như một detector, so với đa số của bốn cột còn lại:
 
 | Cột | Báo lỗi khi dưới 2: FPR gộp | Người học vượt 5% | Báo lỗi khi bằng 0: FPR gộp | Người học vượt 5% |
 |---|---|---|---|---|
