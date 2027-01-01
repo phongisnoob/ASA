@@ -90,9 +90,9 @@ that the process responds, behaves as before. While the first load is running th
 warm-up, recovery on retry, and the state before any load. All use a fake predictor; no real model or
 container was run.
 
-## 2027-01-01 — Compose publishes the demo on loopback by default
+## 2027-01-01 — Increment 02, part 1: Compose publishes the demo on loopback by default
 
-Status: implemented; the rendered configuration is tested. No container was started.
+Status: implemented (commit `cea0dd6`); the rendered configuration is tested. No container was started.
 
 **Problem.** Compose published the demo as `7860:7860`, which binds every host interface. The demo has
 no authentication, accepts audio uploads and runs model inference, so other machines could use it
@@ -122,3 +122,40 @@ that ignored a missing Compose plugin.
 
 **Not verified.** The Docker Engine was not running, so the real socket binding, access from the host
 and refusal from another machine were not tested.
+
+## 2027-01-01 — Increment 02, part 2: the demo process itself defaults to loopback
+
+Status: implemented and tested.
+
+**Objective.** Close the exposure paths that do not go through Compose port publishing.
+
+**Previous behaviour** (`apps/demo/app.py`).
+
+- `python apps/demo/app.py` listened on `0.0.0.0` when `GRADIO_SERVER_NAME` was not set.
+- An empty `GRADIO_SERVER_NAME` was passed on; an empty host makes the server bind every interface.
+- `share` was not set. Gradio 6.0.0 then obeys `GRADIO_SHARE=True` and opens a public link, which does
+  not depend on any bind address. No configuration in this repository set that variable.
+
+**Change.** The listener defaults to `127.0.0.1`, also for blank values, and `share=False` is explicit.
+The image and Compose already set `GRADIO_SERVER_NAME=0.0.0.0` themselves, so containers are unchanged.
+The unused `GRADIO_SERVER_NAME` and `GRADIO_SERVER_PORT` entries were removed from `.env.example`.
+
+**Audit facts.** M2, M3 and M4 publish no host port and are reached by service name on the default
+Compose network; no service uses `network_mode: host`. Uploads are limited by size and checked as WAV
+after upload; the demo sets Gradio's cache cleanup (300 s) and no authentication or `allowed_paths`.
+Upload retention was not changed (see item 9 in the backlog for M2 workspaces).
+
+**Tests.** `tests/unit/test_demo_launch.py` runs `app.py` as a script with Gradio's launch replaced:
+default, blank and explicit listener, and `GRADIO_SHARE`. It runs in the `demo-smoke` CI job. Local
+results: 5 launch tests and 16 Compose configuration tests passed; `docker compose config --quiet`
+succeeded.
+
+**Compatibility.** Opening a directly started demo from another machine now needs
+`GRADIO_SERVER_NAME`. On a hosted notebook, where Gradio would create a share link by default, none is
+created.
+
+**Not verified.** No container or network server was started. Hugging Face Spaces was not tried; the
+new default equals Gradio's own, so a Space must set `GRADIO_SERVER_NAME` as for any Gradio app.
+
+**Remaining limits.** No authentication, TLS, reverse proxy, rate limit or upload-access control. These
+are safer local defaults, not production hardening.

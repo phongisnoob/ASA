@@ -26,7 +26,9 @@ unavailable. Configure a permission-cleared example separately using
 
 The demo has no authentication or TLS. It accepts audio uploads, and each
 request uses model and CPU/GPU time, so Compose publishes it on the loopback
-address only:
+address only. Open it on the same machine at `http://127.0.0.1:7860`.
+
+These are safer local defaults; they do not make the demo production-ready.
 
 | Variable | Default | Meaning |
 |---|---|---|
@@ -42,6 +44,17 @@ show `host_ip: 127.0.0.1`.
 on *inside* the container. It must stay `0.0.0.0`, or Docker cannot forward the
 published port to it. It does not by itself publish anything on the host.
 
+The address depends on how the demo is started:
+
+| Start | Gradio listens on | Reachable from |
+|---|---|---|
+| `docker compose up` | `0.0.0.0` in the container, set in `docker-compose.yml` | This machine, through `127.0.0.1` |
+| `docker run` with the demo image | `0.0.0.0` in the container, set in the image | Whatever `-p` publishes; use `-p 127.0.0.1:7860:7860` |
+| `python apps/demo/app.py` | `127.0.0.1`, unless `GRADIO_SERVER_NAME` is set | This machine |
+
+The app never creates a Gradio share link: `GRADIO_SHARE` is ignored, because
+such a link is public whatever the bind address is.
+
 **Setting `GRADIO_BIND_IP` to another address is not access control.** With
 `0.0.0.0`, `::` or a LAN address, anyone who can reach that address can use the
 demo. On Linux, Docker's published ports also bypass `ufw` rules
@@ -54,6 +67,10 @@ on the host with TLS and login, or an SSH tunnel:
 ssh -L 7860:127.0.0.1:7860 <user>@<demo-host>
 ```
 
+Also restrict the host firewall, and decide who may access uploaded audio,
+transcripts and exported results and when they are deleted; the demo does not
+enforce that.
+
 The loopback default does not cover these cases:
 
 - Docker Engine older than 28.0.0: machines on the same local network segment
@@ -65,9 +82,8 @@ The loopback default does not cover these cases:
   and its `ports` entries are added to the ones above; `-f`, `COMPOSE_FILE` and
   `network_mode: host` can also change what is exposed.
 - Other users and programs on the same machine, which can open the port.
-- Running `python apps/demo/app.py` without Docker. That process listens on all
-  interfaces unless `GRADIO_SERVER_NAME=127.0.0.1` is set in its environment; it
-  does not read `.env`.
+- `GRADIO_SERVER_NAME=0.0.0.0` set in the shell for a direct
+  `python apps/demo/app.py` run, which then listens on all interfaces.
 
 The M2, M3 and M4 services also have no authentication. They are reachable only
 on the Compose network; do not publish their ports.

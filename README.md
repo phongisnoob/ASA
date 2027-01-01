@@ -12,7 +12,7 @@ ASA is a research software monorepo for exploring English pronunciation
 assessment with three separate modules. It is an experimental research
 prototype; it has not been validated as a calibrated language assessment tool.
 
-**Local demo URL:** [http://localhost:7860](http://localhost:7860) while the Docker Compose stack is running. There is no hosted public deployment.
+**Local demo URL:** [http://127.0.0.1:7860](http://127.0.0.1:7860) while the Docker Compose stack is running. There is no hosted public deployment.
 
 ## Pipeline
 
@@ -120,7 +120,7 @@ docker compose ps
 ```
 
 The MFA version check should report `3.4.3`. Wait for all four services to
-report healthy, then open [http://localhost:7860](http://localhost:7860) and
+report healthy, then open [http://127.0.0.1:7860](http://127.0.0.1:7860) and
 choose **Live inference**. Compose publishes the demo on `127.0.0.1` by
 default, for use on this machine only; it has no login. Read
 [Network exposure](docs/architecture/deployment.md#network-exposure) before

@@ -907,7 +907,11 @@ if __name__ == "__main__":
     demo.queue(max_size=8).launch(
         css=CSS,
         theme=gr.themes.Soft(primary_hue="blue", neutral_hue="slate"),
-        server_name=os.environ.get("GRADIO_SERVER_NAME", "0.0.0.0"),
+        # Loopback unless set; the container image and Compose set 0.0.0.0 explicitly. An empty
+        # value must not reach Gradio: an empty host listens on every interface.
+        server_name=os.environ.get("GRADIO_SERVER_NAME", "").strip() or "127.0.0.1",
         server_port=int(os.environ.get("GRADIO_SERVER_PORT", "7860")),
+        # Explicit, so GRADIO_SHARE cannot open a public tunnel to the unauthenticated demo.
+        share=False,
         max_file_size=f"{MAX_UPLOAD_MB}mb",
     )

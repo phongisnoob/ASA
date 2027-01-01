@@ -21,7 +21,8 @@ or models. "Checked" means the lead read the cited code; no item was reproduced 
 
 - Item 1: M3 `/health` no longer reports `ready: true` after a failed model load or warm-up; see
   [`IMPLEMENTATION_LOG.md`](IMPLEMENTATION_LOG.md).
-- Item 10: Compose publishes the demo on `127.0.0.1` by default; see the same log.
+- Items 10 and 15: the demo is published on, and when run directly listens on, `127.0.0.1` by default;
+  see the same log. Authentication, TLS and public deployment are not part of this and remain undone.
 
 ## Open items
 
@@ -41,7 +42,6 @@ Item numbers are stable; finished items move to the section above.
 | 12 | Merged phone indices can differ between M2 and M4 output when a sentence has OOV intervals | `apps/services/m2_api.py`, `apps/demo/app.py` | Use one shift rule; add an OOV test | M | no |
 | 13 | M3 may fall back to CPU without saying so in the exported provenance | M3 `inference.py` | Optional explicit device; record device and dtype | S | yes |
 | 14 | M4 compares the M3 class order only if `phone_to_id` is declared; a non-object value is an untyped error | M4 `m3_adapter.py` | Check `class_order` when present; type-check the map | S | yes |
-| 15 | `python apps/demo/app.py` without Docker listens on all interfaces unless `GRADIO_SERVER_NAME` is set; the container image sets the variable itself and does not need that default | `apps/demo/app.py` | Default to `127.0.0.1`; first check how the Hugging Face Space setup passes the address | S | yes |
 
 ## Not engineering tasks
 
