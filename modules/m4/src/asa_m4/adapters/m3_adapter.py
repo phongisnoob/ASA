@@ -4,13 +4,18 @@ Everything needed to interpret the scores must be declared explicitly: score
 type, class count, CTC blank id, inventory id/version and how frame timing is
 defined.  Ambiguous or missing metadata is rejected - M4 never guesses a frame
 stride, receptive field or timestamp offset.
+
+When the metadata records ``scores_sha256`` the NPZ must have exactly those bytes; metadata
+written before that field existed still loads, with ``scores_integrity_verified`` False.
 """
 
 from __future__ import annotations
 
 import hashlib
+import io
 import json
-from pathlib import Path
+import re
+from pathlib import Path, PureWindowsPath
 from typing import Any
 
 import numpy as np
@@ -23,7 +28,7 @@ from ..exceptions import (
     M3InputMissingError,
     M3SchemaError,
 )
-from ..hashing import normalise_sha256, sha256_file
+from ..hashing import normalise_sha256
 from ..inventory import PhoneInventory
 from ..schemas.m3_input import (
     M3_KIND,
@@ -67,7 +72,10 @@ def _as_int(value: Any, name: str) -> int:
 def _as_pos_float(value: Any, name: str) -> float:
     if isinstance(value, bool) or not isinstance(value, (int, float)):
         raise M3SchemaError(f"M3 field {name!r} must be a number, got {value!r}")
-    v = float(value)
+    try:
+        v = float(value)
+    except OverflowError:
+        v = float("inf")
     if not np.isfinite(v) or v <= 0:
         raise M3SchemaError(f"M3 field {name!r} must be finite and > 0, got {value!r}")
     return v
@@ -80,6 +88,40 @@ def _checked_sha(value: Any) -> str | None:
         return normalise_sha256(value)
     except ValueError as exc:
         raise M3SchemaError(f"M3 field 'audio_sha256': {exc}") from exc
+
+
+def _scores_digest(data: dict[str, Any]) -> str | None:
+    """The recorded NPZ digest, or None only when the field is absent (legacy metadata)."""
+    if "scores_sha256" not in data:
+        return None
+    value = data["scores_sha256"]
+    if not isinstance(value, str) or not re.fullmatch(r"[0-9a-f]{64}", value):
+        raise M3SchemaError(
+            "M3 field 'scores_sha256' must be 64 lower-case hexadecimal characters, "
+            f"got {value!r}"
+        )
+    return value
+
+
+def _scores_file(value: Any) -> str:
+    if not isinstance(value, str) or not value:
+        raise M3SchemaError(f"M3 field 'scores_file' must be a non-empty string, got {value!r}")
+    return value
+
+
+def _declared_scores_path(directory: Path, scores_file: str) -> Path:
+    """``scores_file`` resolved against the metadata's directory, which it may not leave.
+
+    Windows rules cover both separators and drive letters, so the answer is the same on every
+    system. Symbolic links are followed: they belong to whoever manages the directory.
+    """
+    declared = PureWindowsPath(scores_file)
+    if declared.drive or declared.root or ".." in declared.parts:
+        raise M3SchemaError(
+            "M3 field 'scores_file' must be a relative path inside the metadata's directory, got "
+            f"{scores_file!r}. Pass the NPZ path explicitly to load it from elsewhere."
+        )
+    return directory / scores_file
 
 
 def parse_m3_metadata(
@@ -120,7 +162,7 @@ def parse_m3_metadata(
         num_classes=_as_int(data["num_classes"], "num_classes"),
         num_frames=_as_int(data["num_frames"], "num_frames"),
         scores_type=str(data["scores_type"]),
-        scores_file=str(data["scores_file"]),
+        scores_file=_scores_file(data["scores_file"]),
         scores_key=str(data["scores_key"]),
         audio_duration_seconds=_as_pos_float(
             data["audio_duration_seconds"], "audio_duration_seconds"
@@ -135,13 +177,37 @@ def parse_m3_metadata(
         source_name=source_name,
         source_sha256=source_sha256,
         model_provenance=_model_provenance(data.get("model_provenance")),
+        scores_sha256=_scores_digest(data),
     )
+
+
+# NumPy and zipfile raise many unrelated types for a damaged file (TokenError, MemoryError,
+# TypeError, LZMAError...), so the two calls that decode file contents catch Exception. Pickled
+# (object) arrays are never loaded; they arrive here as ValueError.
+def _open_npz(raw: bytes, name: str) -> Any:
+    try:
+        npz = np.load(io.BytesIO(raw), allow_pickle=False)
+    except Exception as exc:
+        raise M3SchemaError(f"Cannot read NPZ {name}: {exc}") from exc
+    if not isinstance(npz, np.lib.npyio.NpzFile):
+        raise M3SchemaError(f"Cannot read NPZ {name}: it holds a single array, not an archive")
+    return npz
 
 
 def _get_array(npz: Any, key: str, what: str) -> np.ndarray:
     if key not in npz.files:
         raise M3SchemaError(f"NPZ is missing array {key!r} ({what}). Present: {sorted(npz.files)}")
-    return np.asarray(npz[key])
+    try:
+        return np.asarray(npz[key])
+    except Exception as exc:
+        raise M3SchemaError(f"Cannot read NPZ array {key!r} ({what}): {exc}") from exc
+
+
+def _get_numbers(npz: Any, key: str, what: str, kinds: str = "fiu") -> np.ndarray:
+    array = _get_array(npz, key, what)
+    if array.dtype.kind not in kinds:
+        raise M3SchemaError(f"NPZ array {key!r} ({what}) has unsupported type {array.dtype}")
+    return array
 
 
 def build_frame_timing(npz: Any, meta: M3Metadata, cfg: M4Config) -> FrameTiming:
@@ -206,7 +272,7 @@ def _build_decoded(
             f"({list(cfg.sequence.allowed_decoding_modes)}); target-constrained decoding "
             "cannot be used for mispronunciation diagnosis."
         )
-    ids = _get_array(npz, NPZ_DECODED_IDS, "decoded ids").astype(np.int64)
+    ids = _get_numbers(npz, NPZ_DECODED_IDS, "decoded ids", "iu").astype(np.int64)
     if ids.ndim != 1:
         raise M3SchemaError("decoded_phone_ids must be 1-D")
     valid = set(inventory.id_to_phone)
@@ -216,23 +282,45 @@ def _build_decoded(
             f"decoded_phone_ids contain ids not in the inventory (or the blank id): {bad}"
         )
     if NPZ_DECODED_PHONES in npz.files:
-        labels = [str(x) for x in npz[NPZ_DECODED_PHONES]]
+        label_array = _get_array(npz, NPZ_DECODED_PHONES, "decoded labels")
+        if label_array.shape != ids.shape:
+            raise M3SchemaError("decoded_phones must match decoded_phone_ids length")
+        labels = [str(x) for x in label_array]
         expected = [inventory.id_to_phone[int(i)] for i in ids]
         if [lab.upper() for lab in labels] != expected:
             raise InventoryMismatchError("decoded_phones labels disagree with decoded_phone_ids.")
     starts = ends = conf = None
     if NPZ_DECODED_START in npz.files or NPZ_DECODED_END in npz.files:
-        starts = _get_array(npz, NPZ_DECODED_START, "decoded starts").astype(np.float64)
-        ends = _get_array(npz, NPZ_DECODED_END, "decoded ends").astype(np.float64)
+        starts = _get_numbers(npz, NPZ_DECODED_START, "decoded starts").astype(np.float64)
+        ends = _get_numbers(npz, NPZ_DECODED_END, "decoded ends").astype(np.float64)
         if starts.shape != ids.shape or ends.shape != ids.shape:
             raise M3SchemaError("decoded start/end arrays must match decoded_phone_ids length")
         if not (np.isfinite(starts).all() and np.isfinite(ends).all()) or (ends < starts).any():
             raise M3SchemaError("decoded timing must be finite with end >= start")
     if NPZ_DECODED_CONF in npz.files:
-        conf = _get_array(npz, NPZ_DECODED_CONF, "decoded confidence").astype(np.float64)
+        conf = _get_numbers(npz, NPZ_DECODED_CONF, "decoded confidence").astype(np.float64)
         if conf.shape != ids.shape:
             raise M3SchemaError("decoded_confidence must match decoded_phone_ids length")
     return DecodedSequence(ids, starts, ends, conf, "m3", meta.decoding_mode)
+
+
+def _check_class_axis(data: dict[str, Any], inventory: PhoneInventory) -> None:
+    """The optional ``phone_to_id`` and ``class_order`` must describe the inventory's columns."""
+    declared_map = data.get("phone_to_id")
+    if declared_map is not None:
+        if not isinstance(declared_map, dict) or not all(
+            type(v) is int for v in declared_map.values()
+        ):
+            raise M3SchemaError("M3 'phone_to_id' must be an object of integer class ids")
+        phones = {k.upper(): v for k, v in declared_map.items() if v != inventory.blank_id}
+        if phones != inventory.phone_to_id:
+            raise InventoryMismatchError("M3 'phone_to_id' differs from the M2/M4 inventory map.")
+    if "class_order" in data:
+        names = {**inventory.id_to_phone, inventory.blank_id: "<blank>"}
+        if data["class_order"] != [names[i] for i in range(inventory.num_classes)]:
+            raise InventoryMismatchError(
+                "M3 'class_order' must be '<blank>' followed by the inventory's phones in id order."
+            )
 
 
 def load_m3(
@@ -247,13 +335,14 @@ def load_m3(
     raw = jp.read_bytes()
     try:
         data = json.loads(raw.decode("utf-8"))
-    except (UnicodeDecodeError, json.JSONDecodeError) as exc:
+        json.dumps(data, ensure_ascii=False).encode("utf-8")  # no text M4 could not write out
+    except (ValueError, RecursionError) as exc:
         raise M3SchemaError(f"M3 metadata {jp} is not valid JSON: {exc}") from exc
     meta = parse_m3_metadata(
         data, cfg, source_name=jp.name, source_sha256=hashlib.sha256(raw).hexdigest()
     )
 
-    sp = Path(scores_path) if scores_path else jp.parent / meta.scores_file
+    sp = Path(scores_path) if scores_path else _declared_scores_path(jp.parent, meta.scores_file)
     if not sp.is_file():
         raise M3InputMissingError(f"M3 scores file not found: {sp}. {CONTRACT_HELP}")
 
@@ -273,19 +362,21 @@ def load_m3(
         raise InventoryMismatchError(
             f"M3 num_classes={meta.num_classes} != inventory num_classes={inventory.num_classes}."
         )
-    declared_map = data.get("phone_to_id")
-    if (
-        declared_map is not None
-        and {k.upper(): v for k, v in declared_map.items() if v != meta.ctc_blank_id}
-        != inventory.phone_to_id
-    ):
-        raise InventoryMismatchError("M3 'phone_to_id' differs from the M2/M4 inventory map.")
+    _check_class_axis(data, inventory)
 
+    # The file is read once: the arrays below come from exactly the bytes that were hashed.
     try:
-        npz = np.load(sp, allow_pickle=False)
-    except (ValueError, OSError) as exc:
+        raw_scores = sp.read_bytes()
+    except OSError as exc:
         raise M3SchemaError(f"Cannot read NPZ {sp}: {exc}") from exc
-    with npz:
+    scores_sha256 = hashlib.sha256(raw_scores).hexdigest()
+    if meta.scores_sha256 is not None and meta.scores_sha256 != scores_sha256:
+        raise M3SchemaError(
+            f"M3 scores file {sp.name} does not match scores_sha256 in {jp.name}: recorded "
+            f"{meta.scores_sha256}, actual {scores_sha256}. The NPZ was changed or belongs to "
+            "another export."
+        )
+    with _open_npz(raw_scores, sp.name) as npz:
         scores = _get_array(npz, meta.scores_key, "score matrix")
         if scores.shape != (meta.num_frames, meta.num_classes):
             raise M3SchemaError(
@@ -304,7 +395,8 @@ def load_m3(
         log_probs=processed.log_probs,
         timing=timing,
         decoded=decoded,
-        scores_file_sha256=sha256_file(sp),
+        scores_file_sha256=scores_sha256,
+        scores_integrity_verified=meta.scores_sha256 is not None,
         warnings=list(processed.warnings),
         processing={
             "scores_type_declared": meta.scores_type,

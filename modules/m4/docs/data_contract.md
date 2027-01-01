@@ -106,6 +106,7 @@ So với `audio_sha256` của M3 (cũng kiểm tra định dạng, `M3SchemaErro
   "num_frames": 45,
   "scores_type": "probabilities",
   "scores_file": "S001.m3.npz",
+  "scores_sha256": "…(SHA-256 của NPZ, bộ xuất M3 luôn ghi)…",
   "scores_key": "scores",
   "audio_sample_rate_hz": 16000,
   "audio_duration_seconds": 0.9,
@@ -120,6 +121,12 @@ So với `audio_sha256` của M3 (cũng kiểm tra định dạng, `M3SchemaErro
 Bắt buộc: `schema_version, kind, sample_id, phone_inventory_id, phone_inventory_version, ctc_blank_id, num_classes, num_frames, scores_type,
 scores_file, scores_key, audio_duration_seconds, frame_timing_type, model_name`.
 `audio_sha256` (tùy chọn) nếu có phải đúng 64 ký tự hex, sai ⇒ `M3SchemaError`. `decoding_mode` bắt buộc **nếu** NPZ có `decoded_phone_ids`. `phone_to_id` (tùy chọn) nếu có phải **trùng** kho phone.
+
+`scores_sha256` gắn JSON với đúng tệp NPZ: 64 ký tự hex **chữ thường** của nguyên văn byte trong NPZ. M4 đọc NPZ một lần, băm, so sánh rồi nạp mảng từ chính các byte đó.
+Khớp ⇒ `provenance.inputs.m3_scores_integrity_verified = true`; sai định dạng (kể cả `null`) hoặc không khớp ⇒ `M3SchemaError`; không có trường này (tệp cũ) ⇒ vẫn đọc được nhưng giá trị là `false`.
+Trạng thái này không liên quan đến `calibration.scope.verified`, và không phải chữ ký số. `scores_file` phải là đường dẫn tương đối nằm trong thư mục của JSON; muốn đọc NPZ ở nơi khác thì truyền `--m3-scores`.
+
+Tùy chọn: `phone_to_id` (đối tượng, id là số nguyên) và `class_order` (`<blank>` rồi 39 phone theo thứ tự id). Nếu có thì phải khớp kho phone; sai ⇒ `InventoryMismatchError` (sai kiểu `phone_to_id` ⇒ `M3SchemaError`).
 
 ### 2.2. `S001.m3.npz`
 

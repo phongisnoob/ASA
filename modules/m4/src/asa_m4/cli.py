@@ -94,6 +94,7 @@ def cmd_validate(args: argparse.Namespace) -> int:
             "frame_timing_type": m3.timing.kind,
             "softmax_applied": m3.processing["softmax_applied"],
             "has_decoded_sequence": m3.decoded is not None,
+            "scores_integrity_verified": m3.scores_integrity_verified,
             "warnings": m3.warnings,
         },
         "m2": {

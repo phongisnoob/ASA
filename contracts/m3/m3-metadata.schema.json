@@ -21,6 +21,10 @@
     "num_frames": {"type": "integer", "minimum": 1},
     "scores_type": {"const": "probabilities"},
     "scores_file": {"type": "string", "minLength": 1},
+    "scores_sha256": {
+      "description": "SHA-256 of the exact bytes of scores_file. The exporter always writes it; optional here only because schema 1.0 files exported before 2027-01-01 do not have it.",
+      "type": "string", "pattern": "^[0-9a-f]{64}$"
+    },
     "scores_key": {"const": "scores"},
     "audio_duration_seconds": {"type": "number", "exclusiveMinimum": 0},
     "audio_sample_rate_hz": {"const": 16000},
@@ -33,11 +37,18 @@
     "frame_timing_key": {"const": "frame_centers_seconds"},
     "decoding_mode": {"const": "ctc_greedy"},
     "phone_class_order": {"type": "string"},
-    "phone_to_id": {"type": "object", "minProperties": 39, "maxProperties": 39},
+    "phone_to_id": {
+      "type": "object", "minProperties": 39, "maxProperties": 39,
+      "additionalProperties": {"type": "integer", "minimum": 1, "maximum": 39}
+    },
     "class_order": {
-      "type": "array", "minItems": 40, "maxItems": 40,
+      "type": "array", "minItems": 40, "maxItems": 40, "uniqueItems": true,
       "prefixItems": [{"const": "<blank>"}],
       "items": {"type": "string"}
+    },
+    "model_provenance": {
+      "description": "Checkpoint identity used to match a calibration artifact; absent when the caller of the exporter supplies none.",
+      "type": "object"
     },
     "decoded_confidence_type": {"const": "uncalibrated_frame_posterior"}
   },

@@ -67,6 +67,7 @@ class M3Metadata:
     source_name: str
     source_sha256: str | None = None
     model_provenance: dict[str, Any] | None = None
+    scores_sha256: str | None = None  # recorded NPZ digest; None for metadata without one
 
 
 @dataclass(frozen=True)
@@ -105,6 +106,8 @@ class M3Evidence:
     log_probs: np.ndarray  # [T, C] float64 log-probabilities
     timing: FrameTiming
     decoded: DecodedSequence | None
-    scores_file_sha256: str | None = None
+    scores_file_sha256: str | None = None  # computed from the bytes that were loaded
+    # True only when the metadata recorded that digest; unrelated to the calibration scope.
+    scores_integrity_verified: bool = False
     warnings: list[str] = field(default_factory=list)
     processing: dict[str, Any] = field(default_factory=dict)

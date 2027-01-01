@@ -1,0 +1,6 @@
+# Cross-module contract tests in tests/integration: M2's environment (which covers M4 and M3's
+# exporter), the service's (for the M2 service path) and a JSON Schema validator. Test-only; no
+# module needs jsonschema at run time.
+-r ../modules/m2/requirements-dev.txt
+-r ../apps/services/requirements.txt
+jsonschema==4.26.0

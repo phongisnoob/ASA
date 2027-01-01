@@ -3,7 +3,10 @@
 from __future__ import annotations
 
 import hashlib
+import io
 import json
+import os
+import uuid
 import wave
 from pathlib import Path
 
@@ -11,6 +14,25 @@ import numpy as np
 
 from .ctc import greedy_decode
 from .inventory import PhoneInventory
+
+
+def _publish(npz_path: Path, npz_bytes: bytes, json_path: Path, json_bytes: bytes) -> None:
+    """Replace the pair so that an interruption never leaves metadata for other scores.
+
+    Both files are written in full first, so a full disk keeps the previous export. Then the old
+    metadata goes, the scores are moved into place, and the new metadata comes last. Two exports
+    of one sample at the same time are not coordinated; M4 refuses a pair they mix up.
+    """
+    new_npz, new_json = (npz_path.with_name(f".{uuid.uuid4().hex}.tmp") for _ in range(2))
+    try:
+        new_npz.write_bytes(npz_bytes)
+        new_json.write_bytes(json_bytes)
+        json_path.unlink(missing_ok=True)
+        os.replace(new_npz, npz_path)
+        os.replace(new_json, json_path)
+    finally:
+        new_npz.unlink(missing_ok=True)
+        new_json.unlink(missing_ok=True)
 
 
 def export_m4(
@@ -55,9 +77,12 @@ def export_m4(
     with audio_path.open("rb") as fh:
         for chunk in iter(lambda:fh.read(1<<20),b""):digest.update(chunk)
     output_dir.mkdir(parents=True,exist_ok=True);npz_path=output_dir/f"{sample_id}.m3.npz";json_path=output_dir/f"{sample_id}.m3.json"
-    np.savez_compressed(npz_path,scores=probs,frame_start_seconds=starts,frame_end_seconds=ends,frame_centers_seconds=centers,decoded_phone_ids=np.asarray(ids,dtype=np.int64),decoded_phones=np.asarray(labels),decoded_start_seconds=np.asarray(decoded_starts),decoded_end_seconds=np.asarray(decoded_ends),decoded_confidence=np.asarray(confidence))
-    metadata={"schema_version":"1.0","kind":"asa_m3_phone_posteriors","sample_id":sample_id,"speaker_id":speaker_id,"phone_inventory_id":inventory.inventory_id,"phone_inventory_version":inventory.version,"ctc_blank_id":inventory.blank_id,"num_classes":40,"num_frames":len(probs),"scores_type":"probabilities","scores_file":npz_path.name,"scores_key":"scores","audio_duration_seconds":duration,"audio_sample_rate_hz":sample_rate,"audio_sha256":digest.hexdigest(),"audio_hash_semantics":"sha256_of_exact_m2_canonical_wav_supplied_to_m3" if audio_provenance else "sha256_of_supplied_wav; m2_canonical_unverified","audio_provenance":audio_provenance,"model_name":model_name,"model_revision":model_revision,"frame_timing_type":"centers","frame_timing_key":"frame_centers_seconds","decoding_mode":"ctc_greedy","phone_to_id":inventory.phone_to_id,"phone_class_order":"blank at class 0, remaining columns indexed by M2 phone IDs","class_order":["<blank>"]+[inventory.id_to_phone[i] for i in range(1,40)],"decoded_confidence_type":"uncalibrated_frame_posterior"}
+    buffer=io.BytesIO()
+    np.savez_compressed(buffer,scores=probs,frame_start_seconds=starts,frame_end_seconds=ends,frame_centers_seconds=centers,decoded_phone_ids=np.asarray(ids,dtype=np.int64),decoded_phones=np.asarray(labels),decoded_start_seconds=np.asarray(decoded_starts),decoded_end_seconds=np.asarray(decoded_ends),decoded_confidence=np.asarray(confidence))
+    npz_bytes=buffer.getvalue()
+    metadata={"schema_version":"1.0","kind":"asa_m3_phone_posteriors","sample_id":sample_id,"speaker_id":speaker_id,"phone_inventory_id":inventory.inventory_id,"phone_inventory_version":inventory.version,"ctc_blank_id":inventory.blank_id,"num_classes":40,"num_frames":len(probs),"scores_type":"probabilities","scores_file":npz_path.name,"scores_sha256":hashlib.sha256(npz_bytes).hexdigest(),"scores_key":"scores","audio_duration_seconds":duration,"audio_sample_rate_hz":sample_rate,"audio_sha256":digest.hexdigest(),"audio_hash_semantics":"sha256_of_exact_m2_canonical_wav_supplied_to_m3" if audio_provenance else "sha256_of_supplied_wav; m2_canonical_unverified","audio_provenance":audio_provenance,"model_name":model_name,"model_revision":model_revision,"frame_timing_type":"centers","frame_timing_key":"frame_centers_seconds","decoding_mode":"ctc_greedy","phone_to_id":inventory.phone_to_id,"phone_class_order":"blank at class 0, remaining columns indexed by M2 phone IDs","class_order":["<blank>"]+[inventory.id_to_phone[i] for i in range(1,40)],"decoded_confidence_type":"uncalibrated_frame_posterior"}
     if model_provenance is not None:
         metadata["model_provenance"] = model_provenance
-    json_path.write_text(json.dumps(metadata,indent=2),encoding="utf-8")
+    metadata_bytes=json.dumps(metadata,indent=2).encode("utf-8")
+    _publish(npz_path,npz_bytes,json_path,metadata_bytes)
     return json_path,npz_path

@@ -474,6 +474,7 @@ def analyze_loaded(
             "m2_json_sha256": m2.source_sha256,
             "m3_json_sha256": m3.meta.source_sha256,
             "m3_scores_sha256": m3.scores_file_sha256,
+            "m3_scores_integrity_verified": m3.scores_integrity_verified,
         },
         "m3_processing": m3.processing,
         "m3_model_provenance": m3.meta.model_provenance,
