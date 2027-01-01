@@ -457,6 +457,7 @@ def m3_service(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> tuple[list[in
     monkeypatch.setattr(m3_api, "WORK_ROOT", work.resolve())
     monkeypatch.setattr(m3_api, "readiness", lambda: [])
     monkeypatch.setattr(m3_api, "_predictor", None)
+    monkeypatch.setattr(m3_api, "_load_error", None, raising=False)
     monkeypatch.setenv("ASA_M3_WARMUP", "0")
     loads: list[int] = []
     predictor = FakePredictor()
@@ -527,6 +528,62 @@ def test_m3_reports_a_model_that_cannot_load(
         m3_api.predict_batch(_m3_batch(run, "s1"))
     assert error.value.status_code == 503 and "class ordering" in str(error.value.detail)
     assert m3_api.health()["model_loaded"] is False
+
+
+def test_m3_is_ready_before_any_load_was_attempted(m3_service: tuple[list[int], Path]) -> None:
+    health = m3_api.health()
+    assert health["ready"] is True and health["model_loaded"] is False
+
+
+@pytest.mark.parametrize(
+    "error", [ValueError("class ordering"), RuntimeError("CUDA out of memory"), KeyError("audio")]
+)
+def test_m3_health_is_not_ready_after_a_failed_preload(
+    m3_service: tuple[list[int], Path], monkeypatch: pytest.MonkeyPatch, error: Exception
+) -> None:
+    def broken() -> None:
+        raise error
+
+    monkeypatch.setattr(m3_api, "_load_predictor", broken)
+    m3_api._preload()
+    health = m3_api.health()
+    assert health["ready"] is False and health["model_loaded"] is False
+    assert len(health["missing"]) == 1 and str(error) in health["missing"][0]
+
+
+def test_m3_failed_warm_up_is_a_503_and_not_ready(
+    m3_service: tuple[list[int], Path], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _, run = m3_service
+
+    class NoWarmUp:
+        def warm_up(self) -> None:
+            raise RuntimeError("warm-up ran out of memory")
+
+    monkeypatch.setenv("ASA_M3_WARMUP", "1")
+    monkeypatch.setattr(m3_api, "_load_predictor", NoWarmUp)
+    with pytest.raises(HTTPException) as error:
+        m3_api.predict_batch(_m3_batch(run, "s1"))
+    assert error.value.status_code == 503 and "warm-up" in str(error.value.detail)
+    assert m3_api.health()["ready"] is False
+
+
+def test_m3_request_retries_a_failed_load_and_restores_readiness(
+    m3_service: tuple[list[int], Path], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _, run = m3_service
+    working = m3_api._load_predictor
+
+    def broken() -> None:
+        raise OSError("disk read failed")
+
+    monkeypatch.setattr(m3_api, "_load_predictor", broken)
+    m3_api._preload()
+    assert m3_api.health()["ready"] is False
+    monkeypatch.setattr(m3_api, "_load_predictor", working)
+    m3_api.predict_batch(_m3_batch(run, "s1"))
+    health = m3_api.health()
+    assert health["ready"] is True and health["missing"] == [] and health["model_loaded"] is True
 
 
 # ---- M4: batch endpoint and calibration by speaker L1 -------------------------------------

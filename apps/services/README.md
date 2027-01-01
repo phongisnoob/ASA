@@ -44,7 +44,10 @@ not replace or redefine the M2/M3/M4 data contracts.
   writes. `ASA_M3_WARMUP=0` skips the 0.5 s warm-up pass after loading;
   `ASA_M3_DTYPE=fp16` runs float16 on CUDA (float32 otherwise);
   `ASA_M3_TEMPERATURE` overrides the checkpoint's posterior temperature (1 by
-  default). `/health` reports `model_loaded` and, once loaded, `model`. A v3
+  default). `/health` reports `model_loaded` and, once loaded, `model`. After a
+  failed load or warm-up it reports `ready: false` with the error in `missing`;
+  the next request retries the load. While the first load is still running it
+  reports `ready: true` with `model_loaded: false`, and requests wait for it. A v3
   checkpoint with a fine-tuned encoder (`encoder_frozen: false` or
   `trainable_top_layers`) is loaded with its `encoder` weights; set
   `ASA_M3_MODEL_REVISION` and the encoder directory to its pinned base snapshot.

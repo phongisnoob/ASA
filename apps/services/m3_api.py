@@ -131,6 +131,8 @@ def readiness() -> list[str]:
 # The selected checkpoint stays loaded in this process (XLS-R takes ~12 s to load on a CPU);
 # requests reuse it. Loading is serialised, so concurrent first requests load it once.
 _predictor: Any = None
+# Why the last load failed. /health reports it; the next request still retries the load.
+_load_error: str | None = None
 _predictor_lock = threading.Lock()
 
 
@@ -158,7 +160,7 @@ def _load_predictor() -> Any:
 
 def get_predictor() -> Any:
     """The loaded predictor; loads it on first use (also when the lifespan did not run)."""
-    global _predictor
+    global _predictor, _load_error
     with _predictor_lock:
         if _predictor is None:
             missing = readiness()
@@ -168,13 +170,14 @@ def get_predictor() -> Any:
                 )
             try:
                 predictor = _load_predictor()
-            except (OSError, ValueError, RuntimeError) as exc:
-                raise HTTPException(
-                    status_code=503, detail=f"M3 model could not be loaded: {exc}"
-                ) from exc
-            if os.environ.get("ASA_M3_WARMUP", "1").strip() != "0":
-                predictor.warm_up()
+                if os.environ.get("ASA_M3_WARMUP", "1").strip() != "0":
+                    predictor.warm_up()
+            except Exception as exc:  # any failure leaves the service without a model
+                _load_error = f"M3 model could not be loaded: {type(exc).__name__}: {exc}"
+                log.exception("M3 model load failed")
+                raise HTTPException(status_code=503, detail=_load_error) from exc
             _predictor = predictor
+            _load_error = None
         return _predictor
 
 
@@ -198,16 +201,19 @@ app = FastAPI(title="ASA M3 service", docs_url=None, redoc_url=None, lifespan=li
 @app.get("/health")
 def health() -> dict:
     missing = readiness()
+    predictor, load_error = _predictor, _load_error
+    if predictor is None and load_error is not None:
+        missing.append(load_error)
     response: dict[str, Any] = {
         "service": "m3",
         "process": "ok",
         "ready": not missing,
         "missing": missing,
         "encoder_revision": ENCODER_REVISION,
-        "model_loaded": _predictor is not None,
+        "model_loaded": predictor is not None,
     }
-    if _predictor is not None:
-        response["model"] = _predictor.describe()
+    if predictor is not None:
+        response["model"] = predictor.describe()
     return response
 
 
