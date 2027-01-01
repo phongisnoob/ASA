@@ -225,3 +225,12 @@ def test_cli_analyze_refuses_mismatched_calibration(tmp_path, capsys):
     assert rc == 2
     assert "CalibrationScopeError" in capsys.readouterr().err
     assert not (tmp_path / "out.json").exists()
+
+
+@pytest.mark.parametrize("field", ["checkpoint_sha256", "held_out_speaker"])
+def test_calibrate_refuses_a_scope_the_loader_would_refuse(field):
+    from asa_m4.cli import _calibration_scope_from_predictions
+
+    provenance = {"m3_model_provenance": _provenance(**{field: ""})}
+    with pytest.raises(CalibrationError, match="development_data"):
+        _calibration_scope_from_predictions({"S1": {"provenance": provenance}})

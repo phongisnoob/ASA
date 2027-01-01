@@ -38,6 +38,7 @@ from .inventory import PhoneInventory
 from .pipeline import analyze_sample, load_calibration, resolve_inventory
 from .reporting.json_exporter import dumps, write_json
 from .reporting.summary import format_text_summary
+from .schemas.calibration import CalibrationScope
 from .schemas.m4_output import validate_output
 from .validation.alignment_validator import assess_alignment
 from .validation.input_validator import validate_pair
@@ -291,6 +292,7 @@ def _calibration_scope_from_predictions(preds: dict[str, dict[str, Any]]) -> dic
             "and M4 cannot refuse it for scores from another checkpoint."
         )
         return {}
+    CalibrationScope.from_development_data(scope)  # refuse what the artifact loader would refuse
     return scope
 
 

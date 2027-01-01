@@ -831,7 +831,7 @@ def _fit_fold_calibration(
             "outer_test_speakers": [held_out],
             "m3_checkpoint_sha256": fold.checkpoint_sha256,
             "m3_hidden_state_layer": None if inputs.smoke else 18,
-            "m3_encoder_revision": "synthetic" if inputs.smoke else XLSR_REVISION,
+            "m3_encoder_revision": None if inputs.smoke else XLSR_REVISION,
             "n_gold_phone_rows": fold.n_dev_rows,
             **fold.dev_score_detail,
             "cv_protocol": "leave_one_dev_speaker_out",

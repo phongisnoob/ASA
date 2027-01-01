@@ -81,6 +81,7 @@ Phương pháp đã chọn, ngưỡng/tham số, **băm tệp chú thích dev**,
 (`cal-<băm>`), ngày tạo, cấu hình hiệu chỉnh, số đếm lớp và theo phone, chỉ số:
 `in_sample` (**lạc quan, không được báo cáo như hiệu năng test**) và `cross_validation` (theo người nói, chỉ trên dev).
 Lưu ý: `phone_counts` cho thấy phone nào quá ít dữ liệu.
+Artifact sai cấu trúc bị từ chối khi nạp; quy tắc ở [data_contract.md](data_contract.md), mục 5.1.
 
 ### Phạm vi M3 của artifact (`scope`)
 

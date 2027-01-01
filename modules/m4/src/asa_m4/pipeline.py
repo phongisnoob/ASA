@@ -66,6 +66,11 @@ def load_calibration(
         raise InventoryMismatchError(
             "Calibration inventory fingerprint differs from the M4 inventory."
         )
+    unknown = sorted(set(art.phone_models) - set(inventory.phone_to_id))
+    if unknown:
+        raise InventoryMismatchError(
+            f"Calibration phone_models name phones outside the M4 inventory: {unknown}."
+        )
     return art
 
 

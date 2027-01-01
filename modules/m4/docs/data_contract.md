@@ -226,4 +226,31 @@ Không dùng trực tiếp canonical/forced labels làm realized phone; nguồn 
 development_data{annotation_sha256, predictions_sha256, split_filter, n_phone_instances, n_error, n_correct, n_speakers, speaker_ids, phone_counts, …},
 global_model, phone_models, metrics{in_sample, cross_validation}, settings, notes`.
 Mô hình: `{"type":"threshold","threshold":t}` (lỗi nếu `score < t`), `{"type":"platt","a","b","threshold_p_error"}`, `{"type":"isotonic","x","y","threshold_p_error"}`.
-Khi nạp, kho phone của artifact phải khớp kho M4 (id, version, vân tay).
+Khi nạp, kho phone của artifact phải khớp kho M4 (id, version, vân tay), và mọi phone trong `phone_models` phải có trong kho.
+
+### 5.1. Quy tắc khi nạp
+
+Artifact sai cấu trúc bị từ chối bằng `CalibrationError` nêu tên trường (ví dụ `phone_models.AA.threshold`); M4 không tự sửa.
+Số phải hữu hạn; `true`/`false`, chuỗi, `NaN`, `Infinity` không được tính là số.
+
+| Nhóm trường | Khi thiếu | Khi có nhưng sai |
+|---|---|---|
+| `kind`, `schema_version`, `method`, `feature`, `global_model`, `phone_models`, `uncertain_band_width`, `development_data`, `inventory` | từ chối | từ chối |
+| `calibration_version`, `created_at`, `objective` (chuỗi); `metrics`, `settings` (object); `notes` (danh sách chuỗi) | `""`, `{}`, `[]` | từ chối |
+| `development_data`: `m3_checkpoint_sha256`, `outer_fold_speaker`, `outer_seed`, `m3_hidden_state_layer`, `m3_encoder_revision`, `m3_temperature` | không ghi phạm vi / T (xem [calibration.md](calibration.md), "Phạm vi M3 của artifact") | từ chối |
+| `development_data.speaker_ids` | từ chối (các kiểm tra rò rỉ người nói cần trường này) | từ chối |
+| `inventory.fingerprint_sha256` | chỉ so `id` và `version` | từ chối |
+| Khóa lạ | – | bỏ qua, không làm đổi quyết định |
+
+| Loại mô hình | Điều kiện |
+|---|---|
+| `threshold` | `threshold` hữu hạn, **không** giới hạn trong [0, 1] vì là điểm thô |
+| `platt` | `a < 0` (như bộ khớp yêu cầu), `b` hữu hạn, `threshold_p_error` trong [0, 1] |
+| `isotonic` | `x`, `y` cùng độ dài ≥ 2; `x` tăng nghiêm ngặt; `y` là `p_lỗi` trong [0, 1] và **không tăng**; `threshold_p_error` trong [0, 1] |
+
+* Loại mô hình phải khớp `method`. `phone_models` khác rỗng khi và chỉ khi `method = phone_specific_threshold`; khóa là phone ARPABET viết hoa, không có số trọng âm.
+* `uncertain_band_width ≥ 0`, theo đơn vị điểm với `threshold` và theo đơn vị `p_lỗi` với `platt`/`isotonic` (độ rộng > 1 khi đó làm mọi quyết định thành `uncertain`).
+* `development_data.speaker_ids` phải là danh sách không rỗng các chuỗi không rỗng (phép kiểm tra rò rỉ người nói cần nó).
+* Nếu có `m3_hidden_state_layer`, `m3_encoder_revision` hoặc `m3_temperature` thì phải có `m3_checkpoint_sha256`; chỉ có fold/seed (artifact cũ) ⇒ artifact không phạm vi.
+* `threshold_p_error` được phép là số liền dưới 0 (≈ −5e-324): bộ khớp tạo ra giá trị này khi gắn cờ mọi phone dev.
+* `uncertain_band_width` và `phone_models` là bắt buộc vì mọi phiên bản bộ ghi đều ghi chúng; mặc định ngầm sẽ che lỗi gõ sai tên khóa. `schema_version` vẫn là 1.0.
