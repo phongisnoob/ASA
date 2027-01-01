@@ -1,0 +1,15 @@
+# Optional overlay: run M2 with your own settings instead of its packaged default.yaml.
+# See docs/architecture/deployment.md#custom-m2-settings.
+services:
+  m2-api:
+    environment:
+      # Path inside the container. A host path in ASA_M2_CONFIG is never passed on.
+      ASA_M2_CONFIG: /config/m2/${ASA_M2_CONFIG_FILE:-config.yaml}
+    volumes:
+      # The whole directory: `include:` and resource paths are relative to the file naming them.
+      - type: bind
+        source: ${ASA_M2_CONFIG_HOST_DIR:?Set ASA_M2_CONFIG_HOST_DIR to the directory that holds the M2 configuration}
+        target: /config/m2
+        read_only: true
+        bind:
+          create_host_path: false

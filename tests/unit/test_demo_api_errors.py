@@ -88,3 +88,42 @@ def test_demo_batch_errors_are_not_mistaken_for_a_missing_route() -> None:
     with pytest.raises(RuntimeError) as error, _client(404, body) as client:
         app._analyze_all(client, "r" * 32, _items(1))
     assert "analyze_batch returned HTTP 404" in str(error.value)
+
+
+@pytest.mark.parametrize(
+    ("reply", "expected"),
+    [
+        (httpx.Response(200, json={"cleaned": True, "status": "removed"}), "removed"),
+        (httpx.Response(200, json={"cleaned": True, "status": "absent"}), "removed"),
+        (httpx.Response(202, json={"cleaned": False, "status": "scheduled"}), "scheduled"),
+        (httpx.Response(500, json={"cleaned": False, "status": "failed"}), "not confirmed"),
+        (httpx.Response(200, json={"cleaned": True}), "not confirmed"),  # an M2 that always said so
+        (httpx.Response(502, text="<html>"), "not confirmed"),
+        (httpx.ConnectError("down"), "not confirmed"),
+        (httpx.InvalidURL("bad ASA_M2_API_URL"), "not confirmed"),  # not an httpx.HTTPError
+    ],
+)
+def test_demo_says_whether_the_recording_was_deleted(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, caplog, reply, expected
+) -> None:
+    wav = tmp_path / "in.wav"
+    sf.write(wav, np.zeros(16_000, dtype=np.int16), 16_000)
+    deleted: list[str] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        if request.method != "DELETE":
+            return httpx.Response(503, json={"detail": "M2 is not ready"})
+        deleted.append(request.url.path)
+        if isinstance(reply, Exception):
+            raise reply
+        return reply
+
+    real_client = httpx.Client
+    monkeypatch.setattr(
+        app.httpx, "Client", lambda **kw: real_client(transport=httpx.MockTransport(handler))
+    )
+    details = app.run_live(str(wav), "hello")[-1]
+    assert "M2 is not ready" in details["message"]  # the first error stays the one shown
+    assert expected in details["recording_deletion"]
+    assert len(deleted) == 1
+    assert ("not confirmed" in caplog.text) is (expected == "not confirmed")

@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import asyncio
 import csv
 import json
 import logging
@@ -11,7 +12,7 @@ import subprocess
 import threading
 import time
 import urllib.request
-from collections.abc import AsyncIterator, Iterator
+from collections.abc import AsyncIterator, Callable, Iterator
 from contextlib import asynccontextmanager, contextmanager
 from pathlib import Path
 from typing import Annotated
@@ -19,8 +20,17 @@ from typing import Annotated
 import anyio
 import soundfile as sf
 from fastapi import FastAPI, File, Form, HTTPException, UploadFile
+from fastapi.responses import JSONResponse
 
-from .common import WORK_ROOT, checked_run_id, run_cli
+from .common import (
+    LEASE_NAME,
+    RUN_ID_RE,
+    WORK_ROOT,
+    checked_run_id,
+    keep_lease,
+    remove_tree,
+    run_cli,
+)
 
 log = logging.getLogger("asa.m2_api")
 MFA_MODEL = os.environ.get("ASA_MFA_ACOUSTIC_MODEL", "").strip()
@@ -39,6 +49,29 @@ MFA_WORKER_PORT = int(os.environ.get("ASA_MFA_WORKER_PORT", "").strip() or MFA_W
 MFA_WORKER_START_SECONDS = 120.0
 _worker: subprocess.Popen[bytes] | None = None
 _worker_lock = threading.Lock()
+# A workspace whose lease was not renewed for this long is a leftover. Renewal takes a minute, and a
+# client goes from one service to the next at once.
+EXPIRED_HOURS = 2.0
+SWEEP_SECONDS = 300.0
+SWEPT = ".swept-"  # + request id: a workspace being deleted
+
+
+def retention_hours(value: str) -> float | None:
+    """``ASA_WORKSPACE_RETENTION_HOURS``; None (empty) means report leftovers, delete nothing."""
+    if not value.strip():
+        return None
+    try:
+        hours = float(value)
+    except ValueError:
+        hours = math.nan
+    if not EXPIRED_HOURS <= hours < math.inf:
+        raise ValueError(
+            f"ASA_WORKSPACE_RETENTION_HOURS must be empty or a number of at least {EXPIRED_HOURS:g}"
+        )
+    return hours
+
+
+RETENTION_HOURS = retention_hours(os.environ.get("ASA_WORKSPACE_RETENTION_HOURS", ""))
 TRANSCRIPT_MISMATCH = {
     "code": "transcript_mismatch",
     "message": (
@@ -135,7 +168,10 @@ def _warm_up_worker() -> None:
 @asynccontextmanager
 async def lifespan(_: FastAPI) -> AsyncIterator[None]:
     threading.Thread(target=_warm_up_worker, daemon=True).start()
+    stopping = threading.Event()
+    threading.Thread(target=_sweep_until, args=(stopping,), daemon=True).start()
     yield
+    stopping.set()
     if _worker is not None and _worker.poll() is None:
         _worker.terminate()
 
@@ -164,26 +200,128 @@ def health() -> dict:
     }
 
 
+# Workspaces an alignment of this process is writing -> whether DELETE asked for them meanwhile.
+# The lock also covers creating and removing a workspace, so neither sees the other half done.
+_in_use: dict[Path, bool] = {}
+_workspaces_lock = threading.Lock()
+
+
+def _remove_workspace(run_dir: Path) -> bool:
+    """:func:`remove_tree`, under a name that lets the sweep finish if this process is killed."""
+    if RUN_ID_RE.fullmatch(run_dir.name) and not (run_dir.is_symlink() or run_dir.is_junction()):
+        try:
+            run_dir = run_dir.rename(WORK_ROOT / f"{SWEPT}{run_dir.name}")
+        except OSError as exc:  # for example a file that is open on Windows
+            log.warning("%s is deleted in place: %s", run_dir.name, type(exc).__name__)
+    return remove_tree(run_dir, WORK_ROOT)
+
+
+def sweep_workspaces(seen: dict[str, int | None]) -> dict[str, int | None]:
+    """Delete workspaces nobody renewed for ``RETENTION_HOURS``; without that setting, report them.
+
+    Returns the leftovers found: name -> lease time, None without a lease. ``seen`` is what the
+    previous pass returned. Only a lease that both passes find expired and unchanged is deleted:
+    after the computer slept, the lease of a running request looks old until it is renewed.
+    A workspace without a lease is from before leases, or its use is unknown: reported, never
+    deleted.
+    """
+    oldest = time.time() - (RETENTION_HOURS or EXPIRED_HOURS) * 3600
+    found: dict[str, int | None] = {}
+    targets: list[Path] = []
+    with _workspaces_lock:
+        for run_dir in sorted(WORK_ROOT.iterdir()):
+            name = run_dir.name
+            swept = name.startswith(SWEPT)
+            if (
+                not RUN_ID_RE.fullmatch(name.removeprefix(SWEPT))
+                or run_dir in _in_use
+                or run_dir.is_symlink()
+                or run_dir.is_junction()
+                or not run_dir.is_dir()
+            ):
+                continue
+            try:
+                if swept:  # a deletion was interrupted, or could not delete everything
+                    if RETENTION_HOURS is None:
+                        found[name] = None
+                    else:
+                        targets.append(run_dir)
+                    continue
+                lease = run_dir / LEASE_NAME
+                if not lease.exists():
+                    found[name] = None
+                    continue
+                renewed = lease.stat().st_mtime_ns
+                if renewed / 1e9 > oldest:
+                    continue
+                found[name] = renewed
+                if RETENTION_HOURS is None or seen.get(name) != renewed:
+                    continue
+                # Out of reach first: M3 and M4 cannot take a lease any more. One taken since
+                # the check above shows in the lease time, and the workspace is given back.
+                target = run_dir.rename(WORK_ROOT / f"{SWEPT}{name}")
+                if (target / LEASE_NAME).stat().st_mtime_ns != renewed:
+                    target.rename(run_dir)  # if this fails, the next pass deletes it
+                else:
+                    targets.append(target)
+                del found[name]
+            except OSError as exc:
+                log.warning("could not sweep workspace %s: %s", name, type(exc).__name__)
+    for target in targets:  # without the lock, which requests need on the event loop
+        if remove_tree(target, WORK_ROOT):
+            log.warning("deleted leftover workspace %s", target.name.removeprefix(SWEPT))
+    new = [name for name in found if name not in seen]
+    if new and RETENTION_HOURS is None:
+        log.warning(
+            "leftover workspaces, which can hold recordings: %s. Set ASA_WORKSPACE_RETENTION_HOURS "
+            "to delete those with an expired lease",
+            ", ".join(new),
+        )
+    elif no_lease := [name for name in new if found[name] is None]:
+        log.warning("workspaces without a lease are kept: %s", ", ".join(no_lease))
+    return found
+
+
+def _sweep_until(stopping: threading.Event) -> None:
+    seen: dict[str, int | None] = {}
+    while True:
+        try:
+            seen = sweep_workspaces(seen)
+        except OSError as exc:
+            log.warning("could not look for leftover workspaces: %s", type(exc).__name__)
+        if stopping.wait(SWEEP_SECONDS):
+            return
+
+
 @contextmanager
 def claim_workspace(run_dir: Path) -> Iterator[Path]:
     """Create ``run_dir`` for this request only, and remove it if the request does not succeed.
+
+    While the request runs, DELETE only marks the workspace; it is then removed here at the end.
+    A removal that fails is logged and never replaces the request's own error.
 
     ``mkdir(exist_ok=False)`` is the ownership test: a request whose directory already exists
     gets 409 before it owns anything, so it can never delete another request's workspace.
     Cleanup runs on any exit that is not a normal return, including task cancellation when a
     client disconnects (``CancelledError`` is not an ``Exception``).
     """
-    try:
-        run_dir.mkdir(parents=True, exist_ok=False)
-    except FileExistsError:
-        raise HTTPException(status_code=409, detail="request workspace already exists") from None
+    with _workspaces_lock:
+        try:
+            run_dir.mkdir(parents=True, exist_ok=False)
+        except FileExistsError:
+            raise HTTPException(
+                status_code=409, detail="request workspace already exists"
+            ) from None
+        _in_use[run_dir] = False
     succeeded = False
     try:
-        yield run_dir
+        with keep_lease(run_dir):
+            yield run_dir
         succeeded = True
     finally:
-        if not succeeded:
-            shutil.rmtree(run_dir, ignore_errors=True)
+        with _workspaces_lock:
+            if _in_use.pop(run_dir) or not succeeded:
+                _remove_workspace(run_dir)
 
 
 @app.post("/v1/align")
@@ -280,11 +418,14 @@ async def align(
                     zip(aligned, segments, clips, strict=True)
                 )
             ]
+            parts = with_index_offsets(parts)
             # The UI timeline and M4 both use the sentence alignments; the whole-recording
             # alignment only located the sentences.
             full = {**full, "m2_record": timeline_record(full["m2_record"], parts)}
         else:
-            parts = [{**full, "sentence_index": 0, "text": text, "offset_seconds": 0.0}]
+            parts = with_index_offsets(
+                [{**full, "sentence_index": 0, "text": text, "offset_seconds": 0.0}]
+            )
         return {
             "request_id": request_id,
             **full,
@@ -501,44 +642,86 @@ def _on_timeline(row: dict, seconds: float, shifts: dict[str, int]) -> dict:
     return row
 
 
+def with_index_offsets(parts: list[dict]) -> list[dict]:
+    """``parts`` with the number each sentence's indices move by on the whole recording.
+
+    This is the only place that counts. The demo moves M4's indices by the same numbers: it cannot
+    count them from M4's results, which leave out OOV markers and include targets without an
+    interval. ``phone_index`` counts all phone entries but silence, ``canonical_phone_index`` the
+    targets in ``canonical_phones``, ``word_index`` the transcript's tokens.
+    """
+    offsets = {"phone_index": 0, "canonical_phone_index": 0, "word_index": 0}
+    result = []
+    for part in parts:
+        result.append({**part, "index_offsets": dict(offsets)})
+        record = part["m2_record"]
+        offsets["phone_index"] += sum(
+            isinstance(row.get("phone_index"), int) for row in record.get("phone_alignments", [])
+        )
+        offsets["canonical_phone_index"] += len(record.get("canonical_phones", []))
+        word_indices = [
+            row["word_index"]
+            for row in (*record.get("tokens", []), *record.get("word_alignments", []))
+            if isinstance(row.get("word_index"), int)
+        ]
+        offsets["word_index"] += max(word_indices, default=-1) + 1
+    return result
+
+
 def timeline_record(full_record: dict, parts: list[dict]) -> dict:
     """The recording's M2 record with each sentence's own alignment on the recording's time axis.
 
-    Words and phones come from the sentence alignments, which M3 and M4 score, shifted by each
-    clip's offset; their indices continue across sentences the way the demo's merge_sentences
-    continues M4's. Text, tokens and canonical phones stay those of the whole transcript.
+    Words, phones, canonical phones, each token's selected variant and the flags that name a word
+    or a phone come from the sentence alignments, which M3 and M4 score, shifted by each clip's time
+    offset and by the ``index_offsets`` of :func:`with_index_offsets`. Text, token spans and the
+    flags on the whole sample stay those of the whole transcript.
     """
     words: list[dict] = []
     phones: list[dict] = []
-    word_shift = phone_shift = 0
+    canonical: list[dict] = []
+    tokens = {token["word_index"]: dict(token) for token in full_record.get("tokens", [])}
+
+    def names_a_row(flag: dict) -> bool:
+        return flag.get("phone_index") is not None or flag.get("word_index") is not None
+
+    flags = [flag for flag in full_record.get("quality_flags", []) if not names_a_row(flag)]
     for part in parts:
-        record, offset = part["m2_record"], float(part["offset_seconds"])
-        word_rows = record.get("word_alignments", [])
-        phone_rows = record.get("phone_alignments", [])
-        word_indices = [
-            row["word_index"]
-            for row in (*record.get("tokens", []), *word_rows)
-            if isinstance(row.get("word_index"), int)
-        ]
+        record, offset, shifts = (
+            part["m2_record"], float(part["offset_seconds"]), part["index_offsets"],
+        )  # fmt: skip
         words += [
-            _on_timeline(row, offset, {"word_index": word_shift, "interval_index": len(words)})
-            for row in word_rows
+            _on_timeline(row, offset, {**shifts, "interval_index": len(words)})
+            for row in record.get("word_alignments", [])
         ]
         phones += [
-            _on_timeline(
-                row,
-                offset,
-                {
-                    "phone_index": phone_shift,
-                    "canonical_phone_index": phone_shift,
-                    "word_index": word_shift,
-                    "interval_index": len(phones),
-                },
-            )
-            for row in phone_rows
+            _on_timeline(row, offset, {**shifts, "interval_index": len(phones)})
+            for row in record.get("phone_alignments", [])
         ]
-        phone_shift += sum(isinstance(row.get("phone_index"), int) for row in phone_rows)
-        word_shift += max(word_indices, default=-1) + 1
+        canonical += [
+            _on_timeline(row, 0.0, {**shifts, "index": shifts["canonical_phone_index"]})
+            for row in record.get("canonical_phones", [])
+        ]
+        for token in record.get("tokens", []):
+            whole = tokens.get(token["word_index"] + shifts["word_index"], {})
+            for key in ("selected_variant_id", "selection_method", "flags"):
+                if key in token:
+                    whole[key] = token[key]
+        # M2 wrote the flags before _kept_in_sentence moved some of the words and phones.
+        times = {
+            (index, row[index]): {key: row[key] for key in ("start_time", "end_time")}
+            for index, rows in (
+                ("phone_index", "phone_alignments"),
+                ("word_index", "word_alignments"),
+            )
+            for row in record.get(rows, [])
+            if row.get(index) is not None
+        }
+        for flag in record.get("quality_flags", []):
+            if names_a_row(flag):
+                index = "phone_index" if flag.get("phone_index") is not None else "word_index"
+                timed = flag.get("start_time") is not None
+                row_times = times.get((index, flag[index]), {}) if timed else {}
+                flags.append(_on_timeline({**flag, **row_times}, offset, shifts))
     metadata = dict(full_record.get("alignment_metadata", {}))
     metadata["notes"] = [
         *metadata.get("notes", []),
@@ -547,10 +730,33 @@ def timeline_record(full_record: dict, parts: list[dict]) -> dict:
     ]
     return {
         **full_record,
+        "tokens": list(tokens.values()),
         "word_alignments": words,
         "phone_alignments": phones,
+        "canonical_phones": canonical,
+        "quality_flags": flags,
         "alignment_metadata": metadata,
     }
+
+
+async def _in_thread[T](function: Callable[[], T]) -> T:
+    """Run ``function`` in a thread. A cancelled request still waits for it to end.
+
+    The thread cannot be stopped, and asa-m2 writes in the workspace until it does: giving the
+    workspace up earlier would let it delete, and then see recreated, the same files.
+    """
+    running = asyncio.ensure_future(anyio.to_thread.run_sync(function))
+    try:
+        return await asyncio.shield(running)
+    except asyncio.CancelledError:
+        while not running.done():
+            try:
+                await asyncio.wait([running])
+            except asyncio.CancelledError:
+                continue
+        if not running.cancelled():
+            running.exception()  # seen; the cancellation is what the request reports
+        raise
 
 
 async def _align_samples(
@@ -575,7 +781,7 @@ async def _align_samples(
 
     corpus = work / "m2_corpus"
     aligned = work / "m2_alignment"
-    await anyio.to_thread.run_sync(
+    await _in_thread(
         lambda: run_cli(
             [
                 "asa-m2",
@@ -592,7 +798,7 @@ async def _align_samples(
             cwd=M2_ROOT,
         )
     )
-    validation = await anyio.to_thread.run_sync(
+    validation = await _in_thread(
         lambda: run_cli(
             ["asa-m2", "validate-corpus", "--corpus", str(corpus), "--json"], cwd=M2_ROOT
         )
@@ -619,18 +825,19 @@ async def _align_samples(
         str(aligned),
         *env_model,
     ]
-    await anyio.to_thread.run_sync(ensure_mfa_worker)
+    await _in_thread(ensure_mfa_worker)
     for attempt in (1, 2):
         try:
-            await anyio.to_thread.run_sync(
+            await _in_thread(
                 lambda: run_cli(align_command, timeout=3600, cwd=M2_ROOT)
             )
         except HTTPException as exc:
             # A worker that died (or never answered) is restarted, and the request retried once.
             if attempt == 1 and _worker_unreachable(exc):
                 log.warning("MFA worker unreachable; restarting it and retrying: %s", exc.detail)
-                shutil.rmtree(aligned, ignore_errors=True)
-                await anyio.to_thread.run_sync(restart_mfa_worker)
+                if not remove_tree(aligned, WORK_ROOT):
+                    raise  # asa-m2 would only complain about the directory that is still there
+                await _in_thread(restart_mfa_worker)
                 continue
             # MFA raises NoAlignmentsError when the audio cannot be fitted to the transcript.
             if exc.status_code == 422 and "NoAlignmentsError" in str(exc.detail):
@@ -691,12 +898,22 @@ async def _align_samples(
 
 
 @app.delete("/v1/work/{request_id}")
-def cleanup(request_id: str) -> dict:
-    request_id = checked_run_id(request_id)
-    run_dir = (WORK_ROOT / request_id).resolve()
-    try:
-        run_dir.relative_to(WORK_ROOT)
-    except ValueError as exc:
-        raise HTTPException(status_code=422, detail="invalid request workspace") from exc
-    shutil.rmtree(run_dir, ignore_errors=True)
-    return {"cleaned": True, "request_id": request_id}
+def cleanup(request_id: str) -> JSONResponse:
+    """Delete a request's files. ``cleaned`` is true only when none are left.
+
+    M2 cannot see whether M3 or M4 still use them: the client calls this after its last request.
+    """
+    run_dir = WORK_ROOT / checked_run_id(request_id)  # hex only, so it stays below WORK_ROOT
+    swept = WORK_ROOT / f"{SWEPT}{request_id}"
+    with _workspaces_lock:
+        if run_dir in _in_use:
+            _in_use[run_dir] = True
+            code, status = 202, "scheduled"
+        elif not (left := [path for path in (run_dir, swept) if os.path.lexists(path)]):
+            code, status = 200, "absent"
+        else:
+            removed = all([_remove_workspace(path) for path in left])
+            code, status = (200, "removed") if removed else (500, "failed")
+    return JSONResponse(
+        {"request_id": request_id, "cleaned": code == 200, "status": status}, status_code=code
+    )

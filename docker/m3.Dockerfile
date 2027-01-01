@@ -17,6 +17,7 @@ COPY modules/m2/src/asa_m2/resources /app/modules/m2/src/asa_m2/resources
 COPY modules/m4/src/asa_m4/resources /app/modules/m4/src/asa_m4/resources
 COPY modules/m3 /app/modules/m3
 COPY apps/services /app/apps/services
+COPY apps/m3_scores.py /app/apps/m3_scores.py
 RUN python -m pip install --no-cache-dir --index-url ${TORCH_INDEX_URL} "torch==${TORCH_VERSION}" \
     && python -m pip install --no-cache-dir -r /app/modules/m3/requirements-ci.txt \
     && python -m pip install --no-cache-dir -e /app/modules/m3 --no-deps \

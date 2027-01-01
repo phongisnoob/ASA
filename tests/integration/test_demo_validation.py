@@ -40,6 +40,10 @@ def test_missing_live_input_and_example_return_graceful_messages() -> None:
     assert "No permission-cleared example" in example_result[5]["message"]
 
 
+def _offsets(phones: int, words: int) -> dict[str, int]:
+    return {"phone_index": phones, "canonical_phone_index": phones, "word_index": words}
+
+
 def _sentence_m4(sample_id: str, word: str, decisions: list[str]) -> dict:
     phones = [
         {
@@ -78,8 +82,8 @@ def _sentence_m4(sample_id: str, word: str, decisions: list[str]) -> dict:
 
 def test_sentence_results_are_joined_on_the_recording_time_axis() -> None:
     segments = [
-        {"text": "Hi.", "offset_seconds": 0.0},
-        {"text": "Bye.", "offset_seconds": 2.0},
+        {"text": "Hi.", "offset_seconds": 0.0, "index_offsets": _offsets(0, 0)},
+        {"text": "Bye.", "offset_seconds": 2.0, "index_offsets": _offsets(2, 1)},
     ]
     m3 = [
         {"metadata": {}, "frame_max_posteriors": [{"time_seconds": 0.5}], "decoded_phones": ["HH"]},
@@ -108,7 +112,7 @@ def test_sentence_results_are_joined_on_the_recording_time_axis() -> None:
 def test_sentences_with_different_calibrations_are_not_joined() -> None:
     m4 = [_sentence_m4("s1", "hi", ["correct"]), _sentence_m4("s2", "bye", ["correct"])]
     m4[1]["calibration"] = {"calibration_version": "cal-y"}
-    segments = [{"offset_seconds": 0.0}, {"offset_seconds": 1.0}]
+    segments = [{"offset_seconds": k, "index_offsets": _offsets(k, k)} for k in (0, 1)]
     try:
         demo_app.merge_sentences({"sample_id": "demo_1"}, segments, [{}, {}], m4)
     except RuntimeError as error:

@@ -40,6 +40,20 @@ absolute paths, drive letters and `..` are refused. A caller may instead pass th
 NPZ path explicitly (`asa-m4 analyze --m3-scores`); the digest is checked the same
 way. Symbolic links are followed.
 
+The other application readers apply the same digest table through
+`apps/m3_scores.py`, which hashes and parses one read of the NPZ:
+
+| Reader | Refusal | Where the state appears |
+|---|---|---|
+| M3 service, its own response | HTTP 422 | `scores_integrity_verified` |
+| Demo example bundle | the example is not shown; the message names the fault | `provenance.m3_scores_integrity_verified` |
+| Demo CLI (`scripts/demo_pipeline`) | the run fails | not shown; only refused |
+
+These three also refuse scores outside [0, 1] and decoded labels outside `class_order`,
+because they show them directly. They open the file they were given, and `scores_file` must name that same file, also
+when M4 would accept another explicit path. `python -m asa_m3` evaluation reads only the
+NPZ, never the metadata, and does not check the digest.
+
 The class axis is blank ID 0 then the 39 M2 phones. M4's runtime adapter is
 authoritative for NPZ contents and timing validation. M3 scores are not
 calibrated correctness probabilities.

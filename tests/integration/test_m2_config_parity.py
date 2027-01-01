@@ -19,7 +19,7 @@ from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
-from fastapi import UploadFile
+from fastapi import HTTPException, UploadFile
 from synthetic_artifacts import ROOT, install_fake_mfa, m2_command, write_tone
 
 sys.path.insert(0, str(ROOT))
@@ -212,3 +212,65 @@ def test_profile_with_mfa_default_beams_passes_no_beam_option(m2, tmp_path):
     profile = ROOT / "modules/m2/configs/mfa_default_beam.yaml"
     beams, _, _ = run_cli_path(m2, tmp_path, "--config", str(profile))
     assert beams == (None, None)
+
+
+def _operator_config(directory) -> str:
+    """A configuration of several files; the relative paths hold wherever the directory is."""
+    (directory / "profiles").mkdir(parents=True)
+    (directory / "resources").mkdir()
+    (directory / "base.yaml").write_text(
+        "alignment:\n  mfa:\n    beam: 30\n    retry_beam: 90\n", encoding="utf-8"
+    )
+    packaged = ROOT / "modules/m2/src/asa_m2/resources/phoneme_inventory.json"
+    (directory / "resources/phonemes.json").write_bytes(packaged.read_bytes())
+    (directory / "profiles/clinic.yaml").write_text(
+        "include: ../base.yaml\n"
+        "phonemes:\n  inventory_path: ../resources/phonemes.json\n"
+        # This one gives way to the service, whose worker is inside its own container.
+        "alignment:\n  mfa:\n    worker_url: http://192.0.2.1:1\n",
+        encoding="utf-8",
+    )
+    return "profiles/clinic.yaml"
+
+
+def test_a_mounted_config_directory_keeps_its_includes_and_resources(m2, tmp_path, monkeypatch):
+    name = _operator_config(tmp_path / "host")
+    # Stands for the bind mount of docker-compose.m2-config.yml: same files, another place.
+    mounted = tmp_path / "container/config/m2"
+    mounted.parent.mkdir(parents=True)
+    (tmp_path / "host").rename(mounted)
+    monkeypatch.setenv("ASA_M2_CONFIG", str(mounted / name))
+    (tmp_path / "run").mkdir()
+
+    beams, settings, record = run_service_path(m2, tmp_path / "run", monkeypatch)
+    assert beams == ("30", "90")
+    assert all(
+        Path(s["phonemes"]["inventory_path"]) == mounted / "resources/phonemes.json"
+        for s in settings
+    )
+    assert record["phone_alignments"]
+
+
+@pytest.mark.parametrize(
+    ("damage", "reason"),
+    [
+        (lambda d: (d / "profiles/clinic.yaml").unlink(), "clinic.yaml"),
+        (lambda d: (d / "base.yaml").unlink(), "base.yaml"),
+        (lambda d: (d / "resources/phonemes.json").unlink(), "phonemes.json"),
+        (lambda d: (d / "base.yaml").write_text("alignmnt: {}\n"), "alignmnt"),
+    ],
+)
+def test_a_broken_mounted_config_fails_the_first_request_and_says_why(
+    m2, tmp_path, monkeypatch, damage, reason
+):
+    mounted = tmp_path / "config"
+    name = _operator_config(mounted)
+    damage(mounted)
+    monkeypatch.setenv("ASA_M2_CONFIG", str(mounted / name))
+    (tmp_path / "run").mkdir()
+    # _settings() would load the file in this process; only asa-m2 itself must do that here.
+    monkeypatch.setattr(sys.modules[__name__], "_settings", lambda command: {})
+    with pytest.raises(HTTPException) as failure:
+        run_service_path(m2, tmp_path / "run", monkeypatch)
+    assert failure.value.status_code == 422 and reason in str(failure.value.detail)
+    assert not m2.requests

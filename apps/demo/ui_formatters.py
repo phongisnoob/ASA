@@ -115,23 +115,27 @@ def _reason_text(codes: Any) -> str:
     return "".join(pieces)
 
 
+def _word_key(row: dict[str, Any]) -> tuple[int | None, int | None]:
+    """(sentence, word). The sentence keeps phones without a word apart; one sentence: None."""
+    index = row.get("word_index")
+    return row.get("sentence_index"), int(index) if index is not None else None
+
+
 def _word_cards(result: dict[str, Any]) -> str:
-    phones_by_word: dict[int | None, list[dict[str, Any]]] = defaultdict(list)
+    phones_by_word: dict[tuple[int | None, int | None], list[dict[str, Any]]] = defaultdict(list)
     for phone in result.get("phone_results", []):
-        raw_index = phone.get("word_index")
-        index = int(raw_index) if raw_index is not None else None
-        phones_by_word[index].append(phone)
+        phones_by_word[_word_key(phone)].append(phone)
 
     cards = []
     words = list(result.get("word_results", []))
-    if None in phones_by_word and not any(word.get("word_index") is None for word in words):
-        words.append({"word_index": None, "word": "(unassigned)"})
+    with_card = {_word_key(word) for word in words}
+    for sentence, index in phones_by_word:
+        if index is None and (sentence, None) not in with_card:
+            words.append({"sentence_index": sentence, "word_index": None})
 
     no_phone_detail = '<span class="muted">No phone detail</span>'
     for word in words:
-        raw_index = word.get("word_index")
-        index = int(raw_index) if raw_index is not None else None
-        phones = phones_by_word.get(index, [])
+        phones = phones_by_word.get(_word_key(word), [])
         states = {_phone_class(phone) for phone in phones}
         if "substitution" in states:
             state = "substitution"
@@ -156,7 +160,8 @@ def _word_cards(result: dict[str, Any]) -> str:
             if insertion_count
             else ""
         )
-        word_label = "(unassigned)" if index is None else word.get("word", "(unassigned)")
+        assigned = word.get("word_index") is not None
+        word_label = word.get("word", "(unassigned)") if assigned else "(unassigned)"
         cards.append(
             f'<article class="word-card {state}"><div class="word-heading">'
             f"<strong>{_e(word_label)}</strong>"

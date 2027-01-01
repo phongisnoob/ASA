@@ -16,7 +16,8 @@ import numpy as np
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
 
-from .common import WORK_ROOT, checked_identifier, checked_run_id, work_path
+from ..m3_scores import M3ArtifactError, read_m3_pair
+from .common import checked_identifier, checked_run_id, use_workspace, work_path
 
 log = logging.getLogger("asa.m3_api")
 M3_ROOT = Path(__file__).resolve().parents[2] / "modules" / "m3"
@@ -244,27 +245,29 @@ def predict_batch(request: PredictBatchRequest) -> dict:
     missing = readiness()
     if missing:
         raise HTTPException(status_code=503, detail={"stage": "M3 preflight", "missing": missing})
-    audio = [work_path(sample.canonical_audio_path) for sample in request.samples]
-    corpus_manifest = work_path(request.m2_corpus_manifest_path)
-    output_dir = WORK_ROOT / request_id / "m3"
-    output_dir.mkdir(parents=True, exist_ok=True)
-    predictor = get_predictor()
-    try:
-        # FastAPI runs this sync endpoint in its worker thread pool (anyio.to_thread); the
-        # predictor's own lock lets one forward pass run at a time.
-        predictor.predict_many(
-            [(path, sample.sample_id) for sample, path in zip(request.samples, audio, strict=True)],
-            request.speaker_id,
-            output_dir,
-            corpus_manifest,
-        )
-    except (OSError, ValueError, RuntimeError) as exc:
-        raise HTTPException(status_code=422, detail=f"asa-m3 failed: {exc}") from exc
-    return {
-        "results": [
-            _prediction(request_id, sample.sample_id, output_dir) for sample in request.samples
-        ]
-    }
+    with use_workspace(request_id) as run_dir:
+        audio = [work_path(sample.canonical_audio_path) for sample in request.samples]
+        corpus_manifest = work_path(request.m2_corpus_manifest_path)
+        output_dir = run_dir / "m3"
+        output_dir.mkdir(exist_ok=True)
+        predictor = get_predictor()
+        pairs = zip(request.samples, audio, strict=True)
+        try:
+            # FastAPI runs this sync endpoint in its worker thread pool (anyio.to_thread); the
+            # predictor's own lock lets one forward pass run at a time.
+            predictor.predict_many(
+                [(path, sample.sample_id) for sample, path in pairs],
+                request.speaker_id,
+                output_dir,
+                corpus_manifest,
+            )
+        except (OSError, ValueError, RuntimeError) as exc:
+            raise HTTPException(status_code=422, detail=f"asa-m3 failed: {exc}") from exc
+        return {
+            "results": [
+                _prediction(request_id, sample.sample_id, output_dir) for sample in request.samples
+            ]
+        }
 
 
 def _prediction(request_id: str, sample_id: str, output_dir: Path) -> dict:
@@ -274,14 +277,16 @@ def _prediction(request_id: str, sample_id: str, output_dir: Path) -> dict:
         raise HTTPException(
             status_code=422, detail="M3 predict did not write its JSON+NPZ contract pair"
         )
-    metadata = json.loads(metadata_path.read_text(encoding="utf-8"))
-    with np.load(scores_path, allow_pickle=False) as arrays:
-        scores = np.asarray(arrays[metadata["scores_key"]], dtype=np.float32)
-        decoded = arrays["decoded_phones"].astype(str).tolist()
-        centers = np.asarray(arrays["frame_centers_seconds"], dtype=np.float64)
-    if scores.ndim != 2 or scores.shape != (metadata["num_frames"], 40):
+    try:
+        pair = read_m3_pair(metadata_path, scores_path)
+    except M3ArtifactError as exc:
+        log.exception("M3 output of sample %s was refused", sample_id)
+        raise HTTPException(status_code=422, detail=f"M3 output was refused: {exc}") from exc
+    metadata, scores, centers = pair.metadata, pair.scores, pair.frame_centers
+    if metadata["sample_id"] != sample_id:
         raise HTTPException(
-            status_code=422, detail="M3 posterior array does not match its declared [T,40] shape"
+            status_code=422,
+            detail=f"M3 output names sample {metadata['sample_id']}, not {sample_id}",
         )
     class_order = metadata["class_order"]
     step = max(1, math.ceil(len(scores) / 600))
@@ -299,7 +304,8 @@ def _prediction(request_id: str, sample_id: str, output_dir: Path) -> dict:
         "m3_json_path": str(metadata_path),
         "m3_scores_path": str(scores_path),
         "metadata": metadata,
-        "decoded_phones": decoded,
+        "scores_integrity_verified": pair.integrity_verified,
+        "decoded_phones": pair.decoded_phones,
         "frame_max_posteriors": frames,
         "note": (
             "Frame posteriors are experimental and uncalibrated; they are not correctness "

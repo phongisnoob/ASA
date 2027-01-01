@@ -58,6 +58,10 @@ def _sentence(words: list[tuple[str, list[tuple[str, float, float]]]], lead: flo
     return {
         "sample_id": "s",
         "tokens": tokens,
+        "canonical_phones": [
+            {"index": p["canonical_phone_index"], "base_phone": p["canonical_target_phone"]}
+            for p in phones[1:]
+        ],
         "word_alignments": word_rows,
         "phone_alignments": phones,
         "alignment_metadata": {"status": "success"},
@@ -111,6 +115,7 @@ def test_timeline_record_matches_the_merged_m4_phone_table() -> None:
         {"m2_record": first, "offset_seconds": 0.0, "text": "Hello there."},
         {"m2_record": second, "offset_seconds": 0.8812, "text": "Good bye."},
     ]
+    parts = m2_api.with_index_offsets(parts)
     full = {"sample_id": "demo_1", "reference_text": "Hello there. Good bye.", **first}
     timeline = m2_api.timeline_record(full, parts)
 
@@ -172,7 +177,7 @@ def _two_sentence_parts() -> tuple[list[dict], list[dict]]:
         {"m2_record": first, "offset_seconds": 0.0, "text": "Hi."},
         {"m2_record": second, "offset_seconds": 0.75, "text": "Go."},
     ]
-    return parts, [_m4_like(first), _m4_like(second)]
+    return m2_api.with_index_offsets(parts), [_m4_like(first), _m4_like(second)]
 
 
 def test_merged_insertion_gap_scores_move_with_each_sentence() -> None:

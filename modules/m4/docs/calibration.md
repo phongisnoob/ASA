@@ -119,7 +119,8 @@ M3 chỉ ghi `model_provenance.temperature` khi T ≠ 1, nên thiếu trường 
   giống hệt. Artifact đã lưu giữ nguyên mã. Artifact `unscoped` không được so trường nào, kể cả T.
 
 `asa-m4 inspect-calibration --calibration <file>` kiểm tra artifact (kind, schema, kho phone) và in phạm vi này ra JSON;
-m4-api dùng lệnh này cho `/health`.
+m4-api dùng cùng bộ nạp này cho `/health`. `scripts/demo_cli.py` chạy lệnh này trước M2 và M3: artifact sai thì dừng
+ngay, không tự chuyển sang chế độ chưa hiệu chuẩn.
 
 ## 6. Chống rò rỉ
 

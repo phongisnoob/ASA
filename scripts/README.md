@@ -20,7 +20,7 @@ fails:
 | MFA acoustic model | `--mfa-acoustic-model` (or `ASA_MFA_ACOUSTIC_MODEL`), installed in MFA |
 | Commands | `mfa`, `asa-m2`, `asa-m3` and `asa-m4` on `PATH` |
 | M3 runtime device | CUDA when available, else CPU |
-| M4 calibration | optional `--calibration` artifact JSON |
+| M4 calibration | optional `--calibration` artifact JSON; `asa-m4 inspect-calibration` must accept it. Whether it was fitted on this checkpoint is checked later, by `asa-m4 analyze` |
 | JSON output | `--output` (default `demo_cli_result.json`); add `--overwrite` to replace it |
 
 ```powershell

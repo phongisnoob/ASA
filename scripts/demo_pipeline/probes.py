@@ -8,7 +8,7 @@ from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
-from tools.module_roots import pythonpath_with
+from tools.module_roots import REPO_ROOT, pythonpath_with
 
 from .core import (
     AudioProbe,
@@ -63,9 +63,15 @@ print(json.dumps(summary, default=str))
 
 
 _DECODED_PHONES_READER = r"""
-import json, sys, numpy as np
-with np.load(sys.argv[1], allow_pickle=False) as arrays:
-    print(json.dumps(arrays['decoded_phones'].astype(str).tolist()))
+import json, sys
+from pathlib import Path
+sys.path.insert(0, sys.argv[2])
+from apps.m3_scores import M3ArtifactError, read_m3_pair
+scores = Path(sys.argv[1])
+try:
+    print(json.dumps(read_m3_pair(scores.with_suffix('.json'), scores).decoded_phones))
+except M3ArtifactError as exc:
+    sys.exit(f'M3 output was refused: {exc}')
 """
 
 
@@ -101,7 +107,7 @@ def _read_checkpoint(path: Path, interpreter: str, runner: Callable[..., Any]) -
 
 def _read_decoded_phones(path: Path, interpreter: str, runner: Callable[..., Any]) -> list[str]:
     result = runner(
-        [interpreter, "-c", _DECODED_PHONES_READER, str(path.resolve())],
+        [interpreter, "-c", _DECODED_PHONES_READER, str(path.resolve()), str(REPO_ROOT)],
         text=True,
         capture_output=True,
         timeout=30,

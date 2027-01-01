@@ -318,3 +318,283 @@ array and unpaired surrogates escape as raw errors. Documented, not changed: Com
 three existing ones; installing `tests/requirements-contracts.txt` and the CI workflow were not tried.
 `test_asa_m3_predict_uses_saved_layer_18_with_fake_encoder` fails on a machine with a visible GPU (device
 mismatch in the test, present before this work) and passes on CPU, as in CI.
+
+## 2027-01-01 — Increment 08, phase 1: every application reader checks the M3 score digest
+
+**Issue.** M4 verified `scores_sha256`; three other readers did not: the M3 service's own response, the
+demo's example bundle, and the demo CLI's reader of decoded phones (not in the backlog; found while
+listing readers). Each could show scores from another export as if they belonged to the metadata.
+
+**Root cause.** Each reader opened the NPZ itself, and Increment 04 changed only M4's adapter.
+
+**Decision.** One small file, `apps/m3_scores.py` (standard library and NumPy), serves the three. M4's
+adapter is unchanged and not imported: the M3 and demo images do not contain M4 code. One table in
+`tests/integration/test_m3_artifact_readers.py` runs the shared rules (digest, shape, class order,
+frame times) against all four readers. Some checks are stricter than M4's because the values are shown
+directly: scores must be probabilities, decoded labels known phones. Both images copy the new file.
+
+**Compatibility.** Pairs without a digest still load and are reported as not verified. New reply key
+`scores_integrity_verified` (M3 service); new provenance key `m3_scores_integrity_verified` (bundle).
+A damaged pair now gives HTTP 422 from the M3 service where it gave 500.
+
+**Review.** An independent read-only reviewer found no way around the digest, but found inputs with a
+correct digest that gave HTTP 500 (undecodable labels, NaN in the metadata, scores that overflow
+float32), and a swapped `class_order` and falling frame times that were shown. All are now refused and
+in the test table. The image test now also fails if M4 or PyTorch is imported.
+
+**Limits.** The offline command `asa-m3 evaluate` reads only NPZ files and does not check digests. A
+digest is not a signature. The images were not built.
+
+## 2027-01-01 — Increment 08, phase 2: the demo CLI validates calibration with M4 before running
+
+**Issue.** The preflight compared only `kind`. A file M4 would refuse passed, M2 and M3 ran, and the
+run failed at the last stage.
+
+**Root cause.** The preflight had its own, weaker check instead of asking M4.
+
+**Decision.** The preflight runs the existing `asa-m4 inspect-calibration` with the same console
+script, working directory and `--phone-to-id` as `asa-m4 analyze`. That command calls M4's production
+loader, so no rule is repeated and the demo's interpreter needs no M4 package. Anything that prevents
+validation (no command, timeout, crash, unreadable reply) is an error; the run never continues
+uncalibrated when a calibration was asked for.
+
+**Review.** The reviewer found that a valid artifact with a speaker name outside the Windows code page
+was refused; the child now writes UTF-8 (tested). The reviewer also noted the limit below.
+
+**Compatibility.** Valid artifacts, and runs without `--calibration`, behave as before. An installed
+`asa-m4` too old to have `inspect-calibration` is refused.
+
+**Limits.** A valid artifact fitted on *another* checkpoint is not refused early: `asa-m4 analyze`
+compares the scope, after M2 and M3. An earlier comparison is possible, but should reuse M4's rule
+rather than copy it (backlog item 18). Tests run the real M4 command as a child process, but
+not through an installed console script.
+
+## 2027-01-01 — Increment 08, phase 3: Compose can run M2 with an operator's settings
+
+**Issue.** `docker-compose.yml` did not pass `ASA_M2_CONFIG`, so containers always used the packaged
+settings. Passing the value would not help: it is a host path, and M2 resolves includes and resources
+relative to the YAML file.
+
+**Decision.** An optional overlay, `docker-compose.m2-config.yml`, mounts the whole directory read-only
+at `/config/m2` and sets a container path. It uses its own variables (`ASA_M2_CONFIG_HOST_DIR`,
+`ASA_M2_CONFIG_FILE`), so a host path set for a local `asa-m2` never reaches the container. Operator
+steps and the stage at which each fault appears are in
+[deployment](../architecture/deployment.md#custom-m2-settings).
+
+**Compatibility.** Without the overlay the rendered stack is unchanged. Alignment defaults are
+unchanged. The overlay combines with the GPU overlay in either order.
+
+**Validation.** `tests/integration/test_compose_m2_config.py` checks rendered configurations;
+`test_m2_config_parity.py` runs the service and the real `asa-m2` on a moved directory with an include
+and a relative inventory, and on four broken ones.
+
+**Review.** The reviewer confirmed the rendering and loading and found that `asa-m2 check` accepts
+options the service's MFA worker refuses (for example `fine_tune`); the operator steps now list them.
+
+**Limits.** No container was started. `docker compose config` does not notice a missing host
+directory, and `/health` does not validate the settings.
+
+## 2027-01-01 — Increment 08, phase 4: the fake-encoder test runs on GPU machines
+
+**Issue.** `test_asa_m3_predict_uses_saved_layer_18_with_fake_encoder` failed wherever CUDA was available.
+
+**Root cause.** A fault in the test only. Its fake encoder always created CPU tensors, while
+`M3Predictor` had moved the head to CUDA. The real encoder answers on its input's device, so
+production code is unchanged.
+
+**Decision.** The fake now follows its input's device and dtype. The test runs on the CPU, on CUDA
+(skipped with a reason when there is none) and with the default choice, and checks which device was
+used. A separate test uses PyTorch's `meta` device, so the old fault is caught without a GPU. CUDA is
+not disabled or patched away.
+
+**Validation.** Passed on an RTX 3050 and with the GPU hidden. With the old fake put back, the `meta`
+tests and both CUDA runs fail. CI has no GPU and skips the CUDA case.
+
+## 2027-01-01 — Increment 08, phase 5: one phone has one index in M2's timeline, M4 and the demo
+
+**Issue.** For a recording of several sentences, the M2 service and the demo each renumbered phones and
+words. With real M2 and M4 code on synthetic records the numbers differed after an OOV marker, an
+unknown phone label, a target without an interval, or a word without a selected variant. Word numbers
+could also collide: after the sentence "OOV hi", the phones of the next word "bye" were shown under
+"hi".
+
+**Root cause.** Three different counts. M2 counted phone entries, but used that count for canonical
+indices too. The demo counted M4's results, which leave out OOV markers and include targets without an
+interval, and it counted M4's words, which leave out words without phones.
+
+**Decision.** M2 counts once (`with_index_offsets` in `apps/services/m2_api.py`) and returns
+`index_offsets` with each sentence; `timeline_record` and the demo's `merge_sentences` both use it. The
+meaning of every index is unchanged and listed in
+[the services README](../../apps/services/README.md#index-numbering). `phone_index` still counts OOV
+markers, as M2's data contract says, so gaps in M4's list are correct.
+
+**Also changed.** In the timeline record, `canonical_phones`, each token's selected variant and the flags
+that name a word or phone now come from the sentence alignments. They came from the whole-recording
+alignment, whose intervals the record does not contain. Phones without a word are shown once instead
+of under every "(unassigned)" card.
+
+**Review.** An independent reviewer compared sentence and whole-text numbering on 3,000 random texts with
+real G2P and M2's exporter (synthetic intervals): no difference. The reviewer found that this change had
+left tokens with the variant of the other alignment, that a phone flag could keep the time from before
+the phone was clamped, and the repeated "(unassigned)" phones. All fixed and tested.
+
+**Compatibility.** No schema version changes: `index_offsets` is an extra reply key and M2 and M4 files
+are untouched. The new demo refuses several sentences from an older M2 service, with a message. An
+older demo ignores the key. Exported results of several sentences get other numbers than before if they
+contain one of the four causes above; all others keep theirs.
+
+**Limits.** M2 reports an unresolved word as an error, and the service then refuses the recording, so
+OOV words reach this code only when the dictionary had the word and the aligner still marked it. The
+other three causes do not need an OOV word.
+
+## 2027-01-01 — Increment 08, phase 6: deletion of a recording is reported truthfully
+
+**Issue.** `DELETE /v1/work/<id>` always answered `cleaned: true`, also when files were left, and deleted
+a workspace M2 was still writing. The demo ignored the answer, while its page said that recordings are
+removed.
+
+**Root cause.** `shutil.rmtree(ignore_errors=True)` in three places, with no check afterwards.
+
+**Decision.**
+
+- One helper deletes, logs each failure (path inside the work directory and error type, no absolute
+  path) and returns whether anything is left.
+- DELETE answers `removed`, `absent`, `scheduled` or `failed`; `cleaned` is true only for the first two.
+- While M2 aligns a request, DELETE only marks it, and the workspace goes when the alignment ends.
+- A failed cleanup never replaces the request's own error. If the output of a first attempt cannot be
+  removed, M2 reports the worker error instead of retrying into "output exists".
+- A link in place of a workspace is not followed (before, its target was deleted).
+- A cancelled request keeps its workspace until the `asa-m2` command it started has ended,
+  except when the service itself is forced to stop.
+- The demo shows the outcome of the deletion and logs an unconfirmed one.
+
+**Sweep of old workspaces: not part of this phase.** M3 and M4 run in other containers and recorded no
+use of a workspace, so age alone did not prove that it is free. The lease was added afterwards; see the
+last section of this increment and
+[Workspace lifecycle](../../apps/services/README.md#workspace-lifecycle).
+
+**Review.** An independent reviewer showed that cancelling a request gave the workspace up while `asa-m2`
+was still writing (fixed, tested), that the demo's wording ignored Gradio's own copy of the upload
+(reworded, documented), and that the first lease proposal let a late writer recreate a swept directory
+(corrected). Smaller findings on logging and an invalid service URL are fixed too.
+
+**Compatibility.** Same route; `cleaned` and `request_id` keep their names. New codes: 202 and 500. The
+new demo reports "not confirmed" for an older M2, whose answer proves nothing.
+
+**Limits.** The protection covers one M2 process (the image runs one) and only M2's own alignments. Tests
+simulate an undeletable file; small trees are deleted on the service's event loop, as before. The shared Docker volume was not exercised.
+
+## 2027-01-01 — Increment 08, phase 7: integrated verification
+
+There is no single end-to-end test: that would need fakes at every layer. Each scenario runs the
+production code at its own boundary, on synthetic files.
+
+| Scenario | Test | Replaced by a fake |
+|---|---|---|
+| A. Valid M3 pair: same scores and integrity state in every reader | `test_m3_artifact_readers.py` (M3 exporter; service, demo, demo CLI and M4 readers) | posteriors |
+| B. One changed byte: every reader refuses | same file | posteriors |
+| C. Pair without a digest: read, never called verified | same file | posteriors |
+| D. Malformed calibration stops the run before M2 and M3; M4 refuses it too | `scripts/tests/test_demo_cli.py` (M4's CLI as a child process), `test_pipeline_contracts.py` | M2 and M3 stages |
+| E. Base, custom and GPU Compose rendering; M2 loads the mounted layout | `test_compose_m2_config.py`, `test_m2_config_parity.py` | no container is started |
+| F. OOV words: one identity in M2, M4 and the demo | `test_oov_phone_identity.py` (M4's analysis) | alignment, posteriors |
+| G. Active workspace survives, old ones are left alone, failed deletion is reported | `test_workspace_cleanup.py` | `asa-m2`, undeletable file |
+
+All of them are in `.github/workflows/ci.yml`, without datasets, weights or MFA.
+
+**Local results** (Windows, Python 3.12, GPU hidden except in phase 4):
+
+| Suite | Result |
+|---|---|
+| M2 | 631 passed, 3 skipped (live eSpeak, MFA, Qwen) |
+| M3 | 155 passed, 8 skipped |
+| M4 | 652 passed, 1 skipped |
+| Artifact readers and OOV identity | 204 passed |
+| Services and demo | 115 passed, 1 skipped |
+| Compose rendering | 24 passed |
+| Interfaces, export and pipeline contracts, configuration parity | 118 passed |
+| Scripts, tools, Colab helpers | 471 passed, 2 expected failures |
+| `ruff check .`, `mypy` (root, M2, M4) | clean |
+
+**Review.** The final independent review approved the increment. It found that flags about a word kept
+the time from before the word was clamped (fixed, tested) and that a forced service stop can still
+leave files (documented).
+
+**Not verified.** The CI workflow has not run with these changes, and no MFA alignment, checkpoint or
+recording was used. Containers were tried afterwards; see the next section.
+
+## 2027-01-01 — Increment 08: trial in containers
+
+**Setup.** The four images were built from this working tree and run on Docker Desktop 4.86.0 for
+Windows (Engine 29.7.2), as a separate Compose project. The input was a sine tone. Two parts were fake,
+mounted from outside the repository: the MFA worker (evenly spaced phones) and the M3 model (made-up
+posteriors). The services, `asa-m2`, M3's exporter, M4, the demo's `run_live`, HTTP and the shared
+volume were real.
+
+| Tried | Result |
+|---|---|
+| Unmodified stack without models | All containers healthy; M2 and M3 report what is missing |
+| Custom M2 settings | `asa-m2 check` passes; the mount is read-only; include, lexicon and beams (50/200) take effect without a restart. Without the overlay the beams are 100/400 |
+| Missing settings file | `asa-m2 check` exits with 3 |
+| Missing settings directory | Docker Desktop creates it empty despite `create_host_path: false`; the check then exits with 3. The deployment guide said that the start fails; corrected |
+| Two sentences with an OOV word each | The run completes; all 4 phones have the same indices, target and times in M2's record and M4's result, on the right word cards |
+| M3 scores changed by one byte | HTTP 422, no result shown, workspace removed |
+| DELETE during an alignment | 202 `scheduled`, `/health` still answers, workspace gone when the alignment ends |
+| Client disconnects during an alignment | The alignment runs to its end; DELETE answers `scheduled`, and the workspace is removed then |
+| Files M2 may not delete (M2 as another user) | 500 `failed`; the log names them without the full path |
+| M2 killed during an alignment | The demo says "not confirmed"; the recording is still there after the restart, until a DELETE. Closed afterwards; see the next section |
+
+**Still not verified.** Real MFA and a real checkpoint, the GPU overlay, a Linux host, a whole run through
+the browser page, and CI.
+
+## 2027-01-01 — Increment 08: workspaces are leased, and leftovers reported or swept
+
+**Issue.** After a crash of M2 or the demo, or a failed deletion, a recording stayed in the work volume
+until someone deleted the volume. A deletion while M3 or M4 worked could also be undone: their writers
+create missing directories.
+
+**Decision.**
+
+- M2, M3 and M4 renew `/work/<id>/.lease` when a request starts and every minute until it ends.
+- M3 and M4 answer 404 for a workspace that does not exist, and 410 if it is deleted while they work;
+  files they wrote after the deletion are removed.
+- M2 checks the leases at its start and every five minutes. By default it only logs leftovers. With
+  `ASA_WORKSPACE_RETENTION_HOURS` (at least 2) it deletes them.
+- Two checks in a row must find the same expired lease, because after the computer slept the lease of a
+  running request looks old until it is renewed. The directory is given back if its lease changed while
+  the sweep took it.
+- Every deletion first renames the workspace to `.swept-<id>`, so one that a kill cuts short is finished by
+  the next check when a retention time is set.
+- A directory without a lease is never deleted: nothing is known about its use.
+
+**Tests.** `test_workspace_cleanup.py` covers renewal, refusal, late writers in M3 and M4, each rule of
+the sweep, and its failures. By hand, with real processes on one directory: an M2 killed while aligning
+left the recording, a restarted M2 swept it, and the workspace of an M3 request still running survived.
+That run used seconds in place of hours and no HTTP.
+
+**Review.** An independent reviewer found no way for the sweep to take a workspace in use. It found that a
+kill during a deletion removed the lease before the recording, which was then never swept (now renamed
+first), that the sweep held a lock the event loop needs while it deleted, that the 410 hid the module's
+own error, and that `inf` was accepted as a retention time. All are fixed and tested.
+
+**Compatibility.** Nothing is deleted unless the setting is made. M2, M3 and M4 must have the same
+version before it is, since an older M3 or M4 renews no lease. Workspaces of older versions have no
+lease and are only reported.
+
+**Trial in containers.** Same setup and same two fakes as in the trial above, with images built from this
+working tree. Leases were made old with `touch`; the sweep ran at its real interval of five minutes.
+
+| Tried | Result |
+|---|---|
+| Retention time of 1 hour | M2 does not start and names the variable |
+| No retention time, lease 3 hours old | Named in the log, kept |
+| M3 and M4 asked for a workspace that does not exist | 404, no directory created |
+| DELETE while M3 works | 200 `removed`; M3 answers 410 and nothing comes back |
+| M2 killed while aligning, lease then made 3 hours old, retention 2 hours | Kept by the first check, deleted by the second |
+| M2 killed while deleting a large workspace | The rest, already without a lease, was finished after the restart |
+| M3 request of over 6 minutes whose lease looked expired at the first check | Renewed by M3, kept by the second check; the request succeeds |
+| Lease of 90 minutes; no lease | Both kept; the one without a lease is named in the log |
+
+**Limits.** Not tried on a Linux host or with real models, and the CI workflow has not run. Where the rename
+is refused, the workspace is deleted in place, and what a kill then leaves can lack a lease and is only
+reported. So is what M3 or M4 wrote after a deletion if they are killed before removing it. M3 and M4 lease
+the workspace of the request id, not another one an artifact path may point into.

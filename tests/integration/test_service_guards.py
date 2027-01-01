@@ -228,7 +228,6 @@ def _m4_request(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> m4_api.Analy
     phone_to_id = tmp_path / "phone_to_id.json"
     phone_to_id.write_text("{}", encoding="utf-8")
     monkeypatch.setattr(common, "WORK_ROOT", work.resolve())
-    monkeypatch.setattr(m4_api, "WORK_ROOT", work.resolve())
     monkeypatch.setattr(m4_api, "PHONE_TO_ID", phone_to_id)
     monkeypatch.setattr(m4_api, "_m4_available", lambda: True)
     return m4_api.AnalyzeRequest(
@@ -663,6 +662,7 @@ def test_m2_aligns_each_sentence_of_a_long_recording(
         (1.0, 2.0),
     ]
     assert [s["pad_left_seconds"] for s in segments] == [0.0, 0.12]
+    assert [s["index_offsets"]["word_index"] for s in segments] == [0, 2]  # the demo needs these
     for segment in segments:
         with wave.open(segment["canonical_audio_path"]) as wav:
             assert wav.getnframes() == 17_920  # 1.12 s

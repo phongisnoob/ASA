@@ -42,9 +42,14 @@ The page starts even when inference dependencies are missing. Live mode then
 returns the service's exact preflight blocker. The upload limit is 30 MiB and
 90 seconds, and the transcript limit is 150 words, by default; configure
 `ASA_MAX_UPLOAD_MB`, `ASA_MAX_AUDIO_SECONDS` and `ASA_MAX_TRANSCRIPT_WORDS` to
-change them. Input audio is written only to a
-request workspace shared by the isolated services and that workspace is deleted
-after each request. The JSON download is temporary and contains analysis
+change them. Input audio is copied to a
+request workspace shared by the isolated services. The demo asks for its deletion after
+each request and shows the answer as `recording_deletion` under "Technical details": removed,
+scheduled, or not confirmed. Recordings that a crash leaves behind are deleted only if
+`ASA_WORKSPACE_RETENTION_HOURS` is set (see
+[Workspace lifecycle](../services/README.md#workspace-lifecycle)). Gradio keeps its own copy of the upload in
+the demo process's cache; while the demo runs it deletes files older than five minutes, checking
+every five minutes (`delete_cache`). The JSON download is temporary and contains analysis
 artifacts, not the uploaded recording.
 
 ## Example bundle
@@ -66,7 +71,11 @@ inside it. The bundle must explicitly record permission provenance:
 }
 ```
 
-The app checks sample identity, M3 `[T,40]` shape, and M4 contract kind. It does
-not synthesize missing values. The small fixture under
+The app checks sample identity, the M3 pair and the M4 contract kind. The M3 check
+covers the score digest (`scores_sha256`), array shapes, finite values and class order;
+see the [M3 contract](../../contracts/m3/README.md). A bundle whose metadata records no
+digest still loads, and its provenance says `m3_scores_integrity_verified: false`. That
+value says only whether the scores belong to their metadata; permission is recorded
+separately and neither implies the other. The app does not synthesize missing values. The small fixture under
 `modules/m4/examples/m3_output_contract/` is synthetic and is for software
 tests only; it must not be configured as a spoken example.

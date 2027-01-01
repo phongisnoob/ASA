@@ -29,6 +29,11 @@ or models. "Checked" means the lead read the cited code; no item was reproduced 
   adapter; M4 checks `class_order` and the type of `phone_to_id`.
 - Item 3 (Increment 06): the M2 CLI, service and demo pipeline use the same alignment settings. The effect
   on alignments was not measured.
+- Items 16 and 17 (Increment 08): the demo CLI validates calibration with M4 before running; the M3 service,
+  the demo bundle and the demo CLI check the M3 score digest.
+- Item 12 (Increment 08): M2's timeline, M4's merged result and the demo use one numbering, also with OOV words.
+- Items 9 and 20 (Increment 08): M2 and the demo report deletion truthfully; services lease the workspace they
+  use, and M2 reports leftovers, or deletes them when `ASA_WORKSPACE_RETENTION_HOURS` is set.
 
 ## Open items
 
@@ -39,12 +44,11 @@ Item numbers are stable; finished items move to the section above.
 | 4 | The publication audit misses machine paths written with escaped (doubled) backslashes, as in JSON, and project-drive paths written with forward slashes; no CI job runs it | `scripts/audit_publication.py` `PERSONAL_PATH_PATTERNS` | Accept all separators, extend media suffixes, add tests, then clean existing hits | S–M | yes |
 | 5 | The M3 checkpoint is re-hashed on every health call and request; slow for checkpoints that contain the encoder (latency not measured) | `apps/services/m3_api.py` `readiness` | Cache by path, size and mtime, as done for the encoder | S | yes |
 | 8 | `speaker_l1` other than exactly `vn` (for example `vi`) selects the `non_vn_other` calibration | `apps/services/m4_api.py` `select_calibration` | Normalise known aliases or return 422 | S | yes |
-| 9 | M2 workspace cleanup ignores errors and always reports success; no sweep of abandoned recordings | `apps/services/m2_api.py` `cleanup` | Truthful status; age-based sweep | M | partly |
 | 11 | One unusable sentence in a calibrated multi-sentence run has no calibration version, so the merge fails with a misleading message | `apps/demo/app.py` `merge_sentences` | Compare versions of calibrated sentences only | S | yes |
-| 12 | Merged phone indices can differ between M2 and M4 output when a sentence has OOV intervals | `apps/services/m2_api.py`, `apps/demo/app.py` | Use one shift rule; add an OOV test | M | no |
 | 13 | M3 may fall back to CPU without saying so in the exported provenance | M3 `inference.py` | Optional explicit device; record device and dtype | S | yes |
-| 16 | The demo CLI preflight accepts any calibration file with the right `kind`; a malformed one is refused only when M4 runs, after M2 and M3 | `scripts/demo_pipeline/preflight.py` | Validate with M4's loader in the M4 environment | S | yes |
-| 17 | Two readers use the M3 score file without checking its digest: the M3 service's own response and the demo's bundled example | `apps/services/m3_api.py` `_prediction`, `apps/demo/app.py` `load_configured_example` | Check `scores_sha256` when present, first for the bundled example | S | yes |
+| 18 | The demo CLI starts M2 and M3 with a calibration artifact fitted on another checkpoint; `asa-m4 analyze` refuses it only at the end | `scripts/demo_pipeline/preflight.py`, M4 `calibration/scope.py` | Let `asa-m4 inspect-calibration` compare the scope with given checkpoint facts, and pass them from the preflight | S | yes |
+| 19 | `asa-m3 evaluate` reads M3 score files without their metadata, so a changed file is not noticed | `modules/m3/src/asa_m3/evaluation.py` | Check the digest when the metadata is beside the file | S | yes |
+| 21 | The demo CLI ignores a failure to delete its `.tmp` workspace, which holds a copy of the recording | `scripts/demo_pipeline/stages.py` | Report what is left | S | yes |
 
 ## Not engineering tasks
 

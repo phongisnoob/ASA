@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import html
 import json
+import logging
 import math
 import os
 import tempfile
@@ -16,13 +17,16 @@ import numpy as np
 import soundfile as sf
 
 if __package__:
+    from ..m3_scores import read_m3_pair
     from .ui_formatters import render_overview, render_phone_table
 else:  # Running apps/demo/app.py directly in the local Compose demo.
     import sys
 
-    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    sys.path[:0] = [str(Path(__file__).resolve().parent), str(Path(__file__).resolve().parents[1])]
+    from m3_scores import read_m3_pair  # type: ignore[no-redef]
     from ui_formatters import render_overview, render_phone_table  # type: ignore[no-redef]
 
+log = logging.getLogger("asa.demo")
 MAX_UPLOAD_MB = int(os.environ.get("ASA_MAX_UPLOAD_MB", "30"))
 MAX_AUDIO_SECONDS = float(os.environ.get("ASA_MAX_AUDIO_SECONDS", "90"))
 MAX_TRANSCRIPT_WORDS = int(os.environ.get("ASA_MAX_TRANSCRIPT_WORDS", "150"))
@@ -301,6 +305,22 @@ def validate_live_inputs(audio: str | None, transcript: str | None) -> list[Any]
     return [gr.validate(audio_ok, audio_message), gr.validate(text_ok, text_message)]
 
 
+def _delete_recording(request_id: str) -> str:
+    """Ask M2 to delete this request's files; say what is known about them afterwards."""
+    try:
+        with httpx.Client(timeout=10) as client:
+            reply = client.delete(f"{M2_API}/v1/work/{request_id}")
+        status = reply.json().get("status")
+    except (httpx.HTTPError, httpx.InvalidURL, ValueError, AttributeError) as exc:
+        status = type(exc).__name__
+    if status in ("removed", "absent"):
+        return "removed from the analysis services"
+    if status == "scheduled":
+        return "scheduled: the server deletes it when the alignment still running ends"
+    log.warning("deletion of workspace %s not confirmed: %s", request_id, status)
+    return f"not confirmed: the recording may still be on the server (request {request_id})"
+
+
 def run_live(audio: str | None, transcript: str | None) -> tuple[Any, ...]:
     ok, audio_message = validate_wav_file(audio)
     if not ok:
@@ -311,6 +331,15 @@ def run_live(audio: str | None, transcript: str | None) -> tuple[Any, ...]:
     assert audio is not None and transcript is not None  # both validators reject None
 
     request_id = uuid.uuid4().hex
+    try:
+        outputs = _analyze_live(audio, transcript, request_id)
+    finally:
+        deletion = _delete_recording(request_id)
+    outputs[-1]["recording_deletion"] = deletion
+    return outputs
+
+
+def _analyze_live(audio: str, transcript: str, request_id: str) -> tuple[Any, ...]:
     m2_data: dict[str, Any] | None = None
     try:
         timeout = httpx.Timeout(3600, connect=5)
@@ -379,12 +408,6 @@ def run_live(audio: str | None, transcript: str | None) -> tuple[Any, ...]:
         )
     except Exception as exc:
         return _error_outputs(str(exc))
-    finally:
-        try:
-            with httpx.Client(timeout=10) as client:
-                client.delete(f"{M2_API}/v1/work/{request_id}")
-        except httpx.HTTPError:
-            pass
 
 
 def _analyze_all(
@@ -440,12 +463,18 @@ def merge_sentences(
 ) -> tuple[dict[str, Any], dict[str, Any]]:
     """Join per-sentence M3/M4 outputs into one result on the whole recording's time axis.
 
-    Times move by each sentence's offset; phone and word indices continue across sentences.
+    Times move by each sentence's offset, and phone and word indices by the ``index_offsets`` M2
+    counted for it, so a phone has the same numbers here and in M2's ``phone_alignments``.
     Opt-in ``insertion_gap_scores`` move the same way: gap ``-1`` of sentence ``k > 0`` becomes
-    ``phone_shift - 1``, the same index as the final gap of sentence ``k - 1``, so a gap is
-    identified by ``(sentence_index, after_phone_index)``. The key is only written when at least
-    one sentence has it.
+    ``phone_index`` offset - 1, the last number of sentence ``k - 1``, which its final gap can have
+    too, so a gap is identified by ``(sentence_index, after_phone_index)``. The key is only
+    written when at least one sentence has it.
     """
+    if any("index_offsets" not in segment for segment in segments):
+        raise RuntimeError(
+            "The M2 service did not return index_offsets for each sentence; update it to the "
+            "version of this demo."
+        )
     versions = {result.get("calibration", {}).get("calibration_version") for result in m4_results}
     if len(versions) != 1:
         raise RuntimeError("Sentences were scored with different M4 calibration artifacts")
@@ -460,14 +489,12 @@ def merge_sentences(
     sentences = []
     for k, (segment, m3, m4) in enumerate(zip(segments, m3_results, m4_results, strict=True)):
         offset = float(segment["offset_seconds"])
-        phone_shift, word_shift = len(phones), len(words)
+        offsets = segment["index_offsets"]
         shifts = {
-            "phone_index": phone_shift,
-            "canonical_phone_index": phone_shift,
-            "after_phone_index": phone_shift,
-            "after_canonical_phone_index": phone_shift,
-            "before_phone_index": phone_shift,
-            "word_index": word_shift,
+            **offsets,
+            "after_phone_index": offsets["phone_index"],
+            "before_phone_index": offsets["phone_index"],
+            "after_canonical_phone_index": offsets["canonical_phone_index"],
         }
         phones += [
             {**_shifted(p, offset, shifts), "sentence_index": k} for p in m4["phone_results"]
@@ -594,7 +621,8 @@ def load_configured_example() -> tuple[Any, ...]:
         scores_path = _inside_bundle(root, bundle["m3_scores"])
         m4_path = _inside_bundle(root, bundle["m4_json"])
         m2_record = json.loads(m2_path.read_text(encoding="utf-8"))
-        m3_metadata = json.loads(m3_path.read_text(encoding="utf-8"))
+        pair = read_m3_pair(m3_path, scores_path)
+        m3_metadata, scores, centers = pair.metadata, pair.scores, pair.frame_centers
         m4_result = json.loads(m4_path.read_text(encoding="utf-8"))
         if (
             len(
@@ -607,17 +635,7 @@ def load_configured_example() -> tuple[Any, ...]:
             != 1
         ):
             raise ValueError("Configured example artifact sample IDs do not match.")
-        with np.load(scores_path, allow_pickle=False) as arrays:
-            scores = np.asarray(arrays[m3_metadata["scores_key"]], dtype=np.float32)
-            centers = np.asarray(arrays[m3_metadata["frame_timing_key"]], dtype=np.float64)
-            decoded = arrays["decoded_phones"].astype(str).tolist()
-        if (
-            scores.ndim != 2
-            or scores.shape != (m3_metadata.get("num_frames"), 40)
-            or len(centers) != len(scores)
-        ):
-            raise ValueError("Configured M3 scores do not match their declared [T,40] contract.")
-        class_order = m3_metadata.get("class_order")
+        class_order = m3_metadata["class_order"]
         step = max(1, math.ceil(len(scores) / 600))
         frames = [
             {
@@ -629,19 +647,16 @@ def load_configured_example() -> tuple[Any, ...]:
         ]
         m3_data = {
             "metadata": m3_metadata,
-            "decoded_phones": decoded,
+            "decoded_phones": pair.decoded_phones,
             "frame_max_posteriors": frames,
         }
-        if (
-            m2_record.get("sample_id") != m3_metadata.get("sample_id")
-            or m3_metadata.get("kind") != "asa_m3_phone_posteriors"
-        ):
-            raise ValueError("Configured example has unexpected M2/M3 schema identities.")
         if m4_result.get("kind") != "asa_m4_mdd_result":
             raise ValueError("Configured example lacks an M4 analysis result.")
         provenance = {
             "sample_id": m2_record["sample_id"],
             "audio_sha256": m3_metadata.get("audio_sha256"),
+            # Whether the scores belong to their metadata; unrelated to the permission above.
+            "m3_scores_integrity_verified": pair.integrity_verified,
             "permission_reference": bundle["permission_reference"],
             "synthetic": False,
         }
@@ -678,7 +693,8 @@ with gr.Blocks(title="ASA Pronunciation Research Demo", delete_cache=(300, 300))
         "not what the speaker actually produced. "
         "M3 posteriors are experimental and uncalibrated. M4 decisions are uncertain unless an "
         "applicable calibration artifact is used. "
-        "Uploaded audio is processed in a temporary workspace and removed after each request.</div>"
+        "Uploaded audio is copied to a temporary workspace; the deletion of that copy is requested "
+        "after each run and its outcome is shown under Technical details.</div>"
     )
 
     with gr.Tabs():

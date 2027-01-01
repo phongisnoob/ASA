@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import re
 import subprocess
 from collections.abc import Callable
@@ -14,7 +15,9 @@ from scripts.checks import CheckStatus
 from tools.module_roots import REPO_ROOT
 
 from .core import (
+    M2_PHONE_TO_ID,
     M3_ROOT,
+    M4_ROOT,
     MAX_AUDIO_SECONDS,
     MAX_SCRIPT_CHARS,
     PINNED_REVISION,
@@ -349,7 +352,59 @@ def _checkpoint_details(
     return details, problems
 
 
-def _check_calibration(path_arg: Path | None, checks: list[Check]) -> dict[str, Any] | None:
+def _validated_calibration(
+    path: Path, m4_command: str | None, runner: Callable[..., Any]
+) -> dict[str, Any]:
+    """Identity of the artifact once ``asa-m4`` has loaded it as ``analyze`` will, else raise.
+
+    The installed command runs in M4's own environment, so M4's rules are not repeated here.
+    """
+    if m4_command is None:
+        raise ValueError("cannot be validated: asa-m4 is missing from PATH")
+    command = [
+        m4_command,
+        "inspect-calibration",
+        "--phone-to-id",
+        str(M2_PHONE_TO_ID),
+        "--calibration",
+        str(path),
+    ]
+    try:
+        result = runner(
+            command,
+            cwd=M4_ROOT,
+            # Windows pipes default to a code page that cannot hold every speaker name.
+            env={**os.environ, "PYTHONIOENCODING": "utf-8"},
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+            timeout=60,
+            check=False,
+        )
+    except (OSError, subprocess.SubprocessError) as exc:
+        raise ValueError(f"asa-m4 could not be run: {type(exc).__name__}") from exc
+    if result.returncode != 0:
+        lines = (result.stderr or "").strip().splitlines()
+        reason = lines[-1] if lines else f"exit code {result.returncode}"
+        raise ValueError(f"asa-m4 inspect-calibration failed: {reason}")
+    try:
+        report = json.loads(result.stdout)
+        return {
+            "id": report["calibration_version"] or "unknown",
+            "development_speakers": report["scope"]["development_speakers"],
+            "path": str(path),
+        }
+    except (ValueError, KeyError, TypeError) as exc:
+        raise ValueError("asa-m4 inspect-calibration gave unexpected output") from exc
+
+
+def _check_calibration(
+    path_arg: Path | None,
+    checks: list[Check],
+    m4_command: str | None,
+    runner: Callable[..., Any],
+) -> dict[str, Any] | None:
     if path_arg is None:
         _record_check(
             checks,
@@ -365,36 +420,15 @@ def _check_calibration(path_arg: Path | None, checks: list[Check]) -> dict[str, 
         )
         return None
     try:
-        artifact = json.loads(path.read_text(encoding="utf-8"))
-    except (OSError, UnicodeError, json.JSONDecodeError) as exc:
-        _record_check(
-            checks,
-            "M4 calibration",
-            CheckStatus.ERROR,
-            f"cannot read calibration JSON: {type(exc).__name__}: {exc}",
-        )
+        info = _validated_calibration(path.resolve(), m4_command, runner)
+    except ValueError as exc:
+        _record_check(checks, "M4 calibration", CheckStatus.ERROR, str(exc))
         return None
-    if not isinstance(artifact, dict) or artifact.get("kind") != "asa_m4_calibration":
-        _record_check(
-            checks,
-            "M4 calibration",
-            CheckStatus.ERROR,
-            "calibration artifact must have kind='asa_m4_calibration'",
-        )
-        return None
-    development_data = artifact.get("development_data")
-    speakers = development_data.get("speaker_ids", []) if isinstance(development_data, dict) else []
-    info = {
-        "id": artifact.get("calibration_version") or artifact.get("calibration_id") or "unknown",
-        "development_speakers": speakers if isinstance(speakers, list) else [],
-        "path": str(path.resolve()),
-    }
     _record_check(
         checks,
         "M4 calibration",
         CheckStatus.OK,
-        f"id={info['id']}; calibrated on "
-        f"speakers={', '.join(info['development_speakers']) or 'unknown'}",
+        f"id={info['id']}; calibrated on speakers={', '.join(info['development_speakers'])}",
     )
     return info
 
@@ -517,7 +551,9 @@ def preflight(args: argparse.Namespace, deps: Dependencies | None = None) -> Pre
         args.mfa_acoustic_model, report.command_paths["mfa"], report.checks, deps.runner
     )
     report.xlsr_manifest = _check_xlsr(args.xlsr_dir, report.checks)
-    report.calibration = _check_calibration(args.calibration, report.checks)
+    report.calibration = _check_calibration(
+        args.calibration, report.checks, report.command_paths["asa-m4"], deps.runner
+    )
     output = _check_output(args, report.checks)
 
     _check_checkpoint_and_device(args, report, deps)

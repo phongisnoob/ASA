@@ -88,6 +88,61 @@ The loopback default does not cover these cases:
 The M2, M3 and M4 services also have no authentication. They are reachable only
 on the Compose network; do not publish their ports.
 
+### Custom M2 settings
+
+By default the M2 container uses the settings packaged with M2. To use your own, add
+the overlay `docker-compose.m2-config.yml`. It mounts one host directory read-only at
+`/config/m2` and points `ASA_M2_CONFIG` inside the container at a file in it.
+
+1. Put the YAML file and everything it refers to (`include:` files, inventory, mapping,
+   lexicon) in one directory. Relative paths of these are resolved from the file that names
+   them. `alignment.mfa.dictionary` is not: give its full `/config/m2/...` path.
+   If one leads upward (`include: ../base.yaml`), choose the common parent directory.
+   Absolute host paths and links out of the directory do not exist in the container.
+2. In `.env`, set `ASA_M2_CONFIG_HOST_DIR` to that directory and, unless the file is
+   `config.yaml`, `ASA_M2_CONFIG_FILE` to its path inside it, with forward slashes.
+   Do not use `ASA_M2_CONFIG` for this: it names a file for a local `asa-m2`, and the
+   overlay ignores it.
+3. Render the result and check the mount and `ASA_M2_CONFIG` of `m2-api`:
+
+   ```powershell
+   docker compose -f docker-compose.yml -f docker-compose.m2-config.yml config
+   ```
+
+4. Let M2 load the file. This starts a short-lived container, which exits with an error if
+   the file, an include or a resource is missing or invalid:
+
+   ```powershell
+   docker compose -f docker-compose.yml -f docker-compose.m2-config.yml run --rm --no-deps m2-api asa-m2 check
+   ```
+
+   The check does not cover options the service cannot use, because it always aligns
+   through its MFA worker: `fine_tune`, `single_speaker`, `ignore_oovs`, `extra_args`,
+   `mfa_root_dir`, `textgrid_cleanup: false` and `output_format: short_textgrid` under
+   `alignment.mfa`. With one of them every alignment request fails and names the option.
+
+5. Start the stack. To combine it with the GPU, add `-f docker-compose.gpu.yml` too:
+
+   ```powershell
+   docker compose -f docker-compose.yml -f docker-compose.m2-config.yml up --build
+   ```
+
+6. After a change to the file, no restart is needed: every request loads it again.
+7. To go back to the packaged settings, leave the overlay out and recreate `m2-api`.
+
+| Fault | Where it appears |
+|---|---|
+| `ASA_M2_CONFIG_HOST_DIR` unset or empty | `docker compose` stops and names the variable |
+| The host directory does not exist | `config` does not check it. Docker Desktop creates it empty although the overlay forbids that, so the fault appears as a missing file (next row). Another Docker Engine may refuse to create the container |
+| The file, an include or a resource is missing or invalid | Step 4, else the first alignment request (HTTP 422). `/health` does not check it |
+| An option the MFA worker does not support | The first alignment request (HTTP 422) |
+
+8. The service's own settings, such as the MFA worker address, are merged over yours and
+   win. Alignment beams keep M2's defaults unless your file sets them.
+
+The rendered configuration and M2's loading of such a directory have automated tests. The
+mount was also tried by hand in containers on Docker Desktop for Windows (2027-01-01).
+
 ### GPU inference
 
 The default M3 image installs the CPU PyTorch wheel. For an NVIDIA host with a

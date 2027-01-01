@@ -13,6 +13,7 @@ import pytest
 from scripts import demo_cli
 from scripts.checks import CheckStatus
 from scripts.demo_pipeline import stages
+from tools.module_roots import pythonpath_with
 
 REPO = Path(__file__).resolve().parents[2]
 M3_SRC = REPO / "modules" / "m3" / "src"
@@ -450,16 +451,12 @@ def test_insertion_candidate_and_missing_canonical_phone_are_visible():
     assert "∅ (chèn)" in rows[4] and "insertion:T" in rows[4]
 
 
-def test_asa_m3_predict_uses_saved_layer_18_with_fake_encoder(monkeypatch, tmp_path):
+def _layer_encoder():
+    """A fake XLS-R: layer 18 is all ones and every other layer all minus ones.
+
+    Like the real encoder it answers on the device and in the dtype of its input.
+    """
     import torch
-
-    from asa_m3 import inference
-    from asa_m3.model import FrozenXLSRCTC
-
-    class FakeInventory:
-        num_classes = 40
-        blank_id = 0
-        class_order = ["<blank>"] + [f"PHONE{i}" for i in range(1, 40)]
 
     class LayerEncoder(torch.nn.Module):
         def __init__(self):
@@ -469,19 +466,50 @@ def test_asa_m3_predict_uses_saved_layer_18_with_fake_encoder(monkeypatch, tmp_p
                 num_hidden_layers=18,
                 _commit_hash=demo_cli.PINNED_REVISION,
             )
+            self.input_devices = []
 
         def forward(self, input_values, attention_mask=None, output_hidden_states=False):
-            shape = (1, 2, 1024)
-            embedded = torch.zeros(shape)
-            hidden_layers = [-torch.ones(shape) for _ in range(18)]
-            hidden_layers[17] = torch.ones(shape)
+            self.input_devices.append(input_values.device.type)
+            ones = input_values.new_ones((1, 2, 1024))
+            hidden_layers = [-ones] * 17 + [ones]
             return SimpleNamespace(
                 last_hidden_state=hidden_layers[-1],
-                hidden_states=(embedded, *hidden_layers) if output_hidden_states else None,
+                hidden_states=(ones * 0, *hidden_layers) if output_hidden_states else None,
             )
 
         def _get_feat_extract_output_lengths(self, lengths):
             return torch.tensor([2], device=lengths.device)
+
+    return LayerEncoder()
+
+
+@pytest.mark.parametrize("dtype", ["float32", "float16"])
+def test_fake_encoder_answers_on_the_device_and_dtype_of_its_input(dtype):
+    """PyTorch's "meta" device stands for any device but the CPU, so this needs no GPU."""
+    import torch
+
+    audio = torch.empty((1, 16000), device="meta", dtype=getattr(torch, dtype))
+    output = _layer_encoder()(audio, output_hidden_states=True)
+    for tensor in (output.last_hidden_state, *output.hidden_states):
+        assert (tensor.device, tensor.dtype) == (audio.device, audio.dtype)
+
+
+@pytest.mark.parametrize("device", ["cpu", "cuda", None])
+def test_asa_m3_predict_uses_saved_layer_18_with_fake_encoder(monkeypatch, tmp_path, device):
+    """``None`` is what asa-m3 uses: CUDA where there is one, else the CPU."""
+    import torch
+
+    if device == "cuda" and not torch.cuda.is_available():
+        pytest.skip("this machine has no CUDA device")
+    expected_device = device or ("cuda" if torch.cuda.is_available() else "cpu")
+
+    from asa_m3 import inference
+    from asa_m3.model import FrozenXLSRCTC
+
+    class FakeInventory:
+        num_classes = 40
+        blank_id = 0
+        class_order = ["<blank>"] + [f"PHONE{i}" for i in range(1, 40)]
 
     states = {}
     for layer in (18, 17):
@@ -519,6 +547,7 @@ def test_asa_m3_predict_uses_saved_layer_18_with_fake_encoder(monkeypatch, tmp_p
     active_state = {"value": states[18]}
     captured = []
     constructed_layers = []
+    encoders = []
     xlsr_dir = tmp_path / "synthetic-xlsr"
 
     monkeypatch.setattr(
@@ -569,11 +598,12 @@ def test_asa_m3_predict_uses_saved_layer_18_with_fake_encoder(monkeypatch, tmp_p
 
     def fake_model(checkpoint, revision, num_classes, hidden_state_layer=None):
         constructed_layers.append(hidden_state_layer)
+        encoders.append(_layer_encoder())
         return FrozenXLSRCTC(
             checkpoint=checkpoint,
             revision=revision,
             num_classes=num_classes,
-            encoder=LayerEncoder(),
+            encoder=encoders[-1],
             hidden_state_layer=hidden_state_layer,
         )
 
@@ -624,9 +654,12 @@ def test_asa_m3_predict_uses_saved_layer_18_with_fake_encoder(monkeypatch, tmp_p
             "SYNTHETIC-ENCODER",
             tmp_path / "synthetic_manifest.csv",
             xlsr_dir=xlsr_dir,
+            device=device,
         )
 
     assert constructed_layers == [18, 17]
+    assert [encoder.input_devices for encoder in encoders] == [[expected_device]] * 2
+    assert [scores.shape for scores in captured] == [(2, 40), (2, 40)]
     assert not np.array_equal(captured[0], captured[1])
     assert captured[0].argmax(axis=-1).tolist() == [1, 1]
     assert captured[1].argmax(axis=-1).tolist() == [2, 2]
@@ -745,6 +778,8 @@ def test_pipeline_runs_the_service_cli_chain_and_writes_a_synthetic_report(
             )
             assert command[command.index("--checkpoint") + 1] == str(checkpoint.resolve())
             return subprocess.CompletedProcess(command, 0, "", "")
+        if command[0].endswith("asa-m4") and command[1] == "inspect-calibration":
+            return _real_m4_inspection(command, **kwargs)
         if command[0].endswith("asa-m4") and command[1] == "analyze":
             sample_id = json.loads(
                 Path(command[command.index("--m2-json") + 1]).read_text(encoding="utf-8")
@@ -853,3 +888,155 @@ def test_ready_inputs_refuses_a_preflight_without_a_device(tmp_path):
     report.m3_device = None
     with pytest.raises(demo_cli.StageFailure, match="M3 runtime device"):
         report.ready_inputs()
+
+
+# ------------------------------------------------------------- calibration preflight
+CALIBRATION = REPO / "modules" / "m4" / "examples" / "synthetic_calibration_artifact.json"
+
+
+def _real_m4_inspection(command, **kwargs):
+    """Run the real M4 command; only the console script's location is replaced."""
+    return subprocess.run(
+        [sys.executable, "-m", "asa_m4.cli", *command[1:]],
+        env=pythonpath_with("m4", kwargs.pop("env", None)),
+        **kwargs,
+    )
+
+
+def _calibration_case(tmp_path, *, inspect=_real_m4_inspection, edit=None, raw=None):
+    """Demo inputs with a calibration file, and the list of commands that were started."""
+    args, deps, *_ = _make_inputs(tmp_path)
+    args.calibration = tmp_path / "calibration.json"
+    data = json.loads(CALIBRATION.read_text(encoding="utf-8"))
+    if edit is not None:
+        edit(data)
+    args.calibration.write_text(json.dumps(data) if raw is None else raw, encoding="utf-8")
+    started = []
+
+    def runner(command, **kwargs):
+        started.append([Path(command[0]).name, *command[1:]])
+        if command[1] == "inspect-calibration":
+            return inspect(command, **kwargs)
+        if command[0].endswith("mfa"):
+            return subprocess.CompletedProcess(command, 0, "english_us_arpa\n", "")
+        raise AssertionError(f"started before the preflight passed: {command}")
+
+    return args, dataclasses.replace(deps, runner=runner), started
+
+
+def test_preflight_accepts_the_calibration_that_m4_loads(tmp_path):
+    args, deps, started = _calibration_case(tmp_path)
+    report = demo_cli.preflight(args, deps)
+    assert report.ok
+    assert _check(report, "M4 calibration").detail == (
+        "id=cal-SYNTHETIC-DEMO-ONLY; calibrated on speakers=SYNTHETIC_DEV"
+    )
+    assert report.calibration == {
+        "id": "cal-SYNTHETIC-DEMO-ONLY",
+        "development_speakers": ["SYNTHETIC_DEV"],
+        "path": str(args.calibration.resolve()),
+    }
+    # The same inventory and file that `asa-m4 analyze` will get.
+    (inspection,) = [command for command in started if command[1] == "inspect-calibration"]
+    assert inspection[0] == "asa-m4"
+    assert inspection[inspection.index("--calibration") + 1] == str(args.calibration.resolve())
+    assert inspection[inspection.index("--phone-to-id") + 1] == str(stages.M2_PHONE_TO_ID)
+
+
+def test_preflight_shows_names_outside_the_windows_code_page(tmp_path):
+    args, deps, _ = _calibration_case(
+        tmp_path, edit=lambda d: d["development_data"].update(speaker_ids=["Đoàn", "José"])
+    )
+    report = demo_cli.preflight(args, deps)
+    assert report.calibration is not None, _check(report, "M4 calibration").detail
+    assert report.calibration["development_speakers"] == ["Đoàn", "José"]
+
+
+def test_preflight_without_calibration_stays_uncalibrated_and_asks_m4_nothing(tmp_path):
+    args, deps, started = _calibration_case(tmp_path)
+    args.calibration = None
+    report = demo_cli.preflight(args, deps)
+    assert report.ok and report.calibration is None
+    assert "uncalibrated" in _check(report, "M4 calibration").detail
+    assert all(command[0] == "mfa" for command in started)
+
+
+@pytest.mark.parametrize(
+    ("edit", "raw", "reason"),
+    [
+        (None, "{not json", "Cannot read calibration artifact"),
+        (None, "[]", "must be an object"),
+        (lambda d: d.update(kind="asa_m4_mdd_result"), None, "Not an M4 calibration artifact"),
+        (lambda d: d.update(schema_version="9.9"), None, "Unsupported calibration schema_version"),
+        (lambda d: d.pop("global_model"), None, "missing 'global_model'"),
+        (lambda d: d["global_model"].update(threshold="0"), None, "global_model.threshold"),
+        (lambda d: d.update(uncertain_band_width=-1), None, "uncertain_band_width"),
+        (lambda d: d["inventory"].update(version="0.0.1"), None, "but M4 uses"),
+        (
+            lambda d: d["inventory"].update(fingerprint_sha256="0" * 64),
+            None,
+            "fingerprint differs",
+        ),
+        (
+            lambda d: d["development_data"].update(m3_hidden_state_layer=18),
+            None,
+            "m3_checkpoint_sha256",
+        ),
+        (lambda d: d["development_data"].update(speaker_ids=[]), None, "speaker_ids"),
+    ],
+)
+def test_a_calibration_that_m4_refuses_stops_the_run_before_m2_and_m3(
+    tmp_path, capsys, edit, raw, reason
+):
+    args, deps, started = _calibration_case(tmp_path, edit=edit, raw=raw)
+    assert demo_cli.run_demo(args, deps) == 2
+    out = capsys.readouterr().out
+    assert "Preflight: FAIL" in out and reason in out and "Traceback" not in out
+    assert {command[1] for command in started} == {"model", "inspect-calibration"}
+    assert not args.output.exists()
+
+
+def _raises(error):
+    def inspect(command, **kwargs):
+        raise error
+
+    return inspect
+
+
+def _prints(returncode, stdout="", stderr=""):
+    return lambda command, **kwargs: subprocess.CompletedProcess(
+        command, returncode, stdout, stderr
+    )
+
+
+@pytest.mark.parametrize(
+    ("inspect", "reason"),
+    [
+        (_raises(FileNotFoundError("asa-m4")), "could not be run"),
+        (_raises(subprocess.TimeoutExpired("asa-m4", 1)), "could not be run"),
+        (
+            _prints(1, stderr="Traceback (most recent call last):\nImportError: no numpy"),
+            "ImportError: no numpy",
+        ),
+        (_prints(3), "exit code 3"),
+        (_prints(0, stdout="not json"), "unexpected output"),
+        (_prints(0, stdout="[]"), "unexpected output"),
+    ],
+)
+def test_a_calibration_that_could_not_be_validated_is_never_used(tmp_path, inspect, reason):
+    args, deps, _ = _calibration_case(tmp_path, inspect=inspect)
+    report = demo_cli.preflight(args, deps)
+    check = _check(report, "M4 calibration")
+    assert check.status == CheckStatus.ERROR and report.exit_code == 2
+    assert reason in check.detail and "Traceback" not in check.detail
+    assert report.calibration is None
+
+
+def test_a_calibration_cannot_be_validated_without_asa_m4(tmp_path):
+    args, deps, started = _calibration_case(tmp_path)
+    deps = dataclasses.replace(
+        deps, which=lambda name: None if name == "asa-m4" else f"/synthetic/bin/{name}"
+    )
+    check = _check(demo_cli.preflight(args, deps), "M4 calibration")
+    assert check.status == CheckStatus.ERROR and "asa-m4" in check.detail
+    assert all(command[0] == "mfa" for command in started)

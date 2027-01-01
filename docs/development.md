@@ -64,7 +64,9 @@ These suites live outside the module packages. Run them from the repository root
 | `scripts/tests` (`demo_cli`, `check_mfa_env`), `tools/tests` | M3 CI environment plus editable M2/M3/M4 | `python -m pytest scripts/tests tools/tests -q` |
 | `tools/paper1_text/tests` | `tools/paper1_text/requirements.txt` + M2 | `python -m pytest tools/paper1_text/tests -q` |
 | `tests/unit/test_demo_ui_formatters.py`, `tests/integration/test_demo_validation.py` | `apps/demo/requirements-dev.txt` | `python -m pytest tests/unit/test_demo_ui_formatters.py tests/integration/test_demo_validation.py -q` |
-| `tests/integration/test_service_guards.py` | `apps/services/requirements-dev.txt` | `python -m pytest tests/integration/test_service_guards.py -q` |
+| `tests/integration/test_m3_artifact_readers.py`, `test_oov_phone_identity.py` | `apps/demo/requirements-dev.txt` plus editable M2/M3/M4 (`--no-deps`) | `python -m pytest tests/integration/test_m3_artifact_readers.py tests/integration/test_oov_phone_identity.py -q` |
+| `tests/integration/test_service_guards.py`, `test_workspace_cleanup.py` | `apps/services/requirements-dev.txt` | `python -m pytest tests/integration/test_service_guards.py tests/integration/test_workspace_cleanup.py -q` |
+| `tests/integration/test_compose_exposure.py`, `test_compose_m2_config.py` | pytest and the Docker CLI (no engine) | `python -m pytest tests/integration/test_compose_exposure.py tests/integration/test_compose_m2_config.py -q` |
 | `tests/unit/test_m3_colab_helpers.py` | M3 CI environment plus editable M2/M3/M4 | `python -m pytest tests/unit/test_m3_colab_helpers.py -q` |
 
 ```powershell

@@ -11,7 +11,7 @@ from typing import Any
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
 
-from .common import WORK_ROOT, checked_identifier, checked_run_id, work_path
+from .common import checked_identifier, checked_run_id, use_workspace, work_path
 
 app = FastAPI(title="ASA M4 service", docs_url=None, redoc_url=None)
 M4_ROOT = Path(__file__).resolve().parents[2] / "modules" / "m4"
@@ -285,14 +285,14 @@ def health() -> dict:
     return response
 
 
-def _checked_item(request_id: str, item: AnalyzeBatchItem) -> tuple[Path, Path, Path, Path]:
+def _checked_item(run_dir: Path, item: AnalyzeBatchItem) -> tuple[Path, Path, Path, Path]:
     checked_identifier(item.sample_id, "sample_id")
     if item.speaker_l1:
         checked_identifier(item.speaker_l1, "speaker_l1")
     m2_json = work_path(item.m2_json_path)
     m3_json = work_path(item.m3_json_path)
     m3_scores = work_path(item.m3_scores_path)
-    output = WORK_ROOT / request_id / "m4" / f"{item.sample_id}.m4.json"
+    output = run_dir / "m4" / f"{item.sample_id}.m4.json"
     return m2_json, m3_json, m3_scores, output
 
 
@@ -300,7 +300,7 @@ def _analyze_checked(
     request_id: str, item: AnalyzeBatchItem, paths: tuple[Path, Path, Path, Path]
 ) -> dict:
     m2_json, m3_json, m3_scores, output = paths
-    output.parent.mkdir(parents=True, exist_ok=True)
+    output.parent.mkdir(exist_ok=True)
     calibration_path = select_calibration(item.speaker_l1)
     calibration = _loaded_artifact(calibration_path) if calibration_path is not None else None
     result = _run_analysis(m2_json, m3_json, m3_scores, output, calibration)
@@ -321,7 +321,8 @@ def _analyze_checked(
 def analyze(request: AnalyzeRequest) -> dict:
     request_id = checked_run_id(request.request_id)
     item = AnalyzeBatchItem(**request.model_dump(exclude={"request_id"}))
-    return _analyze_checked(request_id, item, _checked_item(request_id, item))
+    with use_workspace(request_id) as run_dir:
+        return _analyze_checked(request_id, item, _checked_item(run_dir, item))
 
 
 @app.post("/v1/analyze_batch")
@@ -336,11 +337,12 @@ def analyze_batch(request: AnalyzeBatchRequest) -> dict:
         else item.model_copy(update={"speaker_l1": request.speaker_l1})
         for item in request.items
     ]
-    checked = [_checked_item(request_id, item) for item in items]
-    return {
-        "request_id": request_id,
-        "results": [
-            _analyze_checked(request_id, item, paths)
-            for item, paths in zip(items, checked, strict=True)
-        ],
-    }
+    with use_workspace(request_id) as run_dir:
+        checked = [_checked_item(run_dir, item) for item in items]
+        return {
+            "request_id": request_id,
+            "results": [
+                _analyze_checked(request_id, item, paths)
+                for item, paths in zip(items, checked, strict=True)
+            ],
+        }

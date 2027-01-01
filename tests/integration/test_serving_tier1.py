@@ -438,9 +438,13 @@ class FakePredictor:
                     frame_centers_seconds=np.array([0.01, 0.03, 0.05]),
                 )
                 metadata = {
+                    "kind": "asa_m3_phone_posteriors",
+                    "sample_id": sample_id,
+                    "scores_file": f"{sample_id}.m3.npz",
                     "scores_key": "posteriors",
+                    "frame_timing_key": "frame_centers_seconds",
                     "num_frames": 3,
-                    "class_order": ["<blank>"] + [f"P{i}" for i in range(39)],
+                    "class_order": ["<blank>", "AH"] + [f"P{i}" for i in range(38)],
                 }
                 (output_dir / f"{sample_id}.m3.json").write_text(json.dumps(metadata), "utf-8")
             self.active -= 1
@@ -454,7 +458,6 @@ def m3_service(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> tuple[list[in
     for name in ("s1.wav", "s2.wav", "corpus_manifest.json"):
         (run / name).write_bytes(b"x")
     monkeypatch.setattr(common, "WORK_ROOT", work.resolve())
-    monkeypatch.setattr(m3_api, "WORK_ROOT", work.resolve())
     monkeypatch.setattr(m3_api, "readiness", lambda: [])
     monkeypatch.setattr(m3_api, "_predictor", None)
     monkeypatch.setattr(m3_api, "_load_error", None, raising=False)
@@ -600,7 +603,6 @@ def m4_service(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> tuple[Path, l
     for name in ("vn", "other", "default"):
         (tmp_path / f"cal_{name}.json").write_text("{}", encoding="utf-8")
     monkeypatch.setattr(common, "WORK_ROOT", work.resolve())
-    monkeypatch.setattr(m4_api, "WORK_ROOT", work.resolve())
     monkeypatch.setattr(m4_api, "_m4_available", lambda: True)
     phone_to_id = tmp_path / "phone_to_id.json"
     phone_to_id.write_text("{}", encoding="utf-8")
