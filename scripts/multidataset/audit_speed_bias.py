@@ -116,7 +116,10 @@ def pipeline(work: Path, xlsr: Path, device: str, acoustic: str) -> None:
                             "--output", str(d / "m2_corpus"), "--text-field", "reference_text",
                             "--target-sample-rate", "16000"], check=True, env=env)  # fmt: skip
         if not (d / "m2_alignment/json").is_dir():
-            subprocess.run([*m2, "align-mfa", "--corpus", str(d / "m2_corpus"), "--output",
+            # MFA's own beams, as in the recorded runs (asa-m2's default is wider since 2027-01-01)
+            subprocess.run([*m2, "align-mfa", "--config",
+                            str(REPO / "modules/m2/configs/mfa_default_beam.yaml"),
+                            "--corpus", str(d / "m2_corpus"), "--output",
                             str(d / "m2_alignment"), "--mode", "legacy", "--acoustic-model",
                             acoustic], check=True, env=env)  # fmt: skip
         cm = json.loads((d / "m2_corpus/corpus_manifest.json").read_text(encoding="utf-8"))

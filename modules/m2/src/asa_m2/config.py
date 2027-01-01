@@ -23,6 +23,7 @@ from pydantic import BaseModel, ConfigDict, Field, ValidationError, field_valida
 from asa_m2.exceptions import ConfigError
 
 CONFIG_ENV_VAR = "ASA_M2_CONFIG"
+MFA_OWN_BEAMS = (10, 40)  # `mfa align` uses these when --beam / --retry_beam are not given
 _PATH_KEYS: tuple[tuple[str, ...], ...] = (
     ("phonemes", "inventory_path"),
     ("phonemes", "mapping_path"),
@@ -167,8 +168,12 @@ class MFAConfig(_Strict):
     hf_use_g2p: bool = False
     output_format: Literal["long_textgrid", "short_textgrid"] = "long_textgrid"
     num_jobs: int | None = Field(None, gt=0)
-    beam: int | None = Field(None, gt=0)
-    retry_beam: int | None = Field(None, gt=0)
+    # The only place these numbers are set: the CLI, the M2 service and the demo pipeline all use
+    # them. Wider than MFA's own 10/40, with which a 69 s recording drifted up to 7 s behind the
+    # audio after ~17 s while still reporting success; with 100/400 every sentence onset stayed
+    # within 0.1 s. That is one recording, not an evaluation. null = MFA's own value.
+    beam: int | None = Field(100, gt=0, strict=True)
+    retry_beam: int | None = Field(400, gt=0, strict=True)
     single_speaker: bool = False
     textgrid_cleanup: bool | None = None
     temporary_directory: str | None = None
@@ -186,6 +191,18 @@ class MFAConfig(_Strict):
     # URL of a running MFA worker (apps/services/mfa_worker.py) that keeps the acoustic model
     # loaded. When set, `align` is sent there instead of starting `mfa align`; legacy mode only.
     worker_url: str | None = None
+
+    @property
+    def effective_beams(self) -> tuple[int, int]:
+        """(beam, retry_beam) as the aligner applies them, with null replaced by MFA's own value."""
+        return self.beam or MFA_OWN_BEAMS[0], self.retry_beam or MFA_OWN_BEAMS[1]
+
+    @model_validator(mode="after")
+    def _beam_order(self) -> MFAConfig:
+        beam, retry_beam = self.effective_beams
+        if retry_beam < beam:
+            raise ValueError(f"mfa.retry_beam ({retry_beam}) must be >= mfa.beam ({beam})")
+        return self
 
 
 class QwenConfig(_Strict):
@@ -283,7 +300,10 @@ def _deep_merge(base: dict[str, Any], override: Mapping[str, Any]) -> dict[str, 
 
 
 def _load_yaml_tree(path: Path, _stack: tuple[Path, ...] = ()) -> dict[str, Any]:
-    path = path.resolve()
+    try:
+        path = path.resolve()
+    except ValueError as exc:  # a NUL character in an include
+        raise ConfigError(f"invalid configuration path {str(path)!r}: {exc}") from exc
     if path in _stack:
         chain = " -> ".join(str(p) for p in (*_stack, path))
         raise ConfigError(f"circular 'include' in configuration: {chain}")
@@ -294,6 +314,8 @@ def _load_yaml_tree(path: Path, _stack: tuple[Path, ...] = ()) -> dict[str, Any]
         raise ConfigError(f"configuration file not found: {path}") from None
     except yaml.YAMLError as exc:
         raise ConfigError(f"invalid YAML in {path}: {exc}") from exc
+    except (OSError, ValueError, RecursionError) as exc:  # also text that is not UTF-8
+        raise ConfigError(f"cannot read configuration file {path}: {exc}") from exc
     if raw is None:
         raw = {}
     if not isinstance(raw, dict):
@@ -325,7 +347,9 @@ def _load_yaml_tree(path: Path, _stack: tuple[Path, ...] = ()) -> dict[str, Any]
 def load_config(paths: Sequence[str | Path] | str | Path | None = None) -> AppConfig:
     """Load and validate configuration.
 
-    ``paths`` may be one or several YAML files merged in order (later wins). With
+    Precedence, lowest first: the defaults in this module, one base file (``$ASA_M2_CONFIG`` or the
+    packaged ``default.yaml``), then whatever the caller changes, such as CLI options. Explicit
+    ``paths`` replace the base file. ``paths`` may be one or several YAML files merged in order (later wins). With
     ``None`` the file named by ``$ASA_M2_CONFIG`` is used, falling back to the packaged
     ``resources/default.yaml``.
     """

@@ -61,6 +61,17 @@ src/asa_m2/
 Relative `inventory_path`/`mapping_path`/`custom_lexicon_path` resolve against the declaring file; if a config does not mention the inventory, the packaged copy is used (never the current directory).
 All sections and defaults: `src/asa_m2/config.py`.
 
+Precedence, lowest first: defaults in `config.py` < base file (`$ASA_M2_CONFIG`, else the packaged `default.yaml`) < CLI options. `--config` **replaces** the base file, including
+`$ASA_M2_CONFIG`; among several `--config` files the later wins. The bare CLI, the demo pipeline (`scripts/demo_cli.py`) and the M2 service share the same base file. The service adds
+`apps/services/m2_service.yaml` (only where the MFA worker is) on top; `tests/integration/test_m2_config_parity.py` checks that, from the same base file, all three resolve the same settings and give MFA the same beams.
+
+Limits of this parity: the demo and the service always use `--mode legacy` and a 16 kHz corpus, whatever the file says. A relative `$ASA_M2_CONFIG` is read from the working directory, which is
+`modules/m2` for the demo and the service, so use an absolute path. `docker-compose.yml` does not pass the variable on, so containers use the packaged defaults. The worker refuses MFA options it cannot honour.
+
+**MFA beams.** `alignment.mfa.beam` / `retry_beam` default to 100 / 400 in `config.py`, the only place they are set; `null` means MFA's own 10 / 40, and `retry_beam` may not be below `beam`: a file that sets only one of them is paired with the other's default. They apply to `mfa align_hf` too.
+Until 2027-01-01 the service used 100 / 400 and the CLI and demo pipeline used MFA's values, so the same recording could be aligned differently. CLI alignments made before then are not
+reproduced by the new default: pass `--config configs/mfa_default_beam.yaml`. The config fingerprint in the output tells the two apart. Neither alignment quality nor run time was evaluated for this change.
+
 ## Extending
 
 * **New aligner:** produce `IntervalIn` lists and call `assemble_sample_record(...)` (this is how the Qwen adapter works); declare the true `granularity`.

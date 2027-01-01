@@ -246,6 +246,12 @@ def test_align_mfa_flags_via_cli_arguments(capsys, ws, fake_mfa):
     assert align[3] == "my_model" and align[align.index("--num_jobs") + 1] == "3"
 
 
+@pytest.mark.parametrize("bad", ["0", "-1", "two"])
+def test_align_mfa_rejects_an_invalid_job_count(capsys, bad):
+    code, _, err = run(capsys, "align-mfa", "--corpus", "c", "--output", "o", "--num-jobs", bad)
+    assert code == 2 and "--num-jobs" in err
+
+
 def test_align_mfa_failure_exit_codes(capsys, ws, fake_mfa, mfa_config, monkeypatch):
     prepared(capsys, ws)
     args = ("align-mfa", "--corpus", str(ws / "corpus"), "--config", mfa_config)

@@ -100,10 +100,16 @@ def test_legacy_align_command(fake_mfa, tmp_path):
 
 
 def test_overwrite_flag_and_defaults_do_not_invent_options(fake_mfa):
-    cmd = MFAAdapter(cfg()).build_align_command(Path("/c"), Path("/o"), dictionary="/d", overwrite=True)
+    cmd = MFAAdapter(cfg(beam=None, retry_beam=None)).build_align_command(
+        Path("/c"), Path("/o"), dictionary="/d", overwrite=True)
     assert "--overwrite" in cmd and "--no_overwrite" not in cmd
-    for absent in ("--num_jobs", "--beam", "--single_speaker", "--textgrid_cleanup", "--no_textgrid_cleanup", "--ignore_oovs"):
+    for absent in ("--num_jobs", "--beam", "--retry_beam", "--single_speaker", "--textgrid_cleanup", "--no_textgrid_cleanup", "--ignore_oovs"):
         assert absent not in cmd
+
+
+def test_default_beams_are_passed_explicitly(fake_mfa):
+    cmd = MFAAdapter(cfg()).build_align_command(Path("/c"), Path("/o"), dictionary="/d")
+    assert cmd[cmd.index("--beam") + 1] == "100" and cmd[cmd.index("--retry_beam") + 1] == "400"
 
 
 def test_textgrid_cleanup_true_flag(fake_mfa):
@@ -359,7 +365,7 @@ def test_worker_alignment_sends_the_corpus_and_verifies_outputs(fake_worker, cor
 def test_worker_unaligned_sample_is_missing_output(fake_worker, corpus, tmp_path):
     fake_worker["skip"] = {"S2"}
     root, d = corpus
-    adapter = MFAAdapter(cfg(worker_url=fake_worker["url"]), runner=_no_subprocess)
+    adapter = MFAAdapter(cfg(worker_url=fake_worker["url"], beam=None, retry_beam=None), runner=_no_subprocess)
     res = adapter.align(root, tmp_path / "out", expected_samples=["S1", "S2"], dictionary=str(d),
                         log_dir=tmp_path / "logs", raise_on_missing=False)
     assert res.status == "partial" and res.missing_samples == ["S2"]
@@ -379,6 +385,9 @@ def test_worker_rejects_options_it_does_not_reproduce(fake_worker, corpus, tmp_p
     root, d = corpus
     with pytest.raises(ConfigError, match="ignore_oovs, fine_tune"):
         MFAAdapter(cfg(worker_url=fake_worker["url"], ignore_oovs=True, fine_tune=True)).align(
+            root, tmp_path / "out", expected_samples=["S1"], dictionary=str(d))
+    with pytest.raises(ConfigError, match="mfa_root_dir"):
+        MFAAdapter(cfg(worker_url=fake_worker["url"], mfa_root_dir="/models")).align(
             root, tmp_path / "out", expected_samples=["S1"], dictionary=str(d))
 
 

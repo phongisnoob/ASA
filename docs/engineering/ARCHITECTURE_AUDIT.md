@@ -30,7 +30,7 @@ M4 phone inventories to check that the three agree.
 | M4 insertions | Partial: candidates stay `uncertain`; the gap scorer is opt-in |
 | Services and demo | Implemented; guard tests pass. Containers not built here |
 | Per-L1 calibration map | Partial: the service supports it, the demo never sends `speaker_l1` |
-| `contracts/` | Partial: no test validates M3 exports against the M3 schema |
+| `contracts/` | Real M2, M3-exporter and M4 output is validated against all three schemas on synthetic files (Increments 05 and 07) |
 
 ## What is already strong
 
@@ -49,5 +49,6 @@ The ranked list, with evidence and proposed fixes, is in
    the posterior temperature (fixed, see [`IMPLEMENTATION_LOG.md`](IMPLEMENTATION_LOG.md)); M3 health
    reported `ready` after a failed model load (also fixed); M2 cleanup always reports `cleaned: true`; the
    publication audit passes files that contain escaped machine paths.
-2. **Two paths, different settings.** The demo service aligns with a wider MFA beam than the CLI.
-3. **Contracts published but not enforced by a test**, mainly for M3.
+2. **Two paths, different settings.** The demo service aligned with a wider MFA beam than the CLI (fixed,
+   Increment 06).
+3. **Contracts published but not enforced by a test**, mainly for M3 (fixed, Increments 04, 05 and 07).

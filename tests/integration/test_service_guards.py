@@ -446,7 +446,7 @@ def test_m2_accepts_90_seconds_and_150_words_and_rejects_more(
     assert too_many.status_code == 422 and "150 words" in str(too_many.detail)
 
 
-def test_m2_aligns_with_the_wide_beam_service_config(
+def test_m2_aligns_with_the_shared_config_and_the_service_file(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     work = tmp_path / "work"
@@ -468,9 +468,8 @@ def test_m2_aligns_with_the_wide_beam_service_config(
     configs = [Path(seen[0][i + 1]) for i, a in enumerate(seen[0]) if a == "--config"]
     assert [p.name for p in configs] == ["default.yaml", "m2_service.yaml"]
     assert all(p.is_file() for p in configs)
-    # The services' CI has no YAML parser; asa-m2 itself validates the file when it loads it.
+    # The services' CI has no YAML parser; test_m2_config_parity.py checks the resolved settings.
     lines = [line.strip() for line in configs[1].read_text(encoding="utf-8").splitlines()]
-    assert "beam: 100" in lines and "retry_beam: 400" in lines
     assert f"worker_url: http://127.0.0.1:{m2_api.MFA_WORKER_PORT}" in lines
 
 

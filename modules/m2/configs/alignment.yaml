@@ -16,8 +16,8 @@ alignment:
     hf_use_g2p: false
     output_format: long_textgrid
     num_jobs: null               # null => MFA default
-    beam: null
-    retry_beam: null
+    # beam, retry_beam: defaults are in asa_m2/config.py (MFAConfig) and not repeated here;
+    # null => MFA's own values
     single_speaker: false
     textgrid_cleanup: null       # null => MFA default (true/false passes --textgrid_cleanup/--no_textgrid_cleanup)
     temporary_directory: null

@@ -23,6 +23,12 @@ or models. "Checked" means the lead read the cited code; no item was reproduced 
   [`IMPLEMENTATION_LOG.md`](IMPLEMENTATION_LOG.md).
 - Items 10 and 15: the demo is published on, and when run directly listens on, `127.0.0.1` by default;
   see the same log. Authentication, TLS and public deployment are not part of this and remain undone.
+- Item 2 (Increment 03): a malformed calibration artifact is refused when it is loaded.
+- Item 6 (Increment 04): M3 metadata records the SHA-256 of its NPZ and M4 verifies it.
+- Items 7 and 14 (Increment 05): the real M3 exporter is tested against the published schema and M4's
+  adapter; M4 checks `class_order` and the type of `phone_to_id`.
+- Item 3 (Increment 06): the M2 CLI, service and demo pipeline use the same alignment settings. The effect
+  on alignments was not measured.
 
 ## Open items
 
@@ -30,18 +36,15 @@ Item numbers are stable; finished items move to the section above.
 
 | # | Item | Evidence | Proposed change | Size | Checked |
 |---|---|---|---|---|---|
-| 2 | Calibration artifact: a missing or misspelled `uncertain_band_width` or `phone_models` silently becomes a default | `modules/m4/src/asa_m4/schemas/calibration.py` `from_dict` | Require both keys, reject unknown keys, check numbers per model type; survey existing artifacts first | S | yes |
-| 3 | The CLI aligns with MFA's default beam, the service with 100/400; the service file records multi-second drift with the default on a 69 s recording | `apps/services/m2_service.yaml`, `scripts/demo_pipeline/stages.py` | Share one beam setting; test the command line. Effect on CLI-length audio (≤ 30 s) is not measured | S | yes |
 | 4 | The publication audit misses machine paths written with escaped (doubled) backslashes, as in JSON, and project-drive paths written with forward slashes; no CI job runs it | `scripts/audit_publication.py` `PERSONAL_PATH_PATTERNS` | Accept all separators, extend media suffixes, add tests, then clean existing hits | S–M | yes |
 | 5 | The M3 checkpoint is re-hashed on every health call and request; slow for checkpoints that contain the encoder (latency not measured) | `apps/services/m3_api.py` `readiness` | Cache by path, size and mtime, as done for the encoder | S | yes |
-| 6 | M3 JSON and NPZ are not bound to each other | M3 `export.py`, M4 `m3_adapter.py` | Export `scores_sha256`; verify when present | S | partly |
-| 7 | No test validates an M3 export against the published M3 schema; M4's example file does not satisfy it | `contracts/m3/` | Contract test on real exporter output; fix or relabel the example | S | partly |
 | 8 | `speaker_l1` other than exactly `vn` (for example `vi`) selects the `non_vn_other` calibration | `apps/services/m4_api.py` `select_calibration` | Normalise known aliases or return 422 | S | yes |
 | 9 | M2 workspace cleanup ignores errors and always reports success; no sweep of abandoned recordings | `apps/services/m2_api.py` `cleanup` | Truthful status; age-based sweep | M | partly |
 | 11 | One unusable sentence in a calibrated multi-sentence run has no calibration version, so the merge fails with a misleading message | `apps/demo/app.py` `merge_sentences` | Compare versions of calibrated sentences only | S | yes |
 | 12 | Merged phone indices can differ between M2 and M4 output when a sentence has OOV intervals | `apps/services/m2_api.py`, `apps/demo/app.py` | Use one shift rule; add an OOV test | M | no |
 | 13 | M3 may fall back to CPU without saying so in the exported provenance | M3 `inference.py` | Optional explicit device; record device and dtype | S | yes |
-| 14 | M4 compares the M3 class order only if `phone_to_id` is declared; a non-object value is an untyped error | M4 `m3_adapter.py` | Check `class_order` when present; type-check the map | S | yes |
+| 16 | The demo CLI preflight accepts any calibration file with the right `kind`; a malformed one is refused only when M4 runs, after M2 and M3 | `scripts/demo_pipeline/preflight.py` | Validate with M4's loader in the M4 environment | S | yes |
+| 17 | Two readers use the M3 score file without checking its digest: the M3 service's own response and the demo's bundled example | `apps/services/m3_api.py` `_prediction`, `apps/demo/app.py` `load_configured_example` | Check `scores_sha256` when present, first for the bundled example | S | yes |
 
 ## Not engineering tasks
 

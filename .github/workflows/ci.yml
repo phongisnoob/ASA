@@ -108,6 +108,8 @@ jobs:
         working-directory: modules/m4
 
   integration-contracts:
+    # Real M2, M3-exporter and M4 code on synthetic files; the aligner is M2's fake `mfa`. No
+    # torch, model, dataset or MFA. A missing dependency is an import error, not a skip.
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -115,10 +117,16 @@ jobs:
         with:
           python-version: "3.12"
           cache: pip
-          cache-dependency-path: modules/m2/requirements-dev.txt
-      - run: python -m pip install -r modules/m2/requirements-dev.txt
-      - run: python -m pip install -e modules/m2 --no-deps
+          cache-dependency-path: |
+            tests/requirements-contracts.txt
+            modules/m2/requirements*.txt
+            apps/services/requirements.txt
+      - run: python -m pip install -r tests/requirements-contracts.txt
+      - run: python -m pip install -e modules/m2 -e modules/m3 -e modules/m4 --no-deps
       - run: python -m pytest tests/integration/test_supported_interfaces.py -q
+      - run: python -m pytest tests/integration/test_m3_export_contract.py -q
+      - run: python -m pytest tests/integration/test_pipeline_contracts.py -q
+      - run: python -m pytest tests/integration/test_m2_config_parity.py -q
 
   service-guards:
     runs-on: ubuntu-latest

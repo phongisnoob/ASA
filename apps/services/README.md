@@ -7,6 +7,10 @@ not replace or redefine the M2/M3/M4 data contracts.
 - M2 invokes `asa-m2 prepare-corpus`, `validate-corpus`, and `align-mfa` with
   their supported arguments. MFA uses the M2 configured `legacy` mode and an
   explicitly configured installed acoustic model.
+- M2's settings come from `$ASA_M2_CONFIG`, else M2's packaged `default.yaml`, as for the
+  `asa-m2` CLI and the demo pipeline (`docker-compose.yml` does not pass the variable on, so
+  containers use the packaged file). `m2_service.yaml` is merged on top and holds only what
+  concerns the service itself.
 - M2 keeps MFA loaded: it starts `mfa_worker.py` (in the MFA conda
   environment, on `127.0.0.1:8765`, or `ASA_MFA_WORKER_PORT`) at service
   start-up, and `align-mfa` sends the corpus to it through

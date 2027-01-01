@@ -40,6 +40,13 @@ log = logging.getLogger("asa_m2.cli")
 # ---------------------------------------------------------------------------------
 # helpers
 # ---------------------------------------------------------------------------------
+def _positive_int(text: str) -> int:
+    value = int(text)
+    if value <= 0:
+        raise argparse.ArgumentTypeError("must be a positive integer")
+    return value
+
+
 def _common_parent() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(add_help=False)
     p.add_argument("--config", action="append", metavar="YAML",
@@ -532,7 +539,7 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--acoustic-model", help="acoustic model name or path (legacy mode)")
     p.add_argument("--hf-model-id", help="Hugging Face model id (hf mode)")
     p.add_argument("--dictionary", help="MFA dictionary name/path (default: the corpus-generated dictionary)")
-    p.add_argument("--num-jobs", type=int)
+    p.add_argument("--num-jobs", type=_positive_int)
     p.add_argument("--mfa-validate", action="store_true", help="also run `mfa validate` first (legacy mode)")
     p.add_argument("--allow-unverified-mfa", action="store_true", help="try MFA versions outside the verified range")
 

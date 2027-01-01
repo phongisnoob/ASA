@@ -28,10 +28,8 @@ MAX_SECONDS = float(os.environ.get("ASA_MAX_AUDIO_SECONDS", "90"))
 MAX_BYTES = int(float(os.environ.get("ASA_MAX_UPLOAD_MB", "30")) * 1024 * 1024)
 MAX_WORDS = int(os.environ.get("ASA_MAX_TRANSCRIPT_WORDS", "150"))
 M2_ROOT = Path(__file__).resolve().parents[2] / "modules" / "m2"
-M2_CONFIGS = (
-    M2_ROOT / "src" / "asa_m2" / "resources" / "default.yaml",
-    Path(__file__).resolve().parent / "m2_service.yaml",
-)
+M2_DEFAULT_CONFIG = M2_ROOT / "src" / "asa_m2" / "resources" / "default.yaml"
+M2_SERVICE_CONFIG = Path(__file__).resolve().parent / "m2_service.yaml"
 # The MFA worker keeps the acoustic model loaded between requests; m2_service.yaml points
 # asa-m2 at its default port (alignment.mfa.worker_url). ASA_MFA_WORKER_PORT moves both the
 # worker and the URL asa-m2 is given.
@@ -108,6 +106,11 @@ def _worker_unreachable(exc: HTTPException) -> bool:
     """asa-m2 could not reach the MFA worker (not running, or it died during the request)."""
     detail = str(exc.detail)
     return exc.status_code == 422 and "MFA worker" in detail and "is not reachable" in detail
+
+
+def _base_config() -> str:
+    """The file asa-m2 loads without ``--config``, which the service's own files would replace."""
+    return os.environ.get("ASA_M2_CONFIG") or str(M2_DEFAULT_CONFIG)
 
 
 def _worker_url_config(work: Path) -> list[str]:
@@ -605,7 +608,10 @@ async def _align_samples(
     align_command = [
         "asa-m2",
         "align-mfa",
-        *(arg for path in M2_CONFIGS for arg in ("--config", str(path))),
+        "--config",
+        _base_config(),
+        "--config",
+        str(M2_SERVICE_CONFIG),
         *_worker_url_config(work),
         "--corpus",
         str(corpus),

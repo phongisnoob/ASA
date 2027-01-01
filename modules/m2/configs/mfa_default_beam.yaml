@@ -1,0 +1,8 @@
+# Packaged defaults, but MFA's own beams (10, retry 40) instead of asa-m2's 100/400.
+# `asa-m2 align-mfa` behaved this way before 2027-01-01; use this file to repeat such a run:
+#     asa-m2 align-mfa --config configs/mfa_default_beam.yaml ...
+include: [default.yaml]
+alignment:
+  mfa:
+    beam: null
+    retry_beam: null

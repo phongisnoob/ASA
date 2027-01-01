@@ -34,7 +34,10 @@ def _num(value: Any, where: str) -> float | None:
         return None
     if isinstance(value, bool) or not isinstance(value, (int, float)):
         raise M2SchemaError(f"{where}: expected a number, got {value!r}")
-    return float(value)
+    try:
+        return float(value)
+    except OverflowError as exc:
+        raise M2SchemaError(f"{where}: number too large") from exc
 
 
 def _int(value: Any, where: str) -> int | None:
@@ -384,7 +387,8 @@ def load_m2(path: str | Path) -> M2Record:
         raise M2SchemaError(f"Cannot read M2 JSON {p}: {exc}") from exc
     try:
         data = json.loads(raw.decode("utf-8"), parse_constant=_reject_constant)
-    except (UnicodeDecodeError, json.JSONDecodeError, ValueError) as exc:
+        json.dumps(data, ensure_ascii=False).encode("utf-8")  # no text M4 could not write out
+    except (ValueError, RecursionError) as exc:
         raise M2SchemaError(f"M2 file {p} is not valid JSON: {exc}") from exc
     return parse_m2(data, source_name=p.name, source_sha256=hashlib.sha256(raw).hexdigest())
 

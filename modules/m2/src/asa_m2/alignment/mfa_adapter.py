@@ -371,6 +371,7 @@ class MFAAdapter:
             ("mode hf", c.mode != "legacy"), ("ignore_oovs", c.ignore_oovs), ("fine_tune", c.fine_tune),
             ("single_speaker", c.single_speaker), ("textgrid_cleanup: false", c.textgrid_cleanup is False),
             ("output_format short_textgrid", c.output_format != "long_textgrid"), ("extra_args", bool(c.extra_args)),
+            ("mfa_root_dir", bool(c.mfa_root_dir)),
         ) if used]
         if unsupported:
             raise ConfigError(f"alignment.mfa.worker_url does not support: {', '.join(unsupported)}")
@@ -389,7 +390,7 @@ class MFAAdapter:
         dict_arg = dictionary if (c.dictionary == "generated" and dictionary) else c.dictionary
         if dict_arg == "generated":
             raise ConfigError("alignment.mfa.dictionary is 'generated' but no generated dictionary path was supplied")
-        beam, retry_beam = c.beam or 10, c.retry_beam or 40  # `mfa align` defaults
+        beam, retry_beam = c.effective_beams
         cmd = ["mfa-worker", "align", str(corpus_dir), str(dict_arg), str(c.acoustic_model), str(output_dir),
                "--beam", str(beam), "--retry_beam", str(retry_beam)]
         log.info("aligning with the MFA worker", extra={"command": cmd})

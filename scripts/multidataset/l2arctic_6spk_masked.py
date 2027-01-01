@@ -155,7 +155,8 @@ def prepare(corpus: Path, out: Path) -> None:
       --manifest {out}/m2_input_manifest.csv --output {out}/m2_corpus \\
       --lexicon {out}/oov_lexicon.txt
   asa-m2 validate-corpus --corpus {out}/m2_corpus
-  asa-m2 align-mfa --corpus {out}/m2_corpus --output {out}/m2_alignment --mode legacy \\
+  asa-m2 align-mfa --config modules/m2/configs/mfa_default_beam.yaml \\
+      --corpus {out}/m2_corpus --output {out}/m2_alignment --mode legacy \\
       --acoustic-model english_us_arpa
   asa-m3 extract-features --manifest {out}/masked_manifest.csv \\
       --checkpoint local-models/m3/models/xls-r-300m --cache {out}/features_layer_18 \\
