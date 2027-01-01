@@ -121,7 +121,10 @@ docker compose ps
 
 The MFA version check should report `3.4.3`. Wait for all four services to
 report healthy, then open [http://localhost:7860](http://localhost:7860) and
-choose **Live inference**. The default upload limit is 15 MiB and 30 seconds.
+choose **Live inference**. Compose publishes the demo on `127.0.0.1` by
+default, for use on this machine only; it has no login. Read
+[Network exposure](docs/architecture/deployment.md#network-exposure) before
+changing `GRADIO_BIND_IP`. The default upload limit is 15 MiB and 30 seconds.
 M2 generates its dictionary as part of the request; no separate MFA dictionary
 download is needed. To stop the stack while preserving its named work volume,
 run `docker compose down` (do not add `--volumes` if the work volume is needed).

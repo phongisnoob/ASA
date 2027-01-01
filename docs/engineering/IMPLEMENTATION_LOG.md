@@ -89,3 +89,36 @@ that the process responds, behaves as before. While the first load is running th
 **Tests.** `tests/integration/test_serving_tier1.py`: failed preload with three error types, failed
 warm-up, recovery on retry, and the state before any load. All use a fake predictor; no real model or
 container was run.
+
+## 2027-01-01 — Compose publishes the demo on loopback by default
+
+Status: implemented; the rendered configuration is tested. No container was started.
+
+**Problem.** Compose published the demo as `7860:7860`, which binds every host interface. The demo has
+no authentication, accepts audio uploads and runs model inference, so other machines could use it
+wherever the host firewall allowed.
+
+**Change.** `docker-compose.yml` publishes
+`[${GRADIO_BIND_IP:-127.0.0.1}]:${GRADIO_PORT:-7860}:7860`.
+The listener inside the container stays on `0.0.0.0`, which Docker needs to forward the port. M2, M3
+and M4 remain unpublished. Risks, remote access and the cases the default does not cover are in
+[Deployment](../architecture/deployment.md#network-exposure).
+
+**Decision.** The short port syntax is used on purpose. With the long syntax, Compose v5.3.1 rendered
+`GRADIO_PORT=0.0.0.0:8080` without an error; the short syntax rejects it. The brackets around the address were added after an adversarial review:
+without them, two malformed values (`:` and `:9000`) combined into the wildcard address `::`.
+
+**Compatibility.** Opening the demo from another machine now needs an explicit choice. A `GRADIO_PORT`
+that contained an address (`127.0.0.1:7860`) is rejected; move the address to `GRADIO_BIND_IP`.
+
+**Tests.** `tests/integration/test_compose_exposure.py` renders the configuration with
+`docker compose config`: default, custom port, empty values, explicit addresses, malformed values, GPU
+overlay, `.env.example`, listener and target port, and no published backend port. It runs in the
+`compose-config` CI job, where a missing Docker CLI is a failure.
+
+**Review.** The reviewer accepted the change. The other findings were fixed too: an unqualified README
+claim, missing notes on shell variables and on running the demo without Docker, and a skip condition
+that ignored a missing Compose plugin.
+
+**Not verified.** The Docker Engine was not running, so the real socket binding, access from the host
+and refusal from another machine were not tested.

@@ -23,8 +23,12 @@ reason codes; transcript and result text is escaped before rendering HTML.
 Install `apps/demo/requirements.txt` in its own Python 3.12 environment and run:
 
 ```powershell
+$env:GRADIO_SERVER_NAME = "127.0.0.1"
 python apps/demo/app.py
 ```
+
+Without `GRADIO_SERVER_NAME` the app listens on all interfaces, and it has no
+login; see [Network exposure](../../docs/architecture/deployment.md#network-exposure).
 
 For local validation, install `apps/demo/requirements-dev.txt` and run
 `python -m pytest tests/integration/test_demo_validation.py -q`. The browser

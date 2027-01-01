@@ -165,6 +165,11 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: docker compose config --quiet
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m pip install pytest
+      - run: python -m pytest tests/integration/test_compose_exposure.py -q
 
   paper1-text:
     runs-on: ubuntu-latest

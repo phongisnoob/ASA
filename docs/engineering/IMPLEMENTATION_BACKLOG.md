@@ -21,6 +21,7 @@ or models. "Checked" means the lead read the cited code; no item was reproduced 
 
 - Item 1: M3 `/health` no longer reports `ready: true` after a failed model load or warm-up; see
   [`IMPLEMENTATION_LOG.md`](IMPLEMENTATION_LOG.md).
+- Item 10: Compose publishes the demo on `127.0.0.1` by default; see the same log.
 
 ## Open items
 
@@ -36,11 +37,11 @@ Item numbers are stable; finished items move to the section above.
 | 7 | No test validates an M3 export against the published M3 schema; M4's example file does not satisfy it | `contracts/m3/` | Contract test on real exporter output; fix or relabel the example | S | partly |
 | 8 | `speaker_l1` other than exactly `vn` (for example `vi`) selects the `non_vn_other` calibration | `apps/services/m4_api.py` `select_calibration` | Normalise known aliases or return 422 | S | yes |
 | 9 | M2 workspace cleanup ignores errors and always reports success; no sweep of abandoned recordings | `apps/services/m2_api.py` `cleanup` | Truthful status; age-based sweep | M | partly |
-| 10 | Compose publishes the demo on all interfaces without authentication | `docker-compose.yml` | Bind to 127.0.0.1 by default | S | yes |
 | 11 | One unusable sentence in a calibrated multi-sentence run has no calibration version, so the merge fails with a misleading message | `apps/demo/app.py` `merge_sentences` | Compare versions of calibrated sentences only | S | yes |
 | 12 | Merged phone indices can differ between M2 and M4 output when a sentence has OOV intervals | `apps/services/m2_api.py`, `apps/demo/app.py` | Use one shift rule; add an OOV test | M | no |
 | 13 | M3 may fall back to CPU without saying so in the exported provenance | M3 `inference.py` | Optional explicit device; record device and dtype | S | yes |
 | 14 | M4 compares the M3 class order only if `phone_to_id` is declared; a non-object value is an untyped error | M4 `m3_adapter.py` | Check `class_order` when present; type-check the map | S | yes |
+| 15 | `python apps/demo/app.py` without Docker listens on all interfaces unless `GRADIO_SERVER_NAME` is set; the container image sets the variable itself and does not need that default | `apps/demo/app.py` | Default to `127.0.0.1`; first check how the Hugging Face Space setup passes the address | S | yes |
 
 ## Not engineering tasks
 

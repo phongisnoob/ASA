@@ -71,6 +71,7 @@ services:
       context: .
       dockerfile: docker/demo.Dockerfile
     environment:
+      # Listen address inside the container; host exposure is set under "ports" below.
       GRADIO_SERVER_NAME: 0.0.0.0
       GRADIO_SERVER_PORT: 7860
       ASA_MAX_UPLOAD_MB: ${ASA_MAX_UPLOAD_MB:-30}
@@ -90,7 +91,10 @@ services:
       m4-api:
         condition: service_healthy
     ports:
-      - "${GRADIO_PORT:-7860}:7860"
+      # Loopback only by default: the demo has no authentication. Before setting
+      # GRADIO_BIND_IP, see docs/architecture/deployment.md#network-exposure.
+      # The brackets keep the address separate, so malformed values cannot merge into "::".
+      - "[${GRADIO_BIND_IP:-127.0.0.1}]:${GRADIO_PORT:-7860}:7860"
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:7860/', timeout=4).read()"]
       interval: 20s
