@@ -122,6 +122,78 @@ def test_check_scope_ignores_fields_the_artifact_does_not_record():
     assert block["verified"] is True
 
 
+# ------------------------------------------------------------------ posterior temperature
+# M3 exports softmax(logits / T) and records model_provenance.temperature only when T != 1.
+def _artifact_at(temperature: object) -> CalibrationArtifact:
+    art = _scoped_artifact()
+    art.development_data["m3_temperature"] = temperature
+    return art
+
+
+def test_matching_temperature_is_verified_and_reported(tmp_path, cfg):
+    sample = _sample_with_provenance(_provenance(temperature=1.5))
+    res = run(sample, tmp_path, cfg, _artifact_at(1.5))
+    scope = res["calibration"]["scope"]
+    assert scope["verified"] is True and scope["m3_temperature"] == 1.5
+    assert validate_output(res) == []
+
+
+def test_recorded_temperature_one_matches_m3_output_that_omits_it():
+    block = check_calibration_scope(_artifact_at(1.0), _provenance())
+    assert block["verified"] is True and block["m3_temperature"] == 1.0
+
+
+@pytest.mark.parametrize(
+    ("fitted", "served"),
+    [(1.5, {}), (1.0, {"temperature": 2.0}), (1.5, {"temperature": 2.0})],
+)
+def test_temperature_mismatch_is_refused(tmp_path, cfg, fitted, served):
+    with pytest.raises(CalibrationScopeError, match="temperature"):
+        run(_sample_with_provenance(_provenance(**served)), tmp_path, cfg, _artifact_at(fitted))
+
+
+def test_artifact_without_recorded_temperature_still_applies_to_unscaled_scores():
+    block = check_calibration_scope(_scoped_artifact(), _provenance())
+    assert block["verified"] is True and block["m3_temperature"] is None
+
+
+def test_artifact_without_recorded_temperature_is_refused_for_scaled_scores():
+    with pytest.raises(CalibrationScopeError, match="records no m3_temperature"):
+        check_calibration_scope(_scoped_artifact(), _provenance(temperature=1.5))
+
+
+@pytest.mark.parametrize("bad", ["1.5", True, None, 0, -1.0, float("nan"), float("inf"), 10**400])
+def test_invalid_m3_temperature_is_refused(bad):
+    with pytest.raises(CalibrationScopeError, match="temperature"):
+        check_calibration_scope(_artifact_at(1.0), _provenance(temperature=bad))
+
+
+@pytest.mark.parametrize("bad", ["1.5", True, 0, -1.0, float("nan"), float("inf"), 10**400])
+def test_invalid_artifact_temperature_is_rejected_on_load(bad):
+    with pytest.raises(CalibrationError, match="m3_temperature"):
+        CalibrationArtifact.from_dict(_artifact_at(bad).to_dict())
+
+
+@pytest.mark.parametrize("bad", [None, [], "x"])
+def test_artifact_with_non_object_development_data_is_rejected_on_load(bad):
+    with pytest.raises(CalibrationError, match="development_data"):
+        CalibrationArtifact.from_dict({**_scoped_artifact().to_dict(), "development_data": bad})
+
+
+@pytest.mark.parametrize("temperature", [1.5, True])
+def test_loso_protocol_refuses_temperature_scaled_m3_output(tmp_path, temperature):
+    from asa_m4.evaluation.loso_runner import XLSR_REVISION, _validate_m3_provenance
+    from asa_m4.exceptions import M4Error
+
+    path = tmp_path / "s.m3.json"
+    good = _provenance(resolved_model_revision=XLSR_REVISION)
+    path.write_text(json.dumps({"model_provenance": good}), encoding="utf-8")
+    _validate_m3_provenance(path, "HQTV", 42, SHA_A)
+    path.write_text(json.dumps({"model_provenance": {**good, "temperature": temperature}}), "utf-8")
+    with pytest.raises(M4Error, match="temperature"):
+        _validate_m3_provenance(path, "HQTV", 42, SHA_A)
+
+
 # ----------------------------------------------------------------------------- public CLI
 def test_cli_inspect_calibration_prints_scope(tmp_path, capsys):
     from asa_m4.cli import main

@@ -270,6 +270,7 @@ def calibrate(head: dict, cal: list, train_speakers: set[str], out: Path, probs_
         rows, raw, m3_training_speakers=train_speakers, test_speakers=set(TEST),
         inventory_info=bench.INVENTORY.describe(), seed=head["seed"], artifact_dir=out,
         dev_info={"m3_checkpoint_sha256": head["sha"],
+                  **({"m3_temperature": head["temperature"]} if "temperature" in head else {}),
                   "speaker_ids": sorted({u.speaker for u in cal}),
                   "calibration_profile": "l2arctic_6spk_m4_calibration"},
         failures=failures)  # fmt: skip
@@ -472,7 +473,8 @@ def main() -> None:
                 npz.update(np.load(extra))
             head = {"name": f"s{seed}", "seed": int(seed), "sha": sha, "temperature": float(temp),
                     "npz": npz,
-                    "provenance": {"run": run, "epoch": int(epoch)}}  # fmt: skip
+                    "provenance": {"run": run, "epoch": int(epoch),
+                                   "temperature": float(temp)}}  # fmt: skip
             head["artifacts"] = calibrate(head, cal, seen, a.out / f"cal_s{seed}", npz_probs)
             heads.append(head)
         rows = tp.score_heads(utts, heads, a.out / "work", probs_of=npz_probs)

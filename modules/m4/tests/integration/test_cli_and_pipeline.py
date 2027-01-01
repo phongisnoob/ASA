@@ -378,6 +378,20 @@ def test_cli_calibration_is_scoped_to_the_m3_checkpoint(tmp_path, capsys):
     assert dev["m3_checkpoint_sha256"] == "a" * 64
     assert (dev["outer_fold_speaker"], dev["outer_seed"]) == ("HQTV", 42)
     assert (dev["m3_hidden_state_layer"], dev["m3_encoder_revision"]) == (18, "rev-1")
+    assert dev["m3_temperature"] == 1.0  # M3 omits the field when it does not scale
+
+    # predictions made at T = 1.5 give an artifact that applies at T = 1.5 only
+    _set_m3_provenance(m3d, temperature=1.5)
+    preds_t, artifact_t = tmp_path / "pred_t", tmp_path / "calibration_t.json"
+    assert main([*analyze, "--output-dir", str(preds_t)]) == 0
+    calibrate_t = [*calibrate, "--output", str(artifact_t)]
+    calibrate_t[calibrate_t.index(str(preds))] = str(preds_t)
+    assert main(calibrate_t) == 0
+    assert read(artifact_t)["development_data"]["m3_temperature"] == 1.5
+    with_t = [*analyze, "--calibration", str(artifact_t), "--output-dir"]
+    assert main([*with_t, str(tmp_path / "same_t")]) == 0
+    _set_m3_provenance(m3d)
+    assert main([*with_t, str(tmp_path / "other_t")]) != 0
 
     # the artifact is refused for scores from another checkpoint
     _set_m3_provenance(m3d, checkpoint_sha256="b" * 64)
@@ -391,12 +405,20 @@ def test_cli_calibration_is_scoped_to_the_m3_checkpoint(tmp_path, capsys):
 
     # predictions from two checkpoints cannot be calibrated together
     first = preds / "U000_mdd.json"
+    original = read(first)
     mixed = read(first)
     mixed["provenance"]["m3_model_provenance"]["checkpoint_sha256"] = "c" * 64
     first.write_text(json.dumps(mixed), encoding="utf-8")
     capsys.readouterr()
     assert main([*calibrate, "--output", str(tmp_path / "mixed.json")]) == 2
     assert "more than one M3 checkpoint" in capsys.readouterr().err
+
+    # nor can predictions from one checkpoint at two posterior temperatures
+    original["provenance"]["m3_model_provenance"]["temperature"] = 1.5
+    first.write_text(json.dumps(original), encoding="utf-8")
+    assert main([*calibrate, "--output", str(tmp_path / "mixed.json")]) == 2
+    assert "m3_temperature" in capsys.readouterr().err
+    assert not (tmp_path / "mixed.json").exists()
 
 
 def test_full_synthetic_study_split_calibrate_evaluate_with_leakage_guards(tmp_path, capsys):

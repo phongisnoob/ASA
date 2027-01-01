@@ -68,9 +68,11 @@ not replace or redefine the M2/M3/M4 data contracts.
   `speaker_l1` picks its own entry, else `non_vn_other` for an L1 other than
   `vn`, else `ASA_M4_CALIBRATION_PATH`. `/health` reports every map artifact
   under `calibration_map`. Each `/v1/analyze` call is refused with 422 when the
-  artifact's recorded M3 checkpoint, fold, seed, layer or encoder revision
-  differs from the M3 output's `model_provenance`, so a mismatched artifact is
-  never applied silently.
+  artifact's recorded M3 checkpoint, fold, seed, layer, encoder revision or
+  posterior temperature differs from the M3 output's `model_provenance`, so a
+  mismatched artifact is never applied silently. A checkpoint-scoped artifact that
+  records no temperature applies only at temperature 1: setting `ASA_M3_TEMPERATURE` to
+  another value requires an artifact fitted at that value.
 - M2 creates `/work/<request_id>` exclusively. A request whose workspace already
   exists gets 409 and leaves it untouched; a request that fails or is cancelled
   removes only the workspace it created. Uploads must be readable WAV files with

@@ -8,8 +8,8 @@ M4's `validate_output` function, and a test keeps the two in step.
 - `analysis_status` is `scored_uncalibrated`, `scored_calibrated` or
   `insufficient_alignment_quality`. A `calibrated_confidence` value remains null
   unless a calibration artifact is supplied.
-- `calibration.scope` records the M3 checkpoint, fold, seed, layer and encoder
-  revision the applied artifact was fitted on. `verified` is true only when they
+- `calibration.scope` records the M3 checkpoint, fold, seed, layer, encoder
+  revision and posterior temperature the applied artifact was fitted on. `verified` is true only when they
   match the M3 output's `model_provenance`; M4 refuses a mismatched artifact
   rather than emitting this block with a mismatch.
 - `summary.n_insertion_candidates` equals the number of records in

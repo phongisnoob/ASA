@@ -11,6 +11,7 @@ A model maps a score to a verdict ``correct`` / ``error`` / ``uncertain``.
 from __future__ import annotations
 
 import json
+import sys
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -65,13 +66,35 @@ def apply_model(model: dict[str, Any], score: float, band: float, scope: str = "
     return Verdict(v, p, t, scope)
 
 
+def is_valid_temperature(value: object) -> bool:
+    """A posterior temperature is a finite number > 0 (bool is not a number here)."""
+    return (
+        isinstance(value, (int, float))
+        and not isinstance(value, bool)
+        and 0 < value <= sys.float_info.max  # False for NaN, infinity and oversized integers
+    )
+
+
+def _recorded_temperature(dev: dict[str, Any]) -> float | None:
+    value = dev.get("m3_temperature")
+    if value is None:
+        return None
+    if not is_valid_temperature(value):
+        raise CalibrationError(
+            f"Calibration development_data.m3_temperature must be a finite number > 0; "
+            f"got {value!r}."
+        )
+    return float(value)
+
+
 @dataclass(frozen=True)
 class CalibrationScope:
     """The M3 model whose scores a calibration artifact was fitted on.
 
     LOSO-fitted artifacts record these in ``development_data``. Hand-fitted artifacts
     (``asa-m4 calibrate``) may record none, in which case the scope is unknown and
-    ``is_scoped`` is False.
+    ``is_scoped`` is False. ``m3_temperature`` is None for artifacts that do not record it;
+    those apply only to scores at temperature 1.
     """
 
     m3_checkpoint_sha256: str | None
@@ -79,6 +102,7 @@ class CalibrationScope:
     outer_seed: int | None
     m3_hidden_state_layer: int | None
     m3_encoder_revision: str | None
+    m3_temperature: float | None
     development_speakers: tuple[str, ...]
 
     @property
@@ -95,6 +119,7 @@ class CalibrationScope:
             outer_seed=None if seed is None else int(seed),
             m3_hidden_state_layer=None if layer is None else int(layer),
             m3_encoder_revision=dev.get("m3_encoder_revision") or None,
+            m3_temperature=_recorded_temperature(dev),
             development_speakers=tuple(str(s) for s in dev.get("speaker_ids", [])),
         )
 
@@ -105,6 +130,7 @@ class CalibrationScope:
             "outer_seed": self.outer_seed,
             "m3_hidden_state_layer": self.m3_hidden_state_layer,
             "m3_encoder_revision": self.m3_encoder_revision,
+            "m3_temperature": self.m3_temperature,
             "development_speakers": list(self.development_speakers),
         }
 
@@ -170,6 +196,9 @@ class CalibrationArtifact:
         for key in ("method", "feature", "global_model", "development_data", "inventory"):
             if key not in d:
                 raise CalibrationError(f"Calibration artifact missing {key!r}.")
+        if not isinstance(d["development_data"], dict):
+            raise CalibrationError("Calibration development_data must be an object.")
+        _recorded_temperature(d["development_data"])
         if d["feature"] not in CALIBRATION_FEATURES:
             raise CalibrationError(f"Unknown calibration feature {d['feature']!r}.")
         if d["method"] not in CALIBRATION_METHODS or d["method"] == "auto":

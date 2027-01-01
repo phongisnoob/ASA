@@ -19,6 +19,7 @@ from . import __version__
 from .adapters.m2_adapter import load_m2
 from .adapters.m3_adapter import load_m3
 from .calibration.calibrator import CalibrationExamples, fit_calibration
+from .calibration.scope import m3_posterior_temperature
 from .config import (
     M4Config,
     load_calibration_settings,
@@ -271,16 +272,12 @@ def _calibration_scope_from_predictions(preds: dict[str, dict[str, Any]]) -> dic
     Predictions without recorded M3 provenance leave the artifact unscoped (as before), with
     a warning; predictions from different M3 models are refused.
     """
-    seen = {
-        json.dumps(
-            {
-                scope_key: ((r.get("provenance") or {}).get("m3_model_provenance") or {}).get(key)
-                for key, scope_key in _M3_PROVENANCE_TO_SCOPE
-            },
-            sort_keys=True,
-        )
-        for r in preds.values()
-    }
+    seen = set()
+    for r in preds.values():
+        model = (r.get("provenance") or {}).get("m3_model_provenance") or {}
+        fields = {scope_key: model.get(key) for key, scope_key in _M3_PROVENANCE_TO_SCOPE}
+        fields["m3_temperature"] = m3_posterior_temperature(model)
+        seen.add(json.dumps(fields, sort_keys=True))
     scopes = [json.loads(s) for s in seen]
     if len(scopes) > 1:
         raise EvaluationError(

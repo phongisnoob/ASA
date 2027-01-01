@@ -49,8 +49,8 @@ have not been compared for deployment and none is a production model. The
 Layer 18 checkpoints are separate from the earlier last-layer package under
 `local-models/m3/checkpoints/` (fold 1 / seed 42 there has a different SHA-256).
 M4 calibration artifacts are fitted on one checkpoint's scores; `asa-m4 analyze`
-refuses an artifact whose recorded checkpoint, fold, seed, layer or encoder
-revision differs from the M3 output's `model_provenance`.
+refuses an artifact whose recorded checkpoint, fold, seed, layer, encoder
+revision or posterior temperature differs from the M3 output's `model_provenance`.
 
 The loader checks the checkpoint sidecar and SHA-256, the original training
 configuration fingerprint, 40-class M2 ordering, blank ID 0, hidden size 1024,
@@ -164,8 +164,8 @@ asa-m4 inspect-calibration `
 ```
 
 `analyze` exits with `CalibrationScopeError` if the artifact's recorded
-checkpoint, fold, seed, layer or encoder revision differs from the M3 output's
-`model_provenance`. An artifact with no recorded checkpoint (for example one from
+checkpoint, fold, seed, layer, encoder revision or posterior temperature differs
+from the M3 output's `model_provenance`. An artifact with no recorded checkpoint (for example one from
 `asa-m4 calibrate`) is applied with `calibration.scope.verified: false`.
 
 ## Google Colab

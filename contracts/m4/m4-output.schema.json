@@ -49,6 +49,7 @@
             "outer_seed": {"type": ["integer", "null"]},
             "m3_hidden_state_layer": {"type": ["integer", "null"]},
             "m3_encoder_revision": {"type": ["string", "null"]},
+            "m3_temperature": {"type": ["number", "null"], "exclusiveMinimum": 0, "description": "Posterior temperature the calibration was fitted at; null when the artifact does not record it (a checkpoint-scoped artifact then applies only to temperature 1)."},
             "development_speakers": {"type": "array", "items": {"type": "string"}}
           }
         }

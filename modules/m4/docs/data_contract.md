@@ -191,7 +191,7 @@ với `status ∈ {not_evaluated, scored_uncalibrated, contains_error, uncertain
 
 `applied, method, calibration_version, feature, uncertain_band_width, development_speakers, scope`. `scope` là `null` khi
 không áp dụng hiệu chỉnh; khi có, gồm `m3_checkpoint_sha256, outer_fold_speaker, outer_seed, m3_hidden_state_layer,
-m3_encoder_revision, development_speakers, verified, status` với `status ∈ {unscoped, verified, verified_in_sample_speaker}`
+m3_encoder_revision, m3_temperature, development_speakers, verified, status` với `status ∈ {unscoped, verified, verified_in_sample_speaker}`
 (quy tắc so khớp ở [`calibration.md`](calibration.md#phạm-vi-m3-của-artifact-scope)).
 
 ### 3.4. Khối `phone_inventory` và `provenance.audio`

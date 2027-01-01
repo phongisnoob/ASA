@@ -18,6 +18,7 @@ import numpy as np
 from ..adapters.m2_adapter import load_m2
 from ..adapters.m3_adapter import load_m3
 from ..calibration.calibrator import CalibrationExamples, fit_calibration
+from ..calibration.scope import m3_posterior_temperature
 from ..config import CalibrationSettings, EvaluationSettings, M4Config
 from ..evaluation.evaluator import evaluate, feature_from_result
 from ..evaluation.gold import GoldRow, GoldTable, load_gold
@@ -320,6 +321,13 @@ def _validate_m3_provenance(
                 f"{metadata_path.name}: model_provenance.{key}={model.get(key)!r}; expected "
                 f"{value!r}"
             )
+    # The pinned LOSO protocol scores unscaled posteriors; M3 omits the field at T = 1.
+    temperature = m3_posterior_temperature(model)
+    if temperature != 1.0:
+        raise EvaluationError(
+            f"{metadata_path.name}: model_provenance.temperature={temperature!r}; the "
+            "LOSO protocol requires 1.0 (unset ASA_M3_TEMPERATURE and regenerate)"
+        )
 
 
 def _pairs_for_run(

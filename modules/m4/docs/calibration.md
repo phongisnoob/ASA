@@ -88,14 +88,34 @@ Artifact do `evaluate-loso` tạo ghi trong `development_data` checkpoint M3 đ�
 `m3_checkpoint_sha256`, `outer_fold_speaker`, `outer_seed`, `m3_hidden_state_layer`, `m3_encoder_revision`.
 Điểm của một checkpoint khác có thang khác, nên khi `analyze` nạp artifact có ghi phạm vi, M4 so từng trường với
 `model_provenance` trong metadata M3 (`checkpoint_sha256`, `held_out_speaker`, `checkpoint_seed`,
-`hidden_state_layer`, `resolved_model_revision`):
+`hidden_state_layer`, `resolved_model_revision`, và `temperature` ở mục dưới):
 
 * khớp ⇒ áp dụng, `calibration.scope.verified = true`, `status = verified`;
 * speaker của mẫu nằm trong `development_data.speaker_ids` ⇒ `status = verified_in_sample_speaker` và cờ chất
   lượng `calibration_speaker_in_development_set` (kết quả in-sample);
 * khác bất kỳ trường nào, hoặc M3 thiếu `model_provenance` ⇒ `CalibrationScopeError` (CLI thoát mã 2), không ghi đầu ra;
-* `asa-m4 calibrate` lấy scope từ `provenance.m3_model_provenance` của các prediction: tất cả phải cùng một checkpoint/seed/layer/revision M3, nếu lẫn nhiều checkpoint thì từ chối.
+* `asa-m4 calibrate` lấy scope từ `provenance.m3_model_provenance` của các prediction: tất cả phải cùng một checkpoint/seed/layer/revision/temperature M3, nếu lẫn thì từ chối.
 * artifact không ghi checkpoint (prediction cũ không có `m3_model_provenance`) ⇒ vẫn áp dụng, `verified = false`, `status = unscoped`.
+
+**Temperature (`m3_temperature`).** M3 xuất `softmax(logits / T)`; T khác nhau cho thang điểm khác nhau dù cùng checkpoint.
+M3 chỉ ghi `model_provenance.temperature` khi T ≠ 1, nên thiếu trường này nghĩa là T = 1.
+
+| Artifact ghi `m3_temperature` | T của đầu vào M3 | Kết quả |
+|---|---|---|
+| có, bằng T | bất kỳ | áp dụng, `verified = true` |
+| có, khác T | bất kỳ | `CalibrationScopeError` |
+| không (artifact cũ, hoặc do `evaluate-loso` tạo) | 1 | áp dụng như trước, `scope.m3_temperature = null` |
+| không | ≠ 1 | `CalibrationScopeError`: khớp lại trên prediction ở đúng T đó |
+
+* `asa-m4 calibrate` ghi `m3_temperature` cho artifact có scope, kể cả khi bằng 1.
+* `evaluate-loso` từ chối đầu vào có T ≠ 1, nên artifact của nó không cần ghi trường này.
+* Giá trị không phải số hữu hạn > 0 bị từ chối, không bị coi là 1: phía artifact khi nạp (`null` nghĩa là không ghi),
+  phía M3 khi so với artifact có scope.
+* Giới hạn: artifact cũ khớp ở T ≠ 1 mà không ghi T (do `calibrate`, hoặc do `score-npz` của
+  `scripts/multidataset/eval_l2arctic_6spk.py` trước khi sửa) không để lại dấu vết. M4 không phát hiện được trường hợp này
+  khi đầu vào có T = 1; hãy khớp lại các artifact đó.
+* `calibration_version` là băm của cả `development_data`, nên chạy lại `calibrate` trên cùng prediction cho mã mới dù mô hình
+  giống hệt. Artifact đã lưu giữ nguyên mã. Artifact `unscoped` không được so trường nào, kể cả T.
 
 `asa-m4 inspect-calibration --calibration <file>` kiểm tra artifact (kind, schema, kho phone) và in phạm vi này ra JSON;
 m4-api dùng lệnh này cho `/health`.

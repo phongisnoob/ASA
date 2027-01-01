@@ -163,7 +163,8 @@ A calibration artifact applies only to scores from the M3 checkpoint it was
 fitted on. To use one in the demo, copy it to `local-models/m4/calibration.json`
 and set `ASA_M4_CALIBRATION_HOST_DIR` and `ASA_M4_CALIBRATION_PATH` as above.
 `asa-m4 inspect-calibration --calibration <file>` prints the checkpoint, fold,
-seed and layer it is scoped to. The m4-api `/health` reports that scope and is
+seed, layer and posterior temperature it is scoped to (a checkpoint-scoped
+artifact that records no temperature applies only at temperature 1). The m4-api `/health` reports that scope and is
 not ready if the file is missing or invalid; `asa-m4 analyze` refuses an
 artifact whose scope differs from the M3 output's `model_provenance`. The
 demo LOSO artifact is scoped to the Layer 18 fold 1 / seed 42 default above and
