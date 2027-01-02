@@ -1,0 +1,2365 @@
+{
+ "research_ref_sha": "d19b8d35baeb4e15ef6c834b3124543d5b50f2fe",
+ "main_ref_sha": "2fb8ed5e50f858a50ed8afd0a672afd40067d03f",
+ "refs": [
+  {
+   "ref": "refs/heads/asa-full",
+   "sha": "137aebc7a6ae4a2c55cf8f86da1ea1dc53621921",
+   "commit_date": "2026-12-28T15:26:42+07:00",
+   "subject": "Merge Paper 2 v4 controls into the full ASA branch",
+   "remote_status": "same",
+   "vs_research": {
+    "ahead": 0,
+    "behind": 25,
+    "merge_base": "137aebc7a6ae4a2c55cf8f86da1ea1dc53621921",
+    "comparison": "merge-base",
+    "is_ancestor_of_base": true,
+    "is_descendant_of_base": false,
+    "changed_paths_since_merge_base": 0,
+    "changed_path_groups": {},
+    "touches_m2_m3_m4": []
+   },
+   "vs_main": {
+    "ahead": 154,
+    "behind": 3,
+    "merge_base": null,
+    "comparison": "unrelated histories: two-tree diff against base tip",
+    "is_ancestor_of_base": false,
+    "is_descendant_of_base": false,
+    "changed_paths_since_merge_base": 923,
+    "changed_path_groups": {
+     "docs/reports": 313,
+     "modules/m2": 106,
+     "modules/m4": 103,
+     "modules/m3": 60,
+     "scripts/multidataset": 51,
+     "results/xai_faithfulness_v2": 50,
+     "scripts/xai_v2": 35,
+     "results/xai_faithfulness_v2_autonomous": 27,
+     "scripts/tests": 23,
+     "scripts/xai_v2_autonomous": 22,
+     "tools/paper1_text": 20,
+     "(root)": 17
+    },
+    "touches_m2_m3_m4": [
+     "m2",
+     "m3",
+     "m4"
+    ]
+   },
+   "relevance": "partly relevant",
+   "disposition": "integration merge of the XAI lines; no module code beyond c55e62e; merged into the research branch; use the research tip instead",
+   "content_status": "fully contained in research branch"
+  },
+  {
+   "ref": "refs/heads/asa-platform-monorepo",
+   "sha": "adfbdada23b1f94d7d2506a555e3c858cfca5523",
+   "commit_date": "2026-11-29T19:36:41+07:00",
+   "subject": "Fix M3 and M4 CI environments",
+   "remote_status": "same",
+   "vs_research": {
+    "ahead": 0,
+    "behind": 176,
+    "merge_base": "adfbdada23b1f94d7d2506a555e3c858cfca5523",
+    "comparison": "merge-base",
+    "is_ancestor_of_base": true,
+    "is_descendant_of_base": false,
+    "changed_paths_since_merge_base": 0,
+    "changed_path_groups": {},
+    "touches_m2_m3_m4": []
+   },
+   "vs_main": {
+    "ahead": 3,
+    "behind": 3,
+    "merge_base": null,
+    "comparison": "unrelated histories: two-tree diff against base tip",
+    "is_ancestor_of_base": false,
+    "is_descendant_of_base": false,
+    "changed_paths_since_merge_base": 291,
+    "changed_path_groups": {
+     "modules/m2": 103,
+     "modules/m4": 92,
+     "modules/m3": 42,
+     "(root)": 13,
+     "apps/services": 8,
+     "apps/demo": 6,
+     "docs/architecture": 3,
+     "docs/screenshots": 3,
+     "tests/integration": 3,
+     "contracts/m2": 2,
+     "contracts/m3": 2,
+     "contracts/m4": 2
+    },
+    "touches_m2_m3_m4": [
+     "m2",
+     "m3",
+     "m4"
+    ]
+   },
+   "relevance": "relevant (historical)",
+   "disposition": "initial M2/M3/M4 monorepo; merged into the research branch; use the research tip instead",
+   "content_status": "fully contained in research branch"
+  },
+  {
+   "ref": "refs/heads/codex/demo-cli",
+   "sha": "b5d27bff90c1ca10a26bb1aec699904f1b69e9d0",
+   "commit_date": "2026-12-08T15:47:05+07:00",
+   "subject": "feat(scripts): add M2-M4 demo CLI",
+   "remote_status": "same",
+   "vs_research": {
+    "ahead": 0,
+    "behind": 167,
+    "merge_base": "b5d27bff90c1ca10a26bb1aec699904f1b69e9d0",
+    "comparison": "merge-base",
+    "is_ancestor_of_base": true,
+    "is_descendant_of_base": false,
+    "changed_paths_since_merge_base": 0,
+    "changed_path_groups": {},
+    "touches_m2_m3_m4": []
+   },
+   "vs_main": {
+    "ahead": 12,
+    "behind": 3,
+    "merge_base": null,
+    "comparison": "unrelated histories: two-tree diff against base tip",
+    "is_ancestor_of_base": false,
+    "is_descendant_of_base": false,
+    "changed_paths_since_merge_base": 327,
+    "changed_path_groups": {
+     "modules/m2": 106,
+     "modules/m4": 92,
+     "modules/m3": 43,
+     "tools/paper1_text": 20,
+     "(root)": 13,
+     "docs/reports": 9,
+     "apps/services": 8,
+     "apps/demo": 6,
+     "docs/architecture": 3,
+     "docs/screenshots": 3,
+     "tests/integration": 3,
+     "contracts/m2": 2
+    },
+    "touches_m2_m3_m4": [
+     "m2",
+     "m3",
+     "m4"
+    ]
+   },
+   "relevance": "not relevant",
+   "disposition": "demo command line; merged into the research branch; use the research tip instead",
+   "content_status": "fully contained in research branch"
+  },
+  {
+   "ref": "refs/heads/codex/espeak-arpabet-map",
+   "sha": "b0146dc47f4dccf73f78ebc855fa7f1c45ecf3ca",
+   "commit_date": "2026-12-08T09:19:03+07:00",
+   "subject": "Document eSpeak mapping coverage",
+   "remote_status": "local-only",
+   "vs_research": {
+    "ahead": 0,
+    "behind": 170,
+    "merge_base": "b0146dc47f4dccf73f78ebc855fa7f1c45ecf3ca",
+    "comparison": "merge-base",
+    "is_ancestor_of_base": true,
+    "is_descendant_of_base": false,
+    "changed_paths_since_merge_base": 0,
+    "changed_path_groups": {},
+    "touches_m2_m3_m4": []
+   },
+   "vs_main": {
+    "ahead": 9,
+    "behind": 3,
+    "merge_base": null,
+    "comparison": "unrelated histories: two-tree diff against base tip",
+    "is_ancestor_of_base": false,
+    "is_descendant_of_base": false,
+    "changed_paths_since_merge_base": 321,
+    "changed_path_groups": {
+     "modules/m2": 106,
+     "modules/m4": 92,
+     "modules/m3": 42,
+     "tools/paper1_text": 20,
+     "(root)": 13,
+     "apps/services": 8,
+     "apps/demo": 6,
+     "docs/reports": 6,
+     "docs/architecture": 3,
+     "docs/screenshots": 3,
+     "tests/integration": 3,
+     "contracts/m2": 2
+    },
+    "touches_m2_m3_m4": [
+     "m2",
+     "m3",
+     "m4"
+    ]
+   },
+   "relevance": "partly relevant",
+   "disposition": "eSpeak IPA to ARPAbet map later used for encoder initialisation; merged into the research branch; use the research tip instead",
+   "content_status": "fully contained in research branch"
+  },
+  {
+   "ref": "refs/heads/codex/m2-audio-quality-qc",
+   "sha": "0890aefb6357051741bb87e4fd199abcd71ba44f",
+   "commit_date": "2026-12-06T22:51:11+07:00",
+   "subject": "feat(m2): add WAV quality report command",
+   "remote_status": "local-only",
+   "vs_research": {
+    "ahead": 2,
+    "behind": 176,
+    "merge_base": "adfbdada23b1f94d7d2506a555e3c858cfca5523",
+    "comparison": "merge-base",
+    "is_ancestor_of_base": false,
+    "is_descendant_of_base": false,
+    "changed_paths_since_merge_base": 9,
+    "changed_path_groups": {
+     "modules/m2": 9
+    },
+    "touches_m2_m3_m4": [
+     "m2"
+    ]
+   },
+   "vs_main": {
+    "ahead": 5,
+    "behind": 3,
+    "merge_base": null,
+    "comparison": "unrelated histories: two-tree diff against base tip",
+    "is_ancestor_of_base": false,
+    "is_descendant_of_base": false,
+    "changed_paths_since_merge_base": 292,
+    "changed_path_groups": {
+     "modules/m2": 103,
+     "modules/m4": 92,
+     "modules/m3": 42,
+     "(root)": 13,
+     "apps/services": 8,
+     "apps/demo": 6,
+     "docs/architecture": 3,
+     "docs/screenshots": 3,
+     "tests/integration": 3,
+     "contracts/m2": 2,
+     "contracts/m3": 2,
+     "contracts/m4": 2
+    },
+    "touches_m2_m3_m4": [
+     "m2",
+     "m3",
+     "m4"
+    ]
+   },
+   "relevance": "partly relevant, NOT merged",
+   "disposition": "local-only; two commits add WAV quality measurements to M2 from a very old base; could serve HANU audio QC, does not touch scoring"
+  },
+  {
+   "ref": "refs/heads/codex/m3-colab-training",
+   "sha": "53e6463f523283679bd7d0fdd07112ba2d405960",
+   "commit_date": "2026-12-07T22:07:46+07:00",
+   "subject": "docs: add M3 LOSO run evidence",
+   "remote_status": "same",
+   "vs_research": {
+    "ahead": 0,
+    "behind": 164,
+    "merge_base": "53e6463f523283679bd7d0fdd07112ba2d405960",
+    "comparison": "merge-base",
+    "is_ancestor_of_base": true,
+    "is_descendant_of_base": false,
+    "changed_paths_since_merge_base": 0,
+    "changed_path_groups": {},
+    "touches_m2_m3_m4": []
+   },
+   "vs_main": {
+    "ahead": 15,
+    "behind": 3,
+    "merge_base": null,
+    "comparison": "unrelated histories: two-tree diff against base tip",
+    "is_ancestor_of_base": false,
+    "is_descendant_of_base": false,
+    "changed_paths_since_merge_base": 326,
+    "changed_path_groups": {
+     "modules/m2": 103,
+     "modules/m4": 92,
+     "modules/m3": 47,
+     "tools/paper1_text": 20,
+     "(root)": 13,
+     "apps/services": 8,
+     "apps/demo": 6,
+     "docs/reports": 4,
+     "docs/architecture": 3,
+     "docs/screenshots": 3,
+     "tests/integration": 3,
+     "contracts/m2": 2
+    },
+    "touches_m2_m3_m4": [
+     "m2",
+     "m3",
+     "m4"
+    ]
+   },
+   "relevance": "relevant (historical)",
+   "disposition": "first M3 Colab training and LOSO evidence, before the LayerNorm fix 9baf915; merged into the research branch; use the research tip instead",
+   "content_status": "fully contained in research branch"
+  },
+  {
+   "ref": "refs/heads/codex/m3-diagnosis",
+   "sha": "d77cf3f8e2442c0037600b7f37af98ff9c08f487",
+   "commit_date": "2026-12-08T14:44:52+07:00",
+   "subject": "fix: restore M3 Colab smoke preset",
+   "remote_status": "same",
+   "vs_research": {
+    "ahead": 0,
+    "behind": 168,
+    "merge_base": "d77cf3f8e2442c0037600b7f37af98ff9c08f487",
+    "comparison": "merge-base",
+    "is_ancestor_of_base": true,
+    "is_descendant_of_base": false,
+    "changed_paths_since_merge_base": 0,
+    "changed_path_groups": {},
+    "touches_m2_m3_m4": []
+   },
+   "vs_main": {
+    "ahead": 11,
+    "behind": 3,
+    "merge_base": null,
+    "comparison": "unrelated histories: two-tree diff against base tip",
+    "is_ancestor_of_base": false,
+    "is_descendant_of_base": false,
+    "changed_paths_since_merge_base": 325,
+    "changed_path_groups": {
+     "modules/m2": 106,
+     "modules/m4": 92,
+     "modules/m3": 43,
+     "tools/paper1_text": 20,
+     "(root)": 13,
+     "docs/reports": 9,
+     "apps/services": 8,
+     "apps/demo": 6,
+     "docs/architecture": 3,
+     "docs/screenshots": 3,
+     "tests/integration": 3,
+     "contracts/m2": 2
+    },
+    "touches_m2_m3_m4": [
+     "m2",
+     "m3",
+     "m4"
+    ]
+   },
+   "relevance": "relevant (historical)",
+   "disposition": "M3 PER diagnosis and hidden-layer study; merged into the research branch; use the research tip instead",
+   "content_status": "fully contained in research branch"
+  },
+  {
+   "ref": "refs/heads/codex/mfa-env",
+   "sha": "0023e604db950e36d6fc3826463f2a3846829097",
+   "commit_date": "2026-12-08T16:12:15+07:00",
+   "subject": "build: make MFA environment reproducible",
+   "remote_status": "same",
+   "vs_research": {
+    "ahead": 0,
+    "behind": 167,
+    "merge_base": "0023e604db950e36d6fc3826463f2a3846829097",
+    "comparison": "merge-base",
+    "is_ancestor_of_base": true,
+    "is_descendant_of_base": false,
+    "changed_paths_since_merge_base": 0,
+    "changed_path_groups": {},
+    "touches_m2_m3_m4": []
+   },
+   "vs_main": {
+    "ahead": 12,
+    "behind": 3,
+    "merge_base": null,
+    "comparison": "unrelated histories: two-tree diff against base tip",
+    "is_ancestor_of_base": false,
+    "is_descendant_of_base": false,
+    "changed_paths_since_merge_base": 329,
+    "changed_path_groups": {
+     "modules/m2": 106,
+     "modules/m4": 92,
+     "modules/m3": 43,
+     "tools/paper1_text": 20,
+     "(root)": 14,
+     "docs/reports": 9,
+     "apps/services": 8,
+     "apps/demo": 6,
+     "docs/architecture": 3,
+     "docs/screenshots": 3,
+     "tests/integration": 3,
+     "contracts/m2": 2
+    },
+    "touches_m2_m3_m4": [
+     "m2",
+     "m3",
+     "m4"
+    ]
+   },
+   "relevance": "partly relevant",
+   "disposition": "reproducible MFA environment; merged into the research branch; use the research tip instead",
+   "content_status": "fully contained in research branch"
+  },
+  {
+   "ref": "refs/heads/codex/paper1-per-diagnosis",
+   "sha": "ae46c488e315317cfa98b7242aedfdb07a922080",
+   "commit_date": "2026-12-07T16:47:32+07:00",
+   "subject": "docs: report M3 PER diagnosis and layer study",
+   "remote_status": "local-only",
+   "vs_research": {
+    "ahead": 0,
+    "behind": 174,
+    "merge_base": "ae46c488e315317cfa98b7242aedfdb07a922080",
+    "comparison": "merge-base",
+    "is_ancestor_of_base": true,
+    "is_descendant_of_base": false,
+    "changed_paths_since_merge_base": 0,
+    "changed_path_groups": {},
+    "touches_m2_m3_m4": []
+   },
+   "vs_main": {
+    "ahead": 5,
+    "behind": 3,
+    "merge_base": null,
+    "comparison": "unrelated histories: two-tree diff against base tip",
+    "is_ancestor_of_base": false,
+    "is_descendant_of_base": false,
+    "changed_paths_since_merge_base": 294,
+    "changed_path_groups": {
+     "modules/m2": 103,
+     "modules/m4": 92,
+     "modules/m3": 42,
+     "(root)": 13,
+     "apps/services": 8,
+     "apps/demo": 6,
+     "docs/reports": 5,
+     "docs/architecture": 3,
+     "docs/screenshots": 3,
+     "tests/integration": 3,
+     "contracts/m2": 2,
+     "contracts/m3": 2
+    },
+    "touches_m2_m3_m4": [
+     "m2",
+     "m3",
+     "m4"
+    ]
+   },
+   "relevance": "relevant (historical)",
+   "disposition": "PER diagnosis and layer study; merged into the research branch; use the research tip instead",
+   "content_status": "fully contained in research branch"
+  },
+  {
+   "ref": "refs/heads/codex/paper1-text-checker",
+   "sha": "70c2e1e37e630a765f9b079a2af3e49c333264dd",
+   "commit_date": "2026-12-06T23:08:51+07:00",
+   "subject": "Add Paper #1 text screening tools",
+   "remote_status": "local-only",
+   "vs_research": {
+    "ahead": 1,
+    "behind": 176,
+    "merge_base": "adfbdada23b1f94d7d2506a555e3c858cfca5523",
+    "comparison": "merge-base",
+    "is_ancestor_of_base": false,
+    "is_descendant_of_base": false,
+    "changed_paths_since_merge_base": 21,
+    "changed_path_groups": {
+     "tools/paper1_text": 20,
+     "tools/__init__.py": 1
+    },
+    "touches_m2_m3_m4": []
+   },
+   "vs_main": {
+    "ahead": 4,
+    "behind": 3,
+    "merge_base": null,
+    "comparison": "unrelated histories: two-tree diff against base tip",
+    "is_ancestor_of_base": false,
+    "is_descendant_of_base": false,
+    "changed_paths_since_merge_base": 312,
+    "changed_path_groups": {
+     "modules/m2": 103,
+     "modules/m4": 92,
+     "modules/m3": 42,
+     "tools/paper1_text": 20,
+     "(root)": 13,
+     "apps/services": 8,
+     "apps/demo": 6,
+     "docs/architecture": 3,
+     "docs/screenshots": 3,
+     "tests/integration": 3,
+     "contracts/m2": 2,
+     "contracts/m3": 2
+    },
+    "touches_m2_m3_m4": [
+     "m2",
+     "m3",
+     "m4"
+    ]
+   },
+   "relevance": "not relevant",
+   "disposition": "local-only text-screening tools under tools/paper1_text; a later version reached the research branch through other commits"
+  },
+  {
+   "ref": "refs/heads/codex/small-fixes",
+   "sha": "53eef42734b55fb4d22e62604a963db23de3513f",
+   "commit_date": "2026-12-08T08:57:09+07:00",
+   "subject": "fix: validate Colab pins and Paper 1 rules",
+   "remote_status": "local-only",
+   "vs_research": {
+    "ahead": 0,
+    "behind": 172,
+    "merge_base": "53eef42734b55fb4d22e62604a963db23de3513f",
+    "comparison": "merge-base",
+    "is_ancestor_of_base": true,
+    "is_descendant_of_base": false,
+    "changed_paths_since_merge_base": 0,
+    "changed_path_groups": {},
+    "touches_m2_m3_m4": []
+   },
+   "vs_main": {
+    "ahead": 7,
+    "behind": 3,
+    "merge_base": null,
+    "comparison": "unrelated histories: two-tree diff against base tip",
+    "is_ancestor_of_base": false,
+    "is_descendant_of_base": false,
+    "changed_paths_since_merge_base": 317,
+    "changed_path_groups": {
+     "modules/m2": 103,
+     "modules/m4": 92,
+     "modules/m3": 42,
+     "tools/paper1_text": 20,
+     "(root)": 13,
+     "apps/services": 8,
+     "apps/demo": 6,
+     "docs/reports": 5,
+     "docs/architecture": 3,
+     "docs/screenshots": 3,
+     "tests/integration": 3,
+     "contracts/m2": 2
+    },
+    "touches_m2_m3_m4": [
+     "m2",
+     "m3",
+     "m4"
+    ]
+   },
+   "relevance": "not relevant",
+   "disposition": "Colab pin and text-rule fixes; merged into the research branch; use the research tip instead",
+   "content_status": "fully contained in research branch"
+  },
+  {
+   "ref": "refs/heads/demo",
+   "sha": "aff2fe554e3012bb5a96154d9844a99b5aebffde",
+   "commit_date": "2026-12-09T08:56:59+07:00",
+   "subject": "fix(demo,services): wire M4 calibration, harden M2 cleanup, and fix UI edge cases",
+   "remote_status": "same",
+   "vs_research": {
+    "ahead": 0,
+    "behind": 148,
+    "merge_base": "aff2fe554e3012bb5a96154d9844a99b5aebffde",
+    "comparison": "merge-base",
+    "is_ancestor_of_base": true,
+    "is_descendant_of_base": false,
+    "changed_paths_since_merge_base": 0,
+    "changed_path_groups": {},
+    "touches_m2_m3_m4": []
+   },
+   "vs_main": {
+    "ahead": 31,
+    "behind": 3,
+    "merge_base": null,
+    "comparison": "unrelated histories: two-tree diff against base tip",
+    "is_ancestor_of_base": false,
+    "is_descendant_of_base": false,
+    "changed_paths_since_merge_base": 346,
+    "changed_path_groups": {
+     "modules/m2": 106,
+     "modules/m4": 93,
+     "modules/m3": 47,
+     "tools/paper1_text": 20,
+     "(root)": 14,
+     "docs/reports": 12,
+     "apps/services": 8,
+     "apps/demo": 7,
+     "docs/architecture": 3,
+     "docs/screenshots": 3,
+     "tests/integration": 3,
+     "contracts/m2": 2
+    },
+    "touches_m2_m3_m4": [
+     "m2",
+     "m3",
+     "m4"
+    ]
+   },
+   "relevance": "relevant (historical)",
+   "disposition": "adds nested M4 LOSO evaluation and demo/service wiring; merged into the research branch; use the research tip instead",
+   "content_status": "fully contained in research branch"
+  },
+  {
+   "ref": "refs/heads/feat/multi-dataset-m3-m4",
+   "sha": "6863c05e528ae652e8897b33462e4c1d4177904c",
+   "commit_date": "2026-12-10T17:13:55+07:00",
+   "subject": "style(multidataset): pass root ruff and mypy in CI",
+   "remote_status": "same",
+   "vs_research": {
+    "ahead": 0,
+    "behind": 123,
+    "merge_base": "6863c05e528ae652e8897b33462e4c1d4177904c",
+    "comparison": "merge-base",
+    "is_ancestor_of_base": true,
+    "is_descendant_of_base": false,
+    "changed_paths_since_merge_base": 0,
+    "changed_path_groups": {},
+    "touches_m2_m3_m4": []
+   },
+   "vs_main": {
+    "ahead": 56,
+    "behind": 3,
+    "merge_base": null,
+    "comparison": "unrelated histories: two-tree diff against base tip",
+    "is_ancestor_of_base": false,
+    "is_descendant_of_base": false,
+    "changed_paths_since_merge_base": 404,
+    "changed_path_groups": {
+     "modules/m2": 106,
+     "modules/m4": 99,
+     "modules/m3": 55,
+     "docs/reports": 29,
+     "tools/paper1_text": 20,
+     "(root)": 16,
+     "apps/demo": 8,
+     "apps/services": 8,
+     "scripts/demo_pipeline": 7,
+     "scripts/multidataset": 7,
+     "data/splits": 4,
+     "docs/architecture": 3
+    },
+    "touches_m2_m3_m4": [
+     "m2",
+     "m3",
+     "m4"
+    ]
+   },
+   "relevance": "relevant",
+   "disposition": "multi-dataset manifests, phone maps, speaker splits, disjoint calibration; merged into the research branch; use the research tip instead",
+   "content_status": "fully contained in research branch"
+  },
+  {
+   "ref": "refs/heads/feat/multi-dataset-v2-buckeye",
+   "sha": "fb312e2321364feb32cd39c159fcf8857c8e88c2",
+   "commit_date": "2026-12-10T22:09:10+07:00",
+   "subject": "feat(multidataset): WS5 slide-parity metrics, leakage audit and v2 report",
+   "remote_status": "same",
+   "vs_research": {
+    "ahead": 0,
+    "behind": 119,
+    "merge_base": "fb312e2321364feb32cd39c159fcf8857c8e88c2",
+    "comparison": "merge-base",
+    "is_ancestor_of_base": true,
+    "is_descendant_of_base": false,
+    "changed_paths_since_merge_base": 0,
+    "changed_path_groups": {},
+    "touches_m2_m3_m4": []
+   },
+   "vs_main": {
+    "ahead": 60,
+    "behind": 3,
+    "merge_base": null,
+    "comparison": "unrelated histories: two-tree diff against base tip",
+    "is_ancestor_of_base": false,
+    "is_descendant_of_base": false,
+    "changed_paths_since_merge_base": 475,
+    "changed_path_groups": {
+     "modules/m2": 106,
+     "modules/m4": 99,
+     "docs/reports": 94,
+     "modules/m3": 55,
+     "tools/paper1_text": 20,
+     "(root)": 16,
+     "scripts/multidataset": 13,
+     "apps/demo": 8,
+     "apps/services": 8,
+     "scripts/demo_pipeline": 7,
+     "data/splits": 4,
+     "docs/architecture": 3
+    },
+    "touches_m2_m3_m4": [
+     "m2",
+     "m3",
+     "m4"
+    ]
+   },
+   "relevance": "relevant",
+   "disposition": "Buckeye ingestion, weighted/anchored M3 training, calibration profiles; merged into the research branch; use the research tip instead",
+   "content_status": "fully contained in research branch"
+  },
+  {
+   "ref": "refs/heads/feat/paper1-step1-baseline-freeze",
+   "sha": "32304b695331c6144879605361fafcb355926735",
+   "commit_date": "2026-12-24T22:46:28+07:00",
+   "subject": "Paper 1 step 1: freeze the baseline experiments",
+   "remote_status": "same",
+   "vs_research": {
+    "ahead": 0,
+    "behind": 91,
+    "merge_base": "32304b695331c6144879605361fafcb355926735",
+    "comparison": "merge-base",
+    "is_ancestor_of_base": true,
+    "is_descendant_of_base": false,
+    "changed_paths_since_merge_base": 0,
+    "changed_path_groups": {},
+    "touches_m2_m3_m4": []
+   },
+   "vs_main": {
+    "ahead": 88,
+    "behind": 3,
+    "merge_base": null,
+    "comparison": "unrelated histories: two-tree diff against base tip",
+    "is_ancestor_of_base": false,
+    "is_descendant_of_base": false,
+    "changed_paths_since_merge_base": 657,
+    "changed_path_groups": {
+     "docs/reports": 218,
+     "modules/m2": 106,
+     "modules/m4": 103,
+     "modules/m3": 60,
+     "scripts/multidataset": 51,
+     "tools/paper1_text": 20,
+     "(root)": 16,
+     "apps/services": 10,
+     "apps/demo": 8,
+     "scripts/demo_pipeline": 7,
+     "data/splits": 5,
+     "tests/integration": 5
+    },
+    "touches_m2_m3_m4": [
+     "m2",
+     "m3",
+     "m4"
+    ]
+   },
+   "relevance": "relevant",
+   "disposition": "frozen baseline results and the OP2 fallback rule reused by the HANU code; merged into the research branch; use the research tip instead",
+   "content_status": "fully contained in research branch"
+  },
+  {
+   "ref": "refs/heads/feat/paper2-xai-v2",
+   "sha": "477017909128f13e9ccc1e7a01cd361dd0791885",
+   "commit_date": "2026-12-26T08:37:43+07:00",
+   "subject": "Name the R_TC denominator, give figure 4 headroom, export figures as PDF",
+   "remote_status": "same",
+   "vs_research": {
+    "ahead": 0,
+    "behind": 80,
+    "merge_base": "477017909128f13e9ccc1e7a01cd361dd0791885",
+    "comparison": "merge-base",
+    "is_ancestor_of_base": true,
+    "is_descendant_of_base": false,
+    "changed_paths_since_merge_base": 0,
+    "changed_path_groups": {},
+    "touches_m2_m3_m4": []
+   },
+   "vs_main": {
+    "ahead": 99,
+    "behind": 3,
+    "merge_base": null,
+    "comparison": "unrelated histories: two-tree diff against base tip",
+    "is_ancestor_of_base": false,
+    "is_descendant_of_base": false,
+    "changed_paths_since_merge_base": 692,
+    "changed_path_groups": {
+     "docs/reports": 237,
+     "modules/m2": 106,
+     "modules/m4": 103,
+     "modules/m3": 60,
+     "scripts/multidataset": 51,
+     "tools/paper1_text": 20,
+     "(root)": 16,
+     "scripts/xai": 13,
+     "apps/services": 10,
+     "apps/demo": 8,
+     "scripts/demo_pipeline": 7,
+     "scripts/tests": 7
+    },
+    "touches_m2_m3_m4": [
+     "m2",
+     "m3",
+     "m4"
+    ]
+   },
+   "relevance": "partly relevant",
+   "disposition": "explanation audit of DirectMDHead and 7c19bf8; no module change; merged into the research branch; use the research tip instead",
+   "content_status": "fully contained in research branch"
+  },
+  {
+   "ref": "refs/heads/feat/paper2-xai-v4-controls",
+   "sha": "374233d660f67b4ce6efc18788768e3ead35efa6",
+   "commit_date": "2026-12-27T00:34:12+07:00",
+   "subject": "Report v4: controls, external system, mitigation and planted edits",
+   "remote_status": "same",
+   "vs_research": {
+    "ahead": 0,
+    "behind": 73,
+    "merge_base": "374233d660f67b4ce6efc18788768e3ead35efa6",
+    "comparison": "merge-base",
+    "is_ancestor_of_base": true,
+    "is_descendant_of_base": false,
+    "changed_paths_since_merge_base": 0,
+    "changed_path_groups": {},
+    "touches_m2_m3_m4": []
+   },
+   "vs_main": {
+    "ahead": 106,
+    "behind": 3,
+    "merge_base": null,
+    "comparison": "unrelated histories: two-tree diff against base tip",
+    "is_ancestor_of_base": false,
+    "is_descendant_of_base": false,
+    "changed_paths_since_merge_base": 701,
+    "changed_path_groups": {
+     "docs/reports": 242,
+     "modules/m2": 106,
+     "modules/m4": 103,
+     "modules/m3": 60,
+     "scripts/multidataset": 51,
+     "tools/paper1_text": 20,
+     "(root)": 16,
+     "scripts/xai": 16,
+     "apps/services": 10,
+     "apps/demo": 8,
+     "scripts/tests": 8,
+     "scripts/demo_pipeline": 7
+    },
+    "touches_m2_m3_m4": [
+     "m2",
+     "m3",
+     "m4"
+    ]
+   },
+   "relevance": "partly relevant",
+   "disposition": "controls and mitigation for the same audit; no module change; merged into the research branch; use the research tip instead",
+   "content_status": "fully contained in research branch"
+  },
+  {
+   "ref": "refs/heads/feat/v3-encoder-finetune-and-insertion",
+   "sha": "c55e62edf6b75b54e6296fca9676131a233d8b03",
+   "commit_date": "2026-12-16T16:23:10+07:00",
+   "subject": "WS1: complete the standard 900-utterance L2-ARCTIC test",
+   "remote_status": "same",
+   "vs_research": {
+    "ahead": 0,
+    "behind": 92,
+    "merge_base": "c55e62edf6b75b54e6296fca9676131a233d8b03",
+    "comparison": "merge-base",
+    "is_ancestor_of_base": true,
+    "is_descendant_of_base": false,
+    "changed_paths_since_merge_base": 0,
+    "changed_path_groups": {},
+    "touches_m2_m3_m4": []
+   },
+   "vs_main": {
+    "ahead": 87,
+    "behind": 3,
+    "merge_base": null,
+    "comparison": "unrelated histories: two-tree diff against base tip",
+    "is_ancestor_of_base": false,
+    "is_descendant_of_base": false,
+    "changed_paths_since_merge_base": 633,
+    "changed_path_groups": {
+     "docs/reports": 203,
+     "modules/m2": 106,
+     "modules/m4": 103,
+     "modules/m3": 60,
+     "scripts/multidataset": 43,
+     "tools/paper1_text": 20,
+     "(root)": 16,
+     "apps/services": 10,
+     "apps/demo": 8,
+     "scripts/demo_pipeline": 7,
+     "data/splits": 5,
+     "tests/integration": 5
+    },
+    "touches_m2_m3_m4": [
+     "m2",
+     "m3",
+     "m4"
+    ]
+   },
+   "relevance": "relevant",
+   "disposition": "c55e62e itself: raw-audio XLS-R fine-tuning, DirectMDHead, 6-speaker benchmark; the code pin of the HANU experiment",
+   "content_status": "fully contained in research branch"
+  },
+  {
+   "ref": "refs/heads/feat/xai-faithfulness-audit",
+   "sha": "dfc58afaba237b0982ab458fc38588a75854335e",
+   "commit_date": "2026-12-25T20:13:59+07:00",
+   "subject": "Fix CI for the XAI audit: lint, type annotations, optional test packages",
+   "remote_status": "same",
+   "vs_research": {
+    "ahead": 0,
+    "behind": 87,
+    "merge_base": "dfc58afaba237b0982ab458fc38588a75854335e",
+    "comparison": "merge-base",
+    "is_ancestor_of_base": true,
+    "is_descendant_of_base": false,
+    "changed_paths_since_merge_base": 0,
+    "changed_path_groups": {},
+    "touches_m2_m3_m4": []
+   },
+   "vs_main": {
+    "ahead": 92,
+    "behind": 3,
+    "merge_base": null,
+    "comparison": "unrelated histories: two-tree diff against base tip",
+    "is_ancestor_of_base": false,
+    "is_descendant_of_base": false,
+    "changed_paths_since_merge_base": 678,
+    "changed_path_groups": {
+     "docs/reports": 229,
+     "modules/m2": 106,
+     "modules/m4": 103,
+     "modules/m3": 60,
+     "scripts/multidataset": 51,
+     "tools/paper1_text": 20,
+     "(root)": 16,
+     "apps/services": 10,
+     "apps/demo": 8,
+     "scripts/xai": 8,
+     "scripts/demo_pipeline": 7,
+     "scripts/tests": 6
+    },
+    "touches_m2_m3_m4": [
+     "m2",
+     "m3",
+     "m4"
+    ]
+   },
+   "relevance": "partly relevant",
+   "disposition": "explanation audit; no module change; merged into the research branch; use the research tip instead",
+   "content_status": "fully contained in research branch"
+  },
+  {
+   "ref": "refs/heads/feat/xai-faithfulness-v2",
+   "sha": "51f96bfd30c84565a18d3db4e03b3bd0a5644145",
+   "commit_date": "2026-12-28T10:07:27+07:00",
+   "subject": "xai v2: handoff after the push, CI result",
+   "remote_status": "same",
+   "vs_research": {
+    "ahead": 0,
+    "behind": 52,
+    "merge_base": "51f96bfd30c84565a18d3db4e03b3bd0a5644145",
+    "comparison": "merge-base",
+    "is_ancestor_of_base": true,
+    "is_descendant_of_base": false,
+    "changed_paths_since_merge_base": 0,
+    "changed_path_groups": {},
+    "touches_m2_m3_m4": []
+   },
+   "vs_main": {
+    "ahead": 127,
+    "behind": 3,
+    "merge_base": null,
+    "comparison": "unrelated histories: two-tree diff against base tip",
+    "is_ancestor_of_base": false,
+    "is_descendant_of_base": false,
+    "changed_paths_since_merge_base": 818,
+    "changed_path_groups": {
+     "docs/reports": 272,
+     "modules/m2": 106,
+     "modules/m4": 103,
+     "modules/m3": 60,
+     "scripts/multidataset": 51,
+     "results/xai_faithfulness_v2": 50,
+     "scripts/xai_v2": 35,
+     "tools/paper1_text": 20,
+     "(root)": 17,
+     "scripts/tests": 16,
+     "apps/services": 10,
+     "apps/demo": 8
+    },
+    "touches_m2_m3_m4": [
+     "m2",
+     "m3",
+     "m4"
+    ]
+   },
+   "relevance": "partly relevant",
+   "disposition": "explanation audit, selective prediction; no module change; merged into the research branch; use the research tip instead",
+   "content_status": "fully contained in research branch"
+  },
+  {
+   "ref": "refs/heads/feat/xai-faithfulness-v2-autonomous",
+   "sha": "e5151198b35f03b4d8fed67b83b2f7292a9af00d",
+   "commit_date": "2026-12-28T13:47:05+07:00",
+   "subject": "xai v2 autonomous: record the CI result [skip ci]",
+   "remote_status": "same",
+   "vs_research": {
+    "ahead": 0,
+    "behind": 40,
+    "merge_base": "e5151198b35f03b4d8fed67b83b2f7292a9af00d",
+    "comparison": "merge-base",
+    "is_ancestor_of_base": true,
+    "is_descendant_of_base": false,
+    "changed_paths_since_merge_base": 0,
+    "changed_path_groups": {},
+    "touches_m2_m3_m4": []
+   },
+   "vs_main": {
+    "ahead": 139,
+    "behind": 3,
+    "merge_base": null,
+    "comparison": "unrelated histories: two-tree diff against base tip",
+    "is_ancestor_of_base": false,
+    "is_descendant_of_base": false,
+    "changed_paths_since_merge_base": 900,
+    "changed_path_groups": {
+     "docs/reports": 300,
+     "modules/m2": 106,
+     "modules/m4": 103,
+     "modules/m3": 60,
+     "scripts/multidataset": 51,
+     "results/xai_faithfulness_v2": 50,
+     "scripts/xai_v2": 35,
+     "results/xai_faithfulness_v2_autonomous": 27,
+     "scripts/xai_v2_autonomous": 22,
+     "scripts/tests": 21,
+     "tools/paper1_text": 20,
+     "(root)": 17
+    },
+    "touches_m2_m3_m4": [
+     "m2",
+     "m3",
+     "m4"
+    ]
+   },
+   "relevance": "partly relevant",
+   "disposition": "explanation audit on reserved speakers; no module change; merged into the research branch; use the research tip instead",
+   "content_status": "fully contained in research branch"
+  },
+  {
+   "ref": "refs/heads/fix/calibration-temperature-and-m3-health",
+   "sha": "d57c627b3fa8dde088ef3bef551022407ddf4e49",
+   "commit_date": "2027-01-01T13:34:56+07:00",
+   "subject": "fix(demo): listen on loopback by default and never open a share link",
+   "remote_status": "same",
+   "vs_research": {
+    "ahead": 0,
+    "behind": 5,
+    "merge_base": "d57c627b3fa8dde088ef3bef551022407ddf4e49",
+    "comparison": "merge-base",
+    "is_ancestor_of_base": true,
+    "is_descendant_of_base": false,
+    "changed_paths_since_merge_base": 0,
+    "changed_path_groups": {},
+    "touches_m2_m3_m4": []
+   },
+   "vs_main": {
+    "ahead": 174,
+    "behind": 3,
+    "merge_base": null,
+    "comparison": "unrelated histories: two-tree diff against base tip",
+    "is_ancestor_of_base": false,
+    "is_descendant_of_base": false,
+    "changed_paths_since_merge_base": 1011,
+    "changed_path_groups": {
+     "docs/reports": 313,
+     "modules/m2": 106,
+     "modules/m4": 103,
+     "modules/m3": 60,
+     "scripts/multidataset": 51,
+     "results/xai_faithfulness_v2": 50,
+     "scripts/xai_v2": 35,
+     "research/analysis": 27,
+     "results/xai_faithfulness_v2_autonomous": 27,
+     "scripts/tests": 23,
+     "research/phase2_5": 22,
+     "scripts/xai_v2_autonomous": 22
+    },
+    "touches_m2_m3_m4": [
+     "m2",
+     "m3",
+     "m4"
+    ]
+   },
+   "relevance": "relevant",
+   "disposition": "binds M4 calibration scope to posterior temperature; merged into the research branch; use the research tip instead",
+   "content_status": "fully contained in research branch"
+  },
+  {
+   "ref": "refs/heads/fix/m2-m3-m4-contract-integrity",
+   "sha": "d19b8d35baeb4e15ef6c834b3124543d5b50f2fe",
+   "commit_date": "2027-01-01T17:49:44+07:00",
+   "subject": "docs: restore the publication audit report",
+   "remote_status": "same",
+   "vs_research": {
+    "ahead": 0,
+    "behind": 0,
+    "merge_base": "d19b8d35baeb4e15ef6c834b3124543d5b50f2fe",
+    "comparison": "merge-base",
+    "is_ancestor_of_base": true,
+    "is_descendant_of_base": true,
+    "changed_paths_since_merge_base": 0,
+    "changed_path_groups": {},
+    "touches_m2_m3_m4": []
+   },
+   "vs_main": {
+    "ahead": 179,
+    "behind": 3,
+    "merge_base": null,
+    "comparison": "unrelated histories: two-tree diff against base tip",
+    "is_ancestor_of_base": false,
+    "is_descendant_of_base": false,
+    "changed_paths_since_merge_base": 1026,
+    "changed_path_groups": {
+     "docs/reports": 313,
+     "modules/m2": 107,
+     "modules/m4": 105,
+     "modules/m3": 61,
+     "scripts/multidataset": 51,
+     "results/xai_faithfulness_v2": 50,
+     "scripts/xai_v2": 35,
+     "research/analysis": 27,
+     "results/xai_faithfulness_v2_autonomous": 27,
+     "scripts/tests": 23,
+     "research/phase2_5": 22,
+     "scripts/xai_v2_autonomous": 22
+    },
+    "touches_m2_m3_m4": [
+     "m2",
+     "m3",
+     "m4"
+    ]
+   },
+   "relevance": "relevant",
+   "disposition": "research branch tip"
+  },
+  {
+   "ref": "refs/heads/research/asa-unified-pronunciation-assessment",
+   "sha": "fabe81aca64780bb47d4c00363848bf98019db09",
+   "commit_date": "2026-12-31T23:27:20+07:00",
+   "subject": "research: record phase 3 content commit in handoff",
+   "remote_status": "same",
+   "vs_research": {
+    "ahead": 0,
+    "behind": 10,
+    "merge_base": "fabe81aca64780bb47d4c00363848bf98019db09",
+    "comparison": "merge-base",
+    "is_ancestor_of_base": true,
+    "is_descendant_of_base": false,
+    "changed_paths_since_merge_base": 0,
+    "changed_path_groups": {},
+    "touches_m2_m3_m4": []
+   },
+   "vs_main": {
+    "ahead": 169,
+    "behind": 3,
+    "merge_base": null,
+    "comparison": "unrelated histories: two-tree diff against base tip",
+    "is_ancestor_of_base": false,
+    "is_descendant_of_base": false,
+    "changed_paths_since_merge_base": 1006,
+    "changed_path_groups": {
+     "docs/reports": 313,
+     "modules/m2": 106,
+     "modules/m4": 103,
+     "modules/m3": 60,
+     "scripts/multidataset": 51,
+     "results/xai_faithfulness_v2": 50,
+     "scripts/xai_v2": 35,
+     "research/analysis": 27,
+     "results/xai_faithfulness_v2_autonomous": 27,
+     "scripts/tests": 23,
+     "research/phase2_5": 22,
+     "scripts/xai_v2_autonomous": 22
+    },
+    "touches_m2_m3_m4": [
+     "m2",
+     "m3",
+     "m4"
+    ]
+   },
+   "relevance": "relevant",
+   "disposition": "research documents and HANU annotation-design gate; no module change; merged into the research branch; use the research tip instead",
+   "content_status": "fully contained in research branch"
+  },
+  {
+   "ref": "refs/heads/review-fixes",
+   "sha": "2ee6053692d1a80f11021c33e83d573b8f3e80a0",
+   "commit_date": "2026-12-10T12:19:33+07:00",
+   "subject": "Add external validation on 20 non-Vietnamese L2-ARCTIC speakers",
+   "remote_status": "same",
+   "vs_research": {
+    "ahead": 0,
+    "behind": 130,
+    "merge_base": "2ee6053692d1a80f11021c33e83d573b8f3e80a0",
+    "comparison": "merge-base",
+    "is_ancestor_of_base": true,
+    "is_descendant_of_base": false,
+    "changed_paths_since_merge_base": 0,
+    "changed_path_groups": {},
+    "touches_m2_m3_m4": []
+   },
+   "vs_main": {
+    "ahead": 49,
+    "behind": 3,
+    "merge_base": null,
+    "comparison": "unrelated histories: two-tree diff against base tip",
+    "is_ancestor_of_base": false,
+    "is_descendant_of_base": false,
+    "changed_paths_since_merge_base": 370,
+    "changed_path_groups": {
+     "modules/m2": 106,
+     "modules/m4": 97,
+     "modules/m3": 49,
+     "tools/paper1_text": 20,
+     "(root)": 16,
+     "docs/reports": 14,
+     "apps/demo": 8,
+     "apps/services": 8,
+     "scripts/demo_pipeline": 7,
+     "docs/architecture": 3,
+     "docs/screenshots": 3,
+     "tests/integration": 3
+    },
+    "touches_m2_m3_m4": [
+     "m2",
+     "m3",
+     "m4"
+    ]
+   },
+   "relevance": "relevant",
+   "disposition": "contains 7c19bf8: LayerNorm CTC head, LOSO rerun, metric fixes; merged into the research branch; use the research tip instead",
+   "content_status": "fully contained in research branch"
+  },
+  {
+   "ref": "refs/remotes/origin/HEAD",
+   "sha": "2fb8ed5e50f858a50ed8afd0a672afd40067d03f",
+   "commit_date": "2026-11-22T16:20:57+07:00",
+   "subject": "Add reproducible example inputs and G2P output",
+   "symref_to": "refs/remotes/origin/main",
+   "vs_research": {
+    "ahead": 3,
+    "behind": 179,
+    "merge_base": null,
+    "comparison": "unrelated histories: two-tree diff against base tip",
+    "is_ancestor_of_base": false,
+    "is_descendant_of_base": false,
+    "changed_paths_since_merge_base": 1026,
+    "changed_path_groups": {
+     "docs/reports": 313,
+     "modules/m4": 102,
+     "modules/m3": 61,
+     "scripts/multidataset": 51,
+     "results/xai_faithfulness_v2": 50,
+     "src/asa_m2": 42,
+     "scripts/xai_v2": 35,
+     "research/analysis": 27,
+     "results/xai_faithfulness_v2_autonomous": 27,
+     "scripts/tests": 23,
+     "research/phase2_5": 22,
+     "scripts/xai_v2_autonomous": 22
+    },
+    "touches_m2_m3_m4": [
+     "m2",
+     "m3",
+     "m4"
+    ]
+   },
+   "vs_main": {
+    "ahead": 0,
+    "behind": 0,
+    "merge_base": "2fb8ed5e50f858a50ed8afd0a672afd40067d03f",
+    "comparison": "merge-base",
+    "is_ancestor_of_base": true,
+    "is_descendant_of_base": true,
+    "changed_paths_since_merge_base": 0,
+    "changed_path_groups": {},
+    "touches_m2_m3_m4": []
+   },
+   "relevance": "alias",
+   "disposition": "symbolic ref to origin/main"
+  },
+  {
+   "ref": "refs/remotes/origin/asa-full",
+   "sha": "137aebc7a6ae4a2c55cf8f86da1ea1dc53621921",
+   "commit_date": "2026-12-28T15:26:42+07:00",
+   "subject": "Merge Paper 2 v4 controls into the full ASA branch",
+   "has_local": true,
+   "vs_research": {
+    "ahead": 0,
+    "behind": 25,
+    "merge_base": "137aebc7a6ae4a2c55cf8f86da1ea1dc53621921",
+    "comparison": "merge-base",
+    "is_ancestor_of_base": true,
+    "is_descendant_of_base": false,
+    "changed_paths_since_merge_base": 0,
+    "changed_path_groups": {},
+    "touches_m2_m3_m4": []
+   },
+   "vs_main": {
+    "ahead": 154,
+    "behind": 3,
+    "merge_base": null,
+    "comparison": "unrelated histories: two-tree diff against base tip",
+    "is_ancestor_of_base": false,
+    "is_descendant_of_base": false,
+    "changed_paths_since_merge_base": 923,
+    "changed_path_groups": {
+     "docs/reports": 313,
+     "modules/m2": 106,
+     "modules/m4": 103,
+     "modules/m3": 60,
+     "scripts/multidataset": 51,
+     "results/xai_faithfulness_v2": 50,
+     "scripts/xai_v2": 35,
+     "results/xai_faithfulness_v2_autonomous": 27,
+     "scripts/tests": 23,
+     "scripts/xai_v2_autonomous": 22,
+     "tools/paper1_text": 20,
+     "(root)": 17
+    },
+    "touches_m2_m3_m4": [
+     "m2",
+     "m3",
+     "m4"
+    ]
+   },
+   "relevance": "partly relevant",
+   "disposition": "integration merge of the XAI lines; no module code beyond c55e62e; merged into the research branch; use the research tip instead",
+   "content_status": "fully contained in research branch"
+  },
+  {
+   "ref": "refs/remotes/origin/asa-platform-monorepo",
+   "sha": "adfbdada23b1f94d7d2506a555e3c858cfca5523",
+   "commit_date": "2026-11-29T19:36:41+07:00",
+   "subject": "Fix M3 and M4 CI environments",
+   "has_local": true,
+   "vs_research": {
+    "ahead": 0,
+    "behind": 176,
+    "merge_base": "adfbdada23b1f94d7d2506a555e3c858cfca5523",
+    "comparison": "merge-base",
+    "is_ancestor_of_base": true,
+    "is_descendant_of_base": false,
+    "changed_paths_since_merge_base": 0,
+    "changed_path_groups": {},
+    "touches_m2_m3_m4": []
+   },
+   "vs_main": {
+    "ahead": 3,
+    "behind": 3,
+    "merge_base": null,
+    "comparison": "unrelated histories: two-tree diff against base tip",
+    "is_ancestor_of_base": false,
+    "is_descendant_of_base": false,
+    "changed_paths_since_merge_base": 291,
+    "changed_path_groups": {
+     "modules/m2": 103,
+     "modules/m4": 92,
+     "modules/m3": 42,
+     "(root)": 13,
+     "apps/services": 8,
+     "apps/demo": 6,
+     "docs/architecture": 3,
+     "docs/screenshots": 3,
+     "tests/integration": 3,
+     "contracts/m2": 2,
+     "contracts/m3": 2,
+     "contracts/m4": 2
+    },
+    "touches_m2_m3_m4": [
+     "m2",
+     "m3",
+     "m4"
+    ]
+   },
+   "relevance": "relevant (historical)",
+   "disposition": "initial M2/M3/M4 monorepo; merged into the research branch; use the research tip instead",
+   "content_status": "fully contained in research branch"
+  },
+  {
+   "ref": "refs/remotes/origin/codex/demo-cli",
+   "sha": "b5d27bff90c1ca10a26bb1aec699904f1b69e9d0",
+   "commit_date": "2026-12-08T15:47:05+07:00",
+   "subject": "feat(scripts): add M2-M4 demo CLI",
+   "has_local": true,
+   "vs_research": {
+    "ahead": 0,
+    "behind": 167,
+    "merge_base": "b5d27bff90c1ca10a26bb1aec699904f1b69e9d0",
+    "comparison": "merge-base",
+    "is_ancestor_of_base": true,
+    "is_descendant_of_base": false,
+    "changed_paths_since_merge_base": 0,
+    "changed_path_groups": {},
+    "touches_m2_m3_m4": []
+   },
+   "vs_main": {
+    "ahead": 12,
+    "behind": 3,
+    "merge_base": null,
+    "comparison": "unrelated histories: two-tree diff against base tip",
+    "is_ancestor_of_base": false,
+    "is_descendant_of_base": false,
+    "changed_paths_since_merge_base": 327,
+    "changed_path_groups": {
+     "modules/m2": 106,
+     "modules/m4": 92,
+     "modules/m3": 43,
+     "tools/paper1_text": 20,
+     "(root)": 13,
+     "docs/reports": 9,
+     "apps/services": 8,
+     "apps/demo": 6,
+     "docs/architecture": 3,
+     "docs/screenshots": 3,
+     "tests/integration": 3,
+     "contracts/m2": 2
+    },
+    "touches_m2_m3_m4": [
+     "m2",
+     "m3",
+     "m4"
+    ]
+   },
+   "relevance": "not relevant",
+   "disposition": "demo command line; merged into the research branch; use the research tip instead",
+   "content_status": "fully contained in research branch"
+  },
+  {
+   "ref": "refs/remotes/origin/codex/m3-colab-training",
+   "sha": "53e6463f523283679bd7d0fdd07112ba2d405960",
+   "commit_date": "2026-12-07T22:07:46+07:00",
+   "subject": "docs: add M3 LOSO run evidence",
+   "has_local": true,
+   "vs_research": {
+    "ahead": 0,
+    "behind": 164,
+    "merge_base": "53e6463f523283679bd7d0fdd07112ba2d405960",
+    "comparison": "merge-base",
+    "is_ancestor_of_base": true,
+    "is_descendant_of_base": false,
+    "changed_paths_since_merge_base": 0,
+    "changed_path_groups": {},
+    "touches_m2_m3_m4": []
+   },
+   "vs_main": {
+    "ahead": 15,
+    "behind": 3,
+    "merge_base": null,
+    "comparison": "unrelated histories: two-tree diff against base tip",
+    "is_ancestor_of_base": false,
+    "is_descendant_of_base": false,
+    "changed_paths_since_merge_base": 326,
+    "changed_path_groups": {
+     "modules/m2": 103,
+     "modules/m4": 92,
+     "modules/m3": 47,
+     "tools/paper1_text": 20,
+     "(root)": 13,
+     "apps/services": 8,
+     "apps/demo": 6,
+     "docs/reports": 4,
+     "docs/architecture": 3,
+     "docs/screenshots": 3,
+     "tests/integration": 3,
+     "contracts/m2": 2
+    },
+    "touches_m2_m3_m4": [
+     "m2",
+     "m3",
+     "m4"
+    ]
+   },
+   "relevance": "relevant (historical)",
+   "disposition": "first M3 Colab training and LOSO evidence, before the LayerNorm fix 9baf915; merged into the research branch; use the research tip instead",
+   "content_status": "fully contained in research branch"
+  },
+  {
+   "ref": "refs/remotes/origin/codex/m3-diagnosis",
+   "sha": "d77cf3f8e2442c0037600b7f37af98ff9c08f487",
+   "commit_date": "2026-12-08T14:44:52+07:00",
+   "subject": "fix: restore M3 Colab smoke preset",
+   "has_local": true,
+   "vs_research": {
+    "ahead": 0,
+    "behind": 168,
+    "merge_base": "d77cf3f8e2442c0037600b7f37af98ff9c08f487",
+    "comparison": "merge-base",
+    "is_ancestor_of_base": true,
+    "is_descendant_of_base": false,
+    "changed_paths_since_merge_base": 0,
+    "changed_path_groups": {},
+    "touches_m2_m3_m4": []
+   },
+   "vs_main": {
+    "ahead": 11,
+    "behind": 3,
+    "merge_base": null,
+    "comparison": "unrelated histories: two-tree diff against base tip",
+    "is_ancestor_of_base": false,
+    "is_descendant_of_base": false,
+    "changed_paths_since_merge_base": 325,
+    "changed_path_groups": {
+     "modules/m2": 106,
+     "modules/m4": 92,
+     "modules/m3": 43,
+     "tools/paper1_text": 20,
+     "(root)": 13,
+     "docs/reports": 9,
+     "apps/services": 8,
+     "apps/demo": 6,
+     "docs/architecture": 3,
+     "docs/screenshots": 3,
+     "tests/integration": 3,
+     "contracts/m2": 2
+    },
+    "touches_m2_m3_m4": [
+     "m2",
+     "m3",
+     "m4"
+    ]
+   },
+   "relevance": "relevant (historical)",
+   "disposition": "M3 PER diagnosis and hidden-layer study; merged into the research branch; use the research tip instead",
+   "content_status": "fully contained in research branch"
+  },
+  {
+   "ref": "refs/remotes/origin/codex/mfa-env",
+   "sha": "0023e604db950e36d6fc3826463f2a3846829097",
+   "commit_date": "2026-12-08T16:12:15+07:00",
+   "subject": "build: make MFA environment reproducible",
+   "has_local": true,
+   "vs_research": {
+    "ahead": 0,
+    "behind": 167,
+    "merge_base": "0023e604db950e36d6fc3826463f2a3846829097",
+    "comparison": "merge-base",
+    "is_ancestor_of_base": true,
+    "is_descendant_of_base": false,
+    "changed_paths_since_merge_base": 0,
+    "changed_path_groups": {},
+    "touches_m2_m3_m4": []
+   },
+   "vs_main": {
+    "ahead": 12,
+    "behind": 3,
+    "merge_base": null,
+    "comparison": "unrelated histories: two-tree diff against base tip",
+    "is_ancestor_of_base": false,
+    "is_descendant_of_base": false,
+    "changed_paths_since_merge_base": 329,
+    "changed_path_groups": {
+     "modules/m2": 106,
+     "modules/m4": 92,
+     "modules/m3": 43,
+     "tools/paper1_text": 20,
+     "(root)": 14,
+     "docs/reports": 9,
+     "apps/services": 8,
+     "apps/demo": 6,
+     "docs/architecture": 3,
+     "docs/screenshots": 3,
+     "tests/integration": 3,
+     "contracts/m2": 2
+    },
+    "touches_m2_m3_m4": [
+     "m2",
+     "m3",
+     "m4"
+    ]
+   },
+   "relevance": "partly relevant",
+   "disposition": "reproducible MFA environment; merged into the research branch; use the research tip instead",
+   "content_status": "fully contained in research branch"
+  },
+  {
+   "ref": "refs/remotes/origin/demo",
+   "sha": "aff2fe554e3012bb5a96154d9844a99b5aebffde",
+   "commit_date": "2026-12-09T08:56:59+07:00",
+   "subject": "fix(demo,services): wire M4 calibration, harden M2 cleanup, and fix UI edge cases",
+   "has_local": true,
+   "vs_research": {
+    "ahead": 0,
+    "behind": 148,
+    "merge_base": "aff2fe554e3012bb5a96154d9844a99b5aebffde",
+    "comparison": "merge-base",
+    "is_ancestor_of_base": true,
+    "is_descendant_of_base": false,
+    "changed_paths_since_merge_base": 0,
+    "changed_path_groups": {},
+    "touches_m2_m3_m4": []
+   },
+   "vs_main": {
+    "ahead": 31,
+    "behind": 3,
+    "merge_base": null,
+    "comparison": "unrelated histories: two-tree diff against base tip",
+    "is_ancestor_of_base": false,
+    "is_descendant_of_base": false,
+    "changed_paths_since_merge_base": 346,
+    "changed_path_groups": {
+     "modules/m2": 106,
+     "modules/m4": 93,
+     "modules/m3": 47,
+     "tools/paper1_text": 20,
+     "(root)": 14,
+     "docs/reports": 12,
+     "apps/services": 8,
+     "apps/demo": 7,
+     "docs/architecture": 3,
+     "docs/screenshots": 3,
+     "tests/integration": 3,
+     "contracts/m2": 2
+    },
+    "touches_m2_m3_m4": [
+     "m2",
+     "m3",
+     "m4"
+    ]
+   },
+   "relevance": "relevant (historical)",
+   "disposition": "adds nested M4 LOSO evaluation and demo/service wiring; merged into the research branch; use the research tip instead",
+   "content_status": "fully contained in research branch"
+  },
+  {
+   "ref": "refs/remotes/origin/feat/hanu-full-finetune",
+   "sha": "d5c3f022186438d6194e3575b2b367b77de44470",
+   "commit_date": "2026-12-25T20:01:21+07:00",
+   "subject": "Full fine-tune XLS-R on HANU with uncertainty-filtered pseudo-labels",
+   "has_local": false,
+   "vs_research": {
+    "ahead": 1,
+    "behind": 92,
+    "merge_base": "c55e62edf6b75b54e6296fca9676131a233d8b03",
+    "comparison": "merge-base",
+    "is_ancestor_of_base": false,
+    "is_descendant_of_base": false,
+    "changed_paths_since_merge_base": 49,
+    "changed_path_groups": {
+     "experiments/hanu-full-ft": 49
+    },
+    "touches_m2_m3_m4": []
+   },
+   "vs_main": {
+    "ahead": 88,
+    "behind": 3,
+    "merge_base": null,
+    "comparison": "unrelated histories: two-tree diff against base tip",
+    "is_ancestor_of_base": false,
+    "is_descendant_of_base": false,
+    "changed_paths_since_merge_base": 682,
+    "changed_path_groups": {
+     "docs/reports": 203,
+     "modules/m2": 106,
+     "modules/m4": 103,
+     "modules/m3": 60,
+     "experiments/hanu-full-ft": 49,
+     "scripts/multidataset": 43,
+     "tools/paper1_text": 20,
+     "(root)": 16,
+     "apps/services": 10,
+     "apps/demo": 8,
+     "scripts/demo_pipeline": 7,
+     "data/splits": 5
+    },
+    "touches_m2_m3_m4": [
+     "m2",
+     "m3",
+     "m4"
+    ]
+   },
+   "relevance": "relevant",
+   "disposition": "the HANU full fine-tune experiment; one commit on c55e62e, only adds experiments/hanu-full-ft; not merged"
+  },
+  {
+   "ref": "refs/remotes/origin/feat/multi-dataset-m3-m4",
+   "sha": "6863c05e528ae652e8897b33462e4c1d4177904c",
+   "commit_date": "2026-12-10T17:13:55+07:00",
+   "subject": "style(multidataset): pass root ruff and mypy in CI",
+   "has_local": true,
+   "vs_research": {
+    "ahead": 0,
+    "behind": 123,
+    "merge_base": "6863c05e528ae652e8897b33462e4c1d4177904c",
+    "comparison": "merge-base",
+    "is_ancestor_of_base": true,
+    "is_descendant_of_base": false,
+    "changed_paths_since_merge_base": 0,
+    "changed_path_groups": {},
+    "touches_m2_m3_m4": []
+   },
+   "vs_main": {
+    "ahead": 56,
+    "behind": 3,
+    "merge_base": null,
+    "comparison": "unrelated histories: two-tree diff against base tip",
+    "is_ancestor_of_base": false,
+    "is_descendant_of_base": false,
+    "changed_paths_since_merge_base": 404,
+    "changed_path_groups": {
+     "modules/m2": 106,
+     "modules/m4": 99,
+     "modules/m3": 55,
+     "docs/reports": 29,
+     "tools/paper1_text": 20,
+     "(root)": 16,
+     "apps/demo": 8,
+     "apps/services": 8,
+     "scripts/demo_pipeline": 7,
+     "scripts/multidataset": 7,
+     "data/splits": 4,
+     "docs/architecture": 3
+    },
+    "touches_m2_m3_m4": [
+     "m2",
+     "m3",
+     "m4"
+    ]
+   },
+   "relevance": "relevant",
+   "disposition": "multi-dataset manifests, phone maps, speaker splits, disjoint calibration; merged into the research branch; use the research tip instead",
+   "content_status": "fully contained in research branch"
+  },
+  {
+   "ref": "refs/remotes/origin/feat/multi-dataset-v2-buckeye",
+   "sha": "fb312e2321364feb32cd39c159fcf8857c8e88c2",
+   "commit_date": "2026-12-10T22:09:10+07:00",
+   "subject": "feat(multidataset): WS5 slide-parity metrics, leakage audit and v2 report",
+   "has_local": true,
+   "vs_research": {
+    "ahead": 0,
+    "behind": 119,
+    "merge_base": "fb312e2321364feb32cd39c159fcf8857c8e88c2",
+    "comparison": "merge-base",
+    "is_ancestor_of_base": true,
+    "is_descendant_of_base": false,
+    "changed_paths_since_merge_base": 0,
+    "changed_path_groups": {},
+    "touches_m2_m3_m4": []
+   },
+   "vs_main": {
+    "ahead": 60,
+    "behind": 3,
+    "merge_base": null,
+    "comparison": "unrelated histories: two-tree diff against base tip",
+    "is_ancestor_of_base": false,
+    "is_descendant_of_base": false,
+    "changed_paths_since_merge_base": 475,
+    "changed_path_groups": {
+     "modules/m2": 106,
+     "modules/m4": 99,
+     "docs/reports": 94,
+     "modules/m3": 55,
+     "tools/paper1_text": 20,
+     "(root)": 16,
+     "scripts/multidataset": 13,
+     "apps/demo": 8,
+     "apps/services": 8,
+     "scripts/demo_pipeline": 7,
+     "data/splits": 4,
+     "docs/architecture": 3
+    },
+    "touches_m2_m3_m4": [
+     "m2",
+     "m3",
+     "m4"
+    ]
+   },
+   "relevance": "relevant",
+   "disposition": "Buckeye ingestion, weighted/anchored M3 training, calibration profiles; merged into the research branch; use the research tip instead",
+   "content_status": "fully contained in research branch"
+  },
+  {
+   "ref": "refs/remotes/origin/feat/paper1-step1-baseline-freeze",
+   "sha": "32304b695331c6144879605361fafcb355926735",
+   "commit_date": "2026-12-24T22:46:28+07:00",
+   "subject": "Paper 1 step 1: freeze the baseline experiments",
+   "has_local": true,
+   "vs_research": {
+    "ahead": 0,
+    "behind": 91,
+    "merge_base": "32304b695331c6144879605361fafcb355926735",
+    "comparison": "merge-base",
+    "is_ancestor_of_base": true,
+    "is_descendant_of_base": false,
+    "changed_paths_since_merge_base": 0,
+    "changed_path_groups": {},
+    "touches_m2_m3_m4": []
+   },
+   "vs_main": {
+    "ahead": 88,
+    "behind": 3,
+    "merge_base": null,
+    "comparison": "unrelated histories: two-tree diff against base tip",
+    "is_ancestor_of_base": false,
+    "is_descendant_of_base": false,
+    "changed_paths_since_merge_base": 657,
+    "changed_path_groups": {
+     "docs/reports": 218,
+     "modules/m2": 106,
+     "modules/m4": 103,
+     "modules/m3": 60,
+     "scripts/multidataset": 51,
+     "tools/paper1_text": 20,
+     "(root)": 16,
+     "apps/services": 10,
+     "apps/demo": 8,
+     "scripts/demo_pipeline": 7,
+     "data/splits": 5,
+     "tests/integration": 5
+    },
+    "touches_m2_m3_m4": [
+     "m2",
+     "m3",
+     "m4"
+    ]
+   },
+   "relevance": "relevant",
+   "disposition": "frozen baseline results and the OP2 fallback rule reused by the HANU code; merged into the research branch; use the research tip instead",
+   "content_status": "fully contained in research branch"
+  },
+  {
+   "ref": "refs/remotes/origin/feat/paper2-xai-v2",
+   "sha": "477017909128f13e9ccc1e7a01cd361dd0791885",
+   "commit_date": "2026-12-26T08:37:43+07:00",
+   "subject": "Name the R_TC denominator, give figure 4 headroom, export figures as PDF",
+   "has_local": true,
+   "vs_research": {
+    "ahead": 0,
+    "behind": 80,
+    "merge_base": "477017909128f13e9ccc1e7a01cd361dd0791885",
+    "comparison": "merge-base",
+    "is_ancestor_of_base": true,
+    "is_descendant_of_base": false,
+    "changed_paths_since_merge_base": 0,
+    "changed_path_groups": {},
+    "touches_m2_m3_m4": []
+   },
+   "vs_main": {
+    "ahead": 99,
+    "behind": 3,
+    "merge_base": null,
+    "comparison": "unrelated histories: two-tree diff against base tip",
+    "is_ancestor_of_base": false,
+    "is_descendant_of_base": false,
+    "changed_paths_since_merge_base": 692,
+    "changed_path_groups": {
+     "docs/reports": 237,
+     "modules/m2": 106,
+     "modules/m4": 103,
+     "modules/m3": 60,
+     "scripts/multidataset": 51,
+     "tools/paper1_text": 20,
+     "(root)": 16,
+     "scripts/xai": 13,
+     "apps/services": 10,
+     "apps/demo": 8,
+     "scripts/demo_pipeline": 7,
+     "scripts/tests": 7
+    },
+    "touches_m2_m3_m4": [
+     "m2",
+     "m3",
+     "m4"
+    ]
+   },
+   "relevance": "partly relevant",
+   "disposition": "explanation audit of DirectMDHead and 7c19bf8; no module change; merged into the research branch; use the research tip instead",
+   "content_status": "fully contained in research branch"
+  },
+  {
+   "ref": "refs/remotes/origin/feat/paper2-xai-v4-controls",
+   "sha": "374233d660f67b4ce6efc18788768e3ead35efa6",
+   "commit_date": "2026-12-27T00:34:12+07:00",
+   "subject": "Report v4: controls, external system, mitigation and planted edits",
+   "has_local": true,
+   "vs_research": {
+    "ahead": 0,
+    "behind": 73,
+    "merge_base": "374233d660f67b4ce6efc18788768e3ead35efa6",
+    "comparison": "merge-base",
+    "is_ancestor_of_base": true,
+    "is_descendant_of_base": false,
+    "changed_paths_since_merge_base": 0,
+    "changed_path_groups": {},
+    "touches_m2_m3_m4": []
+   },
+   "vs_main": {
+    "ahead": 106,
+    "behind": 3,
+    "merge_base": null,
+    "comparison": "unrelated histories: two-tree diff against base tip",
+    "is_ancestor_of_base": false,
+    "is_descendant_of_base": false,
+    "changed_paths_since_merge_base": 701,
+    "changed_path_groups": {
+     "docs/reports": 242,
+     "modules/m2": 106,
+     "modules/m4": 103,
+     "modules/m3": 60,
+     "scripts/multidataset": 51,
+     "tools/paper1_text": 20,
+     "(root)": 16,
+     "scripts/xai": 16,
+     "apps/services": 10,
+     "apps/demo": 8,
+     "scripts/tests": 8,
+     "scripts/demo_pipeline": 7
+    },
+    "touches_m2_m3_m4": [
+     "m2",
+     "m3",
+     "m4"
+    ]
+   },
+   "relevance": "partly relevant",
+   "disposition": "controls and mitigation for the same audit; no module change; merged into the research branch; use the research tip instead",
+   "content_status": "fully contained in research branch"
+  },
+  {
+   "ref": "refs/remotes/origin/feat/v3-encoder-finetune-and-insertion",
+   "sha": "c55e62edf6b75b54e6296fca9676131a233d8b03",
+   "commit_date": "2026-12-16T16:23:10+07:00",
+   "subject": "WS1: complete the standard 900-utterance L2-ARCTIC test",
+   "has_local": true,
+   "vs_research": {
+    "ahead": 0,
+    "behind": 92,
+    "merge_base": "c55e62edf6b75b54e6296fca9676131a233d8b03",
+    "comparison": "merge-base",
+    "is_ancestor_of_base": true,
+    "is_descendant_of_base": false,
+    "changed_paths_since_merge_base": 0,
+    "changed_path_groups": {},
+    "touches_m2_m3_m4": []
+   },
+   "vs_main": {
+    "ahead": 87,
+    "behind": 3,
+    "merge_base": null,
+    "comparison": "unrelated histories: two-tree diff against base tip",
+    "is_ancestor_of_base": false,
+    "is_descendant_of_base": false,
+    "changed_paths_since_merge_base": 633,
+    "changed_path_groups": {
+     "docs/reports": 203,
+     "modules/m2": 106,
+     "modules/m4": 103,
+     "modules/m3": 60,
+     "scripts/multidataset": 43,
+     "tools/paper1_text": 20,
+     "(root)": 16,
+     "apps/services": 10,
+     "apps/demo": 8,
+     "scripts/demo_pipeline": 7,
+     "data/splits": 5,
+     "tests/integration": 5
+    },
+    "touches_m2_m3_m4": [
+     "m2",
+     "m3",
+     "m4"
+    ]
+   },
+   "relevance": "relevant",
+   "disposition": "c55e62e itself: raw-audio XLS-R fine-tuning, DirectMDHead, 6-speaker benchmark; the code pin of the HANU experiment",
+   "content_status": "fully contained in research branch"
+  },
+  {
+   "ref": "refs/remotes/origin/feat/xai-faithfulness-audit",
+   "sha": "dfc58afaba237b0982ab458fc38588a75854335e",
+   "commit_date": "2026-12-25T20:13:59+07:00",
+   "subject": "Fix CI for the XAI audit: lint, type annotations, optional test packages",
+   "has_local": true,
+   "vs_research": {
+    "ahead": 0,
+    "behind": 87,
+    "merge_base": "dfc58afaba237b0982ab458fc38588a75854335e",
+    "comparison": "merge-base",
+    "is_ancestor_of_base": true,
+    "is_descendant_of_base": false,
+    "changed_paths_since_merge_base": 0,
+    "changed_path_groups": {},
+    "touches_m2_m3_m4": []
+   },
+   "vs_main": {
+    "ahead": 92,
+    "behind": 3,
+    "merge_base": null,
+    "comparison": "unrelated histories: two-tree diff against base tip",
+    "is_ancestor_of_base": false,
+    "is_descendant_of_base": false,
+    "changed_paths_since_merge_base": 678,
+    "changed_path_groups": {
+     "docs/reports": 229,
+     "modules/m2": 106,
+     "modules/m4": 103,
+     "modules/m3": 60,
+     "scripts/multidataset": 51,
+     "tools/paper1_text": 20,
+     "(root)": 16,
+     "apps/services": 10,
+     "apps/demo": 8,
+     "scripts/xai": 8,
+     "scripts/demo_pipeline": 7,
+     "scripts/tests": 6
+    },
+    "touches_m2_m3_m4": [
+     "m2",
+     "m3",
+     "m4"
+    ]
+   },
+   "relevance": "partly relevant",
+   "disposition": "explanation audit; no module change; merged into the research branch; use the research tip instead",
+   "content_status": "fully contained in research branch"
+  },
+  {
+   "ref": "refs/remotes/origin/feat/xai-faithfulness-v2",
+   "sha": "51f96bfd30c84565a18d3db4e03b3bd0a5644145",
+   "commit_date": "2026-12-28T10:07:27+07:00",
+   "subject": "xai v2: handoff after the push, CI result",
+   "has_local": true,
+   "vs_research": {
+    "ahead": 0,
+    "behind": 52,
+    "merge_base": "51f96bfd30c84565a18d3db4e03b3bd0a5644145",
+    "comparison": "merge-base",
+    "is_ancestor_of_base": true,
+    "is_descendant_of_base": false,
+    "changed_paths_since_merge_base": 0,
+    "changed_path_groups": {},
+    "touches_m2_m3_m4": []
+   },
+   "vs_main": {
+    "ahead": 127,
+    "behind": 3,
+    "merge_base": null,
+    "comparison": "unrelated histories: two-tree diff against base tip",
+    "is_ancestor_of_base": false,
+    "is_descendant_of_base": false,
+    "changed_paths_since_merge_base": 818,
+    "changed_path_groups": {
+     "docs/reports": 272,
+     "modules/m2": 106,
+     "modules/m4": 103,
+     "modules/m3": 60,
+     "scripts/multidataset": 51,
+     "results/xai_faithfulness_v2": 50,
+     "scripts/xai_v2": 35,
+     "tools/paper1_text": 20,
+     "(root)": 17,
+     "scripts/tests": 16,
+     "apps/services": 10,
+     "apps/demo": 8
+    },
+    "touches_m2_m3_m4": [
+     "m2",
+     "m3",
+     "m4"
+    ]
+   },
+   "relevance": "partly relevant",
+   "disposition": "explanation audit, selective prediction; no module change; merged into the research branch; use the research tip instead",
+   "content_status": "fully contained in research branch"
+  },
+  {
+   "ref": "refs/remotes/origin/feat/xai-faithfulness-v2-autonomous",
+   "sha": "e5151198b35f03b4d8fed67b83b2f7292a9af00d",
+   "commit_date": "2026-12-28T13:47:05+07:00",
+   "subject": "xai v2 autonomous: record the CI result [skip ci]",
+   "has_local": true,
+   "vs_research": {
+    "ahead": 0,
+    "behind": 40,
+    "merge_base": "e5151198b35f03b4d8fed67b83b2f7292a9af00d",
+    "comparison": "merge-base",
+    "is_ancestor_of_base": true,
+    "is_descendant_of_base": false,
+    "changed_paths_since_merge_base": 0,
+    "changed_path_groups": {},
+    "touches_m2_m3_m4": []
+   },
+   "vs_main": {
+    "ahead": 139,
+    "behind": 3,
+    "merge_base": null,
+    "comparison": "unrelated histories: two-tree diff against base tip",
+    "is_ancestor_of_base": false,
+    "is_descendant_of_base": false,
+    "changed_paths_since_merge_base": 900,
+    "changed_path_groups": {
+     "docs/reports": 300,
+     "modules/m2": 106,
+     "modules/m4": 103,
+     "modules/m3": 60,
+     "scripts/multidataset": 51,
+     "results/xai_faithfulness_v2": 50,
+     "scripts/xai_v2": 35,
+     "results/xai_faithfulness_v2_autonomous": 27,
+     "scripts/xai_v2_autonomous": 22,
+     "scripts/tests": 21,
+     "tools/paper1_text": 20,
+     "(root)": 17
+    },
+    "touches_m2_m3_m4": [
+     "m2",
+     "m3",
+     "m4"
+    ]
+   },
+   "relevance": "partly relevant",
+   "disposition": "explanation audit on reserved speakers; no module change; merged into the research branch; use the research tip instead",
+   "content_status": "fully contained in research branch"
+  },
+  {
+   "ref": "refs/remotes/origin/fix/calibration-temperature-and-m3-health",
+   "sha": "d57c627b3fa8dde088ef3bef551022407ddf4e49",
+   "commit_date": "2027-01-01T13:34:56+07:00",
+   "subject": "fix(demo): listen on loopback by default and never open a share link",
+   "has_local": true,
+   "vs_research": {
+    "ahead": 0,
+    "behind": 5,
+    "merge_base": "d57c627b3fa8dde088ef3bef551022407ddf4e49",
+    "comparison": "merge-base",
+    "is_ancestor_of_base": true,
+    "is_descendant_of_base": false,
+    "changed_paths_since_merge_base": 0,
+    "changed_path_groups": {},
+    "touches_m2_m3_m4": []
+   },
+   "vs_main": {
+    "ahead": 174,
+    "behind": 3,
+    "merge_base": null,
+    "comparison": "unrelated histories: two-tree diff against base tip",
+    "is_ancestor_of_base": false,
+    "is_descendant_of_base": false,
+    "changed_paths_since_merge_base": 1011,
+    "changed_path_groups": {
+     "docs/reports": 313,
+     "modules/m2": 106,
+     "modules/m4": 103,
+     "modules/m3": 60,
+     "scripts/multidataset": 51,
+     "results/xai_faithfulness_v2": 50,
+     "scripts/xai_v2": 35,
+     "research/analysis": 27,
+     "results/xai_faithfulness_v2_autonomous": 27,
+     "scripts/tests": 23,
+     "research/phase2_5": 22,
+     "scripts/xai_v2_autonomous": 22
+    },
+    "touches_m2_m3_m4": [
+     "m2",
+     "m3",
+     "m4"
+    ]
+   },
+   "relevance": "relevant",
+   "disposition": "binds M4 calibration scope to posterior temperature; merged into the research branch; use the research tip instead",
+   "content_status": "fully contained in research branch"
+  },
+  {
+   "ref": "refs/remotes/origin/fix/m2-m3-m4-contract-integrity",
+   "sha": "d19b8d35baeb4e15ef6c834b3124543d5b50f2fe",
+   "commit_date": "2027-01-01T17:49:44+07:00",
+   "subject": "docs: restore the publication audit report",
+   "has_local": true,
+   "vs_research": {
+    "ahead": 0,
+    "behind": 0,
+    "merge_base": "d19b8d35baeb4e15ef6c834b3124543d5b50f2fe",
+    "comparison": "merge-base",
+    "is_ancestor_of_base": true,
+    "is_descendant_of_base": true,
+    "changed_paths_since_merge_base": 0,
+    "changed_path_groups": {},
+    "touches_m2_m3_m4": []
+   },
+   "vs_main": {
+    "ahead": 179,
+    "behind": 3,
+    "merge_base": null,
+    "comparison": "unrelated histories: two-tree diff against base tip",
+    "is_ancestor_of_base": false,
+    "is_descendant_of_base": false,
+    "changed_paths_since_merge_base": 1026,
+    "changed_path_groups": {
+     "docs/reports": 313,
+     "modules/m2": 107,
+     "modules/m4": 105,
+     "modules/m3": 61,
+     "scripts/multidataset": 51,
+     "results/xai_faithfulness_v2": 50,
+     "scripts/xai_v2": 35,
+     "research/analysis": 27,
+     "results/xai_faithfulness_v2_autonomous": 27,
+     "scripts/tests": 23,
+     "research/phase2_5": 22,
+     "scripts/xai_v2_autonomous": 22
+    },
+    "touches_m2_m3_m4": [
+     "m2",
+     "m3",
+     "m4"
+    ]
+   },
+   "relevance": "relevant",
+   "disposition": "research branch tip"
+  },
+  {
+   "ref": "refs/remotes/origin/main",
+   "sha": "2fb8ed5e50f858a50ed8afd0a672afd40067d03f",
+   "commit_date": "2026-11-22T16:20:57+07:00",
+   "subject": "Add reproducible example inputs and G2P output",
+   "has_local": false,
+   "vs_research": {
+    "ahead": 3,
+    "behind": 179,
+    "merge_base": null,
+    "comparison": "unrelated histories: two-tree diff against base tip",
+    "is_ancestor_of_base": false,
+    "is_descendant_of_base": false,
+    "changed_paths_since_merge_base": 1026,
+    "changed_path_groups": {
+     "docs/reports": 313,
+     "modules/m4": 102,
+     "modules/m3": 61,
+     "scripts/multidataset": 51,
+     "results/xai_faithfulness_v2": 50,
+     "src/asa_m2": 42,
+     "scripts/xai_v2": 35,
+     "research/analysis": 27,
+     "results/xai_faithfulness_v2_autonomous": 27,
+     "scripts/tests": 23,
+     "research/phase2_5": 22,
+     "scripts/xai_v2_autonomous": 22
+    },
+    "touches_m2_m3_m4": [
+     "m2",
+     "m3",
+     "m4"
+    ]
+   },
+   "vs_main": {
+    "ahead": 0,
+    "behind": 0,
+    "merge_base": "2fb8ed5e50f858a50ed8afd0a672afd40067d03f",
+    "comparison": "merge-base",
+    "is_ancestor_of_base": true,
+    "is_descendant_of_base": true,
+    "changed_paths_since_merge_base": 0,
+    "changed_path_groups": {},
+    "touches_m2_m3_m4": []
+   },
+   "relevance": "not relevant as a base",
+   "disposition": "default branch; unrelated history holding only the early standalone M2 package"
+  },
+  {
+   "ref": "refs/remotes/origin/research/asa-unified-pronunciation-assessment",
+   "sha": "fabe81aca64780bb47d4c00363848bf98019db09",
+   "commit_date": "2026-12-31T23:27:20+07:00",
+   "subject": "research: record phase 3 content commit in handoff",
+   "has_local": true,
+   "vs_research": {
+    "ahead": 0,
+    "behind": 10,
+    "merge_base": "fabe81aca64780bb47d4c00363848bf98019db09",
+    "comparison": "merge-base",
+    "is_ancestor_of_base": true,
+    "is_descendant_of_base": false,
+    "changed_paths_since_merge_base": 0,
+    "changed_path_groups": {},
+    "touches_m2_m3_m4": []
+   },
+   "vs_main": {
+    "ahead": 169,
+    "behind": 3,
+    "merge_base": null,
+    "comparison": "unrelated histories: two-tree diff against base tip",
+    "is_ancestor_of_base": false,
+    "is_descendant_of_base": false,
+    "changed_paths_since_merge_base": 1006,
+    "changed_path_groups": {
+     "docs/reports": 313,
+     "modules/m2": 106,
+     "modules/m4": 103,
+     "modules/m3": 60,
+     "scripts/multidataset": 51,
+     "results/xai_faithfulness_v2": 50,
+     "scripts/xai_v2": 35,
+     "research/analysis": 27,
+     "results/xai_faithfulness_v2_autonomous": 27,
+     "scripts/tests": 23,
+     "research/phase2_5": 22,
+     "scripts/xai_v2_autonomous": 22
+    },
+    "touches_m2_m3_m4": [
+     "m2",
+     "m3",
+     "m4"
+    ]
+   },
+   "relevance": "relevant",
+   "disposition": "research documents and HANU annotation-design gate; no module change; merged into the research branch; use the research tip instead",
+   "content_status": "fully contained in research branch"
+  },
+  {
+   "ref": "refs/remotes/origin/review-fixes",
+   "sha": "2ee6053692d1a80f11021c33e83d573b8f3e80a0",
+   "commit_date": "2026-12-10T12:19:33+07:00",
+   "subject": "Add external validation on 20 non-Vietnamese L2-ARCTIC speakers",
+   "has_local": true,
+   "vs_research": {
+    "ahead": 0,
+    "behind": 130,
+    "merge_base": "2ee6053692d1a80f11021c33e83d573b8f3e80a0",
+    "comparison": "merge-base",
+    "is_ancestor_of_base": true,
+    "is_descendant_of_base": false,
+    "changed_paths_since_merge_base": 0,
+    "changed_path_groups": {},
+    "touches_m2_m3_m4": []
+   },
+   "vs_main": {
+    "ahead": 49,
+    "behind": 3,
+    "merge_base": null,
+    "comparison": "unrelated histories: two-tree diff against base tip",
+    "is_ancestor_of_base": false,
+    "is_descendant_of_base": false,
+    "changed_paths_since_merge_base": 370,
+    "changed_path_groups": {
+     "modules/m2": 106,
+     "modules/m4": 97,
+     "modules/m3": 49,
+     "tools/paper1_text": 20,
+     "(root)": 16,
+     "docs/reports": 14,
+     "apps/demo": 8,
+     "apps/services": 8,
+     "scripts/demo_pipeline": 7,
+     "docs/architecture": 3,
+     "docs/screenshots": 3,
+     "tests/integration": 3
+    },
+    "touches_m2_m3_m4": [
+     "m2",
+     "m3",
+     "m4"
+    ]
+   },
+   "relevance": "relevant",
+   "disposition": "contains 7c19bf8: LayerNorm CTC head, LOSO rerun, metric fixes; merged into the research branch; use the research tip instead",
+   "content_status": "fully contained in research branch"
+  }
+ ],
+ "notes": [
+  "Generated from already-fetched refs; no fetch was run by the audit.",
+  "vs_main has no merge base for any ref except origin/main and origin/HEAD: ahead/behind counts are whole-history counts and changed paths are a two-tree diff.",
+  "Zero changed paths versus the research branch means the ref is an ancestor of it."
+ ]
+}

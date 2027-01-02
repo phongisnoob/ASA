@@ -1,0 +1,187 @@
+{
+ "recordings": 1344,
+ "speakers": 158,
+ "hours": 21.421,
+ "hours_qc_ok": 21.403,
+ "qc_flag": {
+  "ok": 1340,
+  "truncated": 3,
+  "speed_outlier": 1
+ },
+ "source_hash_matches": 1344,
+ "decode_errors": 0,
+ "duplicate_ids": 0,
+ "duplicate_speaker_task": 0,
+ "max_abs_duration_difference_s": 0.0005000000000023874,
+ "exact_duplicate_audio": {
+  "files": 10,
+  "groups": 2,
+  "hours": 0.13
+ },
+ "near_duplicate_pairs_not_exact": 0,
+ "wav_format": {
+  "16000Hz_1ch": 1344
+ },
+ "original_codec": {
+  "opus,48000,1": 1172,
+  "aac,48000,1": 154,
+  "aac,16000,1": 12,
+  "aac,44100,1": 6
+ },
+ "duration_s": {
+  "count": 1344.0,
+  "mean": 57.3767,
+  "std": 13.4974,
+  "min": 3.12,
+  "5%": 39.355,
+  "25%": 47.7507,
+  "50%": 55.57,
+  "75%": 65.6775,
+  "90%": 74.6927,
+  "95%": 81.3341,
+  "max": 117.18
+ },
+ "words_per_sec": {
+  "count": 1344.0,
+  "mean": 2.029,
+  "std": 1.2218,
+  "min": 1.038,
+  "5%": 1.4303,
+  "25%": 1.715,
+  "50%": 1.967,
+  "75%": 2.229,
+  "90%": 2.4874,
+  "95%": 2.6435,
+  "max": 43.91
+ },
+ "recordings_per_speaker": {
+  "count": 158.0,
+  "mean": 8.5063,
+  "std": 4.2632,
+  "min": 1.0,
+  "5%": 1.0,
+  "25%": 5.0,
+  "50%": 12.0,
+  "75%": 12.0,
+  "90%": 12.0,
+  "95%": 12.0,
+  "max": 12.0
+ },
+ "minutes_per_speaker": {
+  "count": 158.0,
+  "mean": 8.1344,
+  "std": 4.4952,
+  "min": 0.6146,
+  "5%": 0.9346,
+  "25%": 3.8599,
+  "50%": 9.0977,
+  "75%": 11.6333,
+  "90%": 13.4808,
+  "95%": 14.358,
+  "max": 16.6668
+ },
+ "effective_speakers_by_minutes": 121.2,
+ "speakers_with_all_12": 86,
+ "recordings_per_task": {
+  "W1-T1": 156,
+  "W1-T2": 144,
+  "W1-T3": 129,
+  "W2-T1": 122,
+  "W2-T2": 120,
+  "W2-T3": 109,
+  "W3-T1": 101,
+  "W3-T2": 96,
+  "W3-T3": 94,
+  "W4-T1": 93,
+  "W4-T2": 92,
+  "W4-T3": 88
+ },
+ "texts": 12,
+ "text_versions_per_task_max": 1,
+ "text_lines": 133,
+ "distinct_text_lines": 129,
+ "quality": {
+  "full_scale_share": {
+   "count": 1344.0,
+   "mean": 0.0,
+   "std": 0.0001,
+   "min": 0.0,
+   "5%": 0.0,
+   "25%": 0.0,
+   "50%": 0.0,
+   "75%": 0.0,
+   "90%": 0.0001,
+   "95%": 0.0002,
+   "max": 0.001
+  },
+  "level_p95_dbfs": {
+   "count": 1344.0,
+   "mean": -16.7603,
+   "std": 5.2634,
+   "min": -43.7654,
+   "5%": -23.2608,
+   "25%": -18.3554,
+   "50%": -16.7111,
+   "75%": -14.954,
+   "90%": -9.7155,
+   "95%": -8.5697,
+   "max": -6.7843
+  },
+  "level_range_db": {
+   "count": 1344.0,
+   "mean": 46.3802,
+   "std": 14.9763,
+   "min": 13.8718,
+   "5%": 27.521,
+   "25%": 35.4206,
+   "50%": 44.7806,
+   "75%": 52.3509,
+   "90%": 66.0427,
+   "95%": 84.0002,
+   "max": 91.4303
+  },
+  "low_level_share": {
+   "count": 1344.0,
+   "mean": 0.2972,
+   "std": 0.1196,
+   "min": 0.0004,
+   "5%": 0.0421,
+   "25%": 0.2349,
+   "50%": 0.3182,
+   "75%": 0.3823,
+   "90%": 0.43,
+   "95%": 0.4623,
+   "max": 0.5645
+  },
+  "digital_zero_share": {
+   "count": 1344.0,
+   "mean": 0.0307,
+   "std": 0.0752,
+   "min": 0.0005,
+   "5%": 0.0014,
+   "25%": 0.003,
+   "50%": 0.0053,
+   "75%": 0.0136,
+   "90%": 0.0701,
+   "95%": 0.2245,
+   "max": 0.5208
+  }
+ },
+ "recordings_reaching_full_scale": 509,
+ "recordings_level_range_below_20db": 12,
+ "speaker_icc": {
+  "level_p95_dbfs": 0.928,
+  "level_range_db": 0.902,
+  "low_level_share": 0.698
+ },
+ "median_by_source_format": {
+  "m4a": {
+   "level_p95_dbfs": -19.93,
+   "level_range_db": 34.63
+  },
+  "webm": {
+   "level_p95_dbfs": -16.57,
+   "level_range_db": 45.69
+  }
+ }
+}
